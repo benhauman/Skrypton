@@ -19,7 +19,7 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             // and after the decimal point (eg. "1.2"). However, VBScript throws another curve ball and supports numbers with a decimal point with no digits
             // after it (eg. "1."). This is not valid in C# ("Identifier expected") so we have to slap a zero on the end (making it "1.0", which will be
             // defined as a double). Note that there is no such issue when leading with the decimal point (".1" is valid VBScript AND C# code).
-            if (token.Content.Contains('.', StringComparison.Ordinal))
+            if (token.IsDoubleLiteral())
             {
                 typeText = "double";
                 return token.Content + (token.Content.EndsWith('.', StringComparison.Ordinal) ? "0" : "");
@@ -52,12 +52,22 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         /// Would this number be represented by a VBScript "Integer"? This depends upon the size of the number and how it was defined ("1." would be a double,
         /// for example, due to the decimal point and 1,000,000 would be too large to be a VBScript Integer = .net Int16)
         /// </summary>
+        /// <summary>
+        /// A literal with a decimal point or an exponent (1E-5, 2E10 - issue #217) is a Double, not a hex or octal literal (&HE)
+        /// </summary>
+        private static bool IsDoubleLiteral(this NumericValueToken token)
+        {
+            string content = token.Content.TrimStart('-');
+            return content.Contains('.', StringComparison.Ordinal)
+                || (!content.StartsWith("&", StringComparison.Ordinal) && (content.Contains('E', StringComparison.Ordinal) || content.Contains('e', StringComparison.Ordinal)));
+        }
+
         public static bool IsVBScriptInteger(this NumericValueToken token)
         {
             if (token == null)
                 throw new ArgumentNullException(nameof(token));
 
-            return !token.Content.Contains('.', StringComparison.Ordinal) && (token.Value > Int16.MinValue) && (token.Value <= Int16.MaxValue);
+            return !token.IsDoubleLiteral() && (token.Value > Int16.MinValue) && (token.Value <= Int16.MaxValue);
         }
 
         /// <summary>
