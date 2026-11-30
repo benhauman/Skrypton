@@ -1099,15 +1099,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 invoker = GenerateSetInvoker(target, optionalMemberAccessor, arguments, allowPrivateAccess);
                 _setInvokerCache.TryAdd(cacheKey, invoker);
             }
-            try
-            {
-                invoker(target, arguments, valueToSetTo!);
-            }
-            catch (Exception e) when (VBScriptErrorInfo.MarkIfThrownByHostObject(e, target))
-            {
-                // the filter marks an exception of a host object and never catches (issue #201)
-                throw;
-            }
+            invoker(target, arguments, valueToSetTo!);
             for (int index = 0; index < arguments.Length; index++)
                 argumentProvider.OverwriteValueIfByRef(index, arguments[index]);
         }
@@ -1162,16 +1154,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 arguments = arguments.Select(x => x is ScriptDispatchWrapper dw ? dw.WrappedObject : x).ToArray();
             }
-            object resultValue;
-            try
-            {
-                resultValue = invoker.DelegateFunc(target, arguments);
-            }
-            catch (Exception e) when (VBScriptErrorInfo.MarkIfThrownByHostObject(e, target))
-            {
-                // the filter marks an exception of a host object and never catches (issue #201)
-                throw;
-            }
+            object resultValue = invoker.DelegateFunc(target, arguments);
             if (invoker.UsesIReflect)
             {
                 if (resultValue != null && resultValue is ScriptDispatchWrapper dw)
@@ -1714,11 +1697,47 @@ namespace Skrypton.RuntimeSupport.Implementations
                 variablesToDeclareForHandlingOfArguments = argExpressions.OfType<ParameterExpression>().ToArray();
             }
 
-            MethodCallExpression methodCall = Expression.Call(
+            // The call of a member of a host object: the arguments are evaluated (converted) first, then an exception that the call throws is marked
+            // as thrown by the host object and rethrown - it keeps its HRESULT (issue #201). The mark does not depend on the
+            // frames of the stack trace: a small host member can be inlined (Release).
+            List<Expression> argumentEvaluations = new List<Expression>();
+            if (VBScriptErrorInfo.IsHostObjectType(targetType))
+            {
+                argExpressions = argExpressions
+                    .Select(argument =>
+                    {
+                        if (argument is ParameterExpression)
+                            return argument;
+                        ParameterExpression evaluated = Expression.Variable(argument.Type);
+                        argumentEvaluations.Add(Expression.Assign(evaluated, argument));
+                        return evaluated;
+                    })
+                    .ToArray();
+                variablesToDeclareForHandlingOfArguments = variablesToDeclareForHandlingOfArguments
+                    .Concat(argumentEvaluations.Cast<BinaryExpression>().Select(assignment => (ParameterExpression)assignment.Left))
+                    .ToArray();
+            }
+            MethodCallExpression methodCallOnly = Expression.Call(
                 targetValue,
                 method,
                 argExpressions
             );
+            Expression methodCall = methodCallOnly;
+            if (VBScriptErrorInfo.IsHostObjectType(targetType))
+            {
+                ParameterExpression hostException = Expression.Parameter(typeof(Exception), "hostException");
+                methodCall = Expression.TryCatch(
+                    methodCallOnly,
+                    Expression.Catch(
+                        hostException,
+                        Expression.Block(
+                            methodCallOnly.Type,
+                            Expression.Call(typeof(VBScriptErrorInfo).GetMethod(nameof(VBScriptErrorInfo.MarkAsThrownByHostObject), BindingFlags.NonPublic | BindingFlags.Static)!, hostException),
+                            Expression.Rethrow(methodCallOnly.Type) // rethrow: the stack trace stays (an exception filter is not supported in a DynamicMethod on .NET Framework)
+                        )
+                    )
+                );
+            }
 
             Expression[] methodCallAndAndResultAssignments;
             ParameterExpression resultVariable = Expression.Variable(typeof(object));
@@ -1791,7 +1810,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 Expression.Block(
                     variablesToDeclare,
                     Expression.Block(
-                        byRefArgAssignmentsForMethodCall.Cast<Expression>().Concat(new[] { methodCallResultAssignmentsAndResultSettingExpression })
+                        byRefArgAssignmentsForMethodCall.Cast<Expression>().Concat(argumentEvaluations).Concat(new[] { methodCallResultAssignmentsAndResultSettingExpression })
                     )
                 ),
                 targetParameter,
