@@ -13,7 +13,7 @@ namespace Skrypton.RuntimeSupport
         internal IRuntimeHost RuntimeHost { get; }
         internal IRuntimeLogger RuntimeLogger { get; }
         private readonly CultureInfo _culture;
-        private static readonly Regex _multipleUnderscoreCondenser = new ("_{2,}", RegexOptions.Compiled);
+        private static readonly Regex _multipleUnderscoreCondenser = new("_{2,}", RegexOptions.Compiled);
         internal static readonly HashSet<string> _caseInsensitiveCSharpKeywordMatcher = GetCSharpKeywords(StringComparer.OrdinalIgnoreCase);
 
         private DefaultRuntimeSupportClassFactory(IRuntimeHost hostServices, IRuntimeLogger runtimeLogger, CultureInfo culture)

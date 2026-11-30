@@ -1266,11 +1266,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (text1 == null && text2 == null)
                 return null;
 
-            int compareModeCode = compare is bool compareBool ?
-                                                  compareBool
-                                                    ? 1 // Text compare => ignore case
-                                                    : 0 // Binary compare => don't ignore case
-                            : (int)compare;
+            int compareModeCode = compare is bool compareBool
+                ? (compareBool
+                    ? 1 // Text compare => ignore case
+                    : 0) // Binary compare => don't ignore case
+                : (int)compare;
             //_valueRetriever.(compare);
             var comparison = compareModeCode == 1
                 ? StringComparison.OrdinalIgnoreCase

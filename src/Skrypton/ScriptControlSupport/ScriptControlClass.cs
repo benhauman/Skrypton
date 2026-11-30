@@ -145,7 +145,7 @@ namespace Skrypton.ScriptControlSupport
             _code.Append(code);
         }
 
-        object IScriptControl.Eval(string Expression)
+        object IScriptControl.Eval(string expression)
         {
             throw new NotImplementedException();
         }

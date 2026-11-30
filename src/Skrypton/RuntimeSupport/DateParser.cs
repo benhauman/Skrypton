@@ -125,17 +125,17 @@ namespace Skrypton.RuntimeSupport
 #pragma warning disable CA1308 // Normalize strings to uppercase
                             return new[]
                             {
-                            (dt.ToString("MMMM", culture), i),
-                            (dt.ToString("MMM", culture), i),
-                            (dt.ToString("MMMM", culture).ToLowerInvariant(), i),
-                            (dt.ToString("MMM", culture).ToLowerInvariant(), i),
-                            (dt.ToString("MMMM", culture).ToUpperInvariant(), i),
-                            (dt.ToString("MMM", culture).ToUpperInvariant(), i)
+                            (Name: dt.ToString("MMMM", culture), Month: i),
+                            (Name: dt.ToString("MMM", culture), Month: i),
+                            (Name: dt.ToString("MMMM", culture).ToLowerInvariant(), Month: i),
+                            (Name: dt.ToString("MMM", culture).ToLowerInvariant(), Month: i),
+                            (Name: dt.ToString("MMMM", culture).ToUpperInvariant(), Month: i),
+                            (Name: dt.ToString("MMM", culture).ToUpperInvariant(), Month: i)
                             };
 #pragma warning restore CA1308 // Normalize strings to uppercase
                         })
                         .Distinct()
-                        .ToDictionary(x => x.Item1, x => x.Item2);
+                        .ToDictionary(x => x.Name, x => x.Month);
             }
 
             /// <summary>
@@ -359,7 +359,7 @@ namespace Skrypton.RuntimeSupport
             throw new FormatException("Unsupported format:" + input);
             */
         }
-        private static (int year, int month, int day) ParseVbDate(string input, int defaultYear, int partsLength, int p1, int p2, int p3)
+        private static (int Year, int Month, int Day) ParseVbDate(string input, int defaultYear, int partsLength, int p1, int p2, int p3)
         {
             if (partsLength == 2)
             {

@@ -166,8 +166,7 @@ namespace Skrypton.Tests
             {
                 for (int idx = 0; idx < arr_e.Length; idx++)
                 {
-                    string item_a = arr_a.Length <= idx ? null
-                        : arr_a[idx];
+                    string item_a = arr_a.Length <= idx ? null : arr_a[idx];
                     string item_e = arr_e[idx];
                     if (!string.Equals(item_e, item_a, StringComparison.Ordinal))
                         return idx;
@@ -177,8 +176,7 @@ namespace Skrypton.Tests
             {
                 for (int idx = 0; idx < arr_a.Length; idx++)
                 {
-                    string item_e = arr_e.Length <= idx ? null
-                        : arr_e[idx];
+                    string item_e = arr_e.Length <= idx ? null : arr_e[idx];
                     string item_a = arr_a[idx];
                     if (!string.Equals(item_e, item_a, StringComparison.Ordinal))
                         return idx;
@@ -195,10 +193,8 @@ namespace Skrypton.Tests
                     int idx = FindArrayStringDiff(arr_e, arr_a);
                     if (idx >= 0)
                     {
-                        string item_a = arr_a.Length <= idx ? null
-                            : arr_a[idx];
-                        string item_e = arr_e.Length <= idx ? null
-                            : arr_e[idx];
+                        string item_a = arr_a.Length <= idx ? null : arr_a[idx];
+                        string item_e = arr_e.Length <= idx ? null : arr_e[idx];
                         Assert.AreEqual(item_e, item_a, message: $"index:{idx}");
                     }
                     return;

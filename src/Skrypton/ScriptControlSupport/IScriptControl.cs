@@ -162,7 +162,7 @@ namespace Skrypton.ScriptControlSupport
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2500)]
-        void AddObject([In][MarshalAs(UnmanagedType.BStr)] string Name, [In] object objectInstance, [In] bool AddMembers = false);
+        void AddObject([In][MarshalAs(UnmanagedType.BStr)] string objectName, [In] object objectInstance, [In] bool addMembers = false);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2501)]
@@ -170,19 +170,19 @@ namespace Skrypton.ScriptControlSupport
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2000)]
-        void AddCode([In][MarshalAs(UnmanagedType.BStr)] string Code);
+        void AddCode([In][MarshalAs(UnmanagedType.BStr)] string code);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2001)]
-        object Eval([In][MarshalAs(UnmanagedType.BStr)] string Expression);
+        object Eval([In][MarshalAs(UnmanagedType.BStr)] string expression);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2002)]
-        void ExecuteStatement([In][MarshalAs(UnmanagedType.BStr)] string Statement);
+        void ExecuteStatement([In][MarshalAs(UnmanagedType.BStr)] string statement);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2003)]
-        object Run([In][MarshalAs(UnmanagedType.BStr)] string ProcedureName, [In]ref object[] Parameters);
+        object Run([In][MarshalAs(UnmanagedType.BStr)] string procedureName, [In]ref object[] parameters);
     }
     public enum ScriptControlStates
     {
@@ -386,19 +386,19 @@ namespace Skrypton.ScriptControlSupport
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2000)]
-        void AddCode([In][MarshalAs(UnmanagedType.BStr)] string Code);
+        void AddCode([In][MarshalAs(UnmanagedType.BStr)] string code);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2001)]
-        object Eval([In][MarshalAs(UnmanagedType.BStr)] string Expression);
+        object Eval([In][MarshalAs(UnmanagedType.BStr)] string expression);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2002)]
-        void ExecuteStatement([In][MarshalAs(UnmanagedType.BStr)] string Statement);
+        void ExecuteStatement([In][MarshalAs(UnmanagedType.BStr)] string statement);
 
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2003)]
-        object Run([In][MarshalAs(UnmanagedType.BStr)] string ProcedureName, [In]ref object[] Parameters);
+        object Run([In][MarshalAs(UnmanagedType.BStr)] string procedureName, [In]ref object[] parameters);
     }
     //[ComImport]
     //[Guid("70841C70-067D-11D0-95D8-00A02463AB28")]
@@ -441,7 +441,7 @@ namespace Skrypton.ScriptControlSupport
         [MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
         [DispId(2)]
         [return: MarshalAs(UnmanagedType.Interface)]
-        Module Add([In][MarshalAs(UnmanagedType.BStr)] string Name, [Optional][In]ref object objectInstance);
+        Module Add([In][MarshalAs(UnmanagedType.BStr)] string name, [Optional][In]ref object objectInstance);
     }
     //[ComImport(t)]
     //[Guid("70841C6F-067D-11D0-95D8-00A02463AB28")]
