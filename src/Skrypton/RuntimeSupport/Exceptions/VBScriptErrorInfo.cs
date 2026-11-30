@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using Skrypton.RuntimeSupport.Attributes;
 
@@ -94,23 +92,23 @@ namespace Skrypton.RuntimeSupport.Exceptions
         private const string ThrownByHostObjectDataKey = "Skrypton.ThrownByHostObject";
 
         /// <summary>
-        /// Marks an exception that the code of a host object threw (its type's assembly is on the stack of the exception): as with the Windows engine,
-        /// it reaches the script with its HRESULT and message, not mapped to a VBScript error by its type (issue #201). The script's own classes and
-        /// Skrypton's built-in components are not host objects. Always returns false, so that it can be used as an exception filter.
+        /// Is a member call on an instance of the type a call of a host object - not of the script's own classes or global scope, nor of Skrypton's
+        /// built-in components (Skrypton's assembly, SourceClassName)? An exception that such a call throws reaches the script with its HRESULT and
+        /// message, as with the Windows engine, not mapped to a VBScript error by its type (issue #201)
         /// </summary>
-        internal static bool MarkIfThrownByHostObject(Exception exception, object target)
+        internal static bool IsHostObjectType(Type type)
         {
-            Type targetType = target.GetType();
-            if ((targetType.Assembly == typeof(VBScriptErrorInfo).Assembly) || (target is GlobalReferencesBase) || (targetType.GetCustomAttribute<SourceClassNameAttribute>(inherit: false) != null))
-                return false;
-            while ((exception is TargetInvocationException) && (exception.InnerException != null))
-                exception = exception.InnerException;
-            if (exception.Data.Contains(ThrownByHostObjectDataKey))
-                return false;
-            StackFrame[]? frames = new StackTrace(exception, fNeedFileInfo: false).GetFrames();
-            if ((frames != null) && frames.Any(frame => frame.GetMethod()?.DeclaringType?.Assembly == targetType.Assembly))
-                exception.Data[ThrownByHostObjectDataKey] = true;
-            return false;
+            return (type.Assembly != typeof(VBScriptErrorInfo).Assembly)
+                && !typeof(GlobalReferencesBase).IsAssignableFrom(type)
+                && (type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false) == null);
+        }
+
+        /// <summary>
+        /// Marks an exception that the call of a member of a host object threw (see IsHostObjectType) - the call rethrows it
+        /// </summary>
+        internal static void MarkAsThrownByHostObject(Exception exception)
+        {
+            exception.Data[ThrownByHostObjectDataKey] = true;
         }
 
         /// <summary>
