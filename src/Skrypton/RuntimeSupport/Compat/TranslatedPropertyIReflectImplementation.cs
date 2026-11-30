@@ -69,6 +69,10 @@ namespace Skrypton.RuntimeSupport.Compat
             StringComparison stringComparison = IsBindingRequestFor(bindingAttr, BindingFlags.IgnoreCase)
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
+            // The default member (a call without a name: o(1, 2)) is the Default Property (its getter or setter has IsDefault) - issue #248
+            if (string.IsNullOrEmpty(name) || (name == "[DISPID=0]"))
+                return _representedPublicProperties.FirstOrDefault(p => IsDefaultProperty(p) && IsAccessibleFor(p, bindingAttr));
+
             PropertyInfo representedProperty = _representedPublicProperties.FirstOrDefault(p => p.Name.Equals(name, stringComparison));
             if (representedProperty == null)
             {
@@ -86,6 +90,20 @@ namespace Skrypton.RuntimeSupport.Compat
                 return null;
 
             return representedProperty;
+        }
+
+        private static bool IsDefaultProperty(PropertyInfo property)
+        {
+            return (property.GetGetMethod()?.GetCustomAttribute<IsDefaultAttribute>() != null) || (property.GetSetMethod()?.GetCustomAttribute<IsDefaultAttribute>() != null);
+        }
+
+        private static bool IsAccessibleFor(PropertyInfo property, BindingFlags bindingAttr)
+        {
+            if (IsBindingRequestFor(bindingAttr, BindingFlags.GetProperty))
+                return property.CanRead;
+            if (IsBindingRequestFor(bindingAttr, BindingFlags.PutDispProperty) || IsBindingRequestFor(bindingAttr, BindingFlags.SetProperty))
+                return property.CanWrite;
+            return true;
         }
 
         private static bool IsBindingRequestFor(BindingFlags value, BindingFlags valueToSearchFor)
