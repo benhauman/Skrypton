@@ -307,7 +307,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                     // if it was an subtraction operation between two terms or if it was this case, where the minus sign is a negation of the second
                     // term, which is passed as an argument to the first term).
                     var isMinusSign = (token is OperatorToken) && (token.Content == "-");
-                    if (isMinusSign)
+                    // Not before the first argument starts it as well: "S Not y", "WScript.Echo Not a = b, 5" (issue #250)
+                    var isNot = (token is LogicalOperatorToken) && token.Content.Equals("NOT", StringComparison.OrdinalIgnoreCase) && valueTokenTypes.Contains(firstItemTokens.Last().GetType());
+                    if (isMinusSign || isNot)
                     {
                         // Note: Having hit a minus sign here before an open brace means that the brackets must be absent around the arguments - eg.
                         //   F1 -1
