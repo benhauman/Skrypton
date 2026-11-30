@@ -39,12 +39,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
                     //if (string.Equals("int", nameToken.Content, StringComparison.OrdinalIgnoreCase))
                     //    return $"int__on_line_{token.LineIndex}"; // dirty fix for : Int ii = 0
                     // ?!? Int => "rewritten_int"
-                    if (string.Equals("Int", nameToken.Content, StringComparison.Ordinal))
+                    // VBScript names are case-insensitive: int(x), INT(x), string(3, "a"), join(a) inside a procedure (issue #251)
+                    if (string.Equals("Int", nameToken.Content, StringComparison.OrdinalIgnoreCase))
                     {
                         // test with 'UnitSelection_Renderer_NoSelects'
                         // Int(...) in VBScript is a numeric function that takes a number and returns the largest whole number less than or equal to it — in other words, it truncates toward negative infinity.
                     }
-                    else if (string.Equals("Join", nameToken.Content, StringComparison.Ordinal))
+                    else if (string.Equals("Join", nameToken.Content, StringComparison.OrdinalIgnoreCase) || string.Equals("String", nameToken.Content, StringComparison.OrdinalIgnoreCase))
                     {
                         // test with 'UnitSelection_Renderer_NoSelects'
                         // Join(aryFormattedData, "") is a VBScript string‑building function.
