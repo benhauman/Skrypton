@@ -24,80 +24,89 @@ namespace Skrypton.RuntimeSupport
         public static object Nothing { get { return new ScriptDispatchWrapper(null); } }
 
         // VarType Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs57.htm)
-        public static int vbEmpty { get { return 0; } }
-        public static int vbNull { get { return 1; } }
-        public static int vbInteger { get { return 2; } }
-        public static int vbLong { get { return 3; } }
-        public static int vbSingle { get { return 4; } }
-        public static int vbDouble { get { return 5; } }
-        public static int vbCurrency { get { return 6; } }
-        public static int vbDate { get { return 7; } }
-        public static int vbString { get { return 8; } }
-        public static int vbObject { get { return 9; } }
-        public static int vbError { get { return 10; } }
-        public static int vbBoolean { get { return 11; } }
-        public static int vbVariant { get { return 12; } }
-        public static int vbDataObject { get { return 13; } }
-        public static int vbDecimal { get { return 14; } }
-        public static int vbByte { get { return 17; } }
-        public static int vbArray { get { return 8192; } }
+        public static short vbEmpty { get { return 0; } }
+        public static short vbNull { get { return 1; } }
+        public static short vbInteger { get { return 2; } }
+        public static short vbLong { get { return 3; } }
+        public static short vbSingle { get { return 4; } }
+        public static short vbDouble { get { return 5; } }
+        public static short vbCurrency { get { return 6; } }
+        public static short vbDate { get { return 7; } }
+        public static short vbString { get { return 8; } }
+        public static short vbObject { get { return 9; } }
+        public static short vbError { get { return 10; } }
+        public static short vbBoolean { get { return 11; } }
+        public static short vbVariant { get { return 12; } }
+        public static short vbDataObject { get { return 13; } }
+        public static short vbDecimal { get { return 14; } }
+        public static short vbByte { get { return 17; } }
+        public static short vbArray { get { return 8192; } }
 
         // MsgBox Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs49.htm) - don't know why these are defined, but they are!
-        public static int vbOKOnly { get { return 0; } }
-        public static int vbOKCancel { get { return 1; } }
-        public static int vbAbortRetryIgnore { get { return 2; } }
-        public static int vbYesNoCancel { get { return 3; } }
-        public static int vbYesNo { get { return 4; } }
-        public static int vbRetryCancel { get { return 5; } }
-        public static int vbCritical { get { return 16; } }
-        public static int vbQuestion { get { return 32; } }
-        public static int vbExclamation { get { return 48; } }
-        public static int vbInformation { get { return 64; } }
-        public static int vbDefaultButton1 { get { return 0; } }
-        public static int vbDefaultButton2 { get { return 256; } }
-        public static int vbDefaultButton3 { get { return 512; } }
-        public static int vbDefaultButton4 { get { return 768; } }
-        public static int vbApplicationModal { get { return 0; } }
-        public static int vbSystemModal { get { return 4096; } }
-        public static int vbOK { get { return 1; } }
-        public static int vbCancel { get { return 2; } }
-        public static int vbAbort { get { return 3; } }
-        public static int vbRetry { get { return 4; } }
-        public static int vbIgnore { get { return 5; } }
-        public static int vbYes { get { return 6; } }
-        public static int vbNo { get { return 7; } }
+        public static short vbOKOnly { get { return 0; } }
+        public static short vbOKCancel { get { return 1; } }
+        public static short vbAbortRetryIgnore { get { return 2; } }
+        public static short vbYesNoCancel { get { return 3; } }
+        public static short vbYesNo { get { return 4; } }
+        public static short vbRetryCancel { get { return 5; } }
+        public static short vbCritical { get { return 16; } }
+        public static short vbQuestion { get { return 32; } }
+        public static short vbExclamation { get { return 48; } }
+        public static short vbInformation { get { return 64; } }
+        public static short vbDefaultButton1 { get { return 0; } }
+        public static short vbDefaultButton2 { get { return 256; } }
+        public static short vbDefaultButton3 { get { return 512; } }
+        public static short vbDefaultButton4 { get { return 768; } }
+        public static short vbApplicationModal { get { return 0; } }
+        public static short vbSystemModal { get { return 4096; } }
+        public static short vbOK { get { return 1; } }
+        public static short vbCancel { get { return 2; } }
+        public static short vbAbort { get { return 3; } }
+        public static short vbRetry { get { return 4; } }
+        public static short vbIgnore { get { return 5; } }
+        public static short vbYes { get { return 6; } }
+        public static short vbNo { get { return 7; } }
+        public static int vbMsgBoxHelpButton { get { return 16384; } }
+        public static int vbMsgBoxSetForeground { get { return 65536; } }
+        public static int vbMsgBoxRight { get { return 524288; } }
+        public static int vbMsgBoxRtlReading { get { return 1048576; } }
 
-        // String Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs53.htm)
-        public static char vbCr { get { return '\r'; } } // Chr(13)
+        // Tristate constants (FormatNumber, FormatCurrency, ..)
+        public static short vbUseDefault { get { return -2; } }
+        public static short vbTrue { get { return -1; } }
+        public static short vbFalse { get { return 0; } }
+
+        // String Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs53.htm) - Strings, not .NET chars (TypeName was "Char" - issue #243)
+        public static string vbCr { get { return "\r"; } } // Chr(13)
         public static string vbCrLf { get { return "\r\n"; } }
-        public static char vbFormFeed { get { return (char)12; } } // Chr(12)
-        public static char vbLf { get { return '\n'; } } // Chr(10)
+        public static string vbFormFeed { get { return "\f"; } } // Chr(12)
+        public static string vbLf { get { return "\n"; } } // Chr(10)
         public static string vbNewLine { get { return "\r\n"; } } // vbCrLf on every platform, as with VBScript
-        public static char vbNullChar { get { return '\0'; } }
-        public static string? vbNullString { get { return (string?)null; } }
-        public static char vbTab { get { return '\t'; } }
-        public static char vbVerticalTab { get { return (char)11; } }
+        public static string vbNullChar { get { return "\0"; } }
+        public static string vbNullString { get { return ""; } } // a String (it was Empty)
+        public static string vbTab { get { return "\t"; } }
+        public static string vbVerticalTab { get { return "\v"; } } // Chr(11)
 
         // Miscellaneous Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs47.htm)
         public static int vbObjectError { get { return -2147221504; } }
 
         // Comparison Constants  (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs35.htm)
-        public static int vbBinaryCompare { get { return 0; } }
-        public static int vbTextCompare { get { return 1; } }
+        public static short vbBinaryCompare { get { return 0; } }
+        public static short vbTextCompare { get { return 1; } }
 
         // Date and Time Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs39.htm)
-        public static int vbSunday { get { return 1; } }
-        public static int vbMonday { get { return 2; } }
-        public static int vbTuesday { get { return 3; } }
-        public static int vbWednesday { get { return 4; } }
-        public static int vbThursday { get { return 5; } }
-        public static int vbFriday { get { return 6; } }
-        public static int vbSaturday { get { return 7; } }
-        public static int vbFirstJan1 { get { return 1; } }
-        public static int vbFirstFourDays { get { return 2; } }
-        public static int vbFirstFullWeek { get { return 3; } }
-        public static int vbUseSystem { get { return 0; } }
-        public static int vbUseSystemDayOfWeek { get { return 0; } }
+        public static short vbSunday { get { return 1; } }
+        public static short vbMonday { get { return 2; } }
+        public static short vbTuesday { get { return 3; } }
+        public static short vbWednesday { get { return 4; } }
+        public static short vbThursday { get { return 5; } }
+        public static short vbFriday { get { return 6; } }
+        public static short vbSaturday { get { return 7; } }
+        public static short vbFirstJan1 { get { return 1; } }
+        public static short vbFirstFourDays { get { return 2; } }
+        public static short vbFirstFullWeek { get { return 3; } }
+        public static short vbUseSystem { get { return 0; } }
+        public static short vbUseSystemDayOfWeek { get { return 0; } }
 
         // Colour Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs33.htm)
         public static int vbBlack { get { return 0x00; } }
@@ -110,11 +119,11 @@ namespace Skrypton.RuntimeSupport
         public static int vbWhite { get { return 0xFFFFFF; } }
 
         // Date Format Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs37.htm)
-        public static int vbGeneralDate { get { return 0; } }
-        public static int vbLongDate { get { return 1; } }
-        public static int vbShortDate { get { return 2; } }
-        public static int vbLongTime { get { return 3; } }
-        public static int vbShortTime { get { return 4; } }
+        public static short vbGeneralDate { get { return 0; } }
+        public static short vbLongDate { get { return 1; } }
+        public static short vbShortDate { get { return 2; } }
+        public static short vbLongTime { get { return 3; } }
+        public static short vbShortTime { get { return 4; } }
 
         /// <summary>
         /// This is the date that VBScript returns for CDate(0)
