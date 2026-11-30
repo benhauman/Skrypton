@@ -2001,29 +2001,28 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public object DATESERIAL(object year, object month, object day)
         {
-            // TODO: This is not a complete implementation, it's just enough to get moving
-
-            // TODO: Implement (and write tests) for this more thoroughly - eg. (99,2,10) => 1999-2-10, (99,14,10) => 100-2-10, (2017,13,1) => 2018-1-1
-
+            // As VBScript (verified with cscript - issue #238): months outside of 1-12 carry into the year (DateSerial(2020, 0, 1) is December 2019), then a year of
+            // two digits is in the two-digit year window of the system (eg. 1950-2049; a negative year counts back from 2000 - DateSerial(99, 14, 10) is 2/10/100 since the
+            // month makes the year 100 first), the day is counted from the first of the month (day 0 is the last day of the month before, day 32 one in the
+            // month after); a date outside of the years 100-9999 is error 5
             int numericYear = CLNG(year);
             int numericMonth = CLNG(month);
-            int numericDate = CLNG(day);
+            int numericDay = CLNG(day);
 
-            if ((numericMonth < 0) || (numericMonth > 12))
-            {
-                int numberOfYearsToAdd = (int)Math.Floor((double)numericMonth / 12);
-                numericYear += numberOfYearsToAdd;
-                numericMonth = numericMonth % 12;
-                if (numericMonth < 0)
-                    numericMonth += 12; // For negative values (eg. -1 % 12 is -1 so need to add 12 to get to 11, -13 % 12 is also -1 so never need to add more or less than 12)
-            }
+            int yearsFromMonths = (int)Math.Floor((numericMonth - 1) / 12.0);
+            numericYear += yearsFromMonths;
+            numericMonth -= yearsFromMonths * 12;
+            if ((numericYear >= 0) && (numericYear <= 99))
+                numericYear = _culture.Calendar.ToFourDigitYear(numericYear); // the two-digit year window of the system (2029 or 2049)
+            else if (numericYear < 0)
+                numericYear += 2000;
+            if ((numericYear < 100) || (numericYear > 9999))
+                throw new InvalidProcedureCallOrArgumentException("'DateSerial'");
 
-            // TODO: Check days <= 0 or days > days-in-month/year
-
-            // TODO: Check small year values
-            // TODO: What about negative year values??
-
-            return new DateTime(numericYear, numericMonth, numericDate);
+            double days = new DateTime(numericYear, numericMonth, 1).ToOADate() + (numericDay - 1.0);
+            if ((days < VBScriptConstants.EarliestPossibleDate.ToOADate()) || (days > VBScriptConstants.LatestPossibleDate.ToOADate()))
+                throw new InvalidProcedureCallOrArgumentException("'DateSerial'");
+            return DateTime.FromOADate(days);
         }
         public DateTime DATEVALUE(object? value)
         {

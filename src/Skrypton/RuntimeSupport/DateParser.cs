@@ -1126,6 +1126,9 @@ namespace Skrypton.RuntimeSupport
                 format += " " + culture.DateTimeFormat.ShortTimePattern;
             }
 
+            // a year before 1000 has no leading zero, as with VBScript (1/1/100, not 1/1/0100 - issue #238)
+            if (dt.Year < 1000)
+                format = format.Replace("yyyy", "yyy", StringComparison.Ordinal);
             string text = dt.ToString(format, culture); // !!! ignores the thread’s current culture used by 'DateTime.ToShortDateString'
             return text;
         }
