@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void ButtonShowWebsite_Click()
         {
+            _.CHECKABORT();
             object sServer = null;
             object sConn = null;
             object oConn = null;

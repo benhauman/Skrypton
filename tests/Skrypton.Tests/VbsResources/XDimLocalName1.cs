@@ -31,6 +31,7 @@ namespace TranslatedProgram
         }
         public void Test()
         {
+            _.CHECKABORT();
             object hlContext = null;
             hlContext = (Int16)1;
         }

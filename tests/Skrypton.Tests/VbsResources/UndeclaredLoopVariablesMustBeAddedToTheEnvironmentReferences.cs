@@ -19,6 +19,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(_.ARRAY((Int16)1, (Int16)2)).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     _env.value = null;

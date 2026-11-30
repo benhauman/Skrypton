@@ -32,6 +32,7 @@ namespace TranslatedProgram
         }
         public object F1()
         {
+            _.CHECKABORT();
             object F1_retVal = null;
             _env.a = _.NEWARRAY(new object[] { (Int16)2 });
             return F1_retVal;
@@ -59,6 +60,7 @@ namespace TranslatedProgram
         private object c { get; set; }
         public object CF1()
         {
+            _.CHECKABORT();
             object CF1_retVal = null;
             object b = null; // There is no reference for this to relate to, so it acts as new explicit variable declaration
             _env.a = _.NEWARRAY(new object[] { (Int16)3 });

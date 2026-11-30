@@ -322,6 +322,10 @@ namespace Skrypton.RuntimeSupport
         // there is an early exit due to an error not being caught, then the token will still be released)
         void HANDLEERROR(int errorToken, Action action);
 
+        // Called by the translated code at the start of every loop iteration and procedure: aborts the run (ScriptAbortedException) when its execution
+        // time limit is exceeded or the host cancelled it (issue #202)
+        void CHECKABORT();
+
         // The error-handling IF behaviour described below sounds unbelievable, but it's true as demonstrated by the script -
         //
         //   On Error Resume Next

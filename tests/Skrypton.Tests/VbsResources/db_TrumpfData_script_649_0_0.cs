@@ -51,6 +51,7 @@ namespace TranslatedProgram
         //Copyright (C) 1994-2006 PMCS GmbH & Co.
         public object hlITIL2()
         {
+            _.CHECKABORT();
             object hlITIL2_retVal = null;
             hlITIL2_retVal = _.CREATEOBJECT("hlStartITIL2.Global");
             _.CALLm1argp(this, _.NnO(hlITIL2_retVal, "hlITIL2_retVal"), "SelfCheck", _.ARGS.Ref(_env.hlContext, v => { _env.hlContext = v; }));
@@ -60,6 +61,7 @@ namespace TranslatedProgram
         //Deaktivieren bzw. aktivieren aller Traces, Text = Logtext im App.Log
         public void Trace(ref object hlContext, ref object text)
         {
+            _.CHECKABORT();
             object text_vref = text;
             try
             {
@@ -72,6 +74,7 @@ namespace TranslatedProgram
         //Zum Aufrufen aus EBL-Skripten von Vorgaengen
         public void InfoMail(ref object hlContext, ref object hlCase, ref object Subject, ref object MailSender, ref object Receiver, ref object CC, ref object body, ref object SendAttachments)
         {
+            _.CHECKABORT();
             object Email = null;
             object AttachIDs = null;
             object AttachID = null;
@@ -88,6 +91,7 @@ namespace TranslatedProgram
                 var enumerationContent = _.ENUMERABLE(AttachIDs).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent.MoveNext())
                     {
                         AttachID = null;
@@ -122,6 +126,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public void CreateSubject(ref object hlContext, ref object Survey, ref object hlCaller)
         {
+            _.CHECKABORT();
             object language = null;
             language = _.VAL(_.CALLm1v5(this, _.NnO(hlCaller, "hlCaller"), "GetValue", "PersonGeneral.Language", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(language), "LanguageGerman")))
@@ -136,6 +141,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public void InviteSurveyEmail(ref object hlContext, ref object hlCase, ref object hlCaller)
         {
+            _.CHECKABORT();
             object SUIDx = null;
             object MailRequest = null;
             object strCRLF = null;
@@ -274,6 +280,7 @@ namespace TranslatedProgram
         //This function controls a SystemTask if it had been configured within the casetype Task.
         public void MyTask1(ref object hlContext)
         {
+            _.CHECKABORT();
             object hlObj = null;
             object lcid = null;
             object LangID = null;
@@ -330,6 +337,7 @@ namespace TranslatedProgram
                 var enumerationContent2 = _.ENUMERABLE(contentIDs).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent2.MoveNext())
                     {
                         contentID = null;
@@ -350,6 +358,7 @@ namespace TranslatedProgram
             var enumerationContent3 = _.ENUMERABLE(Assets).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent3.MoveNext())
                 {
                     Asset = null;
@@ -379,6 +388,7 @@ namespace TranslatedProgram
         //Determining of definitions of a SystemTask by day.
         public void CreateSystemTaskDefbyDay(ref object SysTaskBeginnDate, ref object SysTaskEndDate, ref object NoEndDate, ref object NumberOfDays, ref object taskDefname, ref object recurrenceEndType)
         {
+            _.CHECKABORT();
             object hlObj = null;
             object hlSystemTask = null;
             object systemTaskDefinitionName = null;
@@ -467,6 +477,7 @@ namespace TranslatedProgram
         //Remove an existing SystemTask.
         public void DeleteSystemTask(ref object hlContext, ref object hlObj, ref object hlSystemTask, ref object taskname)
         {
+            _.CHECKABORT();
             object hlSystemTask_vref = hlSystemTask;
             try
             {
@@ -478,6 +489,7 @@ namespace TranslatedProgram
         //Determining of definitions of a SystemTask by week.
         public void CreateSystemTaskDefbyWeek(ref object SysTaskBeginnDate, ref object SysTaskEndDate, ref object NoEndDate, ref object NumberOfWeeks, ref object MondayFlag, ref object TuesdayFlag, ref object WednesdayFlag, ref object ThursdayFlag, ref object FridayFlag, ref object SaturdayFlag, ref object SundayFlag, ref object taskDefname, ref object recurrencedaymask, ref object recurrenceEndType)
         {
+            _.CHECKABORT();
             object hlObj = null;
             object hlSystemTask = null;
             object systemTaskDefinitionName = null;
@@ -571,6 +583,7 @@ namespace TranslatedProgram
         //Determining of definitions of a SystemTask by month.
         public void CreateSystemTaskDefbyMonth(ref object SysTaskBeginnDate, ref object SysTaskEndDate, ref object NoEndDate, ref object DayOfMonth, ref object NumberOfMonths, ref object taskDefname, ref object recurrenceEndType)
         {
+            _.CHECKABORT();
             object hlObj = null;
             object hlSystemTask = null;
             object systemTaskDefinitionName = null;
@@ -663,6 +676,7 @@ namespace TranslatedProgram
         //Sub execute SystemTask one-time.
         public void CreateOneTimeSystemTask(ref object OneTimeTask, ref object SysTaskEndDate, ref object SysTaskBeginnDate, ref object taskDefname)
         {
+            _.CHECKABORT();
             object hlObj = null;
             object hlSystemTask = null;
             object scriptCode = null;
@@ -715,10 +729,12 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public object IsValidObject(ref object obj)
         {
+            _.CHECKABORT();
             return _.VAL(_.AND(_.ISOBJECT(obj), _.NOT(_.IS(obj, VBScriptConstants.Nothing))));
         }
         public void ExportObject(ref object hlContext, ref object hlObj)
         {
+            _.CHECKABORT();
             object objDefname = null;
             object aliasname = null;
             object NewChangeObj = null;
@@ -851,6 +867,7 @@ namespace TranslatedProgram
         }
         public void ExportObjectIncident(ref object hlContext, ref object hlObj)
         {
+            _.CHECKABORT();
             object objDefname = null;
             object aliasname1 = null;
             object aliasname2 = null;
@@ -1060,6 +1077,7 @@ namespace TranslatedProgram
         }
         public void AppendNode(ref object hlContext, ref object xmldoc, ref object nodeObject, ref object iskey, ref object key, ref object value)
         {
+            _.CHECKABORT();
             object valueNode = null;
             object cdata = null;
             object attIsKey = null;
@@ -1092,6 +1110,7 @@ namespace TranslatedProgram
         }
         public void AppendTextNode(ref object hlContext, ref object xmldoc, ref object nodeObject, ref object key, ref object value)
         {
+            _.CHECKABORT();
             object valueNode = null;
             object key_vref2 = key;
             try
@@ -1105,6 +1124,7 @@ namespace TranslatedProgram
         }
         public object DBConnectionString(ref object hlContext)
         {
+            _.CHECKABORT();
             object DBConnectionString_retVal = null;
             const string DBConnection = "Provider=SQLOLEDB.1;Password=helplinedata;Persist Security Info=True;User ID=helplinedata;Initial Catalog=helpline_data;Data Source=srv01itsm2";
 

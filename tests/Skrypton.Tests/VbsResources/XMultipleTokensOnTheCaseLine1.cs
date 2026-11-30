@@ -31,6 +31,7 @@ namespace TranslatedProgram
         }
         public void PriorityMatrix()
         {
+            _.CHECKABORT();
             object impact = null;
             object urgency = null;
             object impactText = null;

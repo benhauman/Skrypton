@@ -45,7 +45,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 _logger.Warning("Infinite DO/WHILE loop at line " + (doBlock.LineIndexOfStartOfConstruct + 1));
                 return TranslationResult.Empty.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
-                    "while (true) { }",
+                    _translatorOptions.EmitsExecutionChecks ? "while (true) { " + ExecutionCheck + " }" : "while (true) { }",
                     indentationDepth,
                     doBlock.LineIndexOfStartOfConstruct
                 ));
@@ -153,6 +153,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 ));
             }
             translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceOpen, "{", indentationDepth, doBlock.LineIndexOfStartOfConstruct));
+            translationResult = AddExecutionCheck(translationResult, indentationDepth + 1, doBlock.LineIndexOfStartOfConstruct);
             if (earlyExitNameIfAny != null)
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,

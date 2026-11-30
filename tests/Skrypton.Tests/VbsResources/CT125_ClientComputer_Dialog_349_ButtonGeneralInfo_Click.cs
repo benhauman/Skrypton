@@ -31,6 +31,7 @@ namespace TranslatedProgram
         }
         public object ConvertSize(ref object Size)
         {
+            _.CHECKABORT();
             object ConvertSize_retVal = null;
             object Suffix = null; /* Undeclared in source */
 
@@ -83,18 +84,22 @@ namespace TranslatedProgram
         }
         public object getNexthinkUser()
         {
+            _.CHECKABORT();
             return "myusr2";
         }
         public object getNexthinkBaseURL()
         {
+            _.CHECKABORT();
             return "";
         }
         public object getNexthinkPassword()
         {
+            _.CHECKABORT();
             return "mypwd2";
         }
         public void ButtonGeneralInfo_Click()
         {
+            _.CHECKABORT();
             int errOn = _.GETERRORTRAPPINGTOKEN();
             object nexthinkBaseURL = null;
             object nexthinkQuery = null;
@@ -454,6 +459,7 @@ namespace TranslatedProgram
             });
             while (true)
             {
+                _.CHECKABORT();
                 if (enumerationContent != null)
                 {
                     if (!enumerationContent.MoveNext())

@@ -123,6 +123,8 @@ run.RunGlobalCode();                                // 5. the top-level code, on
 object result = run.CallProcedure("OnSave", 1, 2);  //    procedures keep the module state between calls
 ```
 
+A run can be limited: `run.ExecutionTimeLimit = TimeSpan.FromSeconds(5)` applies to each `RunGlobalCode` / `CallProcedure` (not part of the compiled version), and `RunGlobalCode(token)` / `CallProcedure("OnSave", token, 1, 2)` take a `CancellationToken`. The translated code checks both at the start of every loop iteration and procedure; an exceeded limit or a cancelled token raises a `ScriptAbortedException` (`TimedOut` tells which) that `On Error Resume Next` does not trap, and `Error` describes it (number `0x80004005`, the line). The engine's procedures can be called again and the version stays usable.
+
 `handle.Key` / `handle.Reused` tell the version and whether `CompileCode` reused it; parallel callers of a new version wait for one compilation. Dispose the handle to retire a version: once its last engine is disposed too, it is released - with `WindowsRuntimeHost.CreateDefault()` (`IHostCodeLoadContextHostService`) on .NET its collectible `AssemblyLoadContext` is unloaded, on the .NET Framework only the reference goes (the assembly stays loaded).
 
 ## Running .vbs files from the command line

@@ -134,6 +134,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(_outer.OrderPosIDs).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     _outer.PosID = null;
@@ -218,6 +219,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart; _.StrictLTE(_outer.i, loopEnd); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Computer anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "DesktopComputer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v30 => { _outer.OrderNumber = v30; }));
@@ -311,6 +313,7 @@ namespace TranslatedProgram
                                     var enumerationContent2 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent2.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -339,6 +342,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart2; _.StrictLTE(_outer.i, loopEnd2); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NotebookComputer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v57 => { _outer.OrderNumber = v57; }));
@@ -431,6 +435,7 @@ namespace TranslatedProgram
                                     var enumerationContent3 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent3.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -549,6 +554,7 @@ namespace TranslatedProgram
                             var enumerationContent4 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent4.MoveNext())
                                 {
                                     _outer.rewritten_Group = null;
@@ -576,6 +582,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart3; _.StrictLTE(_outer.i, loopEnd3); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v111 => { _outer.OrderNumber = v111; }));
@@ -669,6 +676,7 @@ namespace TranslatedProgram
                                     var enumerationContent5 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent5.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -697,6 +705,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart4; _.StrictLTE(_outer.i, loopEnd4); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v138 => { _outer.OrderNumber = v138; }));
@@ -790,6 +799,7 @@ namespace TranslatedProgram
                                     var enumerationContent6 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent6.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -818,6 +828,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart5; _.StrictLTE(_outer.i, loopEnd5); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v165 => { _outer.OrderNumber = v165; }));
@@ -911,6 +922,7 @@ namespace TranslatedProgram
                                     var enumerationContent7 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent7.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -939,6 +951,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart6; _.StrictLTE(_outer.i, loopEnd6); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v192 => { _outer.OrderNumber = v192; }));
@@ -1032,6 +1045,7 @@ namespace TranslatedProgram
                                     var enumerationContent8 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent8.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1060,6 +1074,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart7; _.StrictLTE(_outer.i, loopEnd7); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v219 => { _outer.OrderNumber = v219; }));
@@ -1153,6 +1168,7 @@ namespace TranslatedProgram
                                     var enumerationContent9 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent9.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1181,6 +1197,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart8; _.StrictLTE(_outer.i, loopEnd8); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v246 => { _outer.OrderNumber = v246; }));
@@ -1274,6 +1291,7 @@ namespace TranslatedProgram
                                     var enumerationContent10 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent10.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1302,6 +1320,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart9; _.StrictLTE(_outer.i, loopEnd9); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v273 => { _outer.OrderNumber = v273; }));
@@ -1395,6 +1414,7 @@ namespace TranslatedProgram
                                     var enumerationContent11 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent11.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1423,6 +1443,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart10; _.StrictLTE(_outer.i, loopEnd10); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v300 => { _outer.OrderNumber = v300; }));
@@ -1516,6 +1537,7 @@ namespace TranslatedProgram
                                     var enumerationContent12 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent12.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1544,6 +1566,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart11; _.StrictLTE(_outer.i, loopEnd11); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v327 => { _outer.OrderNumber = v327; }));
@@ -1637,6 +1660,7 @@ namespace TranslatedProgram
                                     var enumerationContent13 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent13.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1665,6 +1689,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart12; _.StrictLTE(_outer.i, loopEnd12); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Monitor"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v354 => { _outer.OrderNumber = v354; }));
@@ -1757,6 +1782,7 @@ namespace TranslatedProgram
                                     var enumerationContent14 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent14.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1785,6 +1811,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart13; _.StrictLTE(_outer.i, loopEnd13); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v381 => { _outer.OrderNumber = v381; }));
@@ -1878,6 +1905,7 @@ namespace TranslatedProgram
                                     var enumerationContent15 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent15.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -1906,6 +1934,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart14; _.StrictLTE(_outer.i, loopEnd14); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v408 => { _outer.OrderNumber = v408; }));
@@ -1999,6 +2028,7 @@ namespace TranslatedProgram
                                     var enumerationContent16 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent16.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2027,6 +2057,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart15; _.StrictLTE(_outer.i, loopEnd15); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v435 => { _outer.OrderNumber = v435; }));
@@ -2120,6 +2151,7 @@ namespace TranslatedProgram
                                     var enumerationContent17 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent17.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2148,6 +2180,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart16; _.StrictLTE(_outer.i, loopEnd16); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v462 => { _outer.OrderNumber = v462; }));
@@ -2241,6 +2274,7 @@ namespace TranslatedProgram
                                     var enumerationContent18 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent18.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2269,6 +2303,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart17; _.StrictLTE(_outer.i, loopEnd17); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v489 => { _outer.OrderNumber = v489; }));
@@ -2362,6 +2397,7 @@ namespace TranslatedProgram
                                     var enumerationContent19 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent19.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2390,6 +2426,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart18; _.StrictLTE(_outer.i, loopEnd18); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v516 => { _outer.OrderNumber = v516; }));
@@ -2483,6 +2520,7 @@ namespace TranslatedProgram
                                     var enumerationContent20 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent20.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2511,6 +2549,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart19; _.StrictLTE(_outer.i, loopEnd19); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v543 => { _outer.OrderNumber = v543; }));
@@ -2604,6 +2643,7 @@ namespace TranslatedProgram
                                     var enumerationContent21 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent21.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2632,6 +2672,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart20; _.StrictLTE(_outer.i, loopEnd20); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v570 => { _outer.OrderNumber = v570; }));
@@ -2725,6 +2766,7 @@ namespace TranslatedProgram
                                     var enumerationContent22 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent22.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2753,6 +2795,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart21; _.StrictLTE(_outer.i, loopEnd21); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NetworkComponent"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v597 => { _outer.OrderNumber = v597; }));
@@ -2846,6 +2889,7 @@ namespace TranslatedProgram
                                     var enumerationContent23 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent23.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2873,6 +2917,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart22; _.StrictLTE(_outer.i, loopEnd22); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NetworkComponent"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v624 => { _outer.OrderNumber = v624; }));
@@ -2966,6 +3011,7 @@ namespace TranslatedProgram
                                     var enumerationContent24 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent24.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -2994,6 +3040,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart23; _.StrictLTE(_outer.i, loopEnd23); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v651 => { _outer.OrderNumber = v651; }));
@@ -3087,6 +3134,7 @@ namespace TranslatedProgram
                                     var enumerationContent25 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent25.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -3116,6 +3164,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart24; _.StrictLTE(_outer.i, loopEnd24); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v678 => { _outer.OrderNumber = v678; }));
@@ -3209,6 +3258,7 @@ namespace TranslatedProgram
                                     var enumerationContent26 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent26.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -3238,6 +3288,7 @@ namespace TranslatedProgram
                         {
                             for (_outer.i = loopStart25; _.StrictLTE(_outer.i, loopEnd25); _outer.i = _.ADD(_outer.i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 //hlContext.Trace 1, "Computer anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "ServerComputer"));
                                 _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v705 => { _outer.OrderNumber = v705; }));
@@ -3331,6 +3382,7 @@ namespace TranslatedProgram
                                     var enumerationContent27 = _.ENUMERABLE(_outer.AssetGroups).GetEnumerator();
                                     while (true)
                                     {
+                                        _.CHECKABORT();
                                         if (!enumerationContent27.MoveNext())
                                         {
                                             _outer.rewritten_Group = null;
@@ -3375,6 +3427,7 @@ namespace TranslatedProgram
             var enumerationContent28 = _.ENUMERABLE(_outer.OrderPosIDs).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent28.MoveNext())
                 {
                     _outer.PosID = null;
@@ -3398,6 +3451,7 @@ namespace TranslatedProgram
                     var enumerationContent29 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent29.MoveNext())
                         {
                             _outer.obj = null;
@@ -3430,6 +3484,7 @@ namespace TranslatedProgram
                             var enumerationContent30 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent30.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3480,6 +3535,7 @@ namespace TranslatedProgram
                     var enumerationContent31 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent31.MoveNext())
                         {
                             _outer.obj = null;
@@ -3512,6 +3568,7 @@ namespace TranslatedProgram
                             var enumerationContent32 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent32.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3562,6 +3619,7 @@ namespace TranslatedProgram
                     var enumerationContent33 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent33.MoveNext())
                         {
                             _outer.obj = null;
@@ -3594,6 +3652,7 @@ namespace TranslatedProgram
                             var enumerationContent34 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent34.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3644,6 +3703,7 @@ namespace TranslatedProgram
                     var enumerationContent35 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent35.MoveNext())
                         {
                             _outer.obj = null;
@@ -3677,6 +3737,7 @@ namespace TranslatedProgram
                             var enumerationContent36 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent36.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3727,6 +3788,7 @@ namespace TranslatedProgram
                     var enumerationContent37 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent37.MoveNext())
                         {
                             _outer.obj = null;
@@ -3760,6 +3822,7 @@ namespace TranslatedProgram
                             var enumerationContent38 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent38.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3810,6 +3873,7 @@ namespace TranslatedProgram
                     var enumerationContent39 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent39.MoveNext())
                         {
                             _outer.obj = null;
@@ -3843,6 +3907,7 @@ namespace TranslatedProgram
                             var enumerationContent40 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent40.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3893,6 +3958,7 @@ namespace TranslatedProgram
                     var enumerationContent41 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent41.MoveNext())
                         {
                             _outer.obj = null;
@@ -3926,6 +3992,7 @@ namespace TranslatedProgram
                             var enumerationContent42 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent42.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -3976,6 +4043,7 @@ namespace TranslatedProgram
                     var enumerationContent43 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent43.MoveNext())
                         {
                             _outer.obj = null;
@@ -4009,6 +4077,7 @@ namespace TranslatedProgram
                             var enumerationContent44 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent44.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4059,6 +4128,7 @@ namespace TranslatedProgram
                     var enumerationContent45 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent45.MoveNext())
                         {
                             _outer.obj = null;
@@ -4092,6 +4162,7 @@ namespace TranslatedProgram
                             var enumerationContent46 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent46.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4142,6 +4213,7 @@ namespace TranslatedProgram
                     var enumerationContent47 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent47.MoveNext())
                         {
                             _outer.obj = null;
@@ -4175,6 +4247,7 @@ namespace TranslatedProgram
                             var enumerationContent48 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent48.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4225,6 +4298,7 @@ namespace TranslatedProgram
                     var enumerationContent49 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent49.MoveNext())
                         {
                             _outer.obj = null;
@@ -4258,6 +4332,7 @@ namespace TranslatedProgram
                             var enumerationContent50 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent50.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4308,6 +4383,7 @@ namespace TranslatedProgram
                     var enumerationContent51 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent51.MoveNext())
                         {
                             _outer.obj = null;
@@ -4341,6 +4417,7 @@ namespace TranslatedProgram
                             var enumerationContent52 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent52.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4391,6 +4468,7 @@ namespace TranslatedProgram
                     var enumerationContent53 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent53.MoveNext())
                         {
                             _outer.obj = null;
@@ -4424,6 +4502,7 @@ namespace TranslatedProgram
                             var enumerationContent54 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent54.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4474,6 +4553,7 @@ namespace TranslatedProgram
                     var enumerationContent55 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent55.MoveNext())
                         {
                             _outer.obj = null;
@@ -4507,6 +4587,7 @@ namespace TranslatedProgram
                             var enumerationContent56 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent56.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4557,6 +4638,7 @@ namespace TranslatedProgram
                     var enumerationContent57 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent57.MoveNext())
                         {
                             _outer.obj = null;
@@ -4590,6 +4672,7 @@ namespace TranslatedProgram
                             var enumerationContent58 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent58.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4640,6 +4723,7 @@ namespace TranslatedProgram
                     var enumerationContent59 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent59.MoveNext())
                         {
                             _outer.obj = null;
@@ -4673,6 +4757,7 @@ namespace TranslatedProgram
                             var enumerationContent60 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent60.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4723,6 +4808,7 @@ namespace TranslatedProgram
                     var enumerationContent61 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent61.MoveNext())
                         {
                             _outer.obj = null;
@@ -4756,6 +4842,7 @@ namespace TranslatedProgram
                             var enumerationContent62 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent62.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4806,6 +4893,7 @@ namespace TranslatedProgram
                     var enumerationContent63 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent63.MoveNext())
                         {
                             _outer.obj = null;
@@ -4839,6 +4927,7 @@ namespace TranslatedProgram
                             var enumerationContent64 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent64.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4889,6 +4978,7 @@ namespace TranslatedProgram
                     var enumerationContent65 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent65.MoveNext())
                         {
                             _outer.obj = null;
@@ -4922,6 +5012,7 @@ namespace TranslatedProgram
                             var enumerationContent66 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent66.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -4972,6 +5063,7 @@ namespace TranslatedProgram
                     var enumerationContent67 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent67.MoveNext())
                         {
                             _outer.obj = null;
@@ -5005,6 +5097,7 @@ namespace TranslatedProgram
                             var enumerationContent68 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent68.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -5055,6 +5148,7 @@ namespace TranslatedProgram
                     var enumerationContent69 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent69.MoveNext())
                         {
                             _outer.obj = null;
@@ -5088,6 +5182,7 @@ namespace TranslatedProgram
                             var enumerationContent70 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent70.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -5138,6 +5233,7 @@ namespace TranslatedProgram
                     var enumerationContent71 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent71.MoveNext())
                         {
                             _outer.obj = null;
@@ -5171,6 +5267,7 @@ namespace TranslatedProgram
                             var enumerationContent72 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent72.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -5221,6 +5318,7 @@ namespace TranslatedProgram
                     var enumerationContent73 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent73.MoveNext())
                         {
                             _outer.obj = null;
@@ -5254,6 +5352,7 @@ namespace TranslatedProgram
                             var enumerationContent74 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent74.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -5304,6 +5403,7 @@ namespace TranslatedProgram
                     var enumerationContent75 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent75.MoveNext())
                         {
                             _outer.obj = null;
@@ -5337,6 +5437,7 @@ namespace TranslatedProgram
                             var enumerationContent76 = _.ENUMERABLE(_outer.objs).GetEnumerator();
                             while (true)
                             {
+                                _.CHECKABORT();
                                 if (!enumerationContent76.MoveNext())
                                 {
                                     _outer.obj = null;
@@ -5449,6 +5550,7 @@ namespace TranslatedProgram
                     var enumerationContent77 = _.ENUMERABLE(_outer.suindices).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent77.MoveNext())
                         {
                             _outer.SUIdx = null;
@@ -5511,6 +5613,7 @@ namespace TranslatedProgram
                 var enumerationContent78 = _.ENUMERABLE(_outer.suindices).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent78.MoveNext())
                     {
                         _outer.SUIdx = null;

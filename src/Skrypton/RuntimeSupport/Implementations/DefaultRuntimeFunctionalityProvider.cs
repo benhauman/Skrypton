@@ -13,6 +13,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace Skrypton.RuntimeSupport.Implementations
 {
@@ -2498,6 +2499,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             // executes code that raises an error but then goes and calls F2() which also raises an error, the error recorded from the code in F1 that
             // occured before calling F2 is lost, it is overwritten by F2. So there is no need to try to map trapped errors onto error tokens, there is
             // only one per request (or zero - if there has been no error trapped, or if there HAS been an error trapped that has then been cleared).
+            // An aborted run (time limit, cancellation) is not an error that can be trapped (issue #202)
+            if (ScriptAbortedException.Find(e) is ScriptAbortedException aborted)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(aborted).Throw();
             SetErrorCore(e);
         }
         private void SetErrorCore(Exception e)
@@ -2572,6 +2576,22 @@ namespace Skrypton.RuntimeSupport.Implementations
             _trappedErrorIfAny = null;
         }
 
+        /// <summary>
+        /// The abort token of the current run (issue #202): cancelled when its execution time limit is exceeded or the host cancels it
+        /// </summary>
+        internal CancellationToken AbortToken { get; set; }
+
+        /// <summary>
+        /// True if the abort token was cancelled by the execution time limit (rather than by the host)
+        /// </summary>
+        internal Func<bool>? AbortIsTimeout { get; set; }
+
+        public void CHECKABORT()
+        {
+            if (AbortToken.IsCancellationRequested)
+                throw new ScriptAbortedException(timedOut: AbortIsTimeout?.Invoke() ?? true);
+        }
+
         // TODO: Disable debugger attribute? Does it help??
         public void HANDLEERROR(int errorToken, Action action)
         {
@@ -2583,7 +2603,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 action();
             }
-            catch (Exception e) when (ScriptQuitException.Find(e) == null) // WScript.Quit ends the script, it is not an error that can be trapped
+            catch (Exception e) when ((ScriptQuitException.Find(e) == null) && (ScriptAbortedException.Find(e) == null)) // WScript.Quit ends the script, an aborted run (issue #202) too, neither is an error that can be trapped
             {
                 // Translated programs shouldn't provide any actions that register or unregister error tokens, but since we've just gone off and
                 // attempted to do some unknown work, it's best to check

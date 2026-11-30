@@ -44,10 +44,12 @@ namespace TranslatedProgram
         internal object bProdHasAvail { get; set; }
         public void DoProdHasAvail()
         {
+            _.CHECKABORT();
             object bMuku = null;
         }
         public object GetProdHasAvail()
         {
+            _.CHECKABORT();
             object GetProdHasAvail_retVal = null;
             object bKuku = null;
             GetProdHasAvail_retVal = false;

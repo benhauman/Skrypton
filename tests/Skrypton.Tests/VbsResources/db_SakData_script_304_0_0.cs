@@ -53,6 +53,7 @@ namespace TranslatedProgram
         //nur einen Standard-Eintrag gibt, sonst "False".
         public object GetCommunicationDefault(ref object hlContext, ref object hlObject, ref object dict, ref object GetAll)
         {
+            _.CHECKABORT();
             object GetCommunicationDefault_retVal = null;
             object ItemCount = null;
             object strValue = null;
@@ -75,6 +76,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(ItemIDs).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     Item = null;
@@ -119,6 +121,7 @@ namespace TranslatedProgram
         //Deaktivieren bzw. aktivieren aller Traces, Text = Logtext im App.Log
         public void Trace(ref object hlContext, ref object text)
         {
+            _.CHECKABORT();
             object text_vref = text;
             try
             {
@@ -130,6 +133,7 @@ namespace TranslatedProgram
         //Setzt den vorhandenen Wert aus dem VB-Dictionary in die ODE "PersonInformation".
         public void SetPersonInformation(ref object hlContext, ref object hlObject, ref object dict)
         {
+            _.CHECKABORT();
             object AttrDef = null;
             object strAttrValue = null;
             //Aus dem Dictionary wird das Attribut und der dazugehoerige Wert ermittelt.
@@ -144,6 +148,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------
         public object IsHLObject(ref object hlContext, ref object hlObject)
         {
+            _.CHECKABORT();
             object IsHLObject_retVal = null;
             //	Trace hlContext, "IsObject " & IsObject(hlObject)
             //	Trace hlContext, "IsNull " & IsNull(hlObject)
@@ -162,6 +167,7 @@ namespace TranslatedProgram
         //-------------------------------------------------------------------
         public object GetBaseType(ref object hlContext, ref object hlObject)
         {
+            _.CHECKABORT();
             return _.VAL(_.CALLm1v5(this, _.NnO(hlObject, "hlObject"), "GetValue", "HLOBJECTINFO.BASETYPE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
         }
         //---------------------------------------------------------------
@@ -170,6 +176,7 @@ namespace TranslatedProgram
         //Die Variable "strOrgUnits" ist der Out-Parameter der Function.
         public object GetPersonOrganisation(ref object hlContext, ref object hlOrgUnit, ref object strOrgUnits)
         {
+            _.CHECKABORT();
             object GetPersonOrganisation_retVal = null;
             object retval = null;
             object NextOrgUnit = null;
@@ -230,6 +237,7 @@ namespace TranslatedProgram
         //True oder False ausgegeben.
         public object GetFlagValue(ref object hlContext, ref object hlObject, ref object hlattribute, ref object hlcontentid, ref object hlsuid)
         {
+            _.CHECKABORT();
             object GetFlagValue_retVal = null;
             object hlattribute_vref = hlattribute, hlcontentid_vref = hlcontentid, hlsuid_vref = hlsuid;
             try
@@ -248,6 +256,7 @@ namespace TranslatedProgram
         //Woerterbuch ohne Parameter.
         public object GetErrMsg0(ref object hlContext, ref object LocaleID, ref object ErrCode)
         {
+            _.CHECKABORT();
             object GetErrMsg0_retVal = null;
             object strErrMsg = null;
             GetErrMsg0_retVal = "";
@@ -272,6 +281,7 @@ namespace TranslatedProgram
         //and saves them into the attribute PersonInformation.PersonOrganisation.
         public void SetPersonOrganization(ref object hlContext, ref object hlPerson, ref object dict)
         {
+            _.CHECKABORT();
             object FirstOrgUnit = null;
             object rsltOrgUnit = null;
             object retval = null;
@@ -353,6 +363,7 @@ namespace TranslatedProgram
         //Prozedur fuellt die Umzugshistorie fuer das entsprechende Objekt
         public void SetAssetHistory(ref object hlContext, ref object hlObjectA, ref object hlObjectB, ref object created)
         {
+            _.CHECKABORT();
             object productDefName = null;
             object agentID = null;
             object contentID = null;
@@ -412,6 +423,7 @@ namespace TranslatedProgram
         //Woerterbuch mit einem Parameter.
         public object GetErrMsg1(ref object hlContext, ref object LocaleID, ref object ErrCode, ref object Arg1)
         {
+            _.CHECKABORT();
             object GetErrMsg1_retVal = null;
             object strErrMsg = null;
             GetErrMsg1_retVal = "";
@@ -433,6 +445,7 @@ namespace TranslatedProgram
         }
         public object GetErrMsg2(ref object hlContext, ref object LocaleID, ref object ErrCode, ref object Arg1, ref object Arg2)
         {
+            _.CHECKABORT();
             object GetErrMsg2_retVal = null;
             object strErrMsg = null;
             GetErrMsg2_retVal = "";
@@ -458,6 +471,7 @@ namespace TranslatedProgram
         //bereits Lizenzumschlaege mit Lizenzen gibt.
         public object GetReferenceLicenseCount(ref object hlContext, ref object hlSWFolder, ref object chkFolderOnly, ref object HLASC_SoftwareLicenseFolderView)
         {
+            _.CHECKABORT();
             object GetReferenceLicenseCount_retVal = null;
             object rsltSWFolders = null;
             object SoftwareLicense = null;
@@ -479,6 +493,7 @@ namespace TranslatedProgram
             var enumerationContent2 = _.ENUMERABLE(rsltSWFolders).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent2.MoveNext())
                 {
                     SoftwareLicense = null;
@@ -521,6 +536,7 @@ namespace TranslatedProgram
         //der Lizenzumschlaege eine Software Suite ist.
         public object CheckForSoftwareSuiteFolder(ref object hlContext, ref object hlParentSWFolder, ref object pDict, ref object HLASC_SoftwareLicenseFolderView)
         {
+            _.CHECKABORT();
             object CheckForSoftwareSuiteFolder_retVal = null;
             object retval = null;
             object NextSWFolder = null;
@@ -584,6 +600,7 @@ namespace TranslatedProgram
         //den obersten Lizenz Umschlag ermittelt und neu berechnet hat.
         public object SetLicenseCounter(ref object hlContext, ref object hlSWFolder, ref object pDict, ref object assocName)
         {
+            _.CHECKABORT();
             object SetLicenseCounter_retVal = null;
             object retval = null;
             object CheckSoftwareSuite = null;
@@ -713,11 +730,13 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public object IsValidObject(ref object obj)
         {
+            _.CHECKABORT();
             return _.VAL(_.AND(_.ISOBJECT(obj), _.NOT(_.IS(obj, VBScriptConstants.Nothing))));
         }
         //----------------------------------------------------------------------------------------------------------
         public void CalcAllLicCounter(ref object hlContext, ref object pDict)
         {
+            _.CHECKABORT();
             object SWRefLicCounter = null;
             object SWInstCounter = null;
             object SoftwareLicense = null;
@@ -732,6 +751,7 @@ namespace TranslatedProgram
             var enumerationContent3 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent3.MoveNext())
                 {
                     SoftwareLicense = null;
@@ -781,6 +801,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public void CalcFolderLicCounter(ref object hlContext, ref object pDict)
         {
+            _.CHECKABORT();
             object SWRefLicCounter = null;
             object SWInstCounter = null;
             object SoftwareLicense = null;
@@ -796,6 +817,7 @@ namespace TranslatedProgram
             var enumerationContent4 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent4.MoveNext())
                 {
                     SoftwareLicense = null;
@@ -846,6 +868,7 @@ namespace TranslatedProgram
         //Diese Function ueberprueft den ganzzahligen Wert (Integer).
         public object CheckIntegerValue(ref object hlContext, ref object intval)
         {
+            _.CHECKABORT();
             object CheckIntegerValue_retVal = null;
             if (_.IF(_.OR(_.EQ(_.NullableSTR(intval), ""), _.EQ(_.ISNUMERIC(intval), false))))
             {
@@ -860,6 +883,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public object OnCreate_HasAssociationToDelete(ref object hlContext, ref object AscDefName, ref object hlObjB)
         {
+            _.CHECKABORT();
             object OnCreate_HasAssociationToDelete_retVal = null;
             object result = null;
             object cAssociationChanges = null;
@@ -880,6 +904,7 @@ namespace TranslatedProgram
             {
                 for (ixAC = loopStart; _.StrictLTE(ixAC, loopEnd); ixAC = _.ADD(ixAC, (Int16)1))
                 {
+                    _.CHECKABORT();
                     oAssociationChange = _.OBJ(_.CALLm1argp(this, _.NnO(hlContext, "hlContext"), "GetAssociationChangeAt", _.ARGS.Ref(ixAC, v84 => { ixAC = v84; })));
 
                     AscDefNameChange = _.VAL(_.CALLm1v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "AssociationType"));
@@ -903,6 +928,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public object OnCreate_HasAssociationToCreate(ref object hlContext, ref object AscDefName, ref object hlObjB)
         {
+            _.CHECKABORT();
             object OnCreate_HasAssociationToCreate_retVal = null;
             object result = null;
             object cAssociationChanges = null;
@@ -923,6 +949,7 @@ namespace TranslatedProgram
             {
                 for (ixAC = loopStart2; _.StrictLTE(ixAC, loopEnd2); ixAC = _.ADD(ixAC, (Int16)1))
                 {
+                    _.CHECKABORT();
                     oAssociationChange = _.OBJ(_.CALLm1argp(this, _.NnO(hlContext, "hlContext"), "GetAssociationChangeAt", _.ARGS.Ref(ixAC, v85 => { ixAC = v85; })));
 
                     AscDefNameChange = _.VAL(_.CALLm1v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "AssociationType"));
@@ -945,6 +972,7 @@ namespace TranslatedProgram
         }
         public object OnDelete_HasAssociationToCreate(ref object hlContext, ref object AscDefName, ref object hlObjB)
         {
+            _.CHECKABORT();
             object OnDelete_HasAssociationToCreate_retVal = null;
             object result = null;
             object cAssociationChanges = null;
@@ -968,6 +996,7 @@ namespace TranslatedProgram
             {
                 for (ixAC = loopStart3; _.StrictLTE(ixAC, loopEnd3); ixAC = _.ADD(ixAC, (Int16)1))
                 {
+                    _.CHECKABORT();
 
                     //Fuer jede Assoziations aenderung wird das entsprechende Infos (Objekt    ) ausgelsen.
                     oAssociationChange = _.OBJ(_.CALLm1argp(this, _.NnO(hlContext, "hlContext"), "GetAssociationChangeAt", _.ARGS.Ref(ixAC, v86 => { ixAC = v86; })));
@@ -994,6 +1023,7 @@ namespace TranslatedProgram
         //----------------------------------------------------------------------------------------------------------
         public object GetAssociatedOrganizationalUnit(ref object hlContext, ref object lcid, ref object hlChild, ref object pDict, ref object outParentDefName)
         {
+            _.CHECKABORT();
             object GetAssociatedOrganizationalUnit_retVal = null;
             object rsltParent = null;
             object objParent = null;
@@ -1013,6 +1043,7 @@ namespace TranslatedProgram
                 var enumerationContent5 = _.ENUMERABLE(rsltParent).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent5.MoveNext())
                     {
                         objParent = null;

@@ -16,7 +16,7 @@ namespace Skrypton.CSharpWriter
         /// undeclaredVariablesAreErrors: true (Skrypton's default) - every undeclared variable is an error (SKY101..SKY109) unless suppressed;
         /// false - VBScript's rule: undeclared variables are implicitly declared unless the script has "Option Explicit" (issue #86)
         /// </summary>
-        public DefaultTranslatorOptions(IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool undeclaredVariablesAreErrors = true)
+        public DefaultTranslatorOptions(IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool emitsExecutionChecks, bool undeclaredVariablesAreErrors = true)
         {
             _issuesCollector = issuesCollector ?? throw new ArgumentNullException(nameof(issuesCollector));
             foreach (string suppression in suppressions.Select(x => x.ToUpperInvariant()).Distinct())
@@ -24,6 +24,7 @@ namespace Skrypton.CSharpWriter
                 _suppressions.Add(suppression, true);
             }
             _undeclaredVariablesAreErrors = undeclaredVariablesAreErrors;
+            EmitsExecutionChecks = emitsExecutionChecks;
         }
 
         public bool AcceptTranslationError(string errorKey)
@@ -38,6 +39,9 @@ namespace Skrypton.CSharpWriter
         public void OptionExplicitDetected() => _optionExplicit = true;
 
         public bool UsesVBScriptRuleForUndeclaredVariables => !_undeclaredVariablesAreErrors;
+
+        public bool EmitsExecutionChecks { get; }
+
         public void UndeclaredNamedReferenceDetected(string errorKey, string referenceName, int lineIndex)
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));

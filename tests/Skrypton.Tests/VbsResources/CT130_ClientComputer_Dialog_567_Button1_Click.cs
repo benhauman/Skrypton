@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void Button1_Click()
         {
+            _.CHECKABORT();
             object URL = null;
             object wshShell = null;
             object oExec = null;
@@ -48,6 +49,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(Processes).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     Process = null;

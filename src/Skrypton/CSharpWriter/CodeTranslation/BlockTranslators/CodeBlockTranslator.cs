@@ -120,6 +120,18 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
         }
 
+        /// <summary>
+        /// The check for an aborted run (time limit, cancellation - issue #202) at the start of a loop iteration or procedure, in the executable program
+        /// </summary>
+        protected TranslationResult AddExecutionCheck(TranslationResult translationResult, int indentationDepth, int lineIndex)
+        {
+            if (!_translatorOptions.EmitsExecutionChecks)
+                return translationResult;
+            return translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText, ExecutionCheck, indentationDepth, lineIndex));
+        }
+
+        protected string ExecutionCheck => _supportRefName.Name + ".CHECKABORT();";
+
         protected static TranslationResult? TryToTranslateBlankLine(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             // We don't have any information about where blank lines comes from as the code blocks don't contain this information directly

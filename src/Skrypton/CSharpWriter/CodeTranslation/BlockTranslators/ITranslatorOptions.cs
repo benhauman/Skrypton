@@ -15,5 +15,11 @@
         /// VBScript's error 500 "Variable is undefined"
         /// </summary>
         bool UsesVBScriptRuleForUndeclaredVariables { get; }
+
+        /// <summary>
+        /// The translated code checks at the start of every loop iteration and procedure whether the run is to be aborted (time limit, cancellation -
+        /// issue #202): true for the executable program, false for the rendering without scaffolding
+        /// </summary>
+        bool EmitsExecutionChecks { get; }
     }
 }

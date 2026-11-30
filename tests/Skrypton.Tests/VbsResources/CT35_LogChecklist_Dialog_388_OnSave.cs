@@ -35,6 +35,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(_env.dict).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     _outer.element = null;

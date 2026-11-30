@@ -112,7 +112,7 @@ namespace Skrypton.ScriptControlSupport
                 externalDependencies,
                 externalMemberMethods,
                 OuterScopeBlockTranslator.OutputTypeOptions.Executable,
-                DefaultTranslator.CreateTranslatorOptions(config._translationSuppression, translationIssues, config.UndeclaredVariablesAreErrors),
+                DefaultTranslator.CreateTranslatorOptions(Skrypton.CSharpWriter.CodeTranslation.BlockTranslators.OuterScopeBlockTranslator.OutputTypeOptions.Executable, config._translationSuppression, translationIssues, config.UndeclaredVariablesAreErrors),
                 warningLogger,
                 out IReadOnlyDictionary<int, int> sourceLineMap,
                 parsedBlocks => procedures = ScriptControlProcedures.FromBlocks(parsedBlocks));
