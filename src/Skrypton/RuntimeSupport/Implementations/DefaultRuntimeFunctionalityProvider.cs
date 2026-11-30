@@ -1316,7 +1316,31 @@ namespace Skrypton.RuntimeSupport.Implementations
             return new string(' ', numberOfSpacesNumber);
         }
         public object[] SPLIT(object value) { return SPLIT(value, " "); }
-        public object[] SPLIT(object? value, object? delimiter)
+        public object[] SPLIT(object? value, object? delimiter) { return SPLIT(value, delimiter, -1, VBScriptConstants.vbBinaryCompare); }
+        public object[] SPLIT(object? value, object? delimiter, object? count) { return SPLIT(value, delimiter, count, VBScriptConstants.vbBinaryCompare); }
+
+        /// <summary>
+        /// Split(expression, delimiter, count, compare): count -1 is all substrings, otherwise at most count (the last one has the rest), compare
+        /// vbBinaryCompare (0) or vbTextCompare (1); another count or compare is error 5, Null error 94 (issue #284)
+        /// </summary>
+        public object[] SPLIT(object? value, object? delimiter, object? count, object? compare)
+        {
+            int countValue = CLNG(NotNull(count, "'Split'"), "'Split'");
+            int compareValue = CLNG(NotNull(compare, "'Split'"), "'Split'");
+            if ((countValue < -1) || ((compareValue != VBScriptConstants.vbBinaryCompare) && (compareValue != VBScriptConstants.vbTextCompare)))
+                throw new InvalidProcedureCallOrArgumentException("'Split'");
+            return SPLITCore(value, delimiter, countValue, compareValue == VBScriptConstants.vbTextCompare);
+        }
+
+        private object NotNull(object? value, string function)
+        {
+            object? argument = _valueRetriever.VAL(value, function);
+            if (argument == DBNull.Value)
+                throw new InvalidUseOfNullException(function);
+            return argument!;
+        }
+
+        private object[] SPLITCore(object? value, object? delimiter, int count, bool textCompare)
         {
             // Basic input validation
             delimiter = _valueRetriever.VAL(delimiter, "'Split'");
@@ -1333,7 +1357,22 @@ namespace Skrypton.RuntimeSupport.Implementations
             string delimiterString = _valueRetriever.STR(delimiter, "'Split'");
             if (string.IsNullOrEmpty(valueString))
                 return [];
-            return valueString.Split(new[] { delimiterString }, StringSplitOptions.None).Cast<object>().ToArray();
+            if ((count == 0) || (delimiterString.Length == 0))
+                return (count == 0) ? [] : [valueString];
+            var parts = new List<object>();
+            int start = 0;
+            while ((count == -1) || (parts.Count < count - 1))
+            {
+                int index = textCompare
+                    ? _culture.CompareInfo.IndexOf(valueString, delimiterString, start, CompareOptions.IgnoreCase)
+                    : valueString.IndexOf(delimiterString, start, StringComparison.Ordinal);
+                if (index < 0)
+                    break;
+                parts.Add(valueString.Substring(start, index - start));
+                start = index + delimiterString.Length;
+            }
+            parts.Add(valueString.Substring(start));
+            return parts.ToArray();
         }
         public object STRCOMP(object string1, object string2) { return STRCOMP(string1, string2, 0); }
         public object STRCOMP(object string1, object string2, object compare) { return ToVBScriptNullable<Int16>(STRCOMP_Internal(string1, string2, compare)); }
@@ -2135,7 +2174,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if ((numericValue < 1) || (numericValue > 7))
                 throw new InvalidProcedureCallOrArgumentException($"numericValue not in supported range. numericValue:{numericValue}");
 
-            bool booleanAbbreviate = CBOOL(abbreviate, "'WeekdayName'"); // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
+            bool booleanAbbreviate = !(abbreviate is System.Reflection.Missing) && CBOOL(abbreviate, "'WeekdayName'"); // omitted: False (issue #284) // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
 
             int numericFirstDayOfWeek = CLNG(firstDayOfWeek, "'WeekdayName'");
             if (numericFirstDayOfWeek != VBScriptConstants.vbSunday)
