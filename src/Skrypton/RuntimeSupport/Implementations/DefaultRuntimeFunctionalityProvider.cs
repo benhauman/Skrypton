@@ -2448,6 +2448,33 @@ namespace Skrypton.RuntimeSupport.Implementations
             return CREATEOBJECTCore("VBScript.RegExp", optionalMonikerValues: null);
         }
 
+        private string? _errHelpFile;
+        private int _errHelpContext;
+        private string _errAssignedSource = "";
+        private string _errAssignedDescription = "";
+
+        private void ResetErrAssignments()
+        {
+            _errHelpFile = null;
+            _errHelpContext = 0;
+            _errAssignedSource = "";
+            _errAssignedDescription = "";
+        }
+
+        /// <summary>
+        /// Err.Number = 5, Err.Description = "x", ..: the assigned values are the current error (as given - setting the Number does not set the Description, as
+        /// with VBScript); all of them zero / empty is no error (issue #252)
+        /// </summary>
+        private void OnErrAssigned(ErrorDetails err)
+        {
+            _errHelpFile = err.HelpFile;
+            _errHelpContext = err.HelpContext;
+            // Number 0 is no error, but the assigned Description and Source stay (Err.Number = 0 after Err.Description = "x" keeps "x")
+            _trappedErrorIfAny = (err.Number == 0) ? null : CustomException.AsGiven(err.Number, err.Source, err.Description);
+            _errAssignedSource = (err.Number == 0) ? err.Source : "";
+            _errAssignedDescription = (err.Number == 0) ? err.Description : "";
+        }
+
         /// <summary>
         /// This will never be null (if there is no error then an ErrorDetails with Number zero will be returned)
         /// </summary>
@@ -2457,7 +2484,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 Exception? currentError = _trappedErrorIfAny;
                 if (currentError == null)
-                    return ErrorDetails.NoError;
+                    return new ErrorDetails(0, _errAssignedSource, "", _errAssignedDescription, null, OnErrAssigned).WithHelp(_errHelpFile, _errHelpContext);
                 // Number, Description and Source as Windows VBScript has them (issue #85)
                 VBScriptErrorInfo info = VBScriptErrorInfo.From(currentError);
                 return new ErrorDetails(
@@ -2465,8 +2492,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                     source: info.Source,
                     text: currentError.Message,
                     description: info.Description,
-                    originalExceptionIfKnown: currentError
-                );
+                    originalExceptionIfKnown: currentError,
+                    onChange: OnErrAssigned
+                ).WithHelp(_errHelpFile, _errHelpContext);
             }
         }
 
@@ -2543,6 +2571,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new ArgumentNullException(nameof(e));
             _runtimeLogger.LogException(e);
             _trappedErrorIfAny = e;
+            _errAssignedSource = ""; // a new error replaces assigned Err values (issue #252)
+            _errAssignedDescription = "";
         }
 
         public void CLEARANYERROR()
@@ -2551,6 +2581,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // process will not emit code to call GETERRORTRAPPINGTOKEN since the source is not trying to trap any errors. However, any error information
             // must be cleared nonetheless, since there was an ON ERROR GOTO 0 in the source. It will also be required when Err.Clear is called.
             _trappedErrorIfAny = null;
+            ResetErrAssignments();
         }
 
         public int GETERRORTRAPPINGTOKEN()

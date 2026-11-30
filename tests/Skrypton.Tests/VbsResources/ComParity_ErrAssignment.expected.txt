@@ -1,0 +1,9 @@
+5 x []
+s3f
+0[]
+
+[]
+[0]
+5 Invalid procedure call or argument
+5 mine
+0[mine]
