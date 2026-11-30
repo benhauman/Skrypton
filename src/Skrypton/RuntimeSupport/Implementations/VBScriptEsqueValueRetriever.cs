@@ -548,6 +548,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // Convert.ToDouble seems to match VBScript's string-to-number behaviour pretty well (see the test cases for more details) with one exception;
                 // VBScript will tolerate whitespace between a negative sign and the start of the content, so we need to do consider replacements (any "-"
                 // followed by whitespace should become just "-")
+                // "&H10" and "&O17" (also "&17") are hex / octal numbers, as Double (issue #241)
+                if (TryParseHexOrOctalString(value.ToString(), out double hexOrOctalValue))
+                    return hexOrOctalValue;
                 string sValX = SpaceFollowingMinusSignRemover.Replace(value.ToString(), "-");
                 if (TryParseToSmallestNumericType(sValX, CultureInfo.InvariantCulture, out object ? numResult) && numResult != null)
                 {
@@ -578,6 +581,49 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new ArgumentException("Unsupported type, do not know how to fit it to a VBScript numeric type: " + value.GetType());
         }
         private static Regex SpaceFollowingMinusSignRemover = new Regex(@"-\s+", RegexOptions.Compiled);
+
+        private const string HexDigits = "0123456789ABCDEF";
+
+        /// <summary>
+        /// Parses a string with VBScript hex ("&amp;H1F") or octal ("&amp;O17" or "&amp;17") content, case-insensitive and with surrounding whitespace. A
+        /// value of up to 32 bits is a Long in two's complement ("&amp;HFFFFFFFF" is -1, "&amp;HFFFF" is 65535), a longer value is taken as it is (issue #241).
+        /// </summary>
+        internal static bool TryParseHexOrOctalString(string? value, out double result)
+        {
+            result = 0;
+            string content = (value ?? string.Empty).Trim();
+            if ((content.Length < 2) || (content[0] != '&'))
+                return false;
+
+            int numberBase = 8;
+            int start = 1;
+            if ((content[1] == 'H') || (content[1] == 'h'))
+            {
+                numberBase = 16;
+                start = 2;
+            }
+            else if ((content[1] == 'O') || (content[1] == 'o'))
+            {
+                start = 2;
+            }
+
+            if (content.Length == start)
+                return false;
+
+            ulong number = 0;
+            for (int index = start; index < content.Length; index++)
+            {
+                int digit = HexDigits.IndexOf(char.ToUpperInvariant(content[index]));
+                if ((digit < 0) || (digit >= numberBase))
+                    return false;
+                if (number > (ulong.MaxValue - (ulong)digit) / (ulong)numberBase)
+                    return false;
+                number = (number * (ulong)numberBase) + (ulong)digit;
+            }
+
+            result = (number <= uint.MaxValue) ? unchecked((int)(uint)number) : number;
+            return true;
+        }
 
         private  static bool TryParseToSmallestNumericType(string input, CultureInfo culture, out object? result)
         {
@@ -745,6 +791,17 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return dateComponent + " " + timeComponent;
 #pragma warning restore CA1820 // Test for empty strings using string length
             return dateComponent + timeComponent;
+        }
+
+        /// <summary>
+        /// The conversion of an argument to the type of a parameter: a string for a numeric parameter is converted with the rules of VBScript ("&H10",
+        /// "1e3"), as COM converts it - the string literal "&H00000" stays a string in the script (issue #241)
+        /// </summary>
+        private object ChangeTypeForParameter(object value, Type type)
+        {
+            if ((value is string) && (type.IsPrimitive || (type == typeof(decimal))) && (type != typeof(bool)) && (type != typeof(char)))
+                value = NUM(value);
+            return Convert.ChangeType(value, type, CultureInfo.InvariantCulture)!;
         }
 
         private static List<object?> EnumerateFirstIndexFastest(Array array)
@@ -1626,7 +1683,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             else
             {
                 var argParameters = methodParameters.Select((p, index) => new { Parameter = p, Index = index });
-                MethodInfo? changeTypeMethod = typeof(Convert).GetMethod("ChangeType", new[] { typeof(object), typeof(Type) });
+                MethodInfo? changeTypeMethod = typeof(VBScriptEsqueValueRetriever).GetMethod(nameof(ChangeTypeForParameter), BindingFlags.NonPublic | BindingFlags.Instance);
                 argExpressions = argParameters
                     .Select(a =>
                     {
@@ -1676,6 +1733,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                                 Expression.Default(a.Parameter.ParameterType),
                                 Expression.Convert(
                                     Expression.Call(
+                                        Expression.Constant(this),
                                         changeTypeMethod,
                                         argumentParameterInArray,
                                         Expression.Constant(a.Parameter.ParameterType)
@@ -1703,6 +1761,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                                     Expression.Default(a.Parameter.Type),
                                     Expression.Convert(
                                         Expression.Call(
+                                            Expression.Constant(this),
                                             changeTypeMethod,
                                             argumentParameterInArray,
                                             Expression.Constant(a.Parameter.Type)

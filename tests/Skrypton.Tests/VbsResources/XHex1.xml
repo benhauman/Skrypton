@@ -31,8 +31,8 @@
             <d1p1:Content>(</d1p1:Content>
             <d1p1:LineIndex>2</d1p1:LineIndex>
           </d2p1:anyType>
-          <d2p1:anyType i:type="d1p1:NumericValueToken">
-            <d1p1:Content>0</d1p1:Content>
+          <d2p1:anyType i:type="d1p1:StringToken">
+            <d1p1:Content>&amp;H00000</d1p1:Content>
             <d1p1:LineIndex>2</d1p1:LineIndex>
           </d2p1:anyType>
           <d2p1:anyType i:type="d1p1:ArgumentSeparatorToken">
