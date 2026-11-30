@@ -280,16 +280,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             Tuple<IEnumerable<int?>, Func<int, object>, Type> bitwiseOperationValues = GetForBitwiseOperations("'Or'", l, r);
             int? left = bitwiseOperationValues.Item1.First();
             int? right = bitwiseOperationValues.Item1.Skip(1).Single();
+            // With Null (issue #228): Null Or x is x (of its type - Null Or True is the Boolean True, Null Or CByte(6) the Byte 6) unless x is zero, then Null
             if ((left == null) && (right == null))
-            {
-                // If GetForBitwiseOperations returns null values then it means there were VBScript Null values provided. When OR'ing, if one value is Null
-                // but the other isn't, then the non-Null value is returned - only if both values are Null is Null returned.
                 return DBNull.Value;
-            }
-            else if (left == null)
-                return right!;
-            else if (right == null)
-                return left!;
+            if (left == null)
+                return (right == 0) ? DBNull.Value : GetForBitwiseOperations("'Or'", r).Item2(right!.Value);
+            if (right == null)
+                return (left == 0) ? DBNull.Value : GetForBitwiseOperations("'Or'", l).Item2(left.Value);
             return bitwiseOperationValues.Item2(left.Value | right.Value);
         }
         public object XOR(object l, object r)
@@ -355,6 +352,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return (boolValue && (Convert.ToDouble(nonBoolValue, CultureInfo.InvariantCulture) == -1)) || (!boolValue && (Convert.ToDouble(nonBoolValue, CultureInfo.InvariantCulture) == 0));
             }
 
+            // A Date compared with a number is compared by its number of days (OLE Automation date): DateSerial(2020, 1, 1) = 43831 (issue #229)
+            if ((l is DateTime lDate) && IsDotNetNumericType(r))
+                return lDate.ToOADate() == Convert.ToDouble(r, CultureInfo.InvariantCulture);
+            if ((r is DateTime rDate) && IsDotNetNumericType(l))
+                return Convert.ToDouble(l, CultureInfo.InvariantCulture) == rDate.ToOADate();
+
             // Now consider numbers on one or both sides - all special cases are out of the way now so they're either equal or they're not (both
             // sides must be numbers, otherwise it's a non-match)
             if (IsDotNetNumericType(l) && IsDotNetNumericType(r))
@@ -406,13 +409,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             throw NotSupportedExceptionFactory.Create($"Don't know how to compare values of type {TYPENAME(l)} ({l.GetType().FullName}: {l}) and {TYPENAME(r)} ({r.GetType().FullName}: {r})");
         }
 
-        public object? NOTEQ(object l, object r)
+        public object NOTEQ(object l, object r)
         {
             // We can just reverse EQ_Internal's result here, unless it returns null - if it returns null then it means that comparison was not
             // meaningful (one or both sides were DBNull.Value) and so DBNull.Value should be returned.
             bool? opposingEqualityResult = EQ_Internal(l, r);
             if (opposingEqualityResult == null)
-                return null;
+                return DBNull.Value; // Null (it was Empty - issue #228)
             return !opposingEqualityResult.Value;
         }
 

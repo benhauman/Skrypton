@@ -30,18 +30,21 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
         /// <summary>
-        /// l Imp r - (Not l) Or r; with Null: Null Imp True and False Imp Null are True, the other combinations with Null are Null
+        /// l Imp r - (Not l) Or r; with Null see below
         /// </summary>
         public object IMP(object l, object r)
         {
             Tuple<IEnumerable<int?>, Func<int, object>, Type> values = GetForBitwiseOperations("'Imp'", l, r);
             int? left = values.Item1.First();
             int? right = values.Item1.Skip(1).Single();
-            // with Null the result has the type of the other side (False Imp Null is the Boolean True)
+            // With Null (verified with cscript - issue #228): Null Imp x is x, x Imp Null is Not x (of the type of x - False Imp Null is the Boolean True,
+            // CByte(6) Imp Null the Byte 249), Null if that is zero
+            if ((left == null) && (right == null))
+                return DBNull.Value;
             if (left == null)
-                return (right == -1) ? ((_valueRetriever.VAL(r) is bool) ? (object)true : values.Item2(-1)) : DBNull.Value;
+                return (right == 0) ? DBNull.Value : GetForBitwiseOperations("'Imp'", r).Item2(right!.Value);
             if (right == null)
-                return (left == 0) ? ((_valueRetriever.VAL(l) is bool) ? (object)true : values.Item2(-1)) : DBNull.Value;
+                return (~left.Value == 0) ? DBNull.Value : GetForBitwiseOperations("'Imp'", l).Item2(~left.Value);
             return values.Item2(~left.Value | right.Value);
         }
 
