@@ -750,6 +750,29 @@ namespace Skrypton.RuntimeSupport.Implementations
             return dateComponent + timeComponent;
         }
 
+        private static List<object?> EnumerateFirstIndexFastest(Array array)
+        {
+            List<object?> values = new List<object?>(array.Length);
+            if (array.Length == 0)
+                return values;
+            int[] indices = new int[array.Rank];
+            for (int dimension = 0; dimension < array.Rank; dimension++)
+                indices[dimension] = array.GetLowerBound(dimension);
+            while (true)
+            {
+                values.Add(array.GetValue(indices));
+                int next = 0;
+                while ((next < array.Rank) && (indices[next] == array.GetUpperBound(next)))
+                {
+                    indices[next] = array.GetLowerBound(next);
+                    next++;
+                }
+                if (next == array.Rank)
+                    return values;
+                indices[next]++;
+            }
+        }
+
         /// <summary>
         /// Layer an enumerable wrapper over a reference, if possible (an exception will be thrown if not)
         /// </summary>
@@ -763,6 +786,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             Type type = o.GetType();
             if (IsVBScriptValueType(o) && !type.IsArray)
                 throw new ObjectNotCollectionException("Object not a collection");
+
+            // A multi-dimensional array is enumerated in the order of a SAFEARRAY, the first index varying fastest (a(0,0), a(1,0), a(0,1), a(1,1)) - the
+            // CLR enumerates it with the last index varying fastest (issue #230)
+            if ((o is Array multiDimensionalArray) && (multiDimensionalArray.Rank > 1))
+                return EnumerateFirstIndexFastest(multiDimensionalArray);
 
             // Try to access through IDispatch - try calling the method with DispId -4 (if there is one) and casting the return value to IEnumVariant
             // and then wrapping up into a managed IEnumerable. Prefer this approach to IEnumerable if we have the choice of both because there are
