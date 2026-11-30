@@ -94,9 +94,17 @@ namespace Skrypton.LegacyParser.CodeBlocks
 
                 // If not sequence-end, try to process content
                 ICodeBlock? codeBlock = null;
+                int lineIndexOfStatement = tokens[0].LineIndex;
                 foreach (var handler in handlers)
                 {
-                    codeBlock = handler.Process(tokens);
+                    try
+                    {
+                        codeBlock = handler.Process(tokens);
+                    }
+                    catch (Exception e) when (CompilationErrorLine.Record(e, lineIndexOfStatement))
+                    {
+                        // the filter records the line of the statement and never catches (issue #200)
+                    }
                     if (codeBlock != null)
                     {
                         bool blockConsumed = false;
@@ -118,7 +126,7 @@ namespace Skrypton.LegacyParser.CodeBlocks
                     }
                 }
                 if (codeBlock == null)
-                    throw new InvalidOperationException("No handler able to handle token stream at current position");
+                    throw CompilationErrorLine.WithLine(new InvalidOperationException("No handler able to handle token stream at current position"), lineIndexOfStatement);
             }
             endSequenceMet = null;
             return codeBlocks;

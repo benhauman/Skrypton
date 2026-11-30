@@ -178,7 +178,7 @@ namespace Skrypton.LegacyParser.ContentBreaking
                         chr = scriptContent.Substring(indexString, 1);
                         if (chr == "\n")
                         {
-                            throw new InvalidOperationException("Encountered line return in string content around line " + (lineIndexForStartOfContent + 1));
+                            throw CompilationErrorLine.WithLine(new InvalidOperationException("Encountered line return in string content around line " + lineIndexForStartOfContent), lineIndexForStartOfContent);
                         }
 
                         if (chr != "\"")
@@ -315,7 +315,7 @@ namespace Skrypton.LegacyParser.ContentBreaking
                             }
                             catch (Exception e)
                             {
-                                throw new ArgumentException("Invalid date literal content encountered on line " + lineIndex + ": #" + tokenContent + "#", e);
+                                throw CompilationErrorLine.WithLine(new ArgumentException("Invalid date literal content encountered on line " + lineIndex + ": #" + tokenContent + "#", e), lineIndex);
                             }
                             tokens.Add(new DateLiteralToken(tokenContent, lineIndexForStartOfContent, culture));
                             tokenContent = "";

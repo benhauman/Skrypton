@@ -79,7 +79,7 @@ namespace Skrypton.ScriptControlSupport
             for (int i = 0; i <= line.Length; i++)
             {
                 char c = (i < line.Length) ? line[i] : ':';
-                if (inString)
+                if (inString && (i < line.Length)) // the end of the line ends an unterminated string too (a compilation error - issue #200)
                 {
                     if (c == '"')
                         inString = false; // "" is an escaped quote: it ends and starts the string again
