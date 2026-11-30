@@ -1001,61 +1001,38 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         public object FORMATDATETIME(object dateValue)
         {
-            return FORMATDATETIMECore(dateValue, VbDateTimeFormat.vbGeneralDate);
+            return FORMATDATETIMECore(dateValue, 0);
         }
         public object FORMATDATETIME(object dateValue, object format)
         {
-            VbDateTimeFormat fmt = (VbDateTimeFormat)Enum.ToObject(typeof(VbDateTimeFormat), format);
-            return FORMATDATETIMECore(dateValue, Enum.IsDefined(typeof(VbDateTimeFormat), fmt) ? fmt : VbDateTimeFormat.vbGeneralDate);
+            object? formatValue = _valueRetriever.VAL(format, "'FormatDateTime'");
+            return FORMATDATETIMECore(dateValue, (formatValue == null) ? 0 : CLNG(formatValue, "'FormatDateTime'"));
         }
 
-        private enum VbDateTimeFormat
+        /// <summary>
+        /// As VBScript (verified with cscript - issue #239): 0 (vbGeneralDate) is the text of the date as CStr writes it (the date, the time or both), 1
+        /// (vbLongDate) the long date, 2 (vbShortDate) the short date, 3 (vbLongTime) the long time, 4 (vbShortTime) hours and minutes on the 24-hour clock
+        /// ("17:06"); any other format is error 5, Null a Type mismatch
+        /// </summary>
+        private string FORMATDATETIMECore(object value, int format)
         {
-            vbGeneralDate = 0,
-            vbLongDate = 1,
-            vbShortDate = 2,
-            vbLongTime = 3,
-            vbShortTime = 4
-        }
-        private string FORMATDATETIMECore(object value, VbDateTimeFormat format)
-        {
-            DateTime dt = CDATECore(value, "FORMATDATETIME");
-            //d = "2026-01-05 15:42"
-            //
-            //WScript.Echo FormatDateTime(d)        ' => 0
-            //WScript.Echo FormatDateTime(d, 0)     ' 0:vbGeneralDate : General date/time : Short date + long time
-            //WScript.Echo FormatDateTime(d, 1)     ' 1:vbLongDate  : Long date
-            //WScript.Echo FormatDateTime(d, 2)     ' 2:vbShortDate : Short date
-            //WScript.Echo FormatDateTime(d, 3)     ' 3:vbLongTime  : Long time
-            //WScript.Echo FormatDateTime(d, 4)     ' 4:vbShortTime :  Short time
-
+            if ((format < 0) || (format > 4))
+                throw new InvalidProcedureCallOrArgumentException("'FormatDateTime'");
+            if (_valueRetriever.VAL(value, "'FormatDateTime'") == DBNull.Value)
+                throw new TypeMismatchException("'FormatDateTime'");
+            DateTime dt = CDATECore(value, "'FormatDateTime'");
             switch (format)
             {
-                case VbDateTimeFormat.vbLongDate:
+                case 1:
                     return dt.ToString("D", _culture);
-
-                case VbDateTimeFormat.vbShortDate:
-                    return dt.ToString("d", _culture);
-
-                case VbDateTimeFormat.vbLongTime:
-                    return dt.ToString("T", _culture);
-
-                case VbDateTimeFormat.vbShortTime:
-                    return dt.ToString("t", _culture);
-
-                case VbDateTimeFormat.vbGeneralDate:
+                case 2:
+                    return DateParser.DateTimeToShortDateString(dt, _culture, includeTime: false);
+                case 3:
+                    return DateParser.DateTimeToLongTimeString(dt, _culture);
+                case 4:
+                    return dt.ToString("HH:mm", CultureInfo.InvariantCulture);
                 default:
-                    // VBScript behavior:
-                    // - If time present → short date + long time
-                    // - If only date → short date
-                    // - If only time → long time
-                    if (dt.Date == DateTime.MinValue.Date)
-                        return dt.ToString("T", _culture); // time only
-
-                    if (dt.TimeOfDay == TimeSpan.Zero)
-                        return dt.ToString("d", _culture); // date only
-
-                    return dt.ToString("g", _culture); // short date + short time (closest)
+                    return _valueRetriever.STR(dt);
             }
         }
         public object HEX(object? value)
