@@ -1186,6 +1186,36 @@ namespace Skrypton.RuntimeSupport.Implementations
                 || ((type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false) != null) && (type.Assembly != typeof(VBScriptEsqueValueRetriever).Assembly));
         }
 
+        /// <summary>
+        /// In VBScript an array is a value: an assignment and a ByVal argument copy it, the array elements included that are arrays themselves
+        /// (objects stay references) - issue #203
+        /// </summary>
+        internal static object? CopyIfArray(object? value)
+        {
+            if (!(value is Array array))
+                return value;
+            Array copy = (Array)array.Clone();
+            if (copy.GetType().GetElementType() != typeof(object) || (copy.Length == 0))
+                return copy;
+            int[] indices = new int[copy.Rank];
+            for (int dimension = 0; dimension < copy.Rank; dimension++)
+                indices[dimension] = copy.GetLowerBound(dimension);
+            while (true)
+            {
+                if (copy.GetValue(indices) is Array element)
+                    copy.SetValue(CopyIfArray(element), indices);
+                int next = copy.Rank - 1;
+                while ((next >= 0) && (indices[next] == copy.GetUpperBound(next)))
+                {
+                    indices[next] = copy.GetLowerBound(next);
+                    next--;
+                }
+                if (next < 0)
+                    return copy;
+                indices[next]++;
+            }
+        }
+
         private static bool IsTranslatedScriptTarget(object target)
         {
             return (target is GlobalReferencesBase) || (target.GetType().GetCustomAttribute<SourceClassNameAttribute>(inherit: false) != null);
@@ -1584,6 +1614,15 @@ namespace Skrypton.RuntimeSupport.Implementations
                         }
 
                         Expression argumentParameterInArray = Expression.ArrayAccess(argumentsParameter, Expression.Constant(a.Index));
+
+                        // An array passed to a ByVal parameter of a procedure of the script is a copy of it, as in VBScript (issue #203)
+                        if (IsCodeOfTheScript(method.DeclaringType!))
+                        {
+                            argumentParameterInArray = Expression.Call(
+                                typeof(VBScriptEsqueValueRetriever).GetMethod(nameof(CopyIfArray), BindingFlags.NonPublic | BindingFlags.Static)!,
+                                argumentParameterInArray
+                            );
+                        }
 
                         // If this parameter's type can only hold VBScript value types - wrap the argument access in a VAL call
                         if (IsCLRTypeVBScriptValueType(a.Parameter.ParameterType))

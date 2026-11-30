@@ -1,0 +1,13 @@
+1|1|8|1|1,2
+1|2|1
+ab
+1|9
+1|5
+orig|changed
+orig|changed
+xchanged
+2|5
+same
+200010000
+let
+before

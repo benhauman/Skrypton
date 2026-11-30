@@ -848,7 +848,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         // - String functions
         public short ASC(object value)
         {
-            var valueSafe = VAL(value);
+            var valueSafe = _valueRetriever.VAL(value);
             if (valueSafe == null)
                 throw new InvalidProcedureCallOrArgumentException($"value is null. value:{value}");
             if (valueSafe == DBNull.Value)
@@ -865,7 +865,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public short ASCW(object value)
         {
-            var valueSafe = VAL(value);
+            var valueSafe = _valueRetriever.VAL(value);
             if (valueSafe == null)
                 throw new InvalidProcedureCallOrArgumentException($"value is null. value:{value}");
             if (valueSafe == DBNull.Value)
@@ -2815,7 +2815,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public object? VAL(object? o, string? exceptionMessageForInvalidContent = null)
         {
-            return _valueRetriever.VAL(o, exceptionMessageForInvalidContent);
+            // the VAL of the translated code (assignments, return values): an array is a value, the result is a copy of it (issue #203)
+            return VBScriptEsqueValueRetriever.CopyIfArray(_valueRetriever.VAL(o, exceptionMessageForInvalidContent));
         }
         public object OBJ(object o, string? optionalExceptionMessageForInvalidContent = null)
         {
