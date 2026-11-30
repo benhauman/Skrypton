@@ -21,9 +21,19 @@ namespace Skrypton.RuntimeSupport.Implementations
             _valueRetriever = valueRetriever ?? throw new ArgumentNullException(nameof(valueRetriever));
         }
 
-        public object ADD(object a, object b) => AddOrSubtract(a, b, subtract: false);
+        public object ADD(object a, object b) => FiniteOrOverflow(AddOrSubtract(a, b, subtract: false), a, b);
 
-        public object SUBT(object l, object r) => AddOrSubtract(l, r, subtract: true);
+        public object SUBT(object l, object r) => FiniteOrOverflow(AddOrSubtract(l, r, subtract: true), l, r);
+
+        /// <summary>
+        /// A Double (or Single) result that is infinite is an Overflow, as with VBScript (1E308 * 10 - issue #236)
+        /// </summary>
+        private static object FiniteOrOverflow(object result, object? a, object? b)
+        {
+            if (((result is double doubleResult) && double.IsInfinity(doubleResult)) || ((result is float singleResult) && float.IsInfinity(singleResult)))
+                throw new VBScriptOverflowException("a:" + a + ", b:" + b);
+            return result;
+        }
 
         /// <summary>
         /// "+" and "-" with the subtype rules of VBScript (verified with cscript - issues #219, #221, #227):
@@ -225,7 +235,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             return -AsDouble(valueSafe);
         }
 
-        public object MULT(object? l, object? r)
+        public object MULT(object? l, object? r) => FiniteOrOverflow(MultiplyCore(l, r), l, r);
+
+        private object MultiplyCore(object? l, object? r)
         {
             // Address simplest cases first - ensure both values are non-object references (or may be coerced into value types), then check for double-Empty (Integer zero),
             // one-or-both-Null (Null), both-strings (concatenate) or one-string-with-Empty (return string). Note that single-Empty is not a simple case - for most values
