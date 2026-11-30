@@ -79,10 +79,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 					yield return new object[] { "Replace \"es\" in \"testEst\" with \"{*^*}\" (case-insensitive), up to one occurrence", "testEst", "es", "{*^*}", 1, 1, 1, "t{*^*}tEst" };
 					yield return new object[] { "Replace \"es\" in \"testEst\" with \"{*^*}\" (case-insensitive), up to two occurrences", "testEst", "es", "{*^*}", 1, 2, 1, "t{*^*}t{*^*}t" };
 					yield return new object[] { "Replace \"es\" in \"testEst\" with \"{*^*}\" (case-insensitive), up to three occurrences", "testEst", "es", "{*^*}", 1, 3, 1, "t{*^*}t{*^*}t" };
-					yield return new object[] { "Replace \"es\" in \"testEst\" with \"{*^*}\" (case-insensitive) with start position 3", "testEst", "es", "{*^*}", 3, -1, 1, "test{*^*}t" };
+					yield return new object[] { "Replace \"es\" in \"testEst\" with \"{*^*}\" (case-insensitive) with start position 3 (the result begins at start, as cscript - issue #223)", "testEst", "es", "{*^*}", 3, -1, 1, "st{*^*}t" };
 
 					yield return new object[] { "maxNumberOfReplacements int.MaxValue (not large enough to overflow)", "testEst", "es", "{*^*}", 1, int.MaxValue, 0, "t{*^*}tEst" };
-					yield return new object[] { "startIndex equal to the max allowed VBScript string length (not large enough to overflow)", "testEst", "es", "{*^*}", (int.MaxValue / 2) - 1, -1, 0, "testEst" };
+					yield return new object[] { "startIndex equal to the max allowed VBScript string length (not large enough to overflow) - after the end: empty, as cscript (issue #223)", "testEst", "es", "{*^*}", (int.MaxValue / 2) - 1, -1, 0, "" };
 				}
 			}
 

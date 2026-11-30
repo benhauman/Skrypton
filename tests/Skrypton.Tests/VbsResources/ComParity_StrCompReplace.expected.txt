@@ -1,0 +1,19 @@
+1 -1 Integer 0 1 1 1
+cmp2 5
+cmp-1 5
+1 -1 1 1
+bb|Xdef||xcabc|xBxb|abc|ac
+start0 5
+start5 [] 0
+count-2 5
+1 94 True
+2 0 True
+3 0 0
+4 0 0
+5 5 0
+6 0 -1
+7 94 -1
+8 0 String193
+9 94 False
+10 94 False
+11 94
