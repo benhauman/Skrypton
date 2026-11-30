@@ -600,11 +600,56 @@ namespace Skrypton.RuntimeSupport.Implementations
         public decimal CCUR(object value) { return CCUR(value, "'CCur'"); }
         private decimal CCUR(object value, string exceptionMessageForInvalidContent)
         {
-            decimal currencyValue = GetAsNumber<decimal>(value, exceptionMessageForInvalidContent, Convert.ToDecimal);
+            // A Currency has 4 decimal places: rounded half to even - of a Double in its own arithmetic, as VBScript (CCur(0.00005) is 0.0001, CCur(1.23456)
+            // 1.2346 - issue #235)
+            object? numberValue = _valueRetriever.VAL(value, exceptionMessageForInvalidContent);
+            decimal currencyValue;
+            if ((numberValue is double) || (numberValue is float)) // a string is converted exactly (decimal)
+            {
+                double doubleValue = (numberValue is double rawDouble) ? rawDouble : ((numberValue is float rawSingle) ? rawSingle : GetAsNumber<double>(value, exceptionMessageForInvalidContent, Convert.ToDouble));
+                if (double.IsNaN(doubleValue) || double.IsInfinity(doubleValue) || (Math.Abs(doubleValue) >= 922337203685477.6)) // outside of the range of Currency
+                    throw new VBScriptOverflowException("'CCur' (" + doubleValue.ToString(CultureInfo.InvariantCulture) + ")");
+                currencyValue = (decimal)RoundToCurrencyUnits(doubleValue) / 10000m;
+            }
+            else
+            {
+                currencyValue = Math.Round(GetAsNumber<decimal>(value, exceptionMessageForInvalidContent, Convert.ToDecimal), 4, MidpointRounding.ToEven);
+            }
             if ((currencyValue < VBScriptConstants.MinCurrencyValue) || (currencyValue > VBScriptConstants.MaxCurrencyValue))
                 throw new VBScriptOverflowException("'CCur' (" + currencyValue.ToString(CultureInfo.InvariantCulture) + ")");
             return currencyValue;
         }
+        /// <summary>
+        /// The value times 10000 rounded half to even - of the exact binary value of the Double, as VBScript: 0.00005 is 0.0000500000000000000024 (1 unit),
+        /// 0.00035 is 0.000349999999999999977 (3 units), although both products are exact halves in Double arithmetic (issue #235)
+        /// </summary>
+        private static long RoundToCurrencyUnits(double value)
+        {
+            long bits = BitConverter.DoubleToInt64Bits(value);
+            bool negative = bits < 0;
+            int exponent = (int)((bits >> 52) & 0x7FF);
+            long mantissa = bits & 0xFFFFFFFFFFFFFL;
+            if (exponent == 0)
+                exponent = 1;
+            else
+                mantissa |= 1L << 52;
+            exponent -= 1075; // the value is mantissa * 2^exponent
+            System.Numerics.BigInteger units = (System.Numerics.BigInteger)mantissa * 10000;
+            if (exponent >= 0)
+            {
+                units <<= exponent;
+            }
+            else
+            {
+                System.Numerics.BigInteger divisor = System.Numerics.BigInteger.One << -exponent;
+                units = System.Numerics.BigInteger.DivRem(units, divisor, out System.Numerics.BigInteger remainder);
+                int half = (remainder * 2).CompareTo(divisor);
+                if ((half > 0) || ((half == 0) && !units.IsEven))
+                    units += 1;
+            }
+            return negative ? -(long)units : (long)units;
+        }
+
         public double CDBL(object value)
         {
             // When working with CDBL / CDATE, it seemed like some precision was getting lost when values are passed back and forth through them - eg. if 40000.01
@@ -1685,9 +1730,17 @@ namespace Skrypton.RuntimeSupport.Implementations
                     defaultValue = null;
                 }
                 if (hasDefaultValue)
-                    return (defaultValue == null) ? (short)MyVarEnum.VT_EMPTY : (short)IDispatchAccess.GetVariantType(defaultValue);
+                    return (defaultValue == null) ? (short)MyVarEnum.VT_EMPTY : (short)VBScriptVariantType(defaultValue);
             }
-            return (short)variantType;
+            return (short)VBScriptVariantType(value);
+        }
+
+        /// <summary>
+        /// A decimal is the Currency of the script (TypeName is "Currency"): VarType 6, not 14 (issue #235)
+        /// </summary>
+        private static MyVarEnum VBScriptVariantType(object value)
+        {
+            return (value is decimal) ? MyVarEnum.VT_CY : IDispatchAccess.GetVariantType(value);
         }
 
         // - Array functions

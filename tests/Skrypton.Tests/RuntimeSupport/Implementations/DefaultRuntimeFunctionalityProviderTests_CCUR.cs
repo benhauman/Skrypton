@@ -25,7 +25,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             myAssert.Throws<VBScriptOverflowException>(() =>
             {
-                DefaultRuntimeSupportClassFactoryInstance.Get().CCUR(VBScriptConstants.MaxCurrencyValue + 0.000001m);
+                DefaultRuntimeSupportClassFactoryInstance.Get().CCUR(VBScriptConstants.MaxCurrencyValue + 0.0001m); // + 0.000001 rounds to the largest Currency, as with cscript (issue #235)
             });
         }
 
@@ -43,7 +43,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             myAssert.Throws<VBScriptOverflowException>(() =>
                 {
-                    DefaultRuntimeSupportClassFactoryInstance.Get().CCUR(VBScriptConstants.MinCurrencyValue - 0.000001m);
+                    DefaultRuntimeSupportClassFactoryInstance.Get().CCUR(VBScriptConstants.MinCurrencyValue - 0.0001m);
                 });
         }
     }

@@ -22,6 +22,18 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             myAssert.AreEqual(expectedResult, DefaultRuntimeSupportClassFactoryInstance.Get().SUBT(value));
         }
 
+        /// <summary>
+        /// -CCur("-922337203685477.5808") is an Overflow, as with cscript (issue #235)
+        /// </summary>
+        [TestMethod]
+        public void NegatingTheSmallestCurrencyOverflows()
+        {
+            myAssert.Throws<VBScriptOverflowException>(() =>
+            {
+                DefaultRuntimeSupportClassFactoryInstance.Get().SUBT(VBScriptConstants.MinCurrencyValue);
+            });
+        }
+
         [TestMethod, MyMemberData("TypeMismatchData")]
         public void TypeMismatchCases(string description, object value)
         {
@@ -74,9 +86,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                 yield return new object[] { "CLng(-2147483648)", -2147483648, 2147483648d };
                 yield return new object[] { "max-date", VBScriptConstants.LatestPossibleDate, -VBScriptConstants.LatestPossibleDate.Subtract(VBScriptConstants.ZeroDate).TotalDays };
 
-                // The Currency type has identical min and max values (just with a flipped sign) so there is no edge value that overflows when negated
-                yield return new object[] { "max-currency-value", VBScriptConstants.MaxCurrencyValue, VBScriptConstants.MinCurrencyValue };
-                yield return new object[] { "min-currency-value", VBScriptConstants.MinCurrencyValue, VBScriptConstants.MaxCurrencyValue };
+                // The range of Currency is -922337203685477.5808 to 922337203685477.5807: the largest value can be negated, the smallest overflows (see
+                // NegatingTheSmallestCurrencyOverflows - issue #235)
+                yield return new object[] { "max-currency-value", VBScriptConstants.MaxCurrencyValue, -VBScriptConstants.MaxCurrencyValue };
             }
         }
 
