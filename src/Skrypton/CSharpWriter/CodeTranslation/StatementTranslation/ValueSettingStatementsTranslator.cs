@@ -42,7 +42,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             if (scopeAccessInformation == null)
                 throw new ArgumentNullException(nameof(scopeAccessInformation));
 
+            try
+            {
+                return TranslateAssignment(statement, scopeAccessInformation);
+            }
+            catch (Exception e) when (Skrypton.LegacyParser.CompilationErrorLine.Record(e, statement.ValueToSet.Tokens.First().LineIndex))
+            {
+                // the filter records the line of the statement and never catches (issue #200)
+                throw;
+            }
+        }
 
+        private TranslatedStatementContentDetails TranslateAssignment(ValueSettingStatement statement, ScopeAccessInformation scopeAccessInformation)
+        {
             TranslatedStatementContentDetails translatedExpressionContentDetails = _statementTranslator.Translate(
                 statement.Expression,
                 scopeAccessInformation,

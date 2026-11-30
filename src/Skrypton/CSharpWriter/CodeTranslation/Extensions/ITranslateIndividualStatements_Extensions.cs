@@ -1,6 +1,7 @@
 ﻿using Skrypton.CSharpWriter.CodeTranslation.StatementTranslation;
 using Skrypton.LegacyParser.CodeBlocks.Basic;
 using System;
+using System.Linq;
 
 namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
 {
@@ -69,11 +70,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             if (warningLogger == null)
                 throw new ArgumentNullException(nameof(warningLogger));
 
-            return statementTranslator.TranslateParsingExpression(
-                statement.ToStageTwoParserExpression(scopeAccessInformation, returnRequirements, warningLogger),
-                scopeAccessInformation,
-                returnRequirements
-            );
+            try
+            {
+                return statementTranslator.TranslateParsingExpression(
+                    statement.ToStageTwoParserExpression(scopeAccessInformation, returnRequirements, warningLogger),
+                    scopeAccessInformation,
+                    returnRequirements
+                );
+            }
+            catch (Exception e) when (Skrypton.LegacyParser.CompilationErrorLine.Record(e, statement.Tokens.First().LineIndex))
+            {
+                // the filter records the line of the statement and never catches (issue #200)
+                throw;
+            }
         }
     }
 }

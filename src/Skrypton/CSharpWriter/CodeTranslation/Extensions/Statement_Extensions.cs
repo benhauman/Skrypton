@@ -31,11 +31,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             // or "Test(a)", which would be translated into "Test()", "Test(1)" or "Test((a))", respectively) since that is the only time
             // that brackets appear "optional". When this statement's return value is considered (eg. the "Test(1)" in "a = Test(1)"), the
             // brackets will already be in a format in valid VBScript that matches what would be expected in C#.
-            IReadOnlyCollection<IToken> xTokens = (returnRequirements == ExpressionReturnTypeOptions.None) ? statement.GetBracketStandardisedTokens(scopeAccessInformation.DirectedWithReferenceIfAny?.AsToken()) : statement.Tokens.ToArray();
-            ParsingExpression[] expressions = ExpressionGenerator.GenerateExpressions(1, 1, xTokens, WithStatementInformation.TryGet(scopeAccessInformation), warningLogger);
-            if (expressions.Length != 1)
-                throw new ArgumentException($"Statement translation should always result in a single codeExpression being generated:{expressions.Length}");
-            return expressions[0];
+            try
+            {
+                IReadOnlyCollection<IToken> xTokens = (returnRequirements == ExpressionReturnTypeOptions.None) ? statement.GetBracketStandardisedTokens(scopeAccessInformation.DirectedWithReferenceIfAny?.AsToken()) : statement.Tokens.ToArray();
+                ParsingExpression[] expressions = ExpressionGenerator.GenerateExpressions(1, 1, xTokens, WithStatementInformation.TryGet(scopeAccessInformation), warningLogger);
+                if (expressions.Length != 1)
+                    throw new ArgumentException($"Statement translation should always result in a single codeExpression being generated:{expressions.Length}");
+                return expressions[0];
+            }
+            catch (Exception e) when (Skrypton.LegacyParser.CompilationErrorLine.Record(e, statement.Tokens.First().LineIndex))
+            {
+                // the filter records the line of the statement and never catches (issue #200)
+                throw;
+            }
         }
     }
 }
