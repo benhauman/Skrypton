@@ -1,0 +1,9 @@
+True
+5
+1/2/2020 Date
+1/2/2020 10:30:00 AM Date
+Boolean Null Empty Integer String
+3/4/2021 Date Boolean Nothing
+424
+424
+424
