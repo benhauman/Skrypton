@@ -68,7 +68,13 @@ namespace Skrypton.Windows
             {
                 Error? error = control.Error;
                 if ((error != null) && (error.Number != 0))
-                    _standardError.WriteLine($"{scriptFullName}({error.Line}, {error.Column + 1}) {error.Source}: {error.Description}");
+                {
+                    // as cscript: an error without a source is "(null)", an HRESULT without a description has the message of the system
+                    // (Err.Raise vbObjectError + 5: "(null): Need to run the object to perform this operation" - issue #258)
+                    string errorSource = (error.Source.Length == 0) ? "(null)" : error.Source;
+                    string description = ((error.Description.Length == 0) && (error.Number < 0)) ? new System.ComponentModel.Win32Exception(error.Number).Message + " " : error.Description;
+                    _standardError.WriteLine($"{scriptFullName}({error.Line}, {error.Column + 1}) {errorSource}: {description}");
+                }
                 else
                     _standardError.WriteLine($"{scriptFullName}(0, 1) {e.GetType().Name}: {e.Message}");
                 return 1;

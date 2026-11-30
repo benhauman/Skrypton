@@ -938,7 +938,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // - Negative values => InvalidProcedureCallOrArgumentException (though zero is, of course, an acceptable input)
             double numericValue = CDBL_Precise(value, "'Sqr'");
             if (numericValue < 0)
-                throw new InvalidProcedureCallOrArgumentException($"numericValue must be positive. value:{value}");
+                throw new InvalidProcedureCallOrArgumentException($"'Sqr' (numericValue must be positive. value:{value})");
             return Math.Sqrt(numericValue);
         }
         /// <summary>
@@ -2790,6 +2790,10 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // "abc" is not a number: the error names the function (CInt("abc") is "Type mismatch: 'CInt'", as with VBScript)
                 throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
             }
+            catch (InvalidUseOfNullException e) when (optionalExceptionMessageForInvalidContent != null)
+            {
+                throw new InvalidUseOfNullException(optionalExceptionMessageForInvalidContent, e); // "Invalid use of Null: 'CInt'" (issue #258)
+            }
             if (value is DateTime)
                 value = DateToDouble((DateTime)value);
             if (value is T)
@@ -2800,7 +2804,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             catch (OverflowException e)
             {
-                throw new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
+                // "Overflow: 'CInt'", as with VBScript (issue #258)
+                throw (optionalExceptionMessageForInvalidContent != null) ? new VBScriptOverflowException(optionalExceptionMessageForInvalidContent, e) : new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
             }
             catch (Exception e)
             {

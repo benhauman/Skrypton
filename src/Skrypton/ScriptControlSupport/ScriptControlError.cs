@@ -53,7 +53,9 @@ namespace Skrypton.ScriptControlSupport
             // runtime errors: number and source as Windows VBScript reports them (Err.Raise keeps its own source, issue #85)
             Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo? runtimeError = isCompilationError ? null : Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error);
             Number = (specificError != null) ? specificError.ErrorNumber : (isCompilationError ? 1002 : runtimeError!.Number); // 1002: Syntax error
-            Source = isCompilationError ? CompilationErrorSource : ((runtimeError!.Source.Length > 0) ? runtimeError.Source : RuntimeErrorSource);
+            // Err.Raise vbObjectError + 5 has no source (cscript reports "(null)" - issue #258)
+            bool sourceAsGiven = (error is Skrypton.RuntimeSupport.Exceptions.CustomException custom) && custom.IsAsGiven;
+            Source = isCompilationError ? CompilationErrorSource : (((runtimeError!.Source.Length > 0) || sourceAsGiven) ? runtimeError.Source : RuntimeErrorSource);
             Description = GetDescription(error);
             HelpFile = null;
             HelpContext = 0;
@@ -82,6 +84,8 @@ namespace Skrypton.ScriptControlSupport
         {
             // Err.Raise and .NET exceptions: as the Err object has them; VBScript errors: with what VBScript names when it reports them to the host
             // ("Object required: 'name'", not in Err.Description - issue #84)
+            if (!(error is SpecificVBScriptException) && (error.Data[Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.MemberNameDataKey] is string memberName))
+                return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description + ": '" + memberName + "'"; // issue #258
             if ((error is Skrypton.RuntimeSupport.Exceptions.CustomException) || !(error is SpecificVBScriptException))
                 return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description;
             if (((SpecificVBScriptException)error).HostTarget != null)
