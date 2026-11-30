@@ -1,0 +1,16 @@
+Boolean -> 1 Integer
+Boolean -> 0 Integer
+Empty -> 0 Integer
+Byte -> 5 Byte
+Integer -> 3 Integer
+Integer -> 32768 Long
+Long -> 5 Long
+Long -> 2147483647 Long
+Long -> 2147483648 Double
+Single -> 1.5 Single
+Double -> 2.5 Double
+Currency -> 1.25 Currency
+Date -> 1/2/2020 Date
+String -> 7 Double
+String -> 3.5 Double
+True
