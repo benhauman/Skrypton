@@ -11,3 +11,7 @@
                 {
                 }
             }
+            else
+            {
+                _outer.i = loopStart;
+            }

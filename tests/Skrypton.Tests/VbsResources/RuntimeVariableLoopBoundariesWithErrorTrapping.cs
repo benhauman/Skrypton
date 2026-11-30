@@ -31,4 +31,8 @@
                         break;
                 }
             }
+            else
+            {
+                if (loopConstraintsInitialized) _env.i = loopStart;
+            }
             _.RELEASEERRORTRAPPINGTOKEN(errOn);

@@ -204,6 +204,10 @@ namespace TranslatedProgram
                                 _.CALLm1argp(this, _outer, "BookingUI_RenderNewReq_AvailCal", _.ARGS.Ref(intBookingType, v7 => { intBookingType = v7; }).Ref(iUnitKey, v8 => { iUnitKey = v8; }).Ref(strUnitName, v9 => { strUnitName = v9; }).Ref(iUnitMinOccupancy, v10 => { iUnitMinOccupancy = v10; }).Ref(iUnitMaxCapacity, v11 => { iUnitMaxCapacity = v11; }).Ref(strAvailClassId, v12 => { strAvailClassId = v12; }).Ref(iStayNum, v13 => { iStayNum = v13; }).Ref(iThisReqmnt, v14 => { iThisReqmnt = v14; }).Ref(pO, v15 => { pO = v15; }));
                             }
                         }
+                        else
+                        {
+                            i = loopStart;
+                        }
                         if (_.IF(_.GT(_.NullableNUM(iLinkedUnitKey), (Int16)0)))
                         {
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"linked_", iUnitKey, "\"  value=\"", iLinkedUnitKey, "\" />"));
@@ -675,6 +679,10 @@ namespace TranslatedProgram
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
                     }
+                    else
+                    {
+                        iGuest = loopStart2;
+                    }
                     _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("</select> ", strAdults));
 
                     strChildrenTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/children/selecttitle", "Please specify the number of children in this room."));
@@ -691,6 +699,10 @@ namespace TranslatedProgram
                             _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
+                    }
+                    else
+                    {
+                        iGuest = loopStart3;
                     }
                     _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("</select> ", strChildren));
 
@@ -718,6 +730,10 @@ namespace TranslatedProgram
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "WriteLine", "</span>");
                         }
                     }
+                    else
+                    {
+                        iCount = loopStart4;
+                    }
                     _.CALLm1v1(this, _.NnO(pO, "pO"), "WriteLine", "</span>");
                 }
                 else
@@ -735,6 +751,10 @@ namespace TranslatedProgram
                             _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
+                    }
+                    else
+                    {
+                        iGuest = loopStart5;
                     }
                     _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("</select> ", strGuests));
                 }
@@ -902,6 +922,10 @@ namespace TranslatedProgram
                     _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<th", strHeaderCellClass, ">", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "GetDayNameAbbr", _.WEEKDAY(_.MOD(_.ADD(i, (Int16)1), (Int16)7))), "</th>"));
                 }
             }
+            else
+            {
+                i = loopStart6;
+            }
 
             _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "</tr>");
             _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "</thead>");
@@ -937,6 +961,10 @@ namespace TranslatedProgram
                                     _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<td></td>");
                                     iCellCount = _.ADD(iCellCount, (Int16)1);
                                 }
+                            }
+                            else
+                            {
+                                j = loopStart8;
                             }
                         }
                         bFirstCell = false;
@@ -1023,6 +1051,10 @@ namespace TranslatedProgram
                                     iCellCount = _.ADD(iCellCount, (Int16)1);
                                 }
                             }
+                            else
+                            {
+                                k = loopStart9;
+                            }
                         }
                         bLastCell = false;
                         bFirstCell = true;
@@ -1035,6 +1067,10 @@ namespace TranslatedProgram
 
                     dDate = _.DATEADD("d", 1, dDate);
                 }
+            }
+            else
+            {
+                iDay = loopStart7;
             }
 
             _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "</tbody>");
@@ -1261,8 +1297,16 @@ namespace TranslatedProgram
                                     }
                                 }
                             }
+                            else
+                            {
+                                intIndexSupplier = loopStart11;
+                            }
                         }
                     }
+                }
+                else
+                {
+                    intIndex = loopStart10;
                 }
             }
 
@@ -1320,6 +1364,10 @@ namespace TranslatedProgram
                         }
 
                     }
+                }
+                else
+                {
+                    intIndex = loopStart12;
                 }
 
             }
@@ -1388,6 +1436,10 @@ namespace TranslatedProgram
                     }
 
                 }
+            }
+            else
+            {
+                intIndex = loopStart13;
             }
 
             if (_.IF(_outer.bRenderAsCalendar))
@@ -1682,6 +1734,10 @@ namespace TranslatedProgram
 
                 }
             }
+            else
+            {
+                intIndexSupplier = loopStart14;
+            }
 
             return RenderStay_retVal;
         }
@@ -1871,6 +1927,10 @@ namespace TranslatedProgram
                     _.CALLm1argp(this, _outer, "BookingUI_UnitSel_AddReqUnitOption", _.ARGS.Ref(arrReqUnitOptions, v123 => { arrReqUnitOptions = v123; }).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqNo")).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqSize")).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey")));
                     //BookingUI_UnitSel_AddReqUnitOption arrReqUnitOptions, objUnit.ReqNo, objUnit.UnitCount, objUnit.UnitKey
                 }
+            }
+            else
+            {
+                intIndex = loopStart15;
             }
 
             // Build up a list of unit selections passed in from external site (eg. VisitBritain):
@@ -2090,6 +2150,10 @@ namespace TranslatedProgram
                             break;
                     }
                 }
+                else
+                {
+                    if (loopConstraintsInitialized) intIndex = loopStart16;
+                }
             }
 
             // If there is at least one possible requirement match, add entry to list
@@ -2164,6 +2228,10 @@ namespace TranslatedProgram
                                 _.CALLm1argp(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.ARGS.RefIfArray(lsPossReqNos, _.ARGS.Ref(intIndexPoss, v138 => { intIndexPoss = v138; })));
                             }
                         }
+                        else
+                        {
+                            intIndexPoss = loopStart18;
+                        }
                     }
                     else
                     {
@@ -2180,6 +2248,10 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 _.CALLm1argp(this, _.NnO(lsTemp, "lsTemp"), "Add", _.ARGS.RefIfArray(lsPermutations, _.ARGS.Ref(intIndexPerm, v139 => { intIndexPerm = v139; })));
                             }
+                        }
+                        else
+                        {
+                            intIndexPerm = loopStart19;
                         }
                         // - Clear out permutation list
                         _.CALLm1v0(this, _.NnO(lsPermutations, "lsPermutations"), "Clear");
@@ -2201,10 +2273,22 @@ namespace TranslatedProgram
                                         _.CALLm1v1(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.CONCAT(_.CALLm0argp(this, _.NnO(lsTemp, "lsTemp"), _.ARGS.Ref(intIndexPerm, v140 => { intIndexPerm = v140; })), ",", _.CALLm0argp(this, _.NnO(lsPossReqNos, "lsPossReqNos"), _.ARGS.Ref(intIndexPoss, v141 => { intIndexPoss = v141; }))));
                                     }
                                 }
+                                else
+                                {
+                                    intIndexPerm = loopStart21;
+                                }
                             }
+                        }
+                        else
+                        {
+                            intIndexPoss = loopStart20;
                         }
                     }
                 }
+            }
+            else
+            {
+                intIndexSel = loopStart17;
             }
 
             // Now determine which arrangement matches the most selection / options pairs
@@ -2224,6 +2308,10 @@ namespace TranslatedProgram
                     }
                 }
             }
+            else
+            {
+                intIndex = loopStart22;
+            }
 
             // Finally, translate these matches into UnitKey values (or zero for unit
             // option which don't have a selection matched to them)
@@ -2239,6 +2327,10 @@ namespace TranslatedProgram
                     _.CHECKABORT();
                     _.CALLm1v1(this, _.NnO(lsUnitKeys, "lsUnitKeys"), "Add", (Int16)0);
                 }
+            }
+            else
+            {
+                intIndex = loopStart23;
             }
 
             // - Now push in the selection matches we have
@@ -2259,6 +2351,10 @@ namespace TranslatedProgram
                     intUnitKey = _.VAL(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), _.ARGS.Ref(intIndexSel, v145 => { intIndexSel = v145; })), null), _.ARGS.Val("UnitKey")));
                     _.SETm0a1(this, _.NnO(lsUnitKeys, "lsUnitKeys"), intIndexOption, _.VAL(intUnitKey));
                 }
+            }
+            else
+            {
+                intIndexSel = loopStart24;
             }
 
             // Return matches!
@@ -2295,6 +2391,10 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(lsReqNos, "lsReqNos"), "Add", _.ARGS.RefIfArray(arrValues, _.ARGS.Ref(intIndex, v148 => { intIndex = v148; })));
                     }
                 }
+            }
+            else
+            {
+                intIndex = loopStart25;
             }
 
             BookingUI_UnitSel_ScoreUnitSelPermutation_retVal = _.VAL(intScore);
@@ -2472,6 +2572,10 @@ namespace TranslatedProgram
                     _.CALLm1argp(this, _outer, "BookingUI_RenderUnit", _.ARGS.Ref(iStayNum, v167 => { iStayNum = v167; }).Ref(iThisReqmnt, v168 => { iThisReqmnt = v168; }).Ref(bSelected, v169 => { bSelected = v169; }).Ref(objAvailEntry, v170 => { objAvailEntry = v170; }).Ref(objUnit, v171 => { objUnit = v171; }).Ref(objAllUnits, v172 => { objAllUnits = v172; }).Val(_.CALLm1argp(this, _outer, "BookingUI_AvailClassName", _.ARGS.Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "Indicative")).Ref(bIndicativeValid, v173 => { bIndicativeValid = v173; }).Ref(bTeleBooking, v174 => { bTeleBooking = v174; }))).Ref(pO, v175 => { pO = v175; }).Ref(bRenderMaximumUnitsAvailable, v176 => { bRenderMaximumUnitsAvailable = v176; }));
 
                 }
+            }
+            else
+            {
+                intIndexUnit = loopStart26;
             }
 
             // Ensure any open req container (eg. "Room 1 - for 1 Guest" section) is closed
@@ -2884,6 +2988,10 @@ namespace TranslatedProgram
                         _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iChildAgeIndex, "\" value=\"", _.CALLm0argp(this, _.NnO(aryChildAges, "aryChildAges"), _.ARGS.Ref(iChildAgeIndex, v192 => { iChildAgeIndex = v192; })), "\" />"));
                     }
                 }
+                else
+                {
+                    iChildAgeIndex = loopStart27;
+                }
 
             }
 
@@ -3209,6 +3317,10 @@ namespace TranslatedProgram
                     }
                 }
             }
+            else
+            {
+                intIndex = loopStart28;
+            }
             if (_.IF(_.IS(objParentUnit, VBScriptConstants.Nothing)))
             {
                 _.CALLm1v1(this, _.NnO(_outer.Page, null), "PrintTraceWarning", _.CONCAT("Unable to locate parent unit (", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "LinkUnitKey"), ") for linked unit ", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey")));
@@ -3291,6 +3403,10 @@ namespace TranslatedProgram
 
                     }
                 }
+                else
+                {
+                    intIndexUnit = loopStart29;
+                }
                 iSubTotal = _.ADD(iSubTotal, iTotal);
 
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", "</tbody>");
@@ -3344,6 +3460,10 @@ namespace TranslatedProgram
                         break;
                     }
                 }
+            }
+            else
+            {
+                i = loopStart30;
             }
 
             if (_.IF(_.NOTEQ(_.NullableSTR(strPostUrl_Ext), "")))

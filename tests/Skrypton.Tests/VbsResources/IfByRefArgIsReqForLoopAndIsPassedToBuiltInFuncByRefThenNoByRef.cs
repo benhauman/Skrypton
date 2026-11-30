@@ -11,5 +11,9 @@
                 {
                 }
             }
+            else
+            {
+                i = loopStart;
+            }
             return F1_retVal;
         }
