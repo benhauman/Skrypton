@@ -681,7 +681,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 {
                     return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotEqual,
                         string.Format(CultureInfo.InvariantCulture,
-                            "{0}.EQ({1}, {0}.NUM({2}))",
+                            "{0}.EQ({1}, {0}.NullableNUM({2}))", // Nullable: Case Null does not match (it was Invalid use of Null - issue #233)
                             _supportRefName.Name,
                             translatedTargetToCompareTo.TranslatedContent,
                             evaluatedExpression.TranslatedContent
@@ -719,7 +719,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
 
                 return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotEqual,
                     string.Format(CultureInfo.InvariantCulture,
-                        "{0}.EQ({0}.NUM({1}), {2})",
+                        "{0}.EQ({0}.NullableNUM({1}), {2})", // Nullable: Select Case Null matches no Case (issue #233)
                         _supportRefName.Name,
                         translatedTargetToCompareTo.TranslatedContent,
                         evaluatedExpression.TranslatedContent
