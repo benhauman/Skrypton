@@ -17,10 +17,13 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 				myAssert.AreEqual("", DefaultRuntimeSupportClassFactoryInstance.Get().ESCAPE(null));
 			}
 
+			/// <summary>
+			/// Null is error 94 (Invalid use of Null), as with cscript (issue #242)
+			/// </summary>
 			[TestMethod]
-			public void NullResultsInNull()
+			public void NullIsInvalidUseOfNull()
 			{
-				myAssert.AreEqual(DBNull.Value, DefaultRuntimeSupportClassFactoryInstance.Get().ESCAPE(DBNull.Value));
+				myAssert.Throws<Skrypton.RuntimeSupport.Exceptions.InvalidUseOfNullException>(() => DefaultRuntimeSupportClassFactoryInstance.Get().ESCAPE(DBNull.Value));
 			}
 
 			[TestMethod]

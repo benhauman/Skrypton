@@ -1074,15 +1074,14 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Deal with null-ish special cases
             if ((valueToSearch == DBNull.Value) || (valueToSearchFor == DBNull.Value))
                 return DBNull.Value;
-            if (valueToSearch == null)
-                return 0;
-            if (valueToSearchFor == null)
-                return 1;
+            // An empty string to search for is found at the start - unless the start is after the end (InStr(4, "abc", "") is 0 - issue #242); Empty is ""
+            string valueToSearchString = (valueToSearch == null) ? "" : _valueRetriever.STR(valueToSearch);
+            string valueToSearchForString = (valueToSearchFor == null) ? "" : _valueRetriever.STR(valueToSearchFor);
+            if (valueToSearchForString.Length == 0)
+                return (startIndexInt <= valueToSearchString.Length) ? startIndexInt : 0;
 
             // If the startIndex would go past the end of valueToSearch then return zero
             // - Since startIndex is one-based, we need to subtract one from it to perform this test
-            string valueToSearchString = _valueRetriever.STR(valueToSearch);
-            string valueToSearchForString = _valueRetriever.STR(valueToSearchFor);
             if (valueToSearchForString.Length + (startIndexInt - 1) > valueToSearchString.Length)
                 return 0;
 
@@ -1101,13 +1100,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // valueToSearch, if that can be transformed into a non-blank string (if it can not be transformed into a non-object reference at all then
             // throw an exception, and if it is considered to be the equivalent of blank string then default to a startIndex of one, since it's not
             // valid to have a startIndex of zero)
-            valueToSearch = _valueRetriever.VAL(valueToSearch, "'InStrRev'");
-            int startIndex;
-            if ((valueToSearch == null) || (valueToSearch == DBNull.Value))
-                startIndex = 1;
-            else
-                startIndex = Math.Max(1, _valueRetriever.STR(valueToSearch).Length);
-            return INSTRREV(valueToSearch, valueToSearchFor, startIndex);
+            return INSTRREV(valueToSearch, valueToSearchFor, -1); // -1: from the end (issue #242)
         }
         public object INSTRREV(object? valueToSearch, object? valueToSearchFor, object? startIndex) { return INSTRREV(valueToSearch, valueToSearchFor, startIndex, 0); }
         public object INSTRREV(object? valueToSearch, object? valueToSearchFor, object? startIndex, object? compareMode)
@@ -1120,8 +1113,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (startIndex == DBNull.Value)
                 throw new InvalidUseOfNullException("startIndex may not be null");
             int startIndexInt = CLNG(startIndex, "'InStrRev'");
-            if (startIndexInt <= 0)
-                throw new InvalidProcedureCallOrArgumentException("'INSTRREV' (startIndex must be a positive integer)");
+            if ((startIndexInt == 0) || (startIndexInt < -1))
+                throw new InvalidProcedureCallOrArgumentException("'INSTRREV' (startIndex must be a positive integer or -1)");
             if (compareMode == DBNull.Value)
                 throw new InvalidUseOfNullException("compareMode may not be null");
             int compareModeInt = CLNG(compareMode, "'InStrRev'");
@@ -1131,18 +1124,17 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Deal with null-ish special cases
             if ((valueToSearch == DBNull.Value) || (valueToSearchFor == DBNull.Value))
                 return DBNull.Value;
-            if (valueToSearch == null)
-                return 0;
-            if (valueToSearchFor == null)
-                return 1;
-
             // For INSTRREV, the startIndex is taken from the start of the string, like INSTR. But, unlike INSTR, the content to consider is the content
             // preceding this point, rather than the content following it. As such, there is different past-the-end-of-the-content logic to consider and
             // different substring matching logic to apply.
             // - If the startIndex goes beyond the end of the valueToSearch then no match is allowed, similarly if the startIndex indicates a point in
             //   the valueToSearch where there is insufficient content to match valueToSearchFor
-            string valueToSearchString = _valueRetriever.STR(valueToSearch);
-            string valueToSearchForString = _valueRetriever.STR(valueToSearchFor);
+            string valueToSearchString = (valueToSearch == null) ? "" : _valueRetriever.STR(valueToSearch);
+            string valueToSearchForString = (valueToSearchFor == null) ? "" : _valueRetriever.STR(valueToSearchFor);
+            if (startIndexInt == -1)
+                startIndexInt = valueToSearchString.Length; // -1 is the end of the string (issue #242)
+            if (valueToSearchForString.Length == 0)
+                return (startIndexInt <= valueToSearchString.Length) ? startIndexInt : 0; // an empty string is found at the start (InStrRev("abc", "") is 3)
             if ((startIndexInt > valueToSearchString.Length) || (valueToSearchForString.Length > startIndexInt))
                 return 0;
 
@@ -1155,18 +1147,22 @@ namespace Skrypton.RuntimeSupport.Implementations
             return zeroBasedMatchIndex + 1;
         }
 
-        public object MID(object value, object start)
+        public object MID(object value, object start) => MidCore(value, start, null);
+        public object MID(object value, object start, object length) => MidCore(value, start, length);
+
+        /// <summary>
+        /// As VBScript (issue #242): Mid(Null, ..) is Null, a start below 1 or a negative length is error 5 (it was 9), a start after the end is ""
+        /// </summary>
+        private object MidCore(object value, object start, object? length)
         {
-            string valueString = CSTR(value, "'Mid'");
-            return MID(value, start, valueString.Length);
-        }
-        public object MID(object value, object start, object length)
-        {
-            // TODO: This is just a thrown-together implementation, it needs proper testing relating to the order in which arguments should be evaluated, what argument values are and
-            // aren't valid (is length -1 valid??) but it's just enough to make it work for my particular case that I have right at hand now.
-            int lengthAsNumber = CLNG(length, "'Mid'");
             int startAsNumber = CLNG(start, "'Mid'");
+            int? lengthIfAny = (length == null) ? (int?)null : CLNG(length, "'Mid'");
+            if ((startAsNumber < 1) || (lengthIfAny < 0))
+                throw new InvalidProcedureCallOrArgumentException("'Mid'");
+            if (_valueRetriever.VAL(value, "'Mid'") == DBNull.Value)
+                return DBNull.Value;
             string valueString = CSTR(value, "'Mid'");
+            int lengthAsNumber = lengthIfAny ?? valueString.Length;
             int startIndex = startAsNumber - 1;
             if (startIndex >= valueString.Length)
                 return "";
@@ -1418,7 +1414,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (value == null)
                 return "";
             else if (value == DBNull.Value)
-                return DBNull.Value;
+                throw new InvalidUseOfNullException("Escape / Unescape"); // error 94, as with VBScript (issue #242)
 
             string valueString = _valueRetriever.STR(value);
 #pragma warning disable CA1820 // Test for empty strings using string length
@@ -1464,7 +1460,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (value == null)
                 return "";
             else if (value == DBNull.Value)
-                return DBNull.Value;
+                throw new InvalidUseOfNullException("Escape / Unescape"); // error 94, as with VBScript (issue #242)
 
             string valueString = _valueRetriever.STR(value);
 #pragma warning disable CA1820 // Test for empty strings using string length

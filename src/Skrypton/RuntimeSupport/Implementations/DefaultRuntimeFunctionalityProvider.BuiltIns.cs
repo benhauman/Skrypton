@@ -290,9 +290,10 @@ namespace Skrypton.RuntimeSupport.Implementations
             string search = _valueRetriever.STR(value, "'Filter'");
             bool including = CBOOL(include, "'Filter'");
             StringComparison comparison = (CLNG(compare, "'Filter'") == VBScriptConstants.vbTextCompare) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            return strings.Cast<object>()
-                .Select(item => _valueRetriever.STR(item, "'Filter'"))
-                .Where(text => (text.IndexOf(search, comparison) >= 0) == including)
+            // the elements keep their subtype (Filter(Array(1, 12), "1") are Integers), Null elements are left out (issue #242)
+            return strings.Cast<object?>()
+                .Where(item => _valueRetriever.VAL(item, "'Filter'") != DBNull.Value)
+                .Where(item => (_valueRetriever.STR(item, "'Filter'").IndexOf(search, comparison) >= 0) == including)
                 .Cast<object>()
                 .ToArray();
         }
