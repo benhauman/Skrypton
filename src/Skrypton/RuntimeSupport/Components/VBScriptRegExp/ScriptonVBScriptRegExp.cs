@@ -99,8 +99,9 @@ namespace Skrypton.RuntimeSupport.Components
             // Because of that, "straße" ⇄ "STRASSE" is not considered equal by Regex IgnoreCase.
             if (_compare == 0) // not culture invariant (0:binary compare / literal) ? (1:culture specific)
             {
-                int cmp = _ignoreCase ? string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreCase)
-                                      : string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace);
+                int cmp = _ignoreCase
+                    ? string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreCase)
+                    : string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace);
                 if (cmp == 0)
                     return true;
             }

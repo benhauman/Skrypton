@@ -47,7 +47,7 @@ namespace Skrypton.Tests.CSharpWriter.CodeTranslation.IntegrationTests
             IScriptControl scriptengine = scriptengineClass;
             foreach (var externalDependencyInfo in externalDependencies)
             {
-                scriptengine.AddObject(externalDependencyInfo.Key, externalDependencyInfo.Value.Instance, AddMembers: externalDependencyInfo.Value.AddMembers); // added explicitly
+                scriptengine.AddObject(externalDependencyInfo.Key, externalDependencyInfo.Value.Instance, addMembers: externalDependencyInfo.Value.AddMembers); // added explicitly
             }
             scriptengine.AddCode(vbsSource);
             string csCode = scriptengineClass.TestGenerateCSharpCode();

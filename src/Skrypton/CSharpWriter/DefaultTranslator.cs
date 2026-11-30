@@ -262,9 +262,9 @@ namespace Skrypton.CSharpWriter
         }
         internal string RewriteName(string value, int line)
         {
-            return RewriteNameX(value, line).Item1.RewrittenName;
+            return RewriteNameX(value, line).Entry.RewrittenName;
         }
-        private (RewriteEntry, CSharpName) RewriteNameX(string value, int line)
+        private (RewriteEntry Entry, CSharpName Name) RewriteNameX(string value, int line)
         {
             if (value == null)
                 throw new ArgumentNullException(nameof(value));
@@ -287,11 +287,11 @@ namespace Skrypton.CSharpWriter
         }
         public override CSharpName RewriteVBScriptName(NameToken name)
         {
-            return RewriteNameX(name.Content, name.LineIndex).Item2;
+            return RewriteNameX(name.Content, name.LineIndex).Name;
         }
         public override CSharpName RewriteVBScriptFunctionName(BuiltInFunctionToken name)
         {
-            return RewriteNameX(name.Content, name.LineIndex).Item2;
+            return RewriteNameX(name.Content, name.LineIndex).Name;
         }
     }
 }

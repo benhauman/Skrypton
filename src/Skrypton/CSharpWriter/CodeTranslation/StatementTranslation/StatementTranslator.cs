@@ -1479,7 +1479,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             );
         }
 
-        private static (string builtInFnName, ExpressionReturnTypeOptions? exprType) FnInfo(string fnName, ExpressionReturnTypeOptions? exprType) => (fnName, exprType);
+        private static (string BuiltInFnName, ExpressionReturnTypeOptions? ExprType) FnInfo(string fnName, ExpressionReturnTypeOptions? exprType) => (fnName, exprType);
 
         /// <summary>
         /// This generates the content that initialises a new IProvideCallArguments instance, based upon the specified argument values. This will throw

@@ -54,8 +54,26 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             // However, to make the output marginally easier to read, the ENUMERABLE method will deal with this logic and so the ExpressionReturnTypeOptions
             // value passed to the statement translator is "NotSpecified".
 
-            TranslatedStatementContentDetails loopSourceContent = _statementTranslator.Translate(forEachBlock.LoopSrc, scopeAccessInformation, ExpressionReturnTypeOptions.NotSpecified, _logger.Warning);
-            IReadOnlyCollection<NameToken> undeclaredVariablesInLoopSourceContent = loopSourceContent.GetUndeclaredVariablesAccessed(scopeAccessInformation, _nameRewriter);
+            // If the loop source references by-ref arguments of the containing function (or property) and it is evaluated within a lambda (a HANDLEERROR wrapper
+            // if error-trapping may be enabled, or a by-ref argument of a further call) then those arguments must be aliased by temporary references, since C# will
+            // not allow "ref" arguments in lambdas (CS1628) - the same as the loop constraints of a FOR loop (issue #198)
+            NonNullImmutableList<FuncByRefMapping> byRefArgumentsToRewrite = new FuncByRefArgumentMapper(_nameRewriter, _tempNameGenerator, _logger).GetByRefArgumentsThatNeedRewriting(
+                forEachBlock.LoopSrc.ToStageTwoParserExpression(scopeAccessInformation, ExpressionReturnTypeOptions.NotSpecified, _logger.Warning),
+                scopeAccessInformation,
+                new NonNullImmutableList<FuncByRefMapping>()
+            );
+            ScopeAccessInformation loopSourceScopeAccessInformation = scopeAccessInformation.ExtendVariables(
+                byRefArgumentsToRewrite
+                    .Select(r => new ScopedNameToken(r.To.Name.ToUpperX(), r.From.LineIndex, ScopeLocationOptions.WithinFunctionOrPropertyOrWith))
+                    .ToArray()
+            );
+            TranslatedStatementContentDetails loopSourceContent = _statementTranslator.Translate(
+                byRefArgumentsToRewrite.RewriteExpressionUsingByRefArgumentMappings(forEachBlock.LoopSrc, _nameRewriter),
+                loopSourceScopeAccessInformation,
+                ExpressionReturnTypeOptions.NotSpecified,
+                _logger.Warning
+            );
+            IReadOnlyCollection<NameToken> undeclaredVariablesInLoopSourceContent = loopSourceContent.GetUndeclaredVariablesAccessed(loopSourceScopeAccessInformation, _nameRewriter);
             LogUndeclaredVariables(undeclaredVariablesInLoopSourceContent, forEachBlock, scopeAccessInformation);
             TranslationResult translationResult = TranslationResult.Empty.AddUndeclaredVariables(undeclaredVariablesInLoopSourceContent);
             CSharpName enumerationContentVariableName = _tempNameGenerator(new CSharpName("enumerationContent"), scopeAccessInformation);
@@ -74,7 +92,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             CSharpName? loopVarTargetContainer = scopeAccessInformation.GetNameOfTargetContainerIfAnyRequired(forEachBlock.LoopVar, _envRefName, _outerRefName, _nameRewriter);
             if (loopVarTargetContainer != null)
                 rewrittenLoopVarName = loopVarTargetContainer.Name + "." + rewrittenLoopVarName;
-            if (scopeAccessInformation.ErrorRegistrationTokenIfAny == null)
+            if ((scopeAccessInformation.ErrorRegistrationTokenIfAny == null) && !byRefArgumentsToRewrite.Any())
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
                     "var " + enumeratorInitialisationContent,
@@ -103,6 +121,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 //   not be entered, and so the single-element "fallback array" would never come to exist. If errors WERE still being captured, then the
                 //   translated FOR EACH loop WOULD be entered and enumerated through once (without the value of the loop variable being altered, as
                 //   is consistent with VBScript)
+                // - Note: If by-ref arguments are aliased (see above) then the enumerator is declared before the block that defines the aliases and set within it
                 translationResult = translationResult
                     .Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
                         string.Format(CultureInfo.InvariantCulture,
@@ -111,22 +130,38 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         ),
                         indentationDepth,
                         forEachBlock.LoopVar.LineIndex
-                    ))
-                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText,
-                        string.Format(CultureInfo.InvariantCulture,
-                            "{0}.HANDLEERROR({1}, () => {{",
-                            _supportRefName.Name,
-                            scopeAccessInformation.ErrorRegistrationTokenIfAny.Name
-                        ),
-                        indentationDepth,
-                        forEachBlock.LoopVar.LineIndex
-                    ))
-                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                    ));
+                FuncByRefMappingListExtensions.ByRefReplacementTranslationResultDetails byRefMappingOpeningTranslationDetails = byRefArgumentsToRewrite.OpenByRefReplacementDefinitionWork(translationResult, indentationDepth, _nameRewriter);
+                translationResult = byRefMappingOpeningTranslationDetails.TranslationResult;
+                int enumeratorInitialisationIndentationDepth = indentationDepth + byRefMappingOpeningTranslationDetails.DistanceToIndentCodeWithMappedValues;
+                if (scopeAccessInformation.ErrorRegistrationTokenIfAny == null)
+                {
+                    translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
                         enumeratorInitialisationContent,
-                        indentationDepth + 1,
+                        enumeratorInitialisationIndentationDepth,
                         forEachBlock.LoopVar.LineIndex
-                    ))
-                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "});", indentationDepth, forEachBlock.LoopVar.LineIndex));
+                    ));
+                }
+                else
+                {
+                    translationResult = translationResult
+                        .Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                            string.Format(CultureInfo.InvariantCulture,
+                                "{0}.HANDLEERROR({1}, () => {{",
+                                _supportRefName.Name,
+                                scopeAccessInformation.ErrorRegistrationTokenIfAny.Name
+                            ),
+                            enumeratorInitialisationIndentationDepth,
+                            forEachBlock.LoopVar.LineIndex
+                        ))
+                        .Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                            enumeratorInitialisationContent,
+                            enumeratorInitialisationIndentationDepth + 1,
+                            forEachBlock.LoopVar.LineIndex
+                        ))
+                        .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "});", enumeratorInitialisationIndentationDepth, forEachBlock.LoopVar.LineIndex));
+                }
+                translationResult = byRefArgumentsToRewrite.CloseByRefReplacementDefinitionWork(translationResult, indentationDepth, _nameRewriter);
             }
             translationResult = translationResult
                 .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "while (true)", indentationDepth, forEachBlock.LoopVar.LineIndex))

@@ -72,7 +72,9 @@ namespace Skrypton.Tests.Application.Controls
         internal Action<object> ShouldInitValueForProperty(string propertyName)
         {
             var pi = GetType().GetProperty(propertyName);
-            return pi == null ? null : (v) =>
+            if (pi == null)
+                return null;
+            return (v) =>
             {
                 //if (_properties.ContainsKey(pi.Name))
                 //    throw new InvalidOperationException();
