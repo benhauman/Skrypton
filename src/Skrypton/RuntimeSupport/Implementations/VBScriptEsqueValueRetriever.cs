@@ -729,15 +729,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return DateToString((DateTime)o, _culture);
             // VBScript shows 15 significant digits of a Double and 7 of a Single (Exp(1) is "2.71828182845905", not .NET's round-trip
             // "2.718281828459045"), with the decimal separator of the locale
-            // Currency: up to 4 decimal places, no trailing zeros (5, not the 5.0 of a .NET decimal - see issue #235)
-            if (o is decimal currencyValue)
-                return currencyValue.ToString("0.####", _culture);
-            if (o is double doubleValue)
-                return doubleValue.ToString("G15", _culture);
-            if (o is float singleValue)
-                return singleValue.ToString("G7", _culture);
+            string? numberText = VBScriptNumberText.TryFormat(o, _culture);
+            if (numberText != null)
+                return numberText;
             return o.ToString();
         }
+
 
         private static string DateToString(DateTime value, CultureInfo culture)
         {

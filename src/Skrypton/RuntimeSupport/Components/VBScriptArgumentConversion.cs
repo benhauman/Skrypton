@@ -52,10 +52,9 @@ namespace Skrypton.RuntimeSupport.Components
             {
                 case bool b:
                     return b ? "True" : "False";
-                case double d:
-                    return d.ToString("G15", culture); // VBScript shows 15 significant digits (a Single 7)
-                case float f:
-                    return f.ToString("G7", culture);
+                case double _:
+                case float _:
+                    return VBScriptNumberText.TryFormat(value, culture)!; // 15 significant digits (a Single 7), 0.00001 not 1E-05 (issue #234)
                 case byte _:
                 case short _:
                 case int _:

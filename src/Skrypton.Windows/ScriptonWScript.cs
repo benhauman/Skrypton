@@ -127,10 +127,10 @@ namespace Skrypton.Windows
                 case DateTime date:
                     return (date.TimeOfDay == TimeSpan.Zero) ? date.ToString("d", CultureInfo.CurrentCulture) : ((date.Date == new DateTime(1899, 12, 30)) ? date.ToString("T", CultureInfo.CurrentCulture) : date.ToString("G", CultureInfo.CurrentCulture));
                 // 15 significant digits of a Double and 7 of a Single, as VBScript converts them to text (1 / 3 is 0.333333333333333 - issue #119)
-                case double number:
-                    return number.ToString("G15", CultureInfo.CurrentCulture);
-                case float number:
-                    return number.ToString("G7", CultureInfo.CurrentCulture);
+                case double _:
+                case float _:
+                case decimal _:
+                    return VBScriptNumberText.TryFormat(value, CultureInfo.CurrentCulture)!; // 0.00001, not 1E-05 (issue #234)
                 case IFormattable formattable:
                     return formattable.ToString(null, CultureInfo.CurrentCulture);
                 default:
