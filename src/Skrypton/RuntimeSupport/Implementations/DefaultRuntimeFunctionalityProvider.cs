@@ -817,13 +817,35 @@ namespace Skrypton.RuntimeSupport.Implementations
             int nDecimals = GetAsNumber<int>(numDecimalPlaces, "'ROUND'", Convert.ToInt32);
             return ROUNDCore(expression, nDecimals);
         }
-        private decimal ROUNDCore(object value, int nDecimals)
+        private object ROUNDCore(object value, int nDecimals)
         {
-            decimal decimalValue = GetAsNumber<decimal>(value, "'ROUND'", Convert.ToDecimal);
+            // The result keeps the subtype of the value, as with VBScript (issue #220): Empty is Integer 0, Boolean / Byte / Integer / Long stay as they are, Single,
+            // Double, Currency and Date are rounded (half to even, of the value with 15 significant digits - Round(1.005, 2) is 1, Round(2.675, 2) 2.68), a string is a
+            // Double; a negative number of decimal places is error 5
             if (nDecimals < 0)
-                throw new ArgumentOutOfRangeException(nameof(nDecimals), "Must be >= 0 to match VBScript.");
+                throw new InvalidProcedureCallOrArgumentException("'Round'");
+            object? valueSafe = _valueRetriever.VAL(value, "'Round'");
+            switch (valueSafe)
+            {
+                case null: return (Int16)0;
+                case DBNull _: throw new InvalidUseOfNullException("'Round'");
+                case bool _:
+                case byte _:
+                case Int16 _:
+                case int _:
+                    return valueSafe;
+                case float singleValue: return (float)RoundHalfToEven(singleValue, nDecimals);
+                case decimal currencyValue: return Math.Round(currencyValue, Math.Min(nDecimals, 28), MidpointRounding.ToEven);
+                case DateTime dateValue: return DateTime.FromOADate(RoundHalfToEven(dateValue.ToOADate(), nDecimals));
+                default: return RoundHalfToEven(GetAsNumber<double>(valueSafe, "'Round'", Convert.ToDouble), nDecimals);
+            }
+        }
 
-            return Math.Round(decimalValue, nDecimals, MidpointRounding.ToEven);
+        private static double RoundHalfToEven(double value, int nDecimals)
+        {
+            if (Math.Abs(value) >= 1E15)
+                return value; // no decimal places in 15 significant digits
+            return (double)Math.Round(Convert.ToDecimal(value), Math.Min(nDecimals, 28), MidpointRounding.ToEven); // Convert.ToDecimal: 15 significant digits
         }
         public object SIN(object value)
         {
