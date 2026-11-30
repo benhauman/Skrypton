@@ -429,7 +429,7 @@ namespace Skrypton.ScriptControlSupport
             _lastScriptContent = scriptContent;
             _lastSourceLineMap = null;
             _lastCsCode = null;
-            string csCode = Skrypton.CSharpWriter.DefaultTranslator.TranslateCoreWithSourceLineMap(EngineCulture, scriptContent, externalDependencies, externalMemberMethods, CSharpWriter.CodeTranslation.BlockTranslators.OuterScopeBlockTranslator.OutputTypeOptions.Executable, DefaultTranslator.CreateTranslatorOptions(suppressions, _translationIssues, _config.UndeclaredVariablesAreErrors), warningLogger, out IReadOnlyDictionary<int, int> sourceLineMap);
+            string csCode = Skrypton.CSharpWriter.DefaultTranslator.TranslateCoreWithSourceLineMap(EngineCulture, scriptContent, externalDependencies, externalMemberMethods, CSharpWriter.CodeTranslation.BlockTranslators.OuterScopeBlockTranslator.OutputTypeOptions.Executable, DefaultTranslator.CreateTranslatorOptions(CSharpWriter.CodeTranslation.BlockTranslators.OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, _translationIssues, _config.UndeclaredVariablesAreErrors), warningLogger, out IReadOnlyDictionary<int, int> sourceLineMap);
             _lastSourceLineMap = sourceLineMap;
             _lastCsCode = csCode;
             if (_config.TempEnabled)

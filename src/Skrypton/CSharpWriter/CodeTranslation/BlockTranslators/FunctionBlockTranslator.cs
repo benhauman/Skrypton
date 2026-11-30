@@ -247,6 +247,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
             translatedStatements.Add(new TranslatedStatement(TranslatedStatementKind.RawText, content.ToString(), indentationDepth, functionBlock.Name.LineIndex));
             translatedStatements.Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceOpen, "{", indentationDepth, functionBlock.Name.LineIndex));
+            if (_translatorOptions.EmitsExecutionChecks)
+                translatedStatements.Add(new TranslatedStatement(TranslatedStatementKind.RawText, ExecutionCheck, indentationDepth + 1, functionBlock.Name.LineIndex));
             if (functionBlock.HasReturnValue && functionBlock.Statements.Any() && !IsSingleReturnValueStatementFunctionWithoutAnyByRefMappings(functionBlock, scopeAccessInformation))
             {
                 translatedStatements.Add(new TranslatedStatement(TranslatedStatementKind.RawText,

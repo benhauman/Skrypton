@@ -97,6 +97,7 @@ namespace TranslatedProgram
         internal object bProdHasAvail { get; set; }
         public object GetProdHasAvail()
         {
+            _.CHECKABORT();
             return _.VAL(_outer.bProdHasAvail);
         }
         // ====================================================================================================
@@ -106,6 +107,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object BookingUI_StayMain_AvailCal(object pO, object objRenderSettings)
         {
+            _.CHECKABORT();
             object BookingUI_StayMain_AvailCal_retVal = null;
             object objBookingRequirement = null;
             object intBookingType = null;
@@ -159,6 +161,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, null), "Form")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     Item = null;
@@ -196,6 +199,7 @@ namespace TranslatedProgram
                         {
                             for (i = loopStart; _.StrictLTE(i, loopEnd); i = _.ADD(i, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 iThisReqmnt = _.ADD(iThisReqmnt, (Int16)1);
                                 _.CALLm1argp(this, _outer, "BookingUI_RenderNewReq_AvailCal", _.ARGS.Ref(intBookingType, v7 => { intBookingType = v7; }).Ref(iUnitKey, v8 => { iUnitKey = v8; }).Ref(strUnitName, v9 => { strUnitName = v9; }).Ref(iUnitMinOccupancy, v10 => { iUnitMinOccupancy = v10; }).Ref(iUnitMaxCapacity, v11 => { iUnitMaxCapacity = v11; }).Ref(strAvailClassId, v12 => { strAvailClassId = v12; }).Ref(iStayNum, v13 => { iStayNum = v13; }).Ref(iThisReqmnt, v14 => { iThisReqmnt = v14; }).Ref(pO, v15 => { pO = v15; }));
                             }
@@ -249,6 +253,7 @@ namespace TranslatedProgram
         // [aiFuzzyStayNumDays]: integer flexible start date days (ZERO = Precise match)
         public object BookingUI_StayMain(ref object objRenderSettings, ref object objData)
         {
+            _.CHECKABORT();
             object BookingUI_StayMain_retVal = null;
             //most of these render functions rely on global variables, rather than trying to refactor them out for now ill create some globals
             //this needs refactoring
@@ -305,6 +310,7 @@ namespace TranslatedProgram
         // (eg. if called by BookingUI_StayMain_AvailCal)
         public object RenderBookingInfoForm(object pO, object intProdKey, object objRenderSettings, object intBookingType, object strSupplierId, object strSupplierName, object strSupplierEviivoName, object strSupplierDeepLinkQuality, object strSupplierLogo, object intEviivoSearchIndustryClassification)
         {
+            _.CHECKABORT();
             object RenderBookingInfoForm_retVal = null;
             object strPostUrl = null;
             object strFormClass = null;
@@ -519,6 +525,7 @@ namespace TranslatedProgram
         //generates a string of room requirement details in a format suitable for use in a form i.e hidden inputs ;)
         public object GenerateRequirementFormData(ref object objAccoSearchRequirement)
         {
+            _.CHECKABORT();
             object GenerateRequirementFormData_retVal = null;
             object dictKeyValues = null;
             object aryFormattedData = null;
@@ -538,6 +545,7 @@ namespace TranslatedProgram
             var enumerationContent2 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(dictKeyValues, "dictKeyValues"), "Keys")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent2.MoveNext())
                 {
                     key = null;
@@ -561,6 +569,7 @@ namespace TranslatedProgram
         }
         public object GetPostUrl(object bSecure)
         {
+            _.CHECKABORT();
             object GetPostUrl_retVal = null;
             object strPostUrl = null;
             object strUrl = null;
@@ -575,6 +584,7 @@ namespace TranslatedProgram
             }
             while (_.IF(_.EQ(_.NullableSTR(_.RIGHT(strPostUrl, (Int16)1)), "/")))
             {
+                _.CHECKABORT();
                 strPostUrl = _.VAL(_.LEFT(strPostUrl, _.SUBT(_.LEN(strPostUrl), (Int16)1)));
             }
 
@@ -605,6 +615,7 @@ namespace TranslatedProgram
         // [aiThisReqmnt]: integer requirement number (from recordset)
         public object BookingUI_RenderNewReq_AvailCal(ref object intBookingType, ref object iUnitKey, ref object strUnitName, ref object iUnitMinOccupancy, ref object iUnitMaxCapacity, ref object asAvailClassId, ref object aiStayNum, ref object aiThisReqmnt, ref object pO)
         {
+            _.CHECKABORT();
             object BookingUI_RenderNewReq_AvailCal_retVal = null;
             object iGuest = null;
             object strGuestsFor = null;
@@ -660,6 +671,7 @@ namespace TranslatedProgram
                     {
                         for (iGuest = loopStart2; _.StrictLTE(iGuest, loopEnd2); iGuest = _.ADD(iGuest, (Int16)1))
                         {
+                            _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
                     }
@@ -676,6 +688,7 @@ namespace TranslatedProgram
                     {
                         for (iGuest = loopStart3; _.StrictLTE(iGuest, loopEnd3); iGuest = _.ADD(iGuest, (Int16)1))
                         {
+                            _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
                     }
@@ -690,12 +703,14 @@ namespace TranslatedProgram
                     {
                         for (iCount = loopStart4; _.StrictLTE(iCount, loopEnd4); iCount = _.ADD(iCount, (Int16)1))
                         {
+                            _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "WriteLine", "<span class=\"childageWrapper\">");
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "WriteLine", _.CONCAT(VBScriptConstants.vbTab, "<span class=\"label childagelabel\">Child Age ", _.ADD(iCount, (Int16)1), "</span>"));
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "WriteLine", _.CONCAT(VBScriptConstants.vbTab, "<span class=\"field childagefield\">"));
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<select class=\"\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iCount, "\">"));
                             for (iGuest = (Int16)0; _.StrictLTE(iGuest, 18); iGuest = _.ADD(iGuest, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                             }
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", "</select> ");
@@ -717,6 +732,7 @@ namespace TranslatedProgram
                     {
                         for (iGuest = loopStart5; _.StrictLTE(iGuest, loopEnd5); iGuest = _.ADD(iGuest, (Int16)1))
                         {
+                            _.CHECKABORT();
                             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<option value=\"", iGuest, "\">", iGuest, "</option> "));
                         }
                     }
@@ -741,6 +757,7 @@ namespace TranslatedProgram
         // <retval>: string month available stays details JSON data
         public object BookingUI_RenderAvailCal(ref object sbCalendars, ref object objDictAvaiStays, ref object bStarted)
         {
+            _.CHECKABORT();
             object BookingUI_RenderAvailCal_retVal = null;
             object strClassMonth = null;
             object dStart1 = null;
@@ -813,6 +830,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_RenderCalendarMonth(ref object sbCalendars, object dFirstDayOfMonth, object strWrapperClass)
         {
+            _.CHECKABORT();
             object BookingUI_RenderCalendarMonth_retVal = null;
             object sbCalendars_vref5 = sbCalendars;
             try
@@ -824,6 +842,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_RenderCalendarMonthWithAvailability(ref object sbCalendars, object dFirstDayOfMonth, object strWrapperClass, object objDictAvailStays)
         {
+            _.CHECKABORT();
             object BookingUI_RenderCalendarMonthWithAvailability_retVal = null;
             object iWeekStartDay = null;
             object iWeekDayCalStart = null;
@@ -875,6 +894,7 @@ namespace TranslatedProgram
             {
                 for (i = loopStart6; _.StrictLTE(i, loopEnd6); i = _.ADD(i, (Int16)1))
                 {
+                    _.CHECKABORT();
                     if (_.IF(_.OR(_.EQ(_.NullableNUM(_.MOD(i, (Int16)7)), (Int16)6), _.EQ(_.NullableNUM(_.MOD(i, (Int16)7)), (Int16)0))))
                     {
                         strHeaderCellClass = " class=\"we\"";
@@ -899,6 +919,7 @@ namespace TranslatedProgram
             {
                 for (iDay = loopStart7; _.StrictLTE(iDay, loopEnd7); iDay = _.ADD(iDay, (Int16)1))
                 {
+                    _.CHECKABORT();
                     bStartNewStay = false;
 
                     if (_.IF(bFirstCell))
@@ -912,6 +933,7 @@ namespace TranslatedProgram
                             {
                                 for (j = loopStart8; _.StrictLTE(j, loopEnd8); j = _.ADD(j, (Int16)1))
                                 {
+                                    _.CHECKABORT();
                                     _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<td></td>");
                                     iCellCount = _.ADD(iCellCount, (Int16)1);
                                 }
@@ -996,6 +1018,7 @@ namespace TranslatedProgram
                             {
                                 for (k = loopStart9; _.StrictLTE(k, loopEnd9); k = _.ADD(k, (Int16)1))
                                 {
+                                    _.CHECKABORT();
                                     _.CALLm1v1(this, _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<td></td>");
                                     iCellCount = _.ADD(iCellCount, (Int16)1);
                                 }
@@ -1022,6 +1045,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_RenderAvailCalKey(ref object sb)
         {
+            _.CHECKABORT();
             object BookingUI_RenderAvailCalKey_retVal = null;
             object strCalKey = null;
             strCalKey = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/calkey", ""));
@@ -1033,6 +1057,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_RenderAvailCalLinks(ref object dStart, ref object sb)
         {
+            _.CHECKABORT();
             object BookingUI_RenderAvailCalLinks_retVal = null;
             object dCalStartPrev = null;
             object strTitlePrev = null;
@@ -1071,6 +1096,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_RenderAvailCalLink(ref object dCalStartDate, ref object strTitle, ref object strClass)
         {
+            _.CHECKABORT();
             object BookingUI_RenderAvailCalLink_retVal = null;
             object itm = null;
             object sValue = null;
@@ -1082,6 +1108,7 @@ namespace TranslatedProgram
             var enumerationContent3 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, null), "QueryString")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent3.MoveNext())
                 {
                     itm = null;
@@ -1139,6 +1166,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object BookingUI_StayMain_Polling(ref object objData, ref object objRenderSettings)
         {
+            _.CHECKABORT();
             object BookingUI_StayMain_Polling_retVal = null;
             object pO = null;
             object dStartNight = null;
@@ -1208,6 +1236,7 @@ namespace TranslatedProgram
                 {
                     for (intIndex = loopStart10; _.StrictLTE(intIndex, loopEnd10); intIndex = _.ADD(intIndex, (Int16)1))
                     {
+                        _.CHECKABORT();
                         objFuzzyStay = _.OBJ(_.CALLm1argp(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "GetItem", _.ARGS.Ref(intIndex, v58 => { intIndex = v58; })));
                         objSuppliersForStay = _.OBJ(_.CALLm1v2(this, _.NnO(objAvail, "objAvail"), "GetSupplierUnitDataForStay", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
                         if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "Count")), (Int16)0)))
@@ -1223,6 +1252,7 @@ namespace TranslatedProgram
                             {
                                 for (intIndexSupplier = loopStart11; _.StrictLTE(intIndexSupplier, loopEnd11); intIndexSupplier = _.ADD(intIndexSupplier, (Int16)1))
                                 {
+                                    _.CHECKABORT();
                                     objSupplier = _.OBJ(_.CALLm1argp(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "GetItem", _.ARGS.Ref(intIndexSupplier, v59 => { intIndexSupplier = v59; })));
                                     if (_.IF(_.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objSupplier, "objSupplier"), "Units", "Count")), (Int16)0)))
                                     {
@@ -1264,6 +1294,7 @@ namespace TranslatedProgram
                 {
                     for (intIndex = loopStart12; _.StrictLTE(intIndex, loopEnd12); intIndex = _.ADD(intIndex, (Int16)1))
                     {
+                        _.CHECKABORT();
                         objFuzzyStay = _.OBJ(_.CALLm1argp(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "GetItem", _.ARGS.Ref(intIndex, v61 => { intIndex = v61; })));
 
                         strAvailStayKey = _.CONCAT("sd_", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"));
@@ -1301,6 +1332,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart13; _.StrictLTE(intIndex, loopEnd13); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     // 2010-11-03 TB: Stay numbers are 1-based so add 1 to zero-based index
                     iStayNum = _.ADD(intIndex, (Int16)1);
 
@@ -1392,12 +1424,14 @@ namespace TranslatedProgram
         }
         public object RenderNotRequiredDateWarning(ref object pO)
         {
+            _.CHECKABORT();
             object RenderNotRequiredDateWarning_retVal = null;
             _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<p class=\"fuzzyWarning\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/notrequireddates", "Sorry, we don't have any availability for the dates you requested. These are the nearest available dates for your room and duration requirements."), "</p>"));
             return RenderNotRequiredDateWarning_retVal;
         }
         public object RenderStay(ref object objFuzzyStay, ref object objAvail, ref object intIndex, ref object objRenderSettings, ref object bIsTeleBooking, object strProductBookingWebIfAny, object strEviivoIdIfAny, object objAllUnits)
         {
+            _.CHECKABORT();
             object RenderStay_retVal = null;
             object objSuppliersForStay = null;
             object intProdKey = null;
@@ -1454,6 +1488,7 @@ namespace TranslatedProgram
             {
                 for (intIndexSupplier = loopStart14; _.StrictLTE(intIndexSupplier, loopEnd14); intIndexSupplier = _.ADD(intIndexSupplier, (Int16)1))
                 {
+                    _.CHECKABORT();
 
                     // Get basic supplier data - count FrontDesk as "Other" if ForceExternal enabled
                     objSupplier = _.OBJ(_.CALLm1argp(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "GetItem", _.ARGS.Ref(intIndexSupplier, v74 => { intIndexSupplier = v74; })));
@@ -1652,6 +1687,7 @@ namespace TranslatedProgram
         }
         public object RenderNoAvailElement(object objRenderSettings)
         {
+            _.CHECKABORT();
             object RenderNoAvailElement_retVal = null;
             object pO = null;
             object strClassMonth = null;
@@ -1689,6 +1725,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object BookingUI_StayMain_Legacy(ref object objData, ref object objRenderSettings)
         {
+            _.CHECKABORT();
             object BookingUI_StayMain_Legacy_retVal = null;
             object pO = null;
             object intBookingType = null;
@@ -1805,6 +1842,7 @@ namespace TranslatedProgram
         // <retval>: clsList with as many values as there are ReqNo entries, containing the UnitKey for each one
         public object BookingUI_UnitSel_GetOptionsRemoteSelected(object objAvailEntry)
         {
+            _.CHECKABORT();
             object BookingUI_UnitSel_GetOptionsRemoteSelected_retVal = null;
             object intIndex = null;
             object objUnit = null;
@@ -1828,6 +1866,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart15; _.StrictLTE(intIndex, loopEnd15); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     objUnit = _.OBJ(_.CALLm2argp(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "GetItem", _.ARGS.Ref(intIndex, v122 => { intIndex = v122; })));
                     _.CALLm1argp(this, _outer, "BookingUI_UnitSel_AddReqUnitOption", _.ARGS.Ref(arrReqUnitOptions, v123 => { arrReqUnitOptions = v123; }).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqNo")).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqSize")).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey")));
                     //BookingUI_UnitSel_AddReqUnitOption arrReqUnitOptions, objUnit.ReqNo, objUnit.UnitCount, objUnit.UnitKey
@@ -1845,6 +1884,7 @@ namespace TranslatedProgram
             arrReqUnitSelections = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
             while (true)
             {
+                _.CHECKABORT();
                 intUnitSel = _.ADD(intUnitSel, (Int16)1);
                 if (_.IF(_.GT(_.NullableNUM(_.LEN(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("URslt", intUnitSel))))), (Int16)0)))
                 {
@@ -1871,6 +1911,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_UnitSel_AddReqUnitOption(ref object arrReqUnitOptions, ref object intReqNo, ref object intNumPeople, ref object intUnitKey)
         {
+            _.CHECKABORT();
             object BookingUI_UnitSel_AddReqUnitOption_retVal = null;
             object objEntry = null;
             object objEntryPrev = null;
@@ -1915,6 +1956,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_UnitSel_AddReqUnitSelection(ref object arrReqUnitSelections, ref object strUnitSelInfo, ref object arrReqUnitOptions)
         {
+            _.CHECKABORT();
             object BookingUI_UnitSel_AddReqUnitSelection_retVal = null;
             int errOn = _.GETERRORTRAPPINGTOKEN();
             object arrSegments = null;
@@ -2026,6 +2068,7 @@ namespace TranslatedProgram
                         intIndex = loopStart16;
                     while (true)
                     {
+                        _.CHECKABORT();
                         // If requirement option matches the selection's NumPeople and contains the
                         // UnitKey, then we've got a possible match
                         bool ifResult3;
@@ -2062,6 +2105,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_UnitSel_GetMatchedReqUnitSelection(ref object arrReqUnitOptions, ref object arrReqUnitSelections)
         {
+            _.CHECKABORT();
             object BookingUI_UnitSel_GetMatchedReqUnitSelection_retVal = null;
             object lsPermutations = null;
             object lsTemp = null;
@@ -2104,6 +2148,7 @@ namespace TranslatedProgram
             {
                 for (intIndexSel = loopStart17; _.StrictLTE(intIndexSel, loopEnd17); intIndexSel = _.ADD(intIndexSel, (Int16)1))
                 {
+                    _.CHECKABORT();
                     lsPossReqNos = _.OBJ(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), _.ARGS.Ref(intIndexSel, v137 => { intIndexSel = v137; })), null), _.ARGS.Val("PossReqNos")));
                     if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(lsPermutations, "lsPermutations"), "Count")), (Int16)0)))
                     {
@@ -2115,6 +2160,7 @@ namespace TranslatedProgram
                         {
                             for (intIndexPoss = loopStart18; _.StrictLTE(intIndexPoss, loopEnd18); intIndexPoss = _.ADD(intIndexPoss, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 _.CALLm1argp(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.ARGS.RefIfArray(lsPossReqNos, _.ARGS.Ref(intIndexPoss, v138 => { intIndexPoss = v138; })));
                             }
                         }
@@ -2131,6 +2177,7 @@ namespace TranslatedProgram
                         {
                             for (intIndexPerm = loopStart19; _.StrictLTE(intIndexPerm, loopEnd19); intIndexPerm = _.ADD(intIndexPerm, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 _.CALLm1argp(this, _.NnO(lsTemp, "lsTemp"), "Add", _.ARGS.RefIfArray(lsPermutations, _.ARGS.Ref(intIndexPerm, v139 => { intIndexPerm = v139; })));
                             }
                         }
@@ -2143,12 +2190,14 @@ namespace TranslatedProgram
                         {
                             for (intIndexPoss = loopStart20; _.StrictLTE(intIndexPoss, loopEnd20); intIndexPoss = _.ADD(intIndexPoss, (Int16)1))
                             {
+                                _.CHECKABORT();
                                 var loopEnd21 = _.NUM(_.SUBT(_.CALLm1v0(this, _.NnO(lsTemp, "lsTemp"), "Count"), (Int16)1));
                                 var loopStart21 = _.NUM((Int16)0, loopEnd21, (Int16)1);
                                 if (_.StrictLTE(loopStart21, loopEnd21))
                                 {
                                     for (intIndexPerm = loopStart21; _.StrictLTE(intIndexPerm, loopEnd21); intIndexPerm = _.ADD(intIndexPerm, (Int16)1))
                                     {
+                                        _.CHECKABORT();
                                         _.CALLm1v1(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.CONCAT(_.CALLm0argp(this, _.NnO(lsTemp, "lsTemp"), _.ARGS.Ref(intIndexPerm, v140 => { intIndexPerm = v140; })), ",", _.CALLm0argp(this, _.NnO(lsPossReqNos, "lsPossReqNos"), _.ARGS.Ref(intIndexPoss, v141 => { intIndexPoss = v141; }))));
                                     }
                                 }
@@ -2166,6 +2215,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart22; _.StrictLTE(intIndex, loopEnd22); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     intScore = _.VAL(_.CALLm1argp(this, _outer, "BookingUI_UnitSel_ScoreUnitSelPermutation", _.ARGS.RefIfArray(lsPermutations, _.ARGS.Ref(intIndex, v142 => { intIndex = v142; }))));
                     if (_.IF(_.GT(intScore, intBestScore)))
                     {
@@ -2186,6 +2236,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart23; _.StrictLTE(intIndex, loopEnd23); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     _.CALLm1v1(this, _.NnO(lsUnitKeys, "lsUnitKeys"), "Add", (Int16)0);
                 }
             }
@@ -2203,6 +2254,7 @@ namespace TranslatedProgram
             {
                 for (intIndexSel = loopStart24; _.StrictLTE(intIndexSel, loopEnd24); intIndexSel = _.ADD(intIndexSel, (Int16)1))
                 {
+                    _.CHECKABORT();
                     intIndexOption = _.SUBT(_.CALLm0argp(this, _.NnO(arrMatches, "arrMatches"), _.ARGS.Ref(intIndexSel, v144 => { intIndexSel = v144; })), (Int16)1);
                     intUnitKey = _.VAL(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), _.ARGS.Ref(intIndexSel, v145 => { intIndexSel = v145; })), null), _.ARGS.Val("UnitKey")));
                     _.SETm0a1(this, _.NnO(lsUnitKeys, "lsUnitKeys"), intIndexOption, _.VAL(intUnitKey));
@@ -2218,6 +2270,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_UnitSel_ScoreUnitSelPermutation(ref object strPermutation)
         {
+            _.CHECKABORT();
             object BookingUI_UnitSel_ScoreUnitSelPermutation_retVal = null;
             object intIndex = null;
             object intScore = null;
@@ -2235,6 +2288,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart25; _.StrictLTE(intIndex, loopEnd25); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     if (_.IF(_.NOT(_.CALLm1argp(this, _.NnO(lsReqNos, "lsReqNos"), "Contains", _.ARGS.RefIfArray(arrValues, _.ARGS.Ref(intIndex, v147 => { intIndex = v147; }))))))
                     {
                         intScore = _.ADD(intScore, (Int16)1);
@@ -2256,6 +2310,7 @@ namespace TranslatedProgram
         // [aiReqNumNights]: integer requested num nights
         public object BookingUI_StaySummary(ref object dtReqFirstNight, ref object iReqNights, ref object dtStayFirstNight, ref object iStayNights, ref object pO)
         {
+            _.CHECKABORT();
             object BookingUI_StaySummary_retVal = null;
 
             // Render each stay result with link to further details
@@ -2307,6 +2362,7 @@ namespace TranslatedProgram
         // [lsRemoteUnitSelections]: data regarding unit pre-selections (see VB Deep Linking)
         public object BookingUI_StayDetails(object objAvailEntry, object iStayNum, object adtStartNight, object aiReqNights, object bTeleBooking, object strProductBookingWebIfAny, object strEviivoIdIfAny, object intProductKey, object strChannel, object bIndicative, object bIndicativeValid, object objAllUnits, object lsRemoteUnitSelections, object pO, object bRenderMaximumUnitsAvailable)
         {
+            _.CHECKABORT();
             object BookingUI_StayDetails_retVal = null;
             object intIndexUnit = null;
             object objUnit = null;
@@ -2345,6 +2401,7 @@ namespace TranslatedProgram
             {
                 for (intIndexUnit = loopStart26; _.StrictLTE(intIndexUnit, loopEnd26); intIndexUnit = _.ADD(intIndexUnit, (Int16)1))
                 {
+                    _.CHECKABORT();
                     objUnit = _.OBJ(_.CALLm2argp(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "GetItem", _.ARGS.Ref(intIndexUnit, v160 => { intIndexUnit = v160; })));
 
                     iThisReqmnt = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqNo"));
@@ -2545,6 +2602,7 @@ namespace TranslatedProgram
         }
         public object BookingUI_GetPreSelectedUnitKey(object lsRemoteUnitSelections, object iReqNo)
         {
+            _.CHECKABORT();
             object BookingUI_GetPreSelectedUnitKey_retVal = null;
             // remote referrals (eg. VB integration) will include a UNIT_KEY choice and CHILD_COUNT.
             // eg. Request vars formatted as 'URslt[REQ_NUMBER]=[UNIT_KEY]-[NUM_ADULT]-[NUM-CHILD]'
@@ -2567,6 +2625,7 @@ namespace TranslatedProgram
         // SUMMARY: for VB Polling - we want to render a supplier name and icon above each set of unit options
         public object BookingUI_StayDetails_PollingHeader(object objAvailEntry, object pO, object strSupplierLogo, object strSupplierName)
         {
+            _.CHECKABORT();
             object BookingUI_StayDetails_PollingHeader_retVal = null;
 
             // Render header content (icon, if specified) and supplier name
@@ -2597,6 +2656,7 @@ namespace TranslatedProgram
         //tries to get a supplier logo for us
         public object GetSupplierLogo(ref object strProductEstateID)
         {
+            _.CHECKABORT();
             object GetSupplierLogo_retVal = null;
             object strSupplierLogo = null;
             strSupplierLogo = "";
@@ -2632,6 +2692,7 @@ namespace TranslatedProgram
         // <retval>: string URL for hyperlink
         public object BookingUI_StayDetailsUrl(ref object aiStay)
         {
+            _.CHECKABORT();
             object BookingUI_StayDetailsUrl_retVal = null;
             object sUrl = null;
             object sStay = null;
@@ -2672,6 +2733,7 @@ namespace TranslatedProgram
         // [aiReqNights]: integer requested num nights
         public object BookingUI_RenderNewStay(object objAvailEntry, object aiStayNum, object adtStartNight, object aiReqNights, object pO)
         {
+            _.CHECKABORT();
             object BookingUI_RenderNewStay_retVal = null;
             object sPostfix = null;
             object bPrecise = null;
@@ -2724,6 +2786,7 @@ namespace TranslatedProgram
         // <retval>: string stay title
         public object BookingUI_StayTtl(object adtFirstNight, object aiNights)
         {
+            _.CHECKABORT();
             object BookingUI_StayTtl_retVal = null;
             if (_.IF(_.EQ(_.NullableNUM(aiNights), (Int16)1)))
             {
@@ -2741,6 +2804,7 @@ namespace TranslatedProgram
         // [aiNights]: integer result num nights
         public object BookingUI_StayDiff(object adtReqDate, object adtThisDate, object aiReqNights, object aiResultNights)
         {
+            _.CHECKABORT();
             object BookingUI_StayDiff_retVal = null;
             object iDateDiff = null;
             object iDurDiff = null;
@@ -2756,6 +2820,7 @@ namespace TranslatedProgram
         // [aiThisReqmnt]: integer requirement number (from recordset)
         public object BookingUI_RenderNewReq(object objUnit, object aiStayNum, object aiThisReqmnt, object abRemote, object pO)
         {
+            _.CHECKABORT();
             object BookingUI_RenderNewReq_retVal = null;
             object iSz = null;
             object sReqmntSet = null;
@@ -2815,6 +2880,7 @@ namespace TranslatedProgram
                 {
                     for (iChildAgeIndex = loopStart27; _.StrictLTE(iChildAgeIndex, loopEnd27); iChildAgeIndex = _.ADD(iChildAgeIndex, (Int16)1))
                     {
+                        _.CHECKABORT();
                         _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iChildAgeIndex, "\" value=\"", _.CALLm0argp(this, _.NnO(aryChildAges, "aryChildAges"), _.ARGS.Ref(iChildAgeIndex, v192 => { iChildAgeIndex = v192; })), "\" />"));
                     }
                 }
@@ -2835,6 +2901,7 @@ namespace TranslatedProgram
         // [asAvailClassName]: string avail class name
         public object BookingUI_RenderUnit(object aiStayNum, object aiThisReqmnt, object bSelected, object objAvailEntry, object objUnit, object objAllUnits, object asAvailClassName, object pO, object bRenderMaximumUnitsAvailable)
         {
+            _.CHECKABORT();
             object BookingUI_RenderUnit_retVal = null;
             object mUnitStayTotal = null;
             object iNumNights = null;
@@ -2962,6 +3029,7 @@ namespace TranslatedProgram
         // <retval>: string output
         public object BookingUI_RenderButtons(object aiStayNum, object pO, object bExternal)
         {
+            _.CHECKABORT();
             object BookingUI_RenderButtons_retVal = null;
             object strClass = null;
             strClass = "btnBookStay";
@@ -3002,6 +3070,7 @@ namespace TranslatedProgram
         // [abTeleBook]: boolean on telebook channel
         public object BookingUI_AvailClassName(object abIndicative, object abIndicValid, object abTeleBook)
         {
+            _.CHECKABORT();
             object BookingUI_AvailClassName_retVal = null;
             // If telephone booking, there's only one option
             if (_.IF(abTeleBook))
@@ -3038,6 +3107,7 @@ namespace TranslatedProgram
         // <retval>: string image describing availClass
         public object BookingUI_AvailClassIcon(ref object asAvailClassId)
         {
+            _.CHECKABORT();
             object BookingUI_AvailClassIcon_retVal = null;
             object sIcon = null;
             object sTxt = null;
@@ -3070,6 +3140,7 @@ namespace TranslatedProgram
         // <retval>: string price
         public object BookingUI_NicePrice(ref object amPrice)
         {
+            _.CHECKABORT();
             object BookingUI_NicePrice_retVal = null;
             object strPrice = null;
             // Get price:
@@ -3104,6 +3175,7 @@ namespace TranslatedProgram
         // SUMMARY: get description of linked unit - this is the PHYSICAL unit description
         public object BookingUI_LinkedUnitDesc(object objUnit, object objAllUnits)
         {
+            _.CHECKABORT();
             object BookingUI_LinkedUnitDesc_retVal = null;
             object sUnitName = null;
             object sLinkedUnitName = null;
@@ -3129,6 +3201,7 @@ namespace TranslatedProgram
             {
                 for (intIndex = loopStart28; _.StrictLTE(intIndex, loopEnd28); intIndex = _.ADD(intIndex, (Int16)1))
                 {
+                    _.CHECKABORT();
                     if (_.IF(_.EQ(_.CALLm1v0(this, _.NnO(_.CALLm1argp(this, _.NnO(objAllUnits, "objAllUnits"), "getItem", _.ARGS.Ref(intIndex, v198 => { intIndex = v198; })), null), "Key"), _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "LinkUnitKey"))))
                     {
                         objParentUnit = _.OBJ(_.CALLm1argp(this, _.NnO(objAllUnits, "objAllUnits"), "getItem", _.ARGS.Ref(intIndex, v199 => { intIndex = v199; })));
@@ -3152,6 +3225,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object BookingUI_TicketsSummary(ref object objAvailEntry, ref object adtStartNight, ref object pO)
         {
+            _.CHECKABORT();
             object BookingUI_TicketsSummary_retVal = null;
             object iTotal = null;
             object iSubTotal = null;
@@ -3193,6 +3267,7 @@ namespace TranslatedProgram
                 {
                     for (intIndexUnit = loopStart29; _.StrictLTE(intIndexUnit, loopEnd29); intIndexUnit = _.ADD(intIndexUnit, (Int16)1))
                     {
+                        _.CHECKABORT();
                         objUnit = _.OBJ(_.CALLm2argp(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "GetItem", _.ARGS.Ref(intIndexUnit, v201 => { intIndexUnit = v201; })));
 
                         iSelectedQty = _.CLNG(_.CALLm1v1(this, _.NnO(_outer.Request, null), "Form", _.CONCAT("unit_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"))));
@@ -3243,6 +3318,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object GetExtBookUrlFromProductEstate(ref object asEstateID)
         {
+            _.CHECKABORT();
             object GetExtBookUrlFromProductEstate_retVal = null;
             object strPostUrl_Ext = null;
             object strPostUrl_ExtDflt = null;
@@ -3257,6 +3333,7 @@ namespace TranslatedProgram
             {
                 for (i = loopStart30; _.StrictLTE(i, loopEnd30); i = _.ADD(i, (Int16)2))
                 {
+                    _.CHECKABORT();
                     if (_.IF(_.EQ(_.NullableSTR(_.UCASE(_.TRIM(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Ref(i, v204 => { i = v204; }))))), "DEFAULT")))
                     {
                         strPostUrl_ExtDflt = _.VAL(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Val(_.ADD(i, (Int16)1))));
@@ -3288,6 +3365,7 @@ namespace TranslatedProgram
         }
         public object InitExternalBookingSettings()
         {
+            _.CHECKABORT();
             object InitExternalBookingSettings_retVal = null;
             if (_.IF(_.AND(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ForceExternal"), _.NOTEQ(_.NullableSTR(_.TRIM(_.CONCAT("", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ExtBookEstateMapping")))), ""))))
             {
@@ -3306,6 +3384,7 @@ namespace TranslatedProgram
         // ====================================================================================================
         public object GetEditableBookingRequirement(object objBookingRequirement)
         {
+            _.CHECKABORT();
             object GetEditableBookingRequirement_retVal = null;
             object objBookingRequirementNew = null;
 

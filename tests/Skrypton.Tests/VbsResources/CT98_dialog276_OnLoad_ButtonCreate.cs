@@ -30,10 +30,12 @@ namespace TranslatedProgram
         }
         public void OnLoad()
         {
+            _.CHECKABORT();
             _.SETm1a0(this, _.NnO(_.RAISEERROR(new Skrypton.RuntimeSupport.IllegalAssignmentException("'ButtonCreate' (line 2) : The left-hand side of an assignment cannot be a function.")), null), "Disabled", true);
         }
         public void ButtonCreate()
         {
+            _.CHECKABORT();
             //todo
         }
     }

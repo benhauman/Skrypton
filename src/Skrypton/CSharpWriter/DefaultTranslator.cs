@@ -40,14 +40,17 @@ namespace Skrypton.CSharpWriter
         {
             // the warnings become comments in the program (and go to the trace listeners, not to the console)
             ILogInformation logger = CommentsLogger(renderCommentsAboutUndeclaredVariables: true, new DelegateWrappingWarningLogger(warning => System.Diagnostics.Trace.WriteLine(warning, "Skrypton")));
-            return TranslateCore(culture, scriptContent, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable, CreateTranslatorOptions(suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors), logger);
+            return TranslateCore(culture, scriptContent, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable, CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors), logger);
         }
 
-        internal static DefaultTranslatorOptions CreateTranslatorOptions(IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool undeclaredVariablesAreErrors = true) => new DefaultTranslatorOptions(suppressions, issuesCollector, undeclaredVariablesAreErrors);
+        /// <summary>
+        /// The options for a translation to the output type: the executable program checks for an aborted run in every loop iteration and procedure (issue #202)
+        /// </summary>
+        internal static DefaultTranslatorOptions CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions outputType, IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool undeclaredVariablesAreErrors = true) => new DefaultTranslatorOptions(suppressions, issuesCollector, emitsExecutionChecks: outputType == OuterScopeBlockTranslator.OutputTypeOptions.Executable, undeclaredVariablesAreErrors);
 
         public static string TranslateWithoutScaffolding(CultureInfo culture, string scriptContent, NonNullImmutableList<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions)
         {
-            return TranslateCore(culture, scriptContent, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.WithoutScaffolding, CreateTranslatorOptions(suppressions, TranslationIssuesCollectorDefault.Instance), CommentsLogger(renderCommentsAboutUndeclaredVariables: true));
+            return TranslateCore(culture, scriptContent, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.WithoutScaffolding, CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.WithoutScaffolding, suppressions, TranslationIssuesCollectorDefault.Instance), CommentsLogger(renderCommentsAboutUndeclaredVariables: true));
         }
         internal static ILogInformation CommentsLogger(bool renderCommentsAboutUndeclaredVariables = true, ILogInformation? logger = null) => renderCommentsAboutUndeclaredVariables
             ? new CSharpCommentMakingLogger(logger ?? new ConsoleLogger())

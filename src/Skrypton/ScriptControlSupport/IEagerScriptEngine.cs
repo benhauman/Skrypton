@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 
 namespace Skrypton.ScriptControlSupport
 {
@@ -57,10 +58,28 @@ namespace Skrypton.ScriptControlSupport
         void RunGlobalCode();
 
         /// <summary>
+        /// RunGlobalCode, aborted when the host cancels the token (or the ExecutionTimeLimit is exceeded) - see ExecutionTimeLimit
+        /// </summary>
+        void RunGlobalCode(CancellationToken cancellationToken);
+
+        /// <summary>
         /// Phase 5: call a Sub or Function of the script (the global code runs first if RunGlobalCode was not called). A ByRef parameter that the
         /// procedure changes updates its element of args. No parse, no translation, no compile.
         /// </summary>
         object? CallProcedure(string name, params object?[] args);
+
+        /// <summary>
+        /// CallProcedure, aborted when the host cancels the token (or the ExecutionTimeLimit is exceeded) - see ExecutionTimeLimit
+        /// </summary>
+        object? CallProcedure(string name, CancellationToken cancellationToken, params object?[] args);
+
+        /// <summary>
+        /// The time limit of each RunGlobalCode / CallProcedure (Timeout.InfiniteTimeSpan, the default: none) - per run, not part of the compiled version
+        /// (issue #202). The translated code checks it at the start of every loop iteration and procedure: an exceeded limit or a cancelled token
+        /// raises a ScriptAbortedException (On Error Resume Next does not trap it) and Error describes it (number 0x80004005, the line); the
+        /// compiled version stays usable for other engines and the procedures of this one can be called again.
+        /// </summary>
+        TimeSpan ExecutionTimeLimit { get; set; }
 
         /// <summary>
         /// The error raised by the most recent CompileCode, RunGlobalCode or CallProcedure (Number is zero if there was none), with the VBScript

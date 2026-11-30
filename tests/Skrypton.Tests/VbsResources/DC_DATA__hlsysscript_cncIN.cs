@@ -34,6 +34,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- sub 1 ---
         public void ProcessIn()
         {
+            _.CHECKABORT();
             object oMailRequest = null;
             object oHLServer = null;
             object adhocMail = null;
@@ -61,6 +62,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(autoReplyList).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     item = null;
@@ -143,12 +145,14 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- sub 2 ---
         public void LogText(ref object sText)
         {
+            _.CHECKABORT();
             //session("worker").trace sText
             _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("processtext")), sText, VBScriptConstants.vbLf));
         }
         //--------------------------------------------------------------------------------------- sub 3 ---
         public void SetCaseAttributes(ref object hlcase, ref object mail)
         {
+            _.CHECKABORT();
             object oScripter = null;
 
             _.CALLm1v1(this, _outer, "LogText", "SetCaseAttributes");
@@ -173,6 +177,7 @@ namespace TranslatedProgram
         }
         public object AdhocMailCfg(ref object oMailRequest)
         {
+            _.CHECKABORT();
             object AdhocMailCfg_retVal = null;
             object oConfig = null;
             object oCaseCfgs = null;
@@ -187,6 +192,7 @@ namespace TranslatedProgram
             var enumerationContent2 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(oCaseCfgs, "oCaseCfgs"), "Groups")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent2.MoveNext())
                 {
                     oCaseType = null;
@@ -206,6 +212,7 @@ namespace TranslatedProgram
         }
         public object IsAdhocMail(ref object oMailRequest)
         {
+            _.CHECKABORT();
             object IsAdhocMail_retVal = null;
             object bRegisteredMailType = null;
             object oConfig = null;
@@ -224,6 +231,7 @@ namespace TranslatedProgram
             var enumerationContent3 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(oCaseCfgs, "oCaseCfgs"), "Groups")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent3.MoveNext())
                 {
                     oCaseType = null;
@@ -244,6 +252,7 @@ namespace TranslatedProgram
         }
         public void CreateAdhocCase(ref object oMailRequest)
         {
+            _.CHECKABORT();
             object oSubjectValue = null;
             object sReportText = null; /* Undeclared in source */
             object oCaseCfg = null; /* Undeclared in source */
@@ -254,6 +263,7 @@ namespace TranslatedProgram
             var enumerationContent4 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("config")), null), "GetGroup", "subject"), null), "values")).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent4.MoveNext())
                 {
                     oSubjectValue = null;
@@ -281,6 +291,7 @@ namespace TranslatedProgram
         }
         public void SetSUAttributes(ref object hlcase, ref object mail)
         {
+            _.CHECKABORT();
             object oScripter = null;
 
             _.CALLm1v1(this, _outer, "LogText", "SetSUAttributes");
@@ -305,6 +316,7 @@ namespace TranslatedProgram
         }
         public void AssociateSenderToCase(ref object oMailRequestX, ref object oCaseCfgX, ref object oHLServerX, ref object oCaseX)
         {
+            _.CHECKABORT();
             object oCaseCfgZ = null;
             object sMailAttributeKey = null;
             object sSearchConditionPersons = null;
@@ -354,6 +366,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- createCaseFromMail ---
         public object CreateCaseFromMail(ref object oMailRequest, ref object oCaseCfg, ref object oHLServer)
         {
+            _.CHECKABORT();
             object CreateCaseFromMail_retVal = null;
             object sCaseType = null;
             object oCase = null;
@@ -411,6 +424,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- extractRefNumber ---
         public object ExtractRefNumber(ref object subject)
         {
+            _.CHECKABORT();
             object ExtractRefNumber_retVal = null;
             object refNum = null;
             object startPos = null;
@@ -437,6 +451,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- extendCaseFromMail ---
         public object ExtendCaseFromMail(ref object oMailRequest, ref object oCaseCfg, ref object oHLServer, ref object refNumber)
         {
+            _.CHECKABORT();
             object ExtendCaseFromMail_retVal = null;
             object SearchCondition = null;
             object cases = null;
@@ -453,6 +468,7 @@ namespace TranslatedProgram
             var enumerationContent5 = _.ENUMERABLE(cases).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent5.MoveNext())
                 {
                     oCase = null;
@@ -477,6 +493,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- ExtendCase ---
         public void ExtendCase(ref object ocaseZeC, ref object oMailRequestZeC, ref object oCaseCfg, ref object oHLServerZeC)
         {
+            _.CHECKABORT();
             object oCaseCfgZeC = null; /* Undeclared in source */
 
             _.CALLm1v0(this, _.NnO(ocaseZeC, "ocaseZeC"), "createSU");
@@ -501,12 +518,14 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- IsWorkflowEmail ---
         public object IsWFEmail(ref object subject, ref object keywordList)
         {
+            _.CHECKABORT();
             object IsWFEmail_retVal = null;
             object item = null;
             _.CALLm1v1(this, _outer, "LogText", "IsWFEmail called");
             var enumerationContent6 = _.ENUMERABLE(keywordList).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent6.MoveNext())
                 {
                     item = null;

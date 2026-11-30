@@ -637,6 +637,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
             translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText, "{", indentationDepth, forBlock.LoopVar.LineIndex));
             var earlyExitNameIfAny = GetEarlyExitNameIfRequired(forBlock, scopeAccessInformation);
+            translationResult = AddExecutionCheck(translationResult, indentationDepth + 1, forBlock.LoopVar.LineIndex);
             if (earlyExitNameIfAny != null)
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,

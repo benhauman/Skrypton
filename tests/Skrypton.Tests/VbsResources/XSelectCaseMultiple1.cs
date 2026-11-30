@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void Test()
         {
+            _.CHECKABORT();
             if (_.IF(_.EQ("a", "r1"))
             || (_.IF(_.EQ("a", "r2")))
             || (_.IF(_.EQ("a", "r3")))

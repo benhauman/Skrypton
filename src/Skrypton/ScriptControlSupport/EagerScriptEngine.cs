@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using Skrypton.RuntimeSupport;
 using Skrypton.RuntimeSupport.Implementations;
 
@@ -38,6 +39,8 @@ namespace Skrypton.ScriptControlSupport
         private string? _code;
         private EagerScriptCache.Entry? _entry;
         private CompiledScriptRun? _run;
+        private DefaultRuntimeFunctionalityProvider? _compatLayer;
+        private TimeSpan _executionTimeLimit = Timeout.InfiniteTimeSpan;
 
         public EagerScriptEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger, CultureInfo culture, ScriptEngineConfiguration configuration)
         {
@@ -150,14 +153,29 @@ namespace Skrypton.ScriptControlSupport
             return _entry!.Script.Value.Procedures.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
-        public void RunGlobalCode()
+        public TimeSpan ExecutionTimeLimit
+        {
+            get => _executionTimeLimit;
+            set
+            {
+                if ((value <= TimeSpan.Zero) && (value != Timeout.InfiniteTimeSpan))
+                    throw new ArgumentOutOfRangeException(nameof(value), "The execution time limit must be positive or Timeout.InfiniteTimeSpan");
+                _executionTimeLimit = value;
+            }
+        }
+
+        public void RunGlobalCode() => RunGlobalCode(CancellationToken.None);
+
+        public void RunGlobalCode(CancellationToken cancellationToken)
         {
             Expect(Phase.Sealed, nameof(RunGlobalCode));
             _error.Clear();
-            StartRun();
+            StartRun(cancellationToken);
         }
 
-        public object? CallProcedure(string name, params object?[] args)
+        public object? CallProcedure(string name, params object?[] args) => CallProcedure(name, CancellationToken.None, args);
+
+        public object? CallProcedure(string name, CancellationToken cancellationToken, params object?[] args)
         {
             if (string.IsNullOrEmpty(name)) throw new ArgumentException("Value cannot be null or empty.", nameof(name));
             object?[] arguments = args ?? Array.Empty<object?>();
@@ -167,11 +185,11 @@ namespace Skrypton.ScriptControlSupport
                 throw new ArgumentException($"The script has no Sub or Function '{name}'", nameof(name));
             _error.Clear();
             if (_phase == Phase.Sealed)
-                StartRun(); // the global code runs once, before the first procedure
+                StartRun(cancellationToken); // the global code runs once, before the first procedure
             CompiledScript script = _entry!.Script.Value;
             try
             {
-                return _run!.Call(name, arguments);
+                return WithExecutionLimit(() => _run!.Call(name, arguments), cancellationToken);
             }
             catch (Exception e)
             {
@@ -187,8 +205,13 @@ namespace Skrypton.ScriptControlSupport
             if (_phase == Phase.Disposed)
                 return;
             _phase = Phase.Disposed;
-            _run?.Dispose();
+            // the run owns the compat layer; without a run (the global code failed) it is disposed here
+            if (_run != null)
+                _run.Dispose();
+            else
+                _compatLayer?.Dispose();
             _run = null;
+            _compatLayer = null;
             _boundObjects.Clear();
             EagerScriptCache.Entry? entry = _entry;
             _entry = null;
@@ -196,7 +219,7 @@ namespace Skrypton.ScriptControlSupport
                 EagerScriptCache.Release(entry);
         }
 
-        private void StartRun()
+        private void StartRun(CancellationToken cancellationToken)
         {
             string[] unbound = _declaredObjects.Keys.Where(name => !_boundObjects.ContainsKey(name)).ToArray();
             if (unbound.Length > 0)
@@ -204,7 +227,8 @@ namespace Skrypton.ScriptControlSupport
             CompiledScript script = _entry!.Script.Value;
             try
             {
-                _run = script.Run(CreateCompatLayer(), _boundObjects);
+                _compatLayer = CreateCompatLayer();
+                _run = WithExecutionLimit(() => script.Run(_compatLayer, _boundObjects), cancellationToken);
                 _phase = Phase.Running;
             }
             catch (Exception e)
@@ -212,6 +236,28 @@ namespace Skrypton.ScriptControlSupport
                 _phase = Phase.Faulted;
                 _error.SetFrom(e, script.ProgramAssembly, script.SourceLineMap, script.ScriptContent, script.CsCode);
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Runs the script code with the execution time limit and the cancellation token of the host (issue #202): the translated code checks the abort
+        /// token at every loop iteration and procedure entry and raises a ScriptAbortedException, which On Error Resume Next does not trap
+        /// </summary>
+        private T WithExecutionLimit<T>(Func<T> run, CancellationToken cancellationToken)
+        {
+            using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            if (_executionTimeLimit != Timeout.InfiniteTimeSpan)
+                limit.CancelAfter(_executionTimeLimit);
+            _compatLayer!.AbortToken = limit.Token;
+            _compatLayer.AbortIsTimeout = () => !cancellationToken.IsCancellationRequested;
+            try
+            {
+                return run();
+            }
+            finally
+            {
+                _compatLayer.AbortToken = CancellationToken.None;
+                _compatLayer.AbortIsTimeout = null;
             }
         }
 

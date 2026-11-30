@@ -34,6 +34,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- ProcessIn ---
         public void ProcessIn()
         {
+            _.CHECKABORT();
             object mailRequest = null;
             object extendCaseSuccess = null;
             _.CALLm1v1(this, _outer, "LogText", "ProcessRequestMail start.");
@@ -72,6 +73,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- IsAutoReplyMail ---
         public object IsAutoReplyMail(ref object mailSubject)
         {
+            _.CHECKABORT();
             object IsAutoReplyMail_retVal = null;
             object autoReplyList = null;
             object item = null;
@@ -82,6 +84,7 @@ namespace TranslatedProgram
             var enumerationContent = _.ENUMERABLE(autoReplyList).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent.MoveNext())
                 {
                     item = null;
@@ -99,6 +102,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- TryExtendCase ---
         public object TryExtendCase(ref object mailSubject)
         {
+            _.CHECKABORT();
             object TryExtendCase_retVal = null;
             object refNumber = null;
             object caseToExtend = null;
@@ -130,6 +134,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- StartNewWorkflow ---
         public void StartNewWorkflow(ref object mailSubject)
         {
+            _.CHECKABORT();
             object imKeywords = null;
             object rfKeywords = null;
             object cmKeywords = null;
@@ -213,6 +218,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- StartNewFMWorkflow ---
         public void StartNewFMWorkflow(ref object mailSubject)
         {
+            _.CHECKABORT();
             object reportText = null;
 
             reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "FacilityIncidentManagement"));
@@ -221,6 +227,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- StartNewHRWorkflow ---
         public void StartNewHRWorkflow(ref object mailSubject)
         {
+            _.CHECKABORT();
             object reportText = null;
 
             reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "HRRequestManagement"));
@@ -229,12 +236,14 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- LogText ---
         public void LogText(ref object sText)
         {
+            _.CHECKABORT();
             //Uncomment to enable logging
             _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("processtext")), sText, VBScriptConstants.vbNewLine));
         }
         //---------------------------------------------------------------------------------------- ExtractRefNumber ---
         public object ExtractRefNumber(ref object mailSubject)
         {
+            _.CHECKABORT();
             object ExtractRefNumber_retVal = null;
             object refNum = null;
             object startPos = null;
@@ -257,6 +266,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- IsFMMail ---
         public object IsFMMail(ref object mailTo)
         {
+            _.CHECKABORT();
             object IsFMMail_retVal = null;
             object retVal = null;
             _.CALLm1v1(this, _outer, "LogText", "IsFMMail called");
@@ -272,6 +282,7 @@ namespace TranslatedProgram
         //--------------------------------------------------------------------------------------- IsFMMail ---
         public object IsHRMail(ref object mailTo)
         {
+            _.CHECKABORT();
             object IsHRMail_retVal = null;
             object retVal = null;
             _.CALLm1v1(this, _outer, "LogText", "IsHRMail called");
@@ -287,6 +298,7 @@ namespace TranslatedProgram
         //---------------------------------------------------------------------------------------- IsWorkflowEmail ---
         public object IsWFEmail(ref object mailSubject, ref object keywordList)
         {
+            _.CHECKABORT();
             object IsWFEmail_retVal = null;
             object item = null;
             object retVal = null;
@@ -296,6 +308,7 @@ namespace TranslatedProgram
             var enumerationContent2 = _.ENUMERABLE(keywordList).GetEnumerator();
             while (true)
             {
+                _.CHECKABORT();
                 if (!enumerationContent2.MoveNext())
                 {
                     item = null;

@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void OnLoad()
         {
+            _.CHECKABORT();
             object hlObj = null; /* Undeclared in source */
             object IsAgent = null; /* Undeclared in source */
             if (_.IF(_.EQ(_.CALLm0argp(this, _.NnO(IsAgent, "IsAgent"), _.ARGS.Ref(hlObj, v => { hlObj = v; })), true)))

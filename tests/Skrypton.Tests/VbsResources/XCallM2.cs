@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void TestFso()
         {
+            _.CHECKABORT();
             const Int16 ForReading = (Int16)1;
             const Int16 ForWriting = (Int16)2;
             const Int16 ForAppending = (Int16)8;

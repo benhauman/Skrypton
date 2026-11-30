@@ -166,6 +166,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             translationResult = translationResult
                 .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "while (true)", indentationDepth, forEachBlock.LoopVar.LineIndex))
                 .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "{", indentationDepth, forEachBlock.LoopVar.LineIndex));
+            translationResult = AddExecutionCheck(translationResult, indentationDepth + 1, forEachBlock.LoopVar.LineIndex);
             if (scopeAccessInformation.ErrorRegistrationTokenIfAny != null)
             {
                 // If error-trapping is enabled and an error was indeed trapped while trying evaluate the enumerator, then the enumerator will be null.

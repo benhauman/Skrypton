@@ -30,6 +30,7 @@ namespace TranslatedProgram
         }
         public void IncReqOnLoad()
         {
+            _.CHECKABORT();
             object rewritten_ReadOnly = null;
             object NoPerson = null;
             object NoAsset = null;
@@ -260,6 +261,7 @@ namespace TranslatedProgram
         }
         public void OnSUIDAdded()
         {
+            _.CHECKABORT();
             object rewritten_ReadOnly = null;
             object NoPerson = null;
             object NoAsset = null;
@@ -345,6 +347,7 @@ namespace TranslatedProgram
         }
         public void SearchAsset_AfterExecute()
         {
+            _.CHECKABORT();
             //Status der Inventarsuche prüfen, um die Bezeichnung des Suchbuttons zu setzen
             //Check Asset search status to set the caption of the button
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_env.SearchAsset, null), "GetSearchState")), (Int16)3)))
@@ -359,6 +362,7 @@ namespace TranslatedProgram
         }
         public void SearchAsset_AfterReset()
         {
+            _.CHECKABORT();
             object objO = null; /* Undeclared in source */
             object objT = null; /* Undeclared in source */
             objO = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchAsset, null), "GetObject", "product", false));
@@ -389,6 +393,7 @@ namespace TranslatedProgram
         }
         public void SearchAsset_Click()
         {
+            _.CHECKABORT();
             object rewritten_ReadOnly = null;
             object NoProduct = null;
             object lcid = null; /* Undeclared in source */
@@ -458,6 +463,7 @@ namespace TranslatedProgram
         }
         public void SearchCaller_AfterExecute()
         {
+            _.CHECKABORT();
             object tempmail = null;
             object strIncStatus = null;
             object CaseCallers = null;
@@ -542,6 +548,7 @@ namespace TranslatedProgram
                 var enumerationContent = _.ENUMERABLE(CaseCallers).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent.MoveNext())
                     {
                         Caller = null;
@@ -607,6 +614,7 @@ namespace TranslatedProgram
         }
         public void SearchCaller_AfterReset()
         {
+            _.CHECKABORT();
             object objO = null; /* Undeclared in source */
             object objT = null; /* Undeclared in source */
             objO = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchCaller, null), "GetObject", "caller", false));
@@ -637,6 +645,7 @@ namespace TranslatedProgram
         }
         public void SearchCaller_Click()
         {
+            _.CHECKABORT();
             object rewritten_ReadOnly = null;
             object lcid = null; /* Undeclared in source */
             object LangID = null; /* Undeclared in source */
@@ -664,6 +673,7 @@ namespace TranslatedProgram
         }
         public void SetProblemText2Subject()
         {
+            _.CHECKABORT();
             object varSubject = null; /* Undeclared in source */
             varSubject = _.VAL(_.LEFT(_.CALLm1v0(this, _.NnO(_env.EditProblem, null), "Text"), (Int16)100));
             if (_.IF(_.EQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.EditSubjectCase, null), "Text")), "")))
@@ -674,6 +684,7 @@ namespace TranslatedProgram
         }
         public void ComboIncidentStatus_SelectionChanged()
         {
+            _.CHECKABORT();
             object tempmail = null;
             object strIncStatus = null;
             object CaseCallers = null;
@@ -697,6 +708,7 @@ namespace TranslatedProgram
                 var enumerationContent2 = _.ENUMERABLE(CaseCallers).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent2.MoveNext())
                     {
                         Caller = null;
@@ -859,6 +871,7 @@ namespace TranslatedProgram
         }
         public void ComboRequestType_SelectionChanged()
         {
+            _.CHECKABORT();
             object Anfrageart = null;
             object Status = null;
             Anfrageart = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
@@ -916,6 +929,7 @@ namespace TranslatedProgram
         }
         public void OnSave()
         {
+            _.CHECKABORT();
             object CheckOverView = null; /* Undeclared in source */
             object CheckSummaryHTML = null; /* Undeclared in source */
             //Priorität leeren, damit globale SLA´s auch runterstufen können
@@ -940,6 +954,7 @@ namespace TranslatedProgram
         }
         public void TreeKeyword_ondatachange()
         {
+            _.CHECKABORT();
             object isreserved = null;
             object agent = null;
             object agentid = null;
@@ -980,6 +995,7 @@ namespace TranslatedProgram
                     rs_kwkwo = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select keywordorga from kw_kwo_mapping where keywordid = ", _.CSTR(kw))));
                     while (_.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "EOF"))))
                     {
+                        _.CHECKABORT();
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
                         _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
@@ -1007,6 +1023,7 @@ namespace TranslatedProgram
         }
         public void ComboLevel_SelectionChanged()
         {
+            _.CHECKABORT();
             object level = null;
             //Bei Änderung des Supportlevels automatisch den Status auf "Weitergeleitet" setzen
             level = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.EscalationLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
@@ -1023,6 +1040,7 @@ namespace TranslatedProgram
         }
         public void ButtonDiscovery_Click()
         {
+            _.CHECKABORT();
             object Hostname = null;
             object wshshell = null;
             object oExec = null;
@@ -1035,6 +1053,7 @@ namespace TranslatedProgram
         }
         public void b_template_save_Click()
         {
+            _.CHECKABORT();
             object isreserved = null;
             object name = null;
             object agent = null;
@@ -1104,6 +1123,7 @@ namespace TranslatedProgram
         }
         public void b_template_load_Click()
         {
+            _.CHECKABORT();
             object msg = null;
             object agent = null;
             object templateid = null;
@@ -1196,6 +1216,7 @@ namespace TranslatedProgram
                     var enumerationContent3 = _.ENUMERABLE(CaseCallers).GetEnumerator();
                     while (true)
                     {
+                        _.CHECKABORT();
                         if (!enumerationContent3.MoveNext())
                         {
                             Caller = null;
@@ -1315,6 +1336,7 @@ namespace TranslatedProgram
         }
         public void b_template_change_Click()
         {
+            _.CHECKABORT();
             object agent = null;
             object templateid = null;
             object templatename = null;
@@ -1400,6 +1422,7 @@ namespace TranslatedProgram
         }
         public void cb_template_load_onfocus()
         {
+            _.CHECKABORT();
             int errOn = _.GETERRORTRAPPINGTOKEN();
             object isreserved = null;
             object agent = null;
@@ -1449,6 +1472,7 @@ namespace TranslatedProgram
                 });
                 while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs, "rs"), "eof"))), errOn))
                 {
+                    _.CHECKABORT();
                     _.HANDLEERROR(errOn, () => {
                         _.CALLm1v1(this, _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "templatename"), null), "value"));
                     });
@@ -1481,6 +1505,7 @@ namespace TranslatedProgram
                 });
                 while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs2, "rs2"), "eof"))), errOn))
                 {
+                    _.CHECKABORT();
                     _.HANDLEERROR(errOn, () => {
                         _.CALLm1v1(this, _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", "templatename"), null), "value"));
                     });
@@ -1514,6 +1539,7 @@ namespace TranslatedProgram
         }
         public void b_template_delete_Click()
         {
+            _.CHECKABORT();
             object msg = null;
             object agent = null;
             object templateid = null;
@@ -1601,6 +1627,7 @@ namespace TranslatedProgram
         }
         public void cb_template_load_SelectionEndOK()
         {
+            _.CHECKABORT();
             int errOn2 = _.GETERRORTRAPPINGTOKEN();
             object agent = null;
             object team = null;
@@ -1643,6 +1670,7 @@ namespace TranslatedProgram
             });
             while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs_anzahl, "rs_anzahl"), "eof"))), errOn2))
             {
+                _.CHECKABORT();
                 _.HANDLEERROR(errOn2, () => {
                     anzahl_agent_templates = _.ADD(anzahl_agent_templates, (Int16)1);
                 });
@@ -1683,6 +1711,7 @@ namespace TranslatedProgram
                         i = loopStart;
                     while (true)
                     {
+                        _.CHECKABORT();
                         _.HANDLEERROR(errOn2, () => {
                             _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_agent, "rs_agent"), "fields", "template_id"), null), "value")));
                         });
@@ -1750,6 +1779,7 @@ namespace TranslatedProgram
                             i = loopStart2;
                         while (true)
                         {
+                            _.CHECKABORT();
                             _.HANDLEERROR(errOn2, () => {
                                 _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "template_id"), null), "value")));
                             });
@@ -1784,6 +1814,7 @@ namespace TranslatedProgram
         }
         public void ButtonSCCMRemote_Click()
         {
+            _.CHECKABORT();
             int errOn3 = _.GETERRORTRAPPINGTOKEN();
             object wshshell = null;
             object oExec = null;
@@ -1880,6 +1911,7 @@ namespace TranslatedProgram
         }
         public void ButtonShowOverView_Click()
         {
+            _.CHECKABORT();
             object lcid = null; /* Undeclared in source */
             object LangID = null; /* Undeclared in source */
             object CaseOwner = null; /* Undeclared in source */
@@ -1960,6 +1992,7 @@ namespace TranslatedProgram
                 {
                     for (i = loopStart3; _.StrictLTE(i, loopEnd3); i = _.ADD(i, (Int16)1))
                     {
+                        _.CHECKABORT();
                         SUDiagnosisIntern = "<b> --- intern --- </b>";
                         SUDiagnosis = "";
                         SUDiagnosis = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("CaseDiagnosis.DiagnosisText").Val((Int16)0).Val((Int16)0).Ref(i, v23 => { i = v23; }).Val((Int16)0)));
@@ -2001,6 +2034,7 @@ namespace TranslatedProgram
         }
         public void ComboBoxEmailCaller_SelectionChanged()
         {
+            _.CHECKABORT();
             object tempmail = null;
             object strIncStatus = null;
             object CaseCallers = null;
@@ -2029,6 +2063,7 @@ namespace TranslatedProgram
                 var enumerationContent4 = _.ENUMERABLE(CaseCallers).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent4.MoveNext())
                     {
                         Caller = null;
@@ -2094,6 +2129,7 @@ namespace TranslatedProgram
         }
         public void ButtonSearchMail_Click()
         {
+            _.CHECKABORT();
             object ConString = null;
             object name = null; /* Undeclared in source */
             object cn2 = null; /* Undeclared in source */
@@ -2131,6 +2167,7 @@ namespace TranslatedProgram
                 Data = "";
                 while (_.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs2, "rs2"), "eof"))))
                 {
+                    _.CHECKABORT();
                     //In Variable schreiben
                     i = _.ADD(i, (Int16)1);
                     _.CALLm1v1(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value"));
@@ -2149,6 +2186,7 @@ namespace TranslatedProgram
         }
         public void ButtonTo_Click()
         {
+            _.CHECKABORT();
             object email = null; /* Undeclared in source */
             object Recipient = null; /* Undeclared in source */
             object fullemailstring = null; /* Undeclared in source */
@@ -2187,6 +2225,7 @@ namespace TranslatedProgram
         }
         public void ButtonCC_Click()
         {
+            _.CHECKABORT();
             object email = null; /* Undeclared in source */
             object RecipientCC = null; /* Undeclared in source */
             object fullemailstring = null; /* Undeclared in source */
@@ -2225,6 +2264,7 @@ namespace TranslatedProgram
         }
         public void ButtonSetAgent1_Click()
         {
+            _.CHECKABORT();
             object isreserved = null;
             object agent = null;
             object agentid = null;
@@ -2266,6 +2306,7 @@ namespace TranslatedProgram
         }
         public void ButtonSetKW_Click()
         {
+            _.CHECKABORT();
             object isreserved = null;
             object agent = null;
             object keywordid = null;
@@ -2318,6 +2359,7 @@ namespace TranslatedProgram
                     rs_kwkwo = _.OBJ(_.CALLm1v1(this, _.NnO(cn1, "cn1"), "Execute", _.CONCAT("Select keywordorga from kw_kwo_mapping where keywordid = ", _.CSTR(kw))));
                     while (_.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "EOF"))))
                     {
+                        _.CHECKABORT();
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
                         _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
@@ -2345,6 +2387,7 @@ namespace TranslatedProgram
         }
         public void ButtonResetTo_Click()
         {
+            _.CHECKABORT();
             object CaseCallers = null;
             object tempmail = null;
             object CallerCount = null; /* Undeclared in source */
@@ -2361,6 +2404,7 @@ namespace TranslatedProgram
                 var enumerationContent5 = _.ENUMERABLE(CaseCallers).GetEnumerator();
                 while (true)
                 {
+                    _.CHECKABORT();
                     if (!enumerationContent5.MoveNext())
                     {
                         Caller = null;
@@ -2398,6 +2442,7 @@ namespace TranslatedProgram
         }
         public void ButtonEmailPreview_Click()
         {
+            _.CHECKABORT();
             const Int16 ForReading = (Int16)1;
             const Int16 ForWriting = (Int16)2;
             const Int16 ForAppending = (Int16)8;
@@ -2452,6 +2497,7 @@ namespace TranslatedProgram
             {
                 for (z = loopStart4; _.StrictLTE(z, loopEnd4); z = _.ADD(z, (Int16)1))
                 {
+                    _.CHECKABORT();
                     if (_.IF(_.EQ(_.NullableSTR(_.MID(MailTo, z, (Int16)1)), "@")))
                     {
                         CounterEmpf = _.ADD(CounterEmpf, (Int16)1);
@@ -2732,6 +2778,7 @@ namespace TranslatedProgram
         }
         public void ButtonSaveKW_Click()
         {
+            _.CHECKABORT();
             object isreserved = null;
             object agent = null;
             object personid = null;
@@ -2793,6 +2840,7 @@ namespace TranslatedProgram
         }
         public void EditSubjectCase_ondatachange()
         {
+            _.CHECKABORT();
             object Text = null;
             if (_.IF(_.INSTR((Int16)1, _.CALLm1v0(this, _.NnO(_env.EditSubjectCase, null), "Text"), "Notfalltransport_SAP", VBScriptConstants.vbTextCompare)))
             {
@@ -2844,6 +2892,7 @@ namespace TranslatedProgram
         }
         public void ButtonActionItemsAdd_Click()
         {
+            _.CHECKABORT();
             object textdata = null;
             object texttemp = null;
             if (_.IF(_.EQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.TextBoxActionItemsInput, null), "Text")), "")))
@@ -2868,6 +2917,7 @@ namespace TranslatedProgram
         }
         public void ButtonActionItemsDel_Click()
         {
+            _.CHECKABORT();
             object delete = null;
             delete = _.VAL(_.MSGBOX("Delete all action items permanently?", (Int16)4, "Delete Action Items"));
             if (_.IF(_.EQ(_.NullableNUM(delete), (Int16)6)))
