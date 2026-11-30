@@ -214,7 +214,12 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Currency has no edge cases issues since the min Currency value = -(max Currency value)
             var valueCurrency = TryToCoerceInto<Decimal>(valueSafe);
             if (valueCurrency != null)
+            {
+                // the smallest Currency has no positive counterpart (-922337203685477.5808 to 922337203685477.5807 - issue #235)
+                if (-valueCurrency.Value > VBScriptConstants.MaxCurrencyValue)
+                    throw new VBScriptOverflowException("value:" + value);
                 return -valueCurrency.Value;
+            }
 
             // Fall back to a Double if all else fails
             return -AsDouble(valueSafe);

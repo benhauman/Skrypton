@@ -137,8 +137,8 @@ namespace Skrypton.RuntimeSupport
         /// </summary>
         public static DateTime LatestPossibleDate { get { return new DateTime(9999, 12, 31, 23, 59, 59); } }
 
-        public static Decimal MinCurrencyValue { get { return -922337203685477.5625099999999m; } }
-        public static Decimal MaxCurrencyValue { get { return 922337203685477.5625099999999m; } }
+        public static Decimal MinCurrencyValue { get { return -922337203685477.5808m; } } // the range of a Currency (a 64-bit integer of 1/10000 - issue #235)
+        public static Decimal MaxCurrencyValue { get { return 922337203685477.5807m; } }
     }
 
     public sealed class ScriptDispatchWrapper
