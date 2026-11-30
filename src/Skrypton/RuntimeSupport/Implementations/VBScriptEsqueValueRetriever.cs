@@ -317,13 +317,13 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return ((DateTime)ov) != VBScriptConstants.ZeroDate;
             string? valueString = ov.ToString();
             if (valueString.Length == 0)
-                return false; // VBScript converts an empty string ("") to a number before converting it to Boolean. "" → numeric 0 => false
+                throw new TypeMismatchException(optionalExceptionMessageForInvalidContent ?? "''"); // CBool(""), If "" Then: a Type mismatch (issue #240)
             if (valueString.Equals("true", StringComparison.OrdinalIgnoreCase))
                 return true;
             if (valueString.Equals("false", StringComparison.OrdinalIgnoreCase))
                 return false;
             double valueNumber;
-            if (!double.TryParse(valueString, out valueNumber))
+            if (!TryParseNumberString(valueString, _culture, out valueNumber)) // also CBool("$1"), CBool("&H10") (issue #240)
                 throw new TypeMismatchException((optionalExceptionMessageForInvalidContent ?? "") + $" v:{ov}");
             return valueNumber != 0;
         }
@@ -488,13 +488,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (ov is DateTime valDateTime)
                 return valDateTime;
 
+            // a string is a date or time first ("1.5" is 1:05 AM), a number otherwise ("45000", "1.60", "$5") - issue #240
+            if (ov is string valString)
+                return StringToDate(valString, optionalExceptionMessageForInvalidContent);
+
             double? numericValue;
             try
             {
-
-                if (ov is string valString && double.TryParse(valString, NumberStyles.Any, _culture, out double doubleValue))
+                if (ov is bool boolValue)
                 {
-                    numericValue = doubleValue;
+                    numericValue = boolValue ? -1 : 0; // CDate(True) is 12/29/1899 (issue #240)
                 }
                 else
                 {
@@ -511,6 +514,31 @@ namespace Skrypton.RuntimeSupport.Implementations
                 if (numericValue != null)
                     return DateParser.ForCulture(_culture).Parse(numericValue.Value);
                 return DateParser.ForCulture(_culture).Parse(ov.ToString(), _culture);
+            }
+            catch (OverflowException e)
+            {
+                throw new VBScriptOverflowException(optionalExceptionMessageForInvalidContent, e);
+            }
+            catch (Exception e)
+            {
+                throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
+            }
+        }
+
+        private DateTime StringToDate(string value, string? optionalExceptionMessageForInvalidContent)
+        {
+            DateParser parser = DateParser.ForCulture(_culture);
+            double numericValue = 0;
+            try
+            {
+                try
+                {
+                    return parser.Parse(value, _culture);
+                }
+                catch (Exception e) when (!(e is OverflowException) && TryParseNumberString(value, _culture, out numericValue))
+                {
+                    return parser.Parse(numericValue);
+                }
             }
             catch (OverflowException e)
             {
@@ -556,7 +584,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 {
                     return numResult;
                 }
-                return Convert.ToDouble(sValX, CultureInfo.InvariantCulture);
+                // also "$1,000.50", "(5)", "5-", "1d2" (issue #240); "" and "1e400" are not a number
+                if (TryParseNumberString(value.ToString(), _culture, out double numberValue))
+                    return numberValue;
+                if (TryParseNumberString(value.ToString(), _culture, out double _, allowInfinity: true))
+                    throw new VBScriptOverflowException("'" + value + "'");
+                throw new TypeMismatchException("'" + value + "'");
             }
 
             // These are the types that map directly onto VBScript types, we can return these unaltered
@@ -583,6 +616,41 @@ namespace Skrypton.RuntimeSupport.Implementations
         private static Regex SpaceFollowingMinusSignRemover = new Regex(@"-\s+", RegexOptions.Compiled);
 
         private const string HexDigits = "0123456789ABCDEF";
+
+        private static readonly Regex DoubleExponentD = new Regex(@"(?<=[0-9.])[dD](?=[+-]?[0-9])", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Parses a string as VBScript does (the regional settings): surrounding whitespace, a leading or trailing sign (also with spaces after a leading
+        /// minus), parentheses for a negative number, the currency symbol, thousands separators, an exponent with E or D ("1d2" is 100), hex / octal
+        /// ("&amp;H1F"). "", "NaN" and "Infinity" are not a number, a value beyond the range of a Double neither - unless allowInfinity (issue #240).
+        /// </summary>
+        internal static bool TryParseNumberString(string? value, CultureInfo culture, out double result, bool allowInfinity = false)
+        {
+            if (culture == null)
+                throw new ArgumentNullException(nameof(culture));
+
+            if (TryParseHexOrOctalString(value, out result))
+                return true;
+            string content = SpaceFollowingMinusSignRemover.Replace((value ?? string.Empty).Trim(), "-");
+            content = DoubleExponentD.Replace(content, "E");
+            if ((content.Length == 0) || !content.Any(char.IsDigit))
+                return false;
+            try
+            {
+                result = double.Parse(content, NumberStyles.Any, culture);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+            catch (OverflowException)
+            {
+                result = double.PositiveInfinity; // .NET Framework: "1e400" overflows (.NET gives infinity)
+            }
+            if (double.IsNaN(result))
+                return false;
+            return allowInfinity || !double.IsInfinity(result);
+        }
 
         /// <summary>
         /// Parses a string with VBScript hex ("&amp;H1F") or octal ("&amp;O17" or "&amp;17") content, case-insensitive and with surrounding whitespace. A
@@ -629,12 +697,6 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             result = null;
 
-            // 0. Check integer types safely
-            if (bool.TryParse(input, out bool b))
-            {
-                result = b;
-                return true;
-            }
             // 1. Check integer types safely
             if (short.TryParse(input, NumberStyles.Integer, culture, out short s))
             {
@@ -662,7 +724,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
 
             // 3. Double (least precise, last fallback)
-            if (double.TryParse(input, out double dbl))
+            if (double.TryParse(input, out double dbl) && !double.IsNaN(dbl) && !double.IsInfinity(dbl)) // "NaN" is not a number (issue #240)
             {
                 // Ensure double parsed the value with no information loss
                 // Convert back and compare
@@ -696,7 +758,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // “Empty: Variant is uninitialized. Value is 0 for numeric variables or a zero-length string ("") for string variables.”
             if ((value is string valueString) && valueString.Length == 0)
             {
-                return (int)0;
+                throw new TypeMismatchException("''"); // "" is not a number: "" + 1, CLng("") are a Type mismatch (issue #240)
             }
             //            if ((value is string valueString) && string.IsNullOrEmpty(valueString))
             //                throw new TypeMismatchException($"null/empty string");
