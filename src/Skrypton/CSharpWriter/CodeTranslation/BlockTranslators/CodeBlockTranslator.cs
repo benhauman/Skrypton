@@ -792,6 +792,20 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
+        /// <summary>
+        /// A ReDim of the script declares its variable (issue #231): it is in the variables of the scope, but it needs a declaration (a member of the
+        /// script) unless a Dim declares it
+        /// </summary>
+        private static bool IsDeclaredOnlyByReDimOfTheScript(NameToken name, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (scopeAccessInformation.ScopeDefiningParent.Scope != ScopeLocationOptions.OutermostScope)
+                return false;
+            return !scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .OfType<DimStatement>()
+                .SelectMany(dim => dim.Variables)
+                .Any(v => string.Equals(v.Name.Content, name.Content, StringComparison.OrdinalIgnoreCase));
+        }
+
         private TranslationResult? TryToTranslateReDim(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             var reDimStatement = block as ReDimStatement;
@@ -824,7 +838,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         inlineCommentIfAny: v.InlineCommentIfAny
                     )
                 })
-                .Where(newVariable => !scopeAccessInformation.IsDeclaredReference(newVariable.SourceName, _nameRewriter))
+                .Where(newVariable => !scopeAccessInformation.IsDeclaredReference(newVariable.SourceName, _nameRewriter) || IsDeclaredOnlyByReDimOfTheScript(newVariable.SourceName, scopeAccessInformation))
                 .Where(newVariable =>
                     (scopeAccessInformation.ScopeDefiningParent == null) ||
                     !scopeAccessInformation.ScopeDefiningParent.Name.Content.Equals(newVariable.SourceName.Content, StringComparison.OrdinalIgnoreCase)
