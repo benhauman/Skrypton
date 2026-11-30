@@ -960,12 +960,12 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             string s = CSTR(valueSafe);
 #pragma warning disable CA1820 // Test for empty strings using string length
-            if (s == "")
+            if (VBScriptByteStrings.CharacterLength(s) == 0) // also a single byte (ChrB(65)) - issue #237
                 throw new InvalidProcedureCallOrArgumentException($"empty text is not supported. s:{s}");
 #pragma warning restore CA1820 // Test for empty strings using string length
 
             char characterValue = s[0];
-            return (short)Encoding.Default.GetBytes(new[] { characterValue })[0];
+            return (short)Windows1252.GetBytes(new[] { characterValue })[0]; // the ANSI code page, as VBScript (Encoding.Default is UTF-8 on .NET - issue #237)
         }
         public short ASCW(object value)
         {
@@ -977,7 +977,7 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             string s = CSTR(valueSafe);
 #pragma warning disable CA1820 // Test for empty strings using string length
-            if (s == "")
+            if (VBScriptByteStrings.CharacterLength(s) == 0) // also a single byte (ChrB(65)) - issue #237
                 throw new InvalidProcedureCallOrArgumentException($"empty text is not supported. s:{s}");
 #pragma warning restore CA1820 // Test for empty strings using string length
 
@@ -1202,7 +1202,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return 0;
             else if (value == DBNull.Value)
                 return DBNull.Value;
-            return _valueRetriever.STR(value).Length;
+            return VBScriptByteStrings.CharacterLength(_valueRetriever.STR(value)); // a trailing single byte is not a character: Len(ChrB(65)) is 0 (issue #237)
         }
         public object LEFT(object value, object maxLength)
         {

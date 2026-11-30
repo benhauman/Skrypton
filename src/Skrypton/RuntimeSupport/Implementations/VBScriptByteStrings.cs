@@ -28,6 +28,11 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// </summary>
         public static bool EndsWithSingleByte(string value) => (value.Length > 0) && IsSingleByte(value, value.Length - 1);
 
+        /// <summary>
+        /// The length in characters, as Len: a trailing single byte is half a character, not counted (Len(ChrB(65)) is 0 - issue #237)
+        /// </summary>
+        public static int CharacterLength(string value) => EndsWithSingleByte(value) ? (value.Length - 1) : value.Length;
+
         public static byte[] GetBytes(string value)
         {
             var bytes = new List<byte>(value.Length * 2);
