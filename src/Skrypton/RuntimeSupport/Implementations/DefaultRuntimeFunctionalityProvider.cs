@@ -750,18 +750,22 @@ namespace Skrypton.RuntimeSupport.Implementations
         // - Number functions
         public object ABS(object? value)
         {
+            // The subtype stays, as with VBScript (issue #216): Empty is Integer 0, Null stays Null, the absolute value of the smallest Integer is a
+            // Long and of the smallest Long a Double, Single, Currency and Date stay, a string is a Double
             value = _valueRetriever.VAL(value, "'Abs'");
-            if (value is bool)
-                return (bool)value ? (Int16)1 : (Int16)0;
-            if (value is byte)
-                return value;
-            if (value is Int16)
-                return (Int16)Math.Abs((Int16)value);
-            if (value is Int32)
-                return (Int16)Math.Abs((Int16)value);
-            if (value is decimal)
-                return (decimal)Math.Abs((decimal)value);
-            return Math.Abs(CDBL_Precise(value, "'Abs'"));
+            switch (value)
+            {
+                case null: return (Int16)0;
+                case DBNull _: return DBNull.Value;
+                case bool boolValue: return boolValue ? (Int16)1 : (Int16)0;
+                case byte _: return value;
+                case Int16 int16Value: return (int16Value == Int16.MinValue) ? (object)(-(int)int16Value) : (Int16)Math.Abs(int16Value);
+                case int int32Value: return (int32Value == int.MinValue) ? (object)(-(double)int32Value) : Math.Abs(int32Value);
+                case float singleValue: return Math.Abs(singleValue);
+                case decimal currencyValue: return Math.Abs(currencyValue);
+                case DateTime dateValue: return DateTime.FromOADate(Math.Abs(dateValue.ToOADate()));
+                default: return Math.Abs(CDBL_Precise(value, "'Abs'"));
+            }
         }
         public object ATN(object value)
         {
