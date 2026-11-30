@@ -1,0 +1,49 @@
++ E: E=Integer(0) B=Integer(-1) Y=Byte(200) I=Integer(30000) L=Long(2000000000) S=Single(1.5) D=Double(2.25) C=Currency(3.5) T=Date(1/2/2020) St=String(4) y=Byte(3)
++ B: E=Integer(-1) B=Integer(-2) Y=Integer(199) I=Integer(29999) L=Long(1999999999) S=Single(0.5) D=Double(1.25) C=Currency(2.5) T=Date(1/1/2020) St=Double(3) y=Integer(2)
++ Y: E=Byte(200) B=Integer(199) Y=Integer(400) I=Integer(30200) L=Long(2000000200) S=Single(201.5) D=Double(202.25) C=Currency(203.5) T=Date(7/20/2020) St=Double(204) y=Byte(203)
++ I: E=Integer(30000) B=Integer(29999) Y=Integer(30200) I=Long(60000) L=Long(2000030000) S=Single(30001.5) D=Double(30002.25) C=Currency(30003.5) T=Date(2/21/2102) St=Double(30004) y=Integer(30003)
++ L: E=Long(2000000000) B=Long(1999999999) Y=Long(2000000200) I=Long(2000030000) L=Double(4000000000) S=Double(2000000001.5) D=Double(2000000002.25) C=Currency(2000000003.5) T=Double(2000043832) St=Double(2000000004) y=Long(2000000003)
++ S: E=Single(1.5) B=Single(0.5) Y=Single(201.5) I=Single(30001.5) L=Double(2000000001.5) S=Single(3) D=Double(3.75) C=Currency(5) T=Date(1/3/2020 12:00:00 PM) St=Double(5.5) y=Single(4.5)
++ D: E=Double(2.25) B=Double(1.25) Y=Double(202.25) I=Double(30002.25) L=Double(2000000002.25) S=Double(3.75) D=Double(4.5) C=Currency(5.75) T=Date(1/4/2020 6:00:00 AM) St=Double(6.25) y=Double(5.25)
++ C: E=Currency(3.5) B=Currency(2.5) Y=Currency(203.5) I=Currency(30003.5) L=Currency(2000000003.5) S=Currency(5) D=Currency(5.75) C=Currency(7) T=Date(1/5/2020 12:00:00 PM) St=Currency(7.5) y=Currency(6.5)
++ T: E=Date(1/2/2020) B=Date(1/1/2020) Y=Date(7/20/2020) I=Date(2/21/2102) L=Double(2000043832) S=Date(1/3/2020 12:00:00 PM) D=Date(1/4/2020 6:00:00 AM) C=Date(1/5/2020 12:00:00 PM) T=Date(1/5/2140) St=Date(1/6/2020) y=Date(1/5/2020)
++ St: E=String(4) B=Double(3) Y=Double(204) I=Double(30004) L=Double(2000000004) S=Double(5.5) D=Double(6.25) C=Currency(7.5) T=Date(1/6/2020) St=String(44) y=Double(7)
++ y: E=Byte(3) B=Integer(2) Y=Byte(203) I=Integer(30003) L=Long(2000000003) S=Single(4.5) D=Double(5.25) C=Currency(6.5) T=Date(1/5/2020) St=Double(7) y=Byte(6)
+- E: E=Integer(0) B=Integer(1) Y=Integer(-200) I=Integer(-30000) L=Long(-2000000000) S=Single(-1.5) D=Double(-2.25) C=Currency(-3.5) T=Date(12/27/1779) St=Double(-4) y=Integer(-3)
+- B: E=Integer(-1) B=Integer(0) Y=Integer(-201) I=Integer(-30001) L=Long(-2000000001) S=Single(-2.5) D=Double(-3.25) C=Currency(-4.5) T=Date(12/26/1779) St=Double(-5) y=Integer(-4)
+- Y: E=Byte(200) B=Integer(201) Y=Byte(0) I=Integer(-29800) L=Long(-1999999800) S=Single(198.5) D=Double(197.75) C=Currency(196.5) T=Date(7/14/1780) St=Double(196) y=Byte(197)
+- I: E=Integer(30000) B=Integer(30001) Y=Integer(29800) I=Integer(0) L=Long(-1999970000) S=Single(29998.5) D=Double(29997.75) C=Currency(29996.5) T=Date(2/15/1862) St=Double(29996) y=Integer(29997)
+- L: E=Long(2000000000) B=Long(2000000001) Y=Long(1999999800) I=Long(1999970000) L=Long(0) S=Double(1999999998.5) D=Double(1999999997.75) C=Currency(1999999996.5) T=Double(1999956168) St=Double(1999999996) y=Long(1999999997)
+- S: E=Single(1.5) B=Single(2.5) Y=Single(-198.5) I=Single(-29998.5) L=Double(-1999999998.5) S=Single(0) D=Double(-0.75) C=Currency(-2) T=Date(12/29/1779 12:00:00 PM) St=Double(-2.5) y=Single(-1.5)
+- D: E=Double(2.25) B=Double(3.25) Y=Double(-197.75) I=Double(-29997.75) L=Double(-1999999997.75) S=Double(0.75) D=Double(0) C=Currency(-1.25) T=Date(12/30/1779 6:00:00 PM) St=Double(-1.75) y=Double(-0.75)
+- C: E=Currency(3.5) B=Currency(4.5) Y=Currency(-196.5) I=Currency(-29996.5) L=Currency(-1999999996.5) S=Currency(2) D=Currency(1.25) C=Currency(0) T=Date(12/31/1779 12:00:00 PM) St=Currency(-0.5) y=Currency(0.5)
+- T: E=Date(1/2/2020) B=Date(1/3/2020) Y=Date(6/16/2019) I=Date(11/13/1937) L=Double(-1999956168) S=Date(12/31/2019 12:00:00 PM) D=Date(12/30/2019 6:00:00 PM) C=Date(12/29/2019 12:00:00 PM) T=Double(0) St=Date(12/29/2019) y=Date(12/30/2019)
+- St: E=Double(4) B=Double(5) Y=Double(-196) I=Double(-29996) L=Double(-1999999996) S=Double(2.5) D=Double(1.75) C=Currency(0.5) T=Date(12/31/1779) St=Double(0) y=Double(1)
+- y: E=Byte(3) B=Integer(4) Y=Integer(-197) I=Integer(-29997) L=Long(-1999999997) S=Single(1.5) D=Double(0.75) C=Currency(-0.5) T=Date(12/30/1779) St=Double(-1) y=Byte(0)
+* E: E=Integer(0) B=Integer(0) Y=Byte(0) I=Integer(0) L=Long(0) S=Single(0) D=Double(0) C=Currency(0) T=Double(0) St=Double(0) y=Byte(0)
+* B: E=Integer(0) B=Integer(1) Y=Integer(-200) I=Integer(-30000) L=Long(-2000000000) S=Single(-1.5) D=Double(-2.25) C=Currency(-3.5) T=Double(-43832) St=Double(-4) y=Integer(-3)
+* Y: E=Byte(0) B=Integer(-200) Y=Long(40000) I=Long(6000000) L=Double(400000000000) S=Single(300) D=Double(450) C=Currency(700) T=Double(8766400) St=Double(800) y=Integer(600)
+* I: E=Integer(0) B=Integer(-30000) Y=Long(6000000) I=Long(900000000) L=Double(60000000000000) S=Single(45000) D=Double(67500) C=Currency(105000) T=Double(1314960000) St=Double(120000) y=Long(90000)
+* L: E=Long(0) B=Long(-2000000000) Y=Double(400000000000) I=Double(60000000000000) L=Double(4E+18) S=Double(3000000000) D=Double(4500000000) C=Currency(7000000000) T=Double(87664000000000) St=Double(8000000000) y=Double(6000000000)
+* S: E=Single(0) B=Single(-1.5) Y=Single(300) I=Single(45000) L=Double(3000000000) S=Single(2.25) D=Double(3.375) C=Double(5.25) T=Double(65748) St=Double(6) y=Single(4.5)
+* D: E=Double(0) B=Double(-2.25) Y=Double(450) I=Double(67500) L=Double(4500000000) S=Double(3.375) D=Double(5.0625) C=Double(7.875) T=Double(98622) St=Double(9) y=Double(6.75)
+* C: E=Currency(0) B=Currency(-3.5) Y=Currency(700) I=Currency(105000) L=Currency(7000000000) S=Double(5.25) D=Double(7.875) C=Currency(12.25) T=Double(153412) St=Double(14) y=Currency(10.5)
+* T: E=Double(0) B=Double(-43832) Y=Double(8766400) I=Double(1314960000) L=Double(87664000000000) S=Double(65748) D=Double(98622) C=Double(153412) T=Double(1921244224) St=Double(175328) y=Double(131496)
+* St: E=Double(0) B=Double(-4) Y=Double(800) I=Double(120000) L=Double(8000000000) S=Double(6) D=Double(9) C=Double(14) T=Double(175328) St=Double(16) y=Double(12)
+* y: E=Byte(0) B=Integer(-3) Y=Integer(600) I=Long(90000) L=Double(6000000000) S=Single(4.5) D=Double(6.75) C=Currency(10.5) T=Double(131496) St=Double(12) y=Byte(9)
+/ E: E=E6 B=Single Y=Single I=Single L=Double S=Single D=Double C=Double T=Double St=Double y=Single
+/ B: E=E11 B=Double Y=Double I=Double L=Double S=Single D=Double C=Double T=Double St=Double y=Double
+/ Y: E=E11 B=Double Y=Double I=Double L=Double S=Single D=Double C=Double T=Double St=Double y=Double
+/ I: E=E11 B=Double Y=Double I=Double L=Double S=Single D=Double C=Double T=Double St=Double y=Double
+/ L: E=E11 B=Double Y=Double I=Double L=Double S=Double D=Double C=Double T=Double St=Double y=Double
+/ S: E=E11 B=Single Y=Single I=Single L=Double S=Single D=Double C=Double T=Double St=Double y=Single
+/ D: E=E11 B=Double Y=Double I=Double L=Double S=Double D=Double C=Double T=Double St=Double y=Double
+/ C: E=E11 B=Double Y=Double I=Double L=Double S=Double D=Double C=Double T=Double St=Double y=Double
+/ T: E=E11 B=Double Y=Double I=Double L=Double S=Double D=Double C=Double T=Double St=Double y=Double
+/ St: E=E11 B=Double Y=Double I=Double L=Double S=Double D=Double C=Double T=Double St=Double y=Double
+/ y: E=E11 B=Double Y=Double I=Double L=Double S=Single D=Double C=Double T=Double St=Double y=Double
+neg: E=Integer(0) B=Integer(1) Y=Integer(-200) I=Integer(-30000) L=Long(-2000000000) S=Single(-1.5) D=Double(-2.25) C=Currency(-3.5) T=Date(12/27/1779) St=Double(-4) y=Integer(-3)
+Integer Integer Integer(-1) Integer(1)
+Date(1/5/2140) Byte Byte Double Double Double
+Single Double Double Double Currency Date
+12/31/1799 12/28/1779 12/29/1899 6:00:00 AM Integer Byte

@@ -21,226 +21,141 @@ namespace Skrypton.RuntimeSupport.Implementations
             _valueRetriever = valueRetriever ?? throw new ArgumentNullException(nameof(valueRetriever));
         }
 
-        public object ADD(object a, object b)
+        public object ADD(object a, object b) => AddOrSubtract(a, b, subtract: false);
+
+        public object SUBT(object l, object r) => AddOrSubtract(l, r, subtract: true);
+
+        /// <summary>
+        /// "+" and "-" with the subtype rules of VBScript (verified with cscript - issues #219, #221, #227):
+        /// - Null with anything is Null, Empty with Empty an Integer 0
+        /// - "+" of two strings (or a string and Empty) concatenates them, "-" of strings is a Double
+        /// - Currency with anything but a Date is a Currency (an overflow is an error); Currency with a Date is a Date
+        /// - a Date with a number is a Date (a Double if the result is outside of the Date range); Date + Date is a Date, Date - Date a Double
+        /// - a string with a number is a Double
+        /// - Single with Empty / Boolean / Byte / Integer / Single is a Single (a Double on overflow), with Long or Double a Double
+        /// - Byte with Byte / Empty is a Byte if the result is 0-255; with a Boolean (also two Booleans) at least an Integer; Integer overflows into Long,
+        ///   Long into Double
+        /// </summary>
+        private object AddOrSubtract(object? a, object? b, bool subtract)
         {
-            //lubo
-            // C# '+' operator conversion rules (mapped from VBScript behavior)
-            //
-            // int + int           -> int        // Both operands are 32‑bit integers; result is int.
-            // short + int         -> int        // short widened to int; result is int.
-            // byte + int          -> int        // byte widened to int; result is int.
-            // long + int          -> long       // int widened to long; result is long.
-            // float + int         -> float      // int widened to float; result is float.
-            // double + int        -> double     // int widened to double; result is double.
-            // decimal + int       -> decimal    // int widened to decimal; result is decimal.
-            //
-            // string + string     -> string     // '+' is overloaded for string concatenation.
-            // string + int        -> string     // int converted to string; concatenation performed.
-            //
-            // DateTime + TimeSpan -> DateTime   // DateTime plus TimeSpan is defined; result is DateTime.
-            // TimeSpan + TimeSpan -> TimeSpan   // Addition of two TimeSpan values; result is TimeSpan.
-            // DateTime + DateTime -> ❌ Error    // No '+' operator defined between two DateTime values.
-            // object + object     -> ❌ Error    // Unless both are string references, '+' is not defined.
-            //
-            // Key differences vs VBScript:
-            // - VBScript '+' prefers numeric addition, coercing strings to numbers if possible.
-            // - C# '+' is strongly typed; numeric promotion follows CLR rules.
-            // - If either operand is string, C# resolves to string concatenation.
-            // - VBScript allows Date + Number (OLE Automation Date math); C# requires DateTime + TimeSpan.
-            ///////////////////////////////////////
-
-            // While there is information about this operation at https://msdn.microsoft.com/en-us/library/kd1e4aey(v=vs.84).aspx, it is lacking on details such as what
-            // happens when both values are numbers (or dates) of different types (or what happens if they're the same type but their addition would result in an overflow).
-            // See the test suite for further details.
-
-            // Address simplest cases first - ensure both values are non-object references (or may be coerced into value types), then check for double-Empty (Integer zero),
-            // one-or-both-Null (Null), both-strings (concatenate) or one-string-with-Empty (return string). Note that single-Empty is not a simple case - for most values
-            // it is (CInt(1) + Empty = CInt(1), for example) but when Empty is added to a Boolean then the type changes to an Integer.
             object? l = _valueRetriever.VAL(a);
             object? r = _valueRetriever.VAL(b);
             if ((l == DBNull.Value) || (r == DBNull.Value))
-            {
                 return DBNull.Value;
-            }
-
             if ((l == null) && (r == null))
-            {
                 return (Int16)0;
-            }
 
             string? lString = l as string;
             string? rString = r as string;
-            if ((lString != null) && (rString != null))
+            if (!subtract)
             {
-                return lString + rString;
-            }
-            else if (((lString != null) && (r == null)) || ((rString != null) && (l == null)))
-            {
-                return lString ?? rString!;
-            }
-            else if (((lString != null) && (r == null)) || ((rString != null) && (l == null)))
-            {
-                return lString ?? rString!;
+                if ((lString != null) && (rString != null))
+                    return lString + rString;
+                if (((lString != null) && (r == null)) || ((rString != null) && (l == null)))
+                    return lString ?? rString!;
             }
 
-            // The most unusual case is worth addressing next - Currency almost never changes its type, it will overflow if the result of the operation is outside of the
-            // range that Currency can describe (whereas other types will move up to the next biggest type - Currency COULD do this with Double, but doesn't). The notable
-            // exception is that if a Currency is added to a Date then the result will be a date.. unless the result would overflow the expressible Date range, in which
-            // case it will be a Double.
             decimal? lCurrency = TryToCoerceIntoCurrency(l);
             decimal? rCurrency = TryToCoerceIntoCurrency(r);
             DateTime? lDate = TryToCoerceInto<DateTime>(l);
             DateTime? rDate = TryToCoerceInto<DateTime>(r);
-            if (((lCurrency != null) && (rDate != null)) || ((rCurrency != null) && (lDate != null)))
+            if (((lCurrency != null) && (rDate == null)) || ((rCurrency != null) && (lDate == null)))
             {
-                decimal currencyValue = lCurrency ?? rCurrency!.Value;
-                DateTime dateValue = lDate ?? rDate!.Value;
-                double result = (double)currencyValue + dateValue.Subtract(VBScriptConstants.ZeroDate).TotalDays;
-                if ((result >= MIN_DATE_VALUE_AS_DOUBLE) && (result <= MAX_DATE_VALUE_AS_DOUBLE))
-                {
-                    return VBScriptConstants.ZeroDate.AddDays(result);
-                }
-
-                return result;
-            }
-            if ((lCurrency != null) || (rCurrency != null))
-            {
-                Decimal firstCurrencyValue, secondCurrencyValue;
-                if ((lCurrency != null) && (rCurrency != null))
-                {
-                    firstCurrencyValue = lCurrency.Value;
-                    secondCurrencyValue = rCurrency.Value;
-                }
-                else
-                {
-                    // We know that one (and only one) of the values is a Currency and that the other is not a Date. We can retrieve the other value as a Double and
-                    // then perform the translation (there is no way that precision can be lost since only Currency has different precision rules from Double and we
-                    // know that the "other value" is not a Currency).
-                    firstCurrencyValue = lCurrency ?? rCurrency!.Value;
-                    try
-                    {
-                        secondCurrencyValue = Convert.ToDecimal(AsDouble(lCurrency == null ? l : r));
-                    }
-                    catch (Exception e)
-                    {
-                        throw new VBScriptOverflowException($"a:{a}, b:{b}", e);
-                    }
-                }
+                decimal lValue = lCurrency ?? AsCurrencyOperand(l, a, b);
+                decimal rValue = rCurrency ?? AsCurrencyOperand(r, a, b);
                 decimal result;
                 try
                 {
-                    result = firstCurrencyValue + secondCurrencyValue;
+                    result = subtract ? (lValue - rValue) : (lValue + rValue);
                 }
                 catch (OverflowException e)
                 {
                     throw new VBScriptOverflowException($"a:{a}, b:{b}", e);
                 }
                 if ((result < VBScriptConstants.MinCurrencyValue) || (result > VBScriptConstants.MaxCurrencyValue))
-                {
                     throw new VBScriptOverflowException($"a:{a}, b:{b}");
-                }
-
                 return result;
             }
 
-            // Dates are the other unusual case - operations involving a Date also return a Date in most cases, though they will overflow into a Double if required
-            // (unlike Currency, which will throw an overflow exception rather than move up to a Double)
             if ((lDate != null) || (rDate != null))
             {
-                double firstDoubleValue = (lDate != null) ? lDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(l);
-                double secondDoubleValue = (rDate != null) ? rDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(r);
-                double result = firstDoubleValue + secondDoubleValue;
-                if ((result >= MIN_DATE_VALUE_AS_DOUBLE) && (result <= MAX_DATE_VALUE_AS_DOUBLE))
-                    return VBScriptConstants.ZeroDate.AddDays(result);
-                return result;
+                double lValue = (lDate != null) ? lDate.Value.ToOADate() : (lCurrency.HasValue ? (double)lCurrency.Value : AsDouble(l));
+                double rValue = (rDate != null) ? rDate.Value.ToOADate() : (rCurrency.HasValue ? (double)rCurrency.Value : AsDouble(r));
+                double result = subtract ? (lValue - rValue) : (lValue + rValue);
+                if (subtract && (lDate != null) && (rDate != null))
+                    return result; // the difference of two Dates is a number of days
+                return DateOrDouble(result);
             }
 
-            // The simplest case is both-Booleans
-            bool? lBoolean = TryToCoerceInto<bool>(l);
-            bool? rBoolean = TryToCoerceInto<bool>(r);
-            if ((lBoolean != null) && (rBoolean != null))
+            if ((lString != null) || (rString != null))
+                return subtract ? (AsDouble(l) - AsDouble(r)) : (AsDouble(l) + AsDouble(r));
+
+            if ((l is float) || (r is float))
             {
-                if (!lBoolean.Value && !rBoolean.Value)
-                    return false;
-                if (lBoolean.Value && rBoolean.Value)
-                    return (Int16)(-2); // The two true values are treated as -1 for arithmetic and the -2 result overflows Boolean into a VBScript Integer
-                return true; // If one is false and one true then it's -1 + 0 = -1 = true
+                double singleOrDoubleResult = subtract ? (AsDouble(l) - AsDouble(r)) : (AsDouble(l) + AsDouble(r));
+                if (IsSingleSizedOperand(l) && IsSingleSizedOperand(r) && (singleOrDoubleResult >= float.MinValue) && (singleOrDoubleResult <= float.MaxValue))
+                    return (float)singleOrDoubleResult;
+                return singleOrDoubleResult;
             }
 
-            // The next smallest type is Byte, which would make it simple except that the case of Byte + Boolean is special since that must overflow into Integer (since the
-            // type Byte, which is 0-255, can not contain all values of Boolean, which are 0 or -1)
-            byte? lByte = TryToCoerceInto<byte>(l);
-            byte? rByte = TryToCoerceInto<byte>(r);
-            if ((lByte != null) && (rByte != null))
-            {
-                short overflowSafeResult = (Int16)((Int16)lByte.Value + (Int16)rByte.Value);
-                if ((overflowSafeResult >= byte.MinValue) && (overflowSafeResult <= byte.MaxValue))
-                    return (byte)overflowSafeResult;
-                return overflowSafeResult;
-            }
-            else if ((lByte != null) && (rBoolean != null))
-                return (Int16)(lByte.Value + (rBoolean.Value ? -1 : 0));
-            else if ((rByte != null) && (lBoolean != null))
-                return (Int16)(rByte.Value + (lBoolean.Value ? -1 : 0));
-            else if ((lByte != null) && (r == null))
-                return lByte.Value;
-            else if ((rByte != null) && (l == null))
-                return rByte.Value;
+            if (!IsWholeNumberOperand(l) || !IsWholeNumberOperand(r))
+                return subtract ? (AsDouble(l) - AsDouble(r)) : (AsDouble(l) + AsDouble(r));
 
-            // Next up is VBScript's Integer - aka C#'s Int16. If both values are Integer then the result will be Integer, unless it would overflow, in which case
-            // it will become a Long (Int32). If one value is an Integer and the other is Empty then it's a no-op. If One value is an Integer and the other a
-            // Boolean or Byte, then they will be promoted to an Integer and then it's a two-Integer operation.
-            short? lInteger = TryToCoerceInto<Int16>(l);
-            short? rInteger = TryToCoerceInto<Int16>(r);
-            if (((lInteger != null) && (r == null)) || ((rInteger != null) && (l == null)))
-                return lInteger ?? rInteger!.Value;
-            if (lInteger == null)
-            {
-                if (lBoolean != null)
-                    lInteger = lBoolean.Value ? (Int16)(-1) : (Int16)0;
-                else if (lByte != null)
-                    lInteger = (Int16)lByte.Value;
-            }
-            if (rInteger == null)
-            {
-                if (rBoolean != null)
-                    rInteger = rBoolean.Value ? (Int16)(-1) : (Int16)0;
-                else if (rByte != null)
-                    rInteger = (Int16)rByte.Value;
-            }
-            if ((lInteger != null) && (rInteger != null))
-            {
-                int result = (Int32)lInteger.Value + (Int32)rInteger.Value;
-                if ((result >= Int16.MinValue) && (result <= Int16.MaxValue))
-                    return (Int16)result;
-                return result;
-            }
-            else if (((lInteger != null) && (r == null)) || ((rInteger != null) && (l == null)))
-                return lInteger ?? rInteger!.Value;
+            long wholeResult = subtract ? (WholeNumberValue(l) - WholeNumberValue(r)) : (WholeNumberValue(l) + WholeNumberValue(r));
+            if (((l is byte) || (l == null)) && ((r is byte) || (r == null)) && (wholeResult >= byte.MinValue) && (wholeResult <= byte.MaxValue))
+                return (byte)wholeResult;
+            if (!(l is int) && !(r is int) && (wholeResult >= Int16.MinValue) && (wholeResult <= Int16.MaxValue))
+                return (Int16)wholeResult;
+            if ((wholeResult >= Int32.MinValue) && (wholeResult <= Int32.MaxValue))
+                return (Int32)wholeResult;
+            return (double)wholeResult;
+        }
 
-            // Long (aka Int32) is handled in the same manner similar as Integer (Int16), it will overflow into Double if required
-            int? lLong = TryToCoerceInto<Int32>(l);
-            int? rLong = TryToCoerceInto<Int32>(r);
-            if (((lLong != null) && (r == null)) || ((rLong != null) && (l == null)))
-                return lLong ?? rLong!.Value;
-            if ((lLong == null) && (lInteger != null))
-                lLong = (Int32)lInteger; // This will already have considered lBoolean and lByte values where applicable (see above)
-            if ((rLong == null) && (rInteger != null))
-                rLong = (Int32)rInteger; // This will already have considered rBoolean and rByte values where applicable (see above)
-            if ((lLong != null) && (rLong != null))
+        /// <summary>
+        /// The operand of a Currency operation that is not a Currency (nor a Date) as a Currency value - an overflow is an error
+        /// </summary>
+        private decimal AsCurrencyOperand(object? value, object? a, object? b)
+        {
+            try
             {
-                double result = (Double)lLong.Value + (Double)rLong.Value;
-                if ((result >= Int32.MinValue) && (result <= Int32.MaxValue))
-                {
-                    int resultInt32 = (Int32)result;
-                    return resultInt32;
-                }
-                return result;
+                return Convert.ToDecimal(AsDouble(value));
             }
+            catch (OverflowException e)
+            {
+                throw new VBScriptOverflowException($"a:{a}, b:{b}", e);
+            }
+        }
 
-            // Now the only option open to us is to treat both values as Double. This covers cases where one or both of the values is a string (which will be
-            // parsed into Doubles if numeric - note that boolean and date string representations are not acceptable).
-            return AsDouble(l) + AsDouble(r);
+        /// <summary>
+        /// A number of days as a Date - or as a Double if it is outside of the range of Date (OLE Automation date, so that negative values are dates before 1899
+        /// with a positive time of day)
+        /// </summary>
+        private static object DateOrDouble(double days)
+        {
+            if ((days >= MIN_DATE_VALUE_AS_DOUBLE) && (days <= MAX_DATE_VALUE_AS_DOUBLE))
+                return DateTime.FromOADate(days);
+            return days;
+        }
+
+        /// <summary>
+        /// A number, or the number of days of a Date (OLE Automation date)
+        /// </summary>
+        private double AsDoubleOrDays(object? value) => (value is DateTime dateValue) ? dateValue.ToOADate() : AsDouble(value);
+
+        private static bool IsSingleSizedOperand(object? value) => (value == null) || (value is bool) || (value is byte) || (value is Int16) || (value is float);
+
+        private static bool IsWholeNumberOperand(object? value) => (value == null) || (value is bool) || (value is byte) || (value is Int16) || (value is int);
+
+        private static long WholeNumberValue(object? value)
+        {
+            switch (value)
+            {
+                case null: return 0;
+                case bool boolValue: return boolValue ? -1 : 0;
+                case byte byteValue: return byteValue;
+                case Int16 integerValue: return integerValue;
+                default: return (int)value;
+            }
         }
 
         public object SUBT(object value)
@@ -251,9 +166,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             else if (valueSafe == DBNull.Value)
                 return DBNull.Value;
 
-            // Booleans are not supported here ("-true" results in a "Type mismatch" error in VBScript)
-            if (valueSafe is bool)
-                throw new TypeMismatchException($"value:{value}");
+            // -True is the Integer 1, -False the Integer 0 (issue #227), a numeric string is negated as a Double
+            if (valueSafe is bool boolValue)
+                return boolValue ? (Int16)1 : (Int16)0;
+            if (valueSafe is string)
+                return -AsDouble(valueSafe);
+            if (valueSafe is float singleValue)
+                return -singleValue;
 
             // Force the value into a number (this will ensure that strings are parsed if they are numeric, but not if they're string representations of booleans
             // or dates, which aren't valid for this operation)
@@ -290,12 +209,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Same sort of deal applies to Dates..
             var valueDate = TryToCoerceInto<DateTime>(valueSafe);
             if (valueDate != null)
-            {
-                var valueAsDouble = -valueDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays;
-                if ((valueAsDouble < MIN_DATE_VALUE_AS_DOUBLE) || (valueAsDouble > MAX_DATE_VALUE_AS_DOUBLE))
-                    return valueAsDouble;
-                return VBScriptConstants.ZeroDate.AddDays(valueAsDouble);
-            }
+                return DateOrDouble(-valueDate.Value.ToOADate());
 
             // Currency has no edge cases issues since the min Currency value = -(max Currency value)
             var valueCurrency = TryToCoerceInto<Decimal>(valueSafe);
@@ -304,11 +218,6 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             // Fall back to a Double if all else fails
             return -AsDouble(valueSafe);
-        }
-
-        public object SUBT(object l, object r)
-        {
-            return ADD(l, SUBT(r));
         }
 
         public object MULT(object? l, object? r)
@@ -323,6 +232,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             if ((l == null) && (r == null))
                 return (Int16)0;
 
+            // Single with Empty / Boolean / Byte / Integer / Single is a Single (a Double on overflow), with anything else (Long, Currency, Double, Date, string) a
+            // Double, as with VBScript (issue #221)
+            if ((l is float) || (r is float))
+            {
+                double singleOrDoubleResult = AsDoubleOrDays(l) * AsDoubleOrDays(r);
+                if (IsSingleSizedOperand(l) && IsSingleSizedOperand(r) && (singleOrDoubleResult >= float.MinValue) && (singleOrDoubleResult <= float.MaxValue))
+                    return (float)singleOrDoubleResult;
+                return singleOrDoubleResult;
+            }
+
             // Multiplying two Booleans always returns an Integer, so the smallest type is the Byte - a Byte is only returned if BOTH values are Bytes or if one is a Byte
             // and the other is Empty (in which case a zero of type Byte will be returned)
             // by Empty will be an Integer zero.
@@ -330,9 +249,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             var rByte = TryToCoerceInto<byte>(r);
             if ((lByte != null) && (rByte != null))
             {
-                var overflowSafeResult = (Int16)(lByte.Value * rByte.Value);
-                if ((overflowSafeResult >= byte.MinValue) && (overflowSafeResult <= byte.MaxValue))
+                int overflowSafeResult = lByte.Value * rByte.Value; // 200 * 200 is the Long 40000 (it wrapped into an Integer)
+                if (overflowSafeResult <= byte.MaxValue)
                     return (byte)overflowSafeResult;
+                if (overflowSafeResult <= Int16.MaxValue)
+                    return (Int16)overflowSafeResult;
                 return overflowSafeResult;
             }
             if (((lByte != null) && (r == null)) || ((rByte != null) && (l == null)))
@@ -436,8 +357,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             // fallback (this covers numeric string cases too)
             var lDate = TryToCoerceInto<DateTime>(l);
             var rDate = TryToCoerceInto<DateTime>(r);
-            var lDouble = (lDate != null) ? lDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(l);
-            var rDouble = (rDate != null) ? rDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(r);
+            var lDouble = (lDate != null) ? lDate.Value.ToOADate() : AsDouble(l);
+            var rDouble = (rDate != null) ? rDate.Value.ToOADate() : AsDouble(r);
             return lDouble * rDouble;
         }
 
@@ -454,8 +375,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             // DateTime get special treatment to match VBScript behaviour where the underlying "value" is the total number of days of the DateTime
             var lDate = TryToCoerceInto<DateTime>(l);
             var rDate = TryToCoerceInto<DateTime>(r);
-            var lDouble = (lDate != null) ? lDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(l);
-            var rDouble = (rDate != null) ? rDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(r);
+            var lDouble = (lDate != null) ? lDate.Value.ToOADate() : AsDouble(l);
+            var rDouble = (rDate != null) ? rDate.Value.ToOADate() : AsDouble(r);
 
             // Throw an error if the divisor (right-hand-side) is 0. For the case where the left-hand-side is non-zero, a Division-by-zero error is thrown, however if the
             // left-hand-side is also zero, an Overflow error is thrown instead.
@@ -468,6 +389,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
 
             var dblResult = lDouble / rDouble;
+            if (dblResult == 0)
+                dblResult = 0; // no negative zero (Empty / True is 0, not -0)
 
             // If the calculation goes outside the representable bounds of a double-precision number (e.g. CDbl(1.7976931348623157e+308) / CDbl(0.1)), throw an Overflow error.
             if (double.IsInfinity(dblResult))
@@ -476,8 +399,10 @@ namespace Skrypton.RuntimeSupport.Implementations
             // There are specific cases where the return type will be Single instead of Double, but I *think* those are the only possible return types apart from Null, covered above.
             // If one side of the codeExpression is a Single and the other side of the codeExpression is Bool, Byte, Integer or Single - the result will be a Single, as long as the result
             // doesn't overflow the range of a single-precision number. If the result would overflow a Single (e.g. CSng(3.402823000e+38) / CSng(0.1)), it gets promoted to a Double.
+            // - Empty divided by a Boolean, Byte, Integer or Single is a Single too (verified with cscript - issue #221)
             if ((l is float && (r is bool || r is byte || r is short || r is float)) ||
-                (r is float && (l is bool || l is byte || l is short || l is float)))
+                (r is float && (l == null || l is bool || l is byte || l is short || l is float)) ||
+                (l == null && (r is bool || r is byte || r is short)))
             {
                 if (dblResult >= float.MinValue && dblResult <= float.MaxValue)
                     return (float)dblResult;
@@ -524,7 +449,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             double doubleValue;
             var dateValue = TryToCoerceInto<DateTime>(value);
             if (dateValue != null)
-                doubleValue = dateValue.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays;
+                doubleValue = dateValue.Value.ToOADate();
             else
                 doubleValue = AsDouble(value);
             try
@@ -548,8 +473,8 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             var lDate = TryToCoerceInto<DateTime>(l);
             var rDate = TryToCoerceInto<DateTime>(r);
-            var lDouble = (lDate != null) ? lDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(l);
-            var rDouble = (rDate != null) ? rDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays : AsDouble(r);
+            var lDouble = (lDate != null) ? lDate.Value.ToOADate() : AsDouble(l);
+            var rDouble = (rDate != null) ? rDate.Value.ToOADate() : AsDouble(r);
             if ((lDouble < 0) && (Math.Floor(rDouble) != rDouble))
                 throw new InvalidProcedureCallOrArgumentException($"l:{l}, r:{r}");
 
@@ -612,7 +537,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 {
                     var rDate = TryToCoerceInto<DateTime>(r);
                     if (rDate != null)
-                        rLong = Convert.ToInt32(rDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays);
+                        rLong = Convert.ToInt32(rDate.Value.ToOADate());
                     else
                         rLong = Convert.ToInt32(AsDouble(r));
                 }
@@ -630,7 +555,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 {
                     var lDate = TryToCoerceInto<DateTime>(l);
                     if (lDate != null)
-                        lLong = Convert.ToInt32(lDate.Value.Subtract(VBScriptConstants.ZeroDate).TotalDays);
+                        lLong = Convert.ToInt32(lDate.Value.ToOADate());
                     else
                         lLong = Convert.ToInt32(AsDouble(l));
                 }
