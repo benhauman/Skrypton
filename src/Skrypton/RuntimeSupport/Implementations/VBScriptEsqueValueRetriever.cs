@@ -1112,6 +1112,20 @@ namespace Skrypton.RuntimeSupport.Implementations
                 argumentProvider.OverwriteValueIfByRef(index, arguments[index]);
         }
 
+        /// <summary>
+        /// Sets the element / default member of the target with the arguments (an array element, an indexed default property)
+        /// </summary>
+        private void InvokeSetter(object target, object[] arguments, object value)
+        {
+            InvokerCacheKey cacheKey = new InvokerCacheKey(target.GetType(), null, arguments.Length, allowPrivateAccess: false, onlyConsiderMethods: false);
+            if (!_setInvokerCache.TryGetValue(cacheKey, out SetInvoker invoker))
+            {
+                invoker = GenerateSetInvoker(target, null, arguments, allowPrivateAccess: false);
+                _setInvokerCache.TryAdd(cacheKey, invoker);
+            }
+            invoker(target, arguments, value);
+        }
+
         private static bool AllowPrivateMemberAccess(object? contextIfAny, object target)
         {
             if (target == null)
@@ -1486,10 +1500,11 @@ namespace Skrypton.RuntimeSupport.Implementations
                     if (argumentsArray.Length > 0)
                     {
                         MethodInfo? parameterLessMember = GetNamedGetMethods(targetType, optionalName, 0, allowPrivateAccess).FirstOrDefault();
-                        if ((parameterLessMember != null) && IsCodeOfTheScript(targetType))
+                        if ((parameterLessMember != null) && IsCodeOfTheScript(targetType) && !parameterLessMember.IsSpecialName)
                         {
                             // Not for a Function (or Property Get) of the script: F(args) with a parameterless F is error 450, as with VBScript - inside F
-                            // the default member of its return value would call F again (issue #161)
+                            // the default member of its return value would call F again (issue #161). A variable of a script class (a C# property, its
+                            // getter is a special name) is indexed: o.Items(0) with an array in Public Items (issue #210)
                             return new GetterInfo(
                                 (invokeTarget, invokeArguments) => throw new Skrypton.RuntimeSupport.Exceptions.CustomException(450, "Microsoft VBScript runtime error", "Wrong number of arguments or invalid property assignment"),
                                 $"{targetType.FullName}::{optionalName}(450)",
@@ -1505,7 +1520,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                                 {
                                     object memberValue = memberGetter.DelegateFunc(invokeTarget, Array.Empty<object?>());
                                     if (memberValue == null)
+                                    {
+                                        // Empty in a variable of a script class: 438, as with VBScript (issue #210)
+                                        if (IsCodeOfTheScript(targetType))
+                                            throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalName}' (Empty) can not be called with arguments", null);
                                         throw new ObjectRequiredException($"'{optionalName}' (Nothing) can not be called with arguments");
+                                    }
                                     return InvokeGetter(memberValue, null, invokeArguments, allowPrivateAccess: false, onlyConsiderMethods: false)!;
                                 },
                                 $"{targetType.FullName}::{optionalName}().[default]",
@@ -1897,6 +1917,22 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // If there is a non-null optionalMemberAccessor and there are arguments then no defaults are considered and the member accessor
                 // must be an indexed property, it can not be an array (see note above about the only place that array access is permitted).
                 method = GetNamedSetMethods(targetType, optionalMemberAccessor, argumentsArray.Length, allowPrivateAccess).FirstOrDefault();
+                if ((method == null) && (argumentsArray.Length > 0) && IsCodeOfTheScript(targetType))
+                {
+                    // A variable of a script class (a C# property, its getter is a special name) that holds an array: o.Items(0) = value sets the
+                    // element (issue #210)
+                    MethodInfo? variableGetter = GetNamedGetMethods(targetType, optionalMemberAccessor, 0, allowPrivateAccess).FirstOrDefault(m => m.IsSpecialName);
+                    if (variableGetter != null)
+                    {
+                        return (invokeTarget, invokeArguments, value) =>
+                        {
+                            object? variableValue = variableGetter.Invoke(invokeTarget, null);
+                            if (variableValue == null)
+                                throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalMemberAccessor}' (Empty) can not be set with arguments", null); // 438, as with VBScript
+                            InvokeSetter(variableValue, invokeArguments, value);
+                        };
+                    }
+                }
                 if (method == null)
                     throw new MissingMemberException(targetType.FullName, optionalMemberAccessor + " | SET");
             }
