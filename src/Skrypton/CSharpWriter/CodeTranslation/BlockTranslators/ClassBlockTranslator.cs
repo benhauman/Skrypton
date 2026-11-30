@@ -180,7 +180,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string inheritanceChainIfAny;
             if (classBlock.Statements.Where(s => s is PropertyBlock).Cast<PropertyBlock>().Any(p => p.IsPublic && p.IsIndexedProperty()))
             {
-                inheritanceChainIfAny = " : " + typeof(TranslatedPropertyIReflectImplementation).Name; // Assume that the namespace is available for this attribute
+                inheritanceChainIfAny = " : " + typeof(TranslatedPropertyIReflectImplementation).FullName; // fully qualified: the program has no using for the namespace (issue #248)
             }
             else
             {

@@ -2,7 +2,7 @@
     [System.Runtime.InteropServices.ComVisible(true)]
     [System.Runtime.InteropServices.ClassInterface(System.Runtime.InteropServices.ClassInterfaceType.AutoDispatch)]
     [Skrypton.RuntimeSupport.Attributes.SourceClassName(nameof(C1))]
-    public sealed class C1 : TranslatedPropertyIReflectImplementation
+    public sealed class C1 : Skrypton.RuntimeSupport.Compat.TranslatedPropertyIReflectImplementation
     {
         private readonly IProvideVBScriptCompatFunctionalityToIndividualRequests _;
         private readonly EnvironmentReferences _env;
