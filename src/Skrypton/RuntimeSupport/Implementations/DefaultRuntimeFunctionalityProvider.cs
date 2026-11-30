@@ -1220,14 +1220,15 @@ namespace Skrypton.RuntimeSupport.Implementations
             string toSearchForString = _valueRetriever.STR(toSearchFor, "'Replace'");
             string valueString = _valueRetriever.STR(value, "'Replace'");
 #pragma warning disable CA1820 // Test for empty strings using string length
-            if ((maxNumberOfReplacementsNumber == 0) || (valueString == "") || (toSearchForString == "") || (startIndexNumber > valueString.Length)) // Note: VBScript's startIndex is one-based while C#'s is zero-based
-                return valueString;
+            // The result begins at the start position, as with VBScript (issue #223): Replace("abcdef", "c", "X", 3) is "Xdef", a start after the end ""
+            if (startIndexNumber > valueString.Length)
+                return "";
+            if ((maxNumberOfReplacementsNumber == 0) || (toSearchForString == ""))
+                return valueString.Substring(startIndexNumber - 1);
 #pragma warning restore CA1820 // Test for empty strings using string length
 
             // Real work (2017-08-10 DWR: This loops has been rewritten to use a string builder to try to reduce the string allocations - inspired by https://stackoverflow.com/a/244933/3813189)
             StringBuilder sb = new StringBuilder();
-            if (startIndexNumber > 1)
-                sb.Append(valueString.AsSpanX(0, startIndexNumber - 1));
             int indexToStartAt = startIndexNumber - 1;
             StringComparison comparison = (compareModeNumber == 0) ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
             while ((maxNumberOfReplacementsNumber == -1) || (maxNumberOfReplacementsNumber > 0))
@@ -1285,24 +1286,27 @@ namespace Skrypton.RuntimeSupport.Implementations
             return valueString.Split(new[] { delimiterString }, StringSplitOptions.None).Cast<object>().ToArray();
         }
         public object STRCOMP(object string1, object string2) { return STRCOMP(string1, string2, 0); }
-        public object STRCOMP(object string1, object string2, object compare) { return ToVBScriptNullable<int>(STRCOMP_Internal(string1, string2, compare)); }
-        private int? STRCOMP_Internal(object? string1, object? string2, object compare)
+        public object STRCOMP(object string1, object string2, object compare) { return ToVBScriptNullable<Int16>(STRCOMP_Internal(string1, string2, compare)); }
+        private Int16? STRCOMP_Internal(object? string1, object? string2, object compare)
         {
-            string? text1 = string1 == null || string1 == DBNull.Value ? null : _valueRetriever.STR(string1);
-            string? text2 = string2 == null || string2 == DBNull.Value ? null : _valueRetriever.STR(string2);
-            if (text1 == null && text2 == null)
+            // As with VBScript (issue #222): the result is the Integer -1, 0 or 1; compare is 0 (binary, ordinal) or 1 (text, the locale's comparison ignoring case),
+            // Null is error 94 and any other value (also True) error 5; a Null string gives Null, Empty is ""
+            object? compareValue = _valueRetriever.VAL(compare, "'StrComp'");
+            if (compareValue == DBNull.Value)
+                throw new InvalidUseOfNullException("'StrComp'");
+            int compareModeCode = (compareValue == null) ? 0 : CLNG(compareValue, "'StrComp'");
+            if ((compareModeCode != 0) && (compareModeCode != 1))
+                throw new InvalidProcedureCallOrArgumentException("'StrComp'");
+            object? value1 = _valueRetriever.VAL(string1, "'StrComp'");
+            object? value2 = _valueRetriever.VAL(string2, "'StrComp'");
+            if ((value1 == DBNull.Value) || (value2 == DBNull.Value))
                 return null;
-
-            int compareModeCode = compare is bool compareBool
-                ? (compareBool
-                    ? 1 // Text compare => ignore case
-                    : 0) // Binary compare => don't ignore case
-                : (int)compare;
-            //_valueRetriever.(compare);
-            var comparison = compareModeCode == 1
-                ? StringComparison.OrdinalIgnoreCase
-                : StringComparison.Ordinal;
-            return string.Compare(text1, text2, comparison);
+            string text1 = (value1 == null) ? "" : _valueRetriever.STR(value1);
+            string text2 = (value2 == null) ? "" : _valueRetriever.STR(value2);
+            int comparison = (compareModeCode == 1)
+                ? _culture.CompareInfo.Compare(text1, text2, CompareOptions.IgnoreCase)
+                : string.CompareOrdinal(text1, text2);
+            return (Int16)Math.Sign(comparison);
         }
         public object TRIM(object? value)
         {
