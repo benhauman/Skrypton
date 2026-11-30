@@ -1099,7 +1099,15 @@ namespace Skrypton.RuntimeSupport.Implementations
                 invoker = GenerateSetInvoker(target, optionalMemberAccessor, arguments, allowPrivateAccess);
                 _setInvokerCache.TryAdd(cacheKey, invoker);
             }
-            invoker(target, arguments, valueToSetTo!);
+            try
+            {
+                invoker(target, arguments, valueToSetTo!);
+            }
+            catch (Exception e) when (VBScriptErrorInfo.MarkIfThrownByHostObject(e, target))
+            {
+                // the filter marks an exception of a host object and never catches (issue #201)
+                throw;
+            }
             for (int index = 0; index < arguments.Length; index++)
                 argumentProvider.OverwriteValueIfByRef(index, arguments[index]);
         }
@@ -1140,7 +1148,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 arguments = arguments.Select(x => x is ScriptDispatchWrapper dw ? dw.WrappedObject : x).ToArray();
             }
-            object resultValue = invoker.DelegateFunc(target, arguments);
+            object resultValue;
+            try
+            {
+                resultValue = invoker.DelegateFunc(target, arguments);
+            }
+            catch (Exception e) when (VBScriptErrorInfo.MarkIfThrownByHostObject(e, target))
+            {
+                // the filter marks an exception of a host object and never catches (issue #201)
+                throw;
+            }
             if (invoker.UsesIReflect)
             {
                 if (resultValue != null && resultValue is ScriptDispatchWrapper dw)
