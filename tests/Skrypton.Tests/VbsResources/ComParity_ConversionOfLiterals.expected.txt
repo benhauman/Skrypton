@@ -1,0 +1,5 @@
+Long|Double|Double|Long
+Integer|Long|Double|Integer|Double
+Long|Double|Integer|Long|Double
+8|2|4|0.333333333333333
+True|True|Single|Byte|Currency

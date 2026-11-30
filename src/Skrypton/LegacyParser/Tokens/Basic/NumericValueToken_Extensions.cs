@@ -73,17 +73,9 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             if (function == null)
                 throw new ArgumentNullException(nameof(function));
 
-            // This basically takes the rules from AsCSharpValue() and inverts them
-            if (token.Content.Contains('.', StringComparison.Ordinal) && function.Content.Equals("CDbl", StringComparison.OrdinalIgnoreCase))
-                return true;
-            if ((token.Value > Int16.MinValue) && (token.Value <= Int16.MaxValue) && function.Content.Equals("CInt", StringComparison.OrdinalIgnoreCase))
-                return true;
-            if ((token.Value >= Int32.MinValue) || (token.Value <= Int32.MaxValue))
-            {
-                if (function.Content.Equals("CLng", StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-            return function.Content.Equals("CDbl", StringComparison.OrdinalIgnoreCase);
+            // Only the conversion to the literal's own type can be dropped: CInt(1), CLng(40000), CDbl(1.5) - but not CLng(7) (an Integer literal),
+            // CDbl(13) or CLng(7.0) (a Double literal) - issue #199
+            return function.Content.Equals(token.GetSafeWrapperFunctionName(), StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -99,14 +91,14 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             if (token == null)
                 throw new ArgumentNullException(nameof(token));
 
-            // If it's a decimal then we need to use CDbl
-            if (token.Content.Contains('.', StringComparison.Ordinal))
-                return "CDbl";
-            if ((token.Value > Int16.MinValue) && (token.Value <= Int16.MaxValue))
-                return "CInt";
-            if ((token.Value >= Int32.MinValue) || (token.Value <= Int32.MaxValue))
-                return "CLng";
-            return "CDbl";
+            // The conversion function to the type that AsCSharpValue gives the literal (Integer, Long or Double)
+            token.AsCSharpValue(out string typeText);
+            return typeText switch
+            {
+                "Int16" => "CInt",
+                "int" => "CLng",
+                _ => "CDbl",
+            };
         }
 
         public static NumericValueToken GetNegative(this NumericValueToken token)
