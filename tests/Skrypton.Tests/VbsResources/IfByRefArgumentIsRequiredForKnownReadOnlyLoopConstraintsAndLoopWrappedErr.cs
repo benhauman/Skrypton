@@ -33,6 +33,10 @@
                         break;
                 }
             }
+            else
+            {
+                if (loopConstraintsInitialized) i = loopStart;
+            }
             _.RELEASEERRORTRAPPINGTOKEN(errOn);
             return F1_retVal;
         }

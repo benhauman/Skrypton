@@ -931,6 +931,10 @@ namespace TranslatedProgram
                     } // is to create
                 }
             }
+            else
+            {
+                ixAC = loopStart;
+            }
             OnCreate_HasAssociationToDelete_retVal = _.VAL(result);
             return OnCreate_HasAssociationToDelete_retVal;
         }
@@ -975,6 +979,10 @@ namespace TranslatedProgram
                         } // check the defnames
                     } // is to create
                 }
+            }
+            else
+            {
+                ixAC = loopStart2;
             }
             OnCreate_HasAssociationToCreate_retVal = _.VAL(result);
             return OnCreate_HasAssociationToCreate_retVal;
@@ -1025,6 +1033,10 @@ namespace TranslatedProgram
                         } // check the defnames
                     } // is to create
                 }
+            }
+            else
+            {
+                ixAC = loopStart3;
             }
             OnDelete_HasAssociationToCreate_retVal = _.VAL(result);
             return OnDelete_HasAssociationToCreate_retVal;

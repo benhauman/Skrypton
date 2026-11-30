@@ -419,12 +419,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 if ((numericLoopStartValueIfAny.Value > numericLoopEndValueIfAny.Value) && (numericLoopStepValueIfAny.Value >= 0))
                 {
                     _logger.Warning("Optimising out descending FOR loop that does not have a negative step specified");
-                    return TranslationResult.Empty;
+                    return LoopVariableSetToStartOnly(rewrittenLoopVariableName, loopStart, forBlock, scopeAccessInformation, undeclaredVariableReferencesAccessedByLoopConstraints, indentationDepth);
                 }
                 if ((numericLoopStartValueIfAny.Value <= numericLoopEndValueIfAny.Value) && (numericLoopStepValueIfAny.Value < 0))
                 {
                     _logger.Warning("Optimising out ascending FOR loop that has a negative step specified");
-                    return TranslationResult.Empty;
+                    return LoopVariableSetToStartOnly(rewrittenLoopVariableName, loopStart, forBlock, scopeAccessInformation, undeclaredVariableReferencesAccessedByLoopConstraints, indentationDepth);
                 }
             }
             else if (numericLoopStepValueIfAny != null)
@@ -448,9 +448,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 // direction of from and to at runtime. Note: A step of zero will cause an infinite loop, but only if from <= to (the loop will
                 // not be executed if it is descending and has a step of zero)
                 if (numericLoopStartValueIfAny.Value <= numericLoopEndValueIfAny.Value)
-                    guardClauseLines = guardClauseLines.Add(string.Format(CultureInfo.InvariantCulture, "{0}.StrictGTE({1}, 0)", _supportRefName.Name, loopStep));
+                    guardClauseLines = guardClauseLines.Add(string.Format(CultureInfo.InvariantCulture, "({0}.StrictGTE({1}, 0))", _supportRefName.Name, loopStep)); // in brackets: "if (...)" (issue #247)
                 else
-                    guardClauseLines = guardClauseLines.Add(string.Format(CultureInfo.InvariantCulture, "{0}.StrictLT({1}, 0)", _supportRefName.Name, loopStep));
+                    guardClauseLines = guardClauseLines.Add(string.Format(CultureInfo.InvariantCulture, "({0}.StrictLT({1}, 0))", _supportRefName.Name, loopStep));
             }
             else
             {
@@ -739,6 +739,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 indentationDepth--;
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "}", indentationDepth, forBlock.LoopVar.LineIndex));
+                // A loop that is not entered still sets the loop variable to the start value, as with VBScript (issues #225, #247)
+                translationResult = translationResult
+                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "else", indentationDepth, forBlock.LoopVar.LineIndex))
+                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "{", indentationDepth, forBlock.LoopVar.LineIndex))
+                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                        ((constraintsInitialisedFlagNameIfAny != null) ? ("if (" + constraintsInitialisedFlagNameIfAny.Name + ") ") : "") + loopVarInitialiser + ";", // (not if the evaluation of the constraints failed)
+                        indentationDepth + 1,
+                        forBlock.LoopVar.LineIndex
+                    ))
+                    .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "}", indentationDepth, forBlock.LoopVar.LineIndex));
             }
             LogUndeclaredVariables(undeclaredVariableReferencesAccessedByLoopConstraints, forBlock, scopeAccessInformation);
             string[] earlyExitFlagNamesToCheck = scopeAccessInformation.StructureExitPoints
@@ -763,6 +773,18 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     ));
             }
             return translationResult.AddUndeclaredVariables(undeclaredVariableReferencesAccessedByLoopConstraints);
+        }
+
+        /// <summary>
+        /// A FOR loop with constant constraints that is never entered (eg. For i = 1 To 0): only the loop variable is set to the start value, as with VBScript
+        /// (issue #225)
+        /// </summary>
+        private TranslationResult LoopVariableSetToStartOnly(string rewrittenLoopVariableName, string loopStart, ForBlock forBlock, ScopeAccessInformation scopeAccessInformation, NonNullImmutableList<NameToken> undeclaredVariables, int indentationDepth)
+        {
+            LogUndeclaredVariables(undeclaredVariables, forBlock, scopeAccessInformation);
+            return TranslationResult.Empty
+                .Add(new TranslatedStatement(TranslatedStatementKind.RawText, rewrittenLoopVariableName + " = " + loopStart + ";", indentationDepth, forBlock.LoopVar.LineIndex))
+                .AddUndeclaredVariables(undeclaredVariables);
         }
 
         private FuncByRefMapping? GetByRefAliasIfRequired(NameToken loopVar, ScopeAccessInformation scopeAccessInformation)

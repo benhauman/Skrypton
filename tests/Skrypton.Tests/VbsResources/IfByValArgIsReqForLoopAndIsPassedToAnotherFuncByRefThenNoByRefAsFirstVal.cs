@@ -11,6 +11,10 @@
                 {
                 }
             }
+            else
+            {
+                i = loopStart;
+            }
             return F1_retVal;
         }
         public object F2(ref object value)

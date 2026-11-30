@@ -11,3 +11,7 @@
                 {
                 }
             }
+            else
+            {
+                _env.i = loopStart;
+            }

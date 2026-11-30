@@ -1729,6 +1729,10 @@ namespace TranslatedProgram
                             break;
                     }
                 }
+                else
+                {
+                    if (loopConstraintsInitialized) i = loopStart;
+                }
                 //Dataset schließen
                 _.HANDLEERROR(errOn2, () => {
                     _.CALLm1v0(this, _.NnO(rs_agent, "rs_agent"), "close");
@@ -1796,6 +1800,10 @@ namespace TranslatedProgram
                             if (!continueLoop2)
                                 break;
                         }
+                    }
+                    else
+                    {
+                        if (loopConstraintsInitialized2) i = loopStart2;
                     }
                     //Dataset schließen
                     _.HANDLEERROR(errOn2, () => {
@@ -2017,6 +2025,10 @@ namespace TranslatedProgram
                             DiagnosisAll = _.CONCAT(DiagnosisAll, SUDiagnosisExtern, VBScriptConstants.vbNewLine, "<b>", i, ". SU (", agent, ") -> ", SUActivity, " [", SURegTime, "]:", "</b>", VBScriptConstants.vbNewLine, SUDiagnosisExt, VBScriptConstants.vbNewLine, _.STRING((Int16)80, "-"), VBScriptConstants.vbNewLine);
                         }
                     }
+                }
+                else
+                {
+                    i = loopStart3;
                 }
             }
             if (_.IF(_.NOTEQ(_.NullableSTR(DiagnosisAll), "")))
@@ -2503,6 +2515,10 @@ namespace TranslatedProgram
                         CounterEmpf = _.ADD(CounterEmpf, (Int16)1);
                     }
                 }
+            }
+            else
+            {
+                z = loopStart4;
             }
             if (_.IF(_.EQ(_.ISOBJECT(_env.hlCaller), true)))
             {
