@@ -895,9 +895,10 @@ Part2: 'Close'
         {
             if (scopeAccessInformation.DirectedWithReferenceIfAny == null)
                 return null;
-            if (scopeAccessInformation.Parent is IfBlock ifb)
+            // inside an If, a loop or a Select Case within the With block: the With block is further up (issue #249)
+            if (!(scopeAccessInformation.Parent is WithBlock withBlock))
                 return scopeAccessInformation.ParentScope == null ? null : TryGet(scopeAccessInformation.ParentScope);
-            return new WithStatementInformation((WithBlock)scopeAccessInformation.Parent, scopeAccessInformation.DirectedWithReferenceIfAny!.AsToken());
+            return new WithStatementInformation(withBlock, scopeAccessInformation.DirectedWithReferenceIfAny!.AsToken());
         }
 
         public static WithStatementInformation CreateForTest(WithBlock withBlockContent, IToken directedWithReference) => new WithStatementInformation(withBlockContent, directedWithReference);

@@ -240,6 +240,20 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
             if ((tokenArray[0] is MemberAccessorOrDecimalPointToken) && (withReferenceIfAny != null))
                 tokenArray = new IToken[] { withReferenceIfAny }.Concat(tokenArray).ToArray();
 
+            // A "." with white space before it after a name starts a member of the with block's target too, as an argument of a call without brackets:
+            // "WScript.Echo .Items", ".Add .Count" (it was taken as the undeclared variable "Items" - issue #249)
+            if (withReferenceIfAny != null)
+            {
+                List<IToken> withMembersResolved = new List<IToken>(tokenArray.Length);
+                for (int tokenIndex = 0; tokenIndex < tokenArray.Length; tokenIndex++)
+                {
+                    if ((tokenIndex > 0) && (tokenArray[tokenIndex] is MemberAccessorOrDecimalPointToken memberAccessor) && memberAccessor.HasLeadingWhiteSpace && (tokenArray[tokenIndex - 1] is NameToken))
+                        withMembersResolved.Add(withReferenceIfAny);
+                    withMembersResolved.Add(tokenArray[tokenIndex]);
+                }
+                tokenArray = withMembersResolved.ToArray();
+            }
+
             // 2014-04-21 DWR: Require some preliminary work to deal with "Test -1" such that it will be parsed as "Test(-1)" rather than an attempted
             // subtraction of 1 from Test. If Test is not a function with a single argument then there will be a runtime error raised. The case where
             // brackets are absent is only possible where CALL is not used (since that would make brackets usage compulsory).

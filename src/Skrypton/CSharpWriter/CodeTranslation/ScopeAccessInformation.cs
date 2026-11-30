@@ -54,6 +54,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation
                 {
                     // CT98_dialog296, line:1358
                 }
+                else if ((parent is ForBlock) || (parent is ForEachBlock) || (parent is DoBlock) || (parent is SelectBlock))
+                {
+                    // .Member inside a loop or a Select Case within a With block (issue #249)
+                }
                 else
                 {
                     throw NotSupportedExceptionFactory.Create($"A directed With reference ('.') is only supported inside a With or If block, not inside a {parent.GetType().Name}", directedWithReferenceIfAny.AsToken().LineIndex);
