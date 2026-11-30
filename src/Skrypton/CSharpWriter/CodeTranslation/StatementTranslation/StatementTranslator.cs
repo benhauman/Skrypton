@@ -702,9 +702,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 if (targetBuiltInFunction != null)
                 {
                     DeclaredReferenceDetails? targetReferenceDetailsZ = scopeAccessInformation.TryToGetDeclaredReferenceDetails(aTkn, _nameRewriter);
-                    if (targetReferenceDetailsZ != null && targetReferenceDetailsZ.ReferenceType == ReferenceTypeOptions.Variable && targetBuiltInFunction.FunctionId == BuiltInFunctionId.BuiltInFunctionSPACE)
+                    if (targetReferenceDetailsZ != null && targetReferenceDetailsZ.ReferenceType == ReferenceTypeOptions.Variable)
                     {
-                        // the BuiltIn-Function has been overwritten. VBScript: Dim space
+                        // the BuiltIn-Function has been overwritten. VBScript: Dim space, Function F(log) (issue #197)
                         builtInFunctionIsOverwrittenAsVariable = true;
                     }
                 }

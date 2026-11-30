@@ -35,9 +35,9 @@ namespace Skrypton.LegacyParser.Tokens.Basic
                 IToken? recognisedType = TryToGetAsRecognisedType(contentUpper, hasLeadingWhiteSpace: false, lineIndex);
                 if ((recognisedType != null) && !(recognisedType is NameToken))
                 {
-                    if (recognisedType is BuiltInFunctionToken binFun && binFun.FunctionId == BuiltInFunctionId.BuiltInFunctionSPACE)
+                    if (recognisedType is BuiltInFunctionToken)
                     {
-                        // 'Space' is used as a Dim
+                        // a built-in function name (Space, Log, ...) is used as a Dim or a parameter (issue #197)
                         // see 'TranslateCallExpressionSegment'
                     }
                     else
