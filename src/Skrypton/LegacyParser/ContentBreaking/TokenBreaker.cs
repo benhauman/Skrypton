@@ -9,7 +9,7 @@ namespace Skrypton.LegacyParser.ContentBreaking
 {
     public static class TokenBreaker
     {
-        private const string TokenBreakChars = ",.*&+-/\\=!(){}[]<>:;\n";
+        private const string TokenBreakChars = ",.*&+-/\\=!(){}[]<>:;^\n"; // "^" too: 2^3 (issue #218)
 
         /// <summary>
         /// Break down an UnprocessedContentToken into a combination of AtomToken and AbstractEndOfStatementToken references. This will never return null nor a set
@@ -81,6 +81,14 @@ namespace Skrypton.LegacyParser.ContentBreaking
                                 buffer += chr;
                                 continue;
                             }
+                        }
+
+                        // The sign of the exponent of a number belongs to the number: 1E-5, 1.5E+3, .5e-1 (issue #217) - the buffer is the digits (after a decimal
+                        // point, which is a token of its own) followed by "E"
+                        if (((chr == "-") || (chr == "+")) && (buffer.Length > 1) && ((buffer[buffer.Length - 1] == 'E') || (buffer[buffer.Length - 1] == 'e')) && buffer.Substring(0, buffer.Length - 1).All(char.IsDigit))
+                        {
+                            buffer += chr;
+                            continue;
                         }
 
                         // A "&" straight after the digits of a hex / octal number makes it a Long (eg. "&H8000&" - issue #169)
