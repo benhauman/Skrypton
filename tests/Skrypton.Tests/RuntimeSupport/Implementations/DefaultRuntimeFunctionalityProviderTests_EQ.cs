@@ -380,11 +380,14 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             );
         }
 
+        /// <summary>
+        /// A Date is compared with a number by its number of days: CDate(0) = 0 is True with cscript (issue #229)
+        /// </summary>
         [TestMethod]
-        public void ZeroDateDoesNotEqualZero()
+        public void ZeroDateEqualsZero()
         {
             myAssert.AreEqual(
-                false,
+                true,
                 DefaultRuntimeSupportClassFactoryInstance.Get().EQ(VBScriptConstants.ZeroDate, 0)
             );
         }
