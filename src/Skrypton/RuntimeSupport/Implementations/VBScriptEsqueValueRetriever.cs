@@ -118,6 +118,9 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             if (IsVBScriptNothing(o))
                 return !throwOnNothing ? DBNull.Value : throw new ObjectVariableNotSetException(exceptionMessageForInvalidContent ?? ""); // lubo
+            // an object whose default member needs arguments (y = dict, without Set: Item(key)) is error 450, as with VBScript (issue #257)
+            if ((o != null) && Enumerable.Range(1, MaximumArgumentCountForArityCheck - 1).Any(count => GetDefaultGetMethods(o.GetType(), count, allowPrivateAccess: false).Length > 0))
+                throw WrongNumberOfArguments();
             throw new ObjectDoesNotSupportPropertyOrMemberException(exceptionMessageForInvalidContent ?? "Invalid argument.");
         }
 
@@ -1502,6 +1505,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                 {
                     //.throw new MissingMemberException(targetType.FullName);
                     //throw new IDispatchAccess.IDispatchAccessException($"Missing default member for type '{targetType.FullName}.'", target, null, -99, IDispatchAccess.CommonErrors.DISP_E_MEMBERNOTFOUND);
+                    // a default member with other arguments (y = dict, without Set: Item(key)) is error 450, as with VBScript (issue #257)
+                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && (GetDefaultGetMethods(targetType, count, allowPrivateAccess).Length > 0)))
+                        throw WrongNumberOfArguments();
                     throw new ObjectDoesNotSupportPropertyOrMemberException($"Missing default member for type '{targetType.FullName}.'", null);
                 }
                 else
@@ -1563,6 +1569,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                         argstext += marker + argval + marker;
                     }
 
+                    // the member with another number of arguments: error 450, as with VBScript (F2(1) for Function F2(a, b) - issue #257)
+                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && GetNamedGetMethods(targetType, optionalName, count, allowPrivateAccess).Any()))
+                    {
+                        return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
+                    }
+
                     throw new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
                 }
             }
@@ -1580,6 +1592,10 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         //    return null;
         //}
+
+        private const int MaximumArgumentCountForArityCheck = 16;
+
+        private static Exceptions.CustomException WrongNumberOfArguments() => new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
 
         private GetterInfo GenerateCompiledLinqExpressionGetInvoker(Type targetType, MethodInfo method, int numberOfArguments)
         {

@@ -1369,7 +1369,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             int argumentsCountRendered = 0;
             if (knownFn == null)
             {
-                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}(this, {RenderNnO(targetAccessorName)}");// Pass "this" as the "context" argument
+                // A call of the target itself (f(1), no member) of an Empty target is a Type mismatch (UnknownFn(1) is error 13, as with VBScript), not
+                // "Object required" which NnO raises - the runtime CALL reports it (issue #257)
+                string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName);
+                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}(this, {renderedTarget}");// Pass "this" as the "context" argument
                 argumentsCountRendered = 2; // (this, target
 
 

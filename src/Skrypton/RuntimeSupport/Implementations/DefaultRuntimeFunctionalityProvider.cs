@@ -2588,12 +2588,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 numericNumber = CLNG(number);
             }
+            catch (VBScriptOverflowException)
+            {
+                throw; // Err.Raise 4294967295 is an Overflow (issue #257)
+            }
             catch (Exception e)
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            if (numericNumber == 0)
-                throw new InvalidProcedureCallOrArgumentException("Err.Raise");
+            if ((numericNumber == 0) || (numericNumber > 65535))
+                throw new InvalidProcedureCallOrArgumentException("Err.Raise"); // also a number above 65535 (Err.Raise 65536 is error 5 - issue #257)
             string sourceString, descriptionString;
             try
             {
@@ -2605,7 +2609,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            throw new CustomException(numericNumber, sourceString, descriptionString);
+            // a negative number (an HRESULT, vbObjectError + n) has no description of VBScript: Err.Raise -1 has the description "" (issue #257)
+            throw (numericNumber < 0) ? CustomException.AsGiven(numericNumber, sourceString, descriptionString) : new CustomException(numericNumber, sourceString, descriptionString);
         }
 
         public void SETERROR(Exception e)

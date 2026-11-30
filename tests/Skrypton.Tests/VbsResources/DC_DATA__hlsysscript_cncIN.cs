@@ -49,8 +49,8 @@ namespace TranslatedProgram
             object oCaseCfg = null; /* Undeclared in source */
             _.CALLm1v1(this, _outer, "LogText", "ProcessRequestMail start.");
 
-            oMailRequest = _.OBJ(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("mailrequest")));
-            oHLServer = _.OBJ(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("serverconnection")));
+            oMailRequest = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("mailrequest")));
+            oHLServer = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("serverconnection")));
 
             autoReplyList = _.VAL(_.ARRAY()); //("Out of Office:", "Abwesend:")
             rfKeywords = _.VAL(_.ARRAY()); //("[ServiceRequest]", "Anfrage", "request", "Frage", "question")
@@ -147,7 +147,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             //session("worker").trace sText
-            _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("processtext")), sText, VBScriptConstants.vbLf));
+            _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _env.session, _.ARGS.Val("processtext")), sText, VBScriptConstants.vbLf));
         }
         //--------------------------------------------------------------------------------------- sub 3 ---
         public void SetCaseAttributes(ref object hlcase, ref object mail)
@@ -157,7 +157,7 @@ namespace TranslatedProgram
 
             _.CALLm1v1(this, _outer, "LogText", "SetCaseAttributes");
 
-            oScripter = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("worker")), null), "CreateScriptEngine"));
+            oScripter = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _env.session, _.ARGS.Val("worker")), null), "CreateScriptEngine"));
 
             object hlcase_vref = hlcase;
             try
@@ -172,7 +172,7 @@ namespace TranslatedProgram
             }
             finally { mail = mail_vref; }
 
-            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("worker")), null), "ExecuteScript", _.ARGS.Ref(oScripter, v16 => { oScripter = v16; }).Ref(_env.session, v17 => { _env.session = v17; }).Val("receive"));
+            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _env.session, _.ARGS.Val("worker")), null), "ExecuteScript", _.ARGS.Ref(oScripter, v16 => { oScripter = v16; }).Ref(_env.session, v17 => { _env.session = v17; }).Val("receive"));
 
         }
         public object AdhocMailCfg(ref object oMailRequest)
@@ -184,7 +184,7 @@ namespace TranslatedProgram
             object oCaseCfg = null;
             object oCaseType = null;
 
-            oConfig = _.OBJ(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("config")));
+            oConfig = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("config")));
 
             oCaseCfg = VBScriptConstants.Nothing;
             oCaseCfgs = _.OBJ(_.CALLm1v1(this, _.NnO(oConfig, "oConfig"), "GetGroup", "CaseTypes"));
@@ -224,7 +224,7 @@ namespace TranslatedProgram
             //
             bRegisteredMailType = false;
 
-            oConfig = _.OBJ(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("config")));
+            oConfig = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("config")));
 
             oCaseCfgs = _.OBJ(_.CALLm1v1(this, _.NnO(oConfig, "oConfig"), "GetGroup", "CaseTypes"));
 
@@ -260,7 +260,7 @@ namespace TranslatedProgram
             //
             // Suche die Objektdefinition anhand des Betreffs in der E-Mail
             //
-            var enumerationContent4 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("config")), null), "GetGroup", "subject"), null), "values")).GetEnumerator();
+            var enumerationContent4 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _env.session, _.ARGS.Val("config")), null), "GetGroup", "subject"), null), "values")).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -296,7 +296,7 @@ namespace TranslatedProgram
 
             _.CALLm1v1(this, _outer, "LogText", "SetSUAttributes");
 
-            oScripter = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("worker")), null), "CreateScriptEngine"));
+            oScripter = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _env.session, _.ARGS.Val("worker")), null), "CreateScriptEngine"));
 
             object hlcase_vref2 = hlcase;
             try
@@ -311,7 +311,7 @@ namespace TranslatedProgram
             }
             finally { mail = mail_vref2; }
 
-            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("worker")), null), "ExecuteScript", _.ARGS.Ref(oScripter, v23 => { oScripter = v23; }).Ref(_env.session, v24 => { _env.session = v24; }).Val("extend"));
+            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _env.session, _.ARGS.Val("worker")), null), "ExecuteScript", _.ARGS.Ref(oScripter, v23 => { oScripter = v23; }).Ref(_env.session, v24 => { _env.session = v24; }).Val("extend"));
 
         }
         public void AssociateSenderToCase(ref object oMailRequestX, ref object oCaseCfgX, ref object oHLServerX, ref object oCaseX)

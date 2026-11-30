@@ -143,10 +143,10 @@ namespace TranslatedProgram
             object strAttrValue = null;
             //Aus dem Dictionary wird das Attribut und der dazugehörige Wert ermittelt.
             AttrDef = "";
-            AttrDef = _.CONCAT("PersonInformation.", _.CALLm0argp(this, _.NnO(dict, "dict"), _.ARGS.Val("PersInfoAttr")));
+            AttrDef = _.CONCAT("PersonInformation.", _.CALLm0argp(this, dict, _.ARGS.Val("PersInfoAttr")));
 
             strAttrValue = "";
-            strAttrValue = _.VAL(_.CALLm0argp(this, _.NnO(dict, "dict"), _.ARGS.Val("DefValue")));
+            strAttrValue = _.VAL(_.CALLm0argp(this, dict, _.ARGS.Val("DefValue")));
 
             if (_.IF(_.EQ(_.NullableSTR(strAttrValue), "")))
             {
@@ -326,7 +326,7 @@ namespace TranslatedProgram
                 rsltOrgUnit = _.VAL(_.CALLm1v4(this, _.NnO(hlPerson, "hlPerson"), "GetItems", 65536, (Int16)0, (Int16)0, "Person2Organization"));
                 if (_.IF(_.GTE(_.NullableNUM(_.UBOUND(rsltOrgUnit)), (Int16)0)))
                 {
-                    FirstOrgUnit = _.OBJ(_.CALLm0argp(this, _.NnO(rsltOrgUnit, "rsltOrgUnit"), _.ARGS.Val((Int16)0)));
+                    FirstOrgUnit = _.OBJ(_.CALLm0argp(this, rsltOrgUnit, _.ARGS.Val((Int16)0)));
                 }
             }
 
@@ -557,13 +557,13 @@ namespace TranslatedProgram
             //Festhalten auf welcher Ebene ggf. eine Software Suite oberhalb des
             //Start Folders existiert. Die Variable muss von außen mit einem Startwert
             //initialisiert werden.
-            if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel"))), (Int16)0), _.EQ(_.NullableSTR(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel"))), ""))))
+            if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel"))), (Int16)0), _.EQ(_.NullableSTR(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel"))), ""))))
             {
                 _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", (Int16)1);
             }
             else
             {
-                _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel")), (Int16)1));
+                _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel")), (Int16)1));
             }
 
             //Amhand des Flags "Software Suite" festellen ob ein Lizenzumschlag als Software Suite
@@ -647,7 +647,7 @@ namespace TranslatedProgram
             object pDict_vref2 = pDict;
             try
             {
-                ifResult5 = _.IF(_.GTE(_.NullableNUM(_.UBOUND(_.CALLm0argp(this, _.NnO(pDict_vref2, "pDict_vref2"), _.ARGS.Val("SoftwareLicenses")))), (Int16)0));
+                ifResult5 = _.IF(_.GTE(_.NullableNUM(_.UBOUND(_.CALLm0argp(this, pDict_vref2, _.ARGS.Val("SoftwareLicenses")))), (Int16)0));
             }
             finally { pDict = pDict_vref2; }
             if (ifResult5)
@@ -757,7 +757,7 @@ namespace TranslatedProgram
             objType = "";
             lstLicStatus = "";
 
-            var enumerationContent3 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
+            var enumerationContent3 = _.ENUMERABLE(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -779,7 +779,7 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref21, v78 => { hlContext_vref21 = v78; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref21; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                     }
                 }
                 else
@@ -792,19 +792,19 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref22, v79 => { hlContext_vref22 = v79; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref22; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                         object hlContext_vref23 = hlContext;
                         try
                         {
                             SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref23, v80 => { hlContext_vref23 = v80; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref23; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter")), SWInstCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")), SWInstCounter));
                     }
                 }
             }
             //Anzahl freier Lizenzen berechnen und in den Folder schreiben.
-            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter"))));
+            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter"))));
 
         }
         //----------------------------------------------------------------------------------------------------------
@@ -823,7 +823,7 @@ namespace TranslatedProgram
             objType = "";
             lstLicStatus = "";
 
-            var enumerationContent4 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
+            var enumerationContent4 = _.ENUMERABLE(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -842,7 +842,7 @@ namespace TranslatedProgram
                         SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref24, v81 => { hlContext_vref24 = v81; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref24; }
-                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
 
                     object hlContext_vref25 = hlContext;
                     try
@@ -850,7 +850,7 @@ namespace TranslatedProgram
                         SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref25, v82 => { hlContext_vref25 = v82; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref25; }
-                    if (_.IF(_.GT(SWInstCounter, _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter")))))
+                    if (_.IF(_.GT(SWInstCounter, _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")))))
                     {
                         _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.VAL(SWInstCounter));
                     }
@@ -866,12 +866,12 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref26, v83 => { hlContext_vref26 = v83; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref26; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                     }
                 }
             }
             //Anzahl freier Lizenzen berechnen und in den Folder schreiben.
-            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter"))));
+            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter"))));
         }
         //----------------------------------------------------------------------------------------------------------
         //Diese Function überprüft den ganzzahligen Wert (Integer).
@@ -1058,7 +1058,7 @@ namespace TranslatedProgram
                 rsltParent = _.VAL(_.CALLm1argp(this, _.NnO(hlChild, "hlChild"), "GetItems", _.ARGS.Val(65536).Val(_.SUBT((Int16)1)).Val(_.SUBT((Int16)1)).RefIfArray(pDict_vref9, _.ARGS.Val("AssocID"))));
             }
             finally { pDict = pDict_vref9; }
-            if (_.IF(_.GTE(_.UBOUND(rsltParent), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ParentCounter")))))
+            if (_.IF(_.GTE(_.UBOUND(rsltParent), _.CALLm0argp(this, pDict, _.ARGS.Val("ParentCounter")))))
             {
                 objParent = VBScriptConstants.Nothing;
                 var enumerationContent5 = _.ENUMERABLE(rsltParent).GetEnumerator();
@@ -1151,10 +1151,10 @@ namespace TranslatedProgram
             object nodeActState = null;
 
             //Root Element aus dem XML ermitteln.
-            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
+            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
 
             //Das Node CreateInstanceReq hinzufügen
-            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
+            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
             _.CALLm1v1(this, _.NnO(xmlRoot, "xmlRoot"), "AppendChild", nodeCreateInstanceRq);
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "id", "e7");
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "wfpNs", "ch.bw.wf.changemgmt.columbus_adddevice");
@@ -1162,66 +1162,66 @@ namespace TranslatedProgram
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "sessionId", "s1");
 
             //Das Node ObserverKey hinzufügen
-            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
+            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeObserverKey);
-            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ObserverKey"))));
+            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("ObserverKey"))));
 
             //Das Container Node ContextData hinzufügen
-            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
+            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeContextData);
 
             //Das Container Node AddDeviceActualParams hinzufügen
-            nodeAddDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:AddDeviceActualParams"));
+            nodeAddDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:AddDeviceActualParams"));
             _.CALLm1v1(this, _.NnO(nodeContextData, "nodeContextData"), "AppendChild", nodeAddDeviceActualParams);
 
             //Das Container Node DeviceIdentification hinzufügen
-            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
+            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeDeviceIdentification);
 
             //Das Node DeviceName hinzufügen
-            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
+            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDeviceName);
-            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("DeviceName"))));
+            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("DeviceName"))));
 
             //Das Node CompanyName hinzufügen
-            nodeCmpyName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CompanyName"));
+            nodeCmpyName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CompanyName"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeCmpyName);
-            _.SETm1a0(this, _.NnO(nodeCmpyName, "nodeCmpyName"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("CompanyName"))));
+            _.SETm1a0(this, _.NnO(nodeCmpyName, "nodeCmpyName"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("CompanyName"))));
 
             //Das Node Domain hinzufügen
-            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
+            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDomain);
-            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("Domain"))));
+            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("Domain"))));
 
             //Das Node CostCenter hinzufügen
-            nodeCostCenter = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CostCenter"));
+            nodeCostCenter = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CostCenter"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeCostCenter);
-            _.SETm1a0(this, _.NnO(nodeCostCenter, "nodeCostCenter"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("CostCenter"))));
+            _.SETm1a0(this, _.NnO(nodeCostCenter, "nodeCostCenter"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("CostCenter"))));
 
             //Das Node MACAdess hinzufügen
-            nodeMACAddress = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:MACAddress"));
+            nodeMACAddress = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:MACAddress"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeMACAddress);
-            _.SETm1a0(this, _.NnO(nodeMACAddress, "nodeMACAddress"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("MACAddress"))));
+            _.SETm1a0(this, _.NnO(nodeMACAddress, "nodeMACAddress"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("MACAddress"))));
 
             //Das Node SubnetMask hinzufügen
-            nodeSubnetMask = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:SubnetMask"));
+            nodeSubnetMask = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:SubnetMask"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeSubnetMask);
-            _.SETm1a0(this, _.NnO(nodeSubnetMask, "nodeSubnetMask"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SubnetMask"))));
+            _.SETm1a0(this, _.NnO(nodeSubnetMask, "nodeSubnetMask"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("SubnetMask"))));
 
             //Das Node HwTypeId hinzufügen
-            nodeHWType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:HwTypeId"));
+            nodeHWType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:HwTypeId"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeHWType);
-            _.SETm1a0(this, _.NnO(nodeHWType, "nodeHWType"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("HwTypeId"))));
+            _.SETm1a0(this, _.NnO(nodeHWType, "nodeHWType"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("HwTypeId"))));
 
             //Das Node OsTypeId hinzufügen
-            nodeOSType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:OsTypeId"));
+            nodeOSType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:OsTypeId"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeOSType);
-            _.SETm1a0(this, _.NnO(nodeOSType, "nodeOSType"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("OsTypeId"))));
+            _.SETm1a0(this, _.NnO(nodeOSType, "nodeOSType"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("OsTypeId"))));
 
             //Das Node ActivationState hinzufügen
-            nodeActState = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ActivationState"));
+            nodeActState = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ActivationState"));
             _.CALLm1v1(this, _.NnO(nodeAddDeviceActualParams, "nodeAddDeviceActualParams"), "AppendChild", nodeActState);
-            _.SETm1a0(this, _.NnO(nodeActState, "nodeActState"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ActivationState"))));
+            _.SETm1a0(this, _.NnO(nodeActState, "nodeActState"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("ActivationState"))));
 
             return MIG_CreateADDXML2Columbus_retVal;
         }
@@ -1247,10 +1247,10 @@ namespace TranslatedProgram
             object nodeActState = null;
 
             //Root Element aus dem XML ermitteln.
-            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
+            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
 
             //Das Node CreateInstanceReq hinzufügen
-            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
+            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
             _.CALLm1v1(this, _.NnO(xmlRoot, "xmlRoot"), "AppendChild", nodeCreateInstanceRq);
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "id", "e7");
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "wfpNs", "ch.bw.wf.changemgmt.columbus_chgdevice");
@@ -1258,66 +1258,66 @@ namespace TranslatedProgram
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "sessionId", "s1");
 
             //Das Node ObserverKey hinzufügen
-            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
+            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeObserverKey);
-            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ObserverKey"))));
+            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("ObserverKey"))));
 
             //Das Container Node ContextData hinzufügen
-            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
+            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeContextData);
 
             //Das Container Node AddDeviceActualParams hinzufügen
-            nodeChgDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ChangeDeviceActualParams"));
+            nodeChgDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ChangeDeviceActualParams"));
             _.CALLm1v1(this, _.NnO(nodeContextData, "nodeContextData"), "AppendChild", nodeChgDeviceActualParams);
 
             //Das Container Node DeviceIdentification hinzufügen
-            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
+            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeDeviceIdentification);
 
             //Das Node DeviceName hinzufügen
-            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
+            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDeviceName);
-            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("DeviceName"))));
+            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("DeviceName"))));
 
             //Das Node Domain hinzufügen
-            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
+            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDomain);
-            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("Domain"))));
+            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("Domain"))));
 
             //Das Node CompanyName hinzufügen
-            nodeCmpyName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CompanyName"));
+            nodeCmpyName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CompanyName"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeCmpyName);
-            _.SETm1a0(this, _.NnO(nodeCmpyName, "nodeCmpyName"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("CompanyName"))));
+            _.SETm1a0(this, _.NnO(nodeCmpyName, "nodeCmpyName"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("CompanyName"))));
 
             //Das Node CostCenter hinzufügen
-            nodeCostCenter = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CostCenter"));
+            nodeCostCenter = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:CostCenter"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeCostCenter);
-            _.SETm1a0(this, _.NnO(nodeCostCenter, "nodeCostCenter"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("CostCenter"))));
+            _.SETm1a0(this, _.NnO(nodeCostCenter, "nodeCostCenter"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("CostCenter"))));
 
             //Das Node MACAdess hinzufügen
-            nodeMACAddress = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:MACAddress"));
+            nodeMACAddress = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:MACAddress"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeMACAddress);
-            _.SETm1a0(this, _.NnO(nodeMACAddress, "nodeMACAddress"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("MACAddress"))));
+            _.SETm1a0(this, _.NnO(nodeMACAddress, "nodeMACAddress"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("MACAddress"))));
 
             //Das Node SubnetMask hinzufügen
-            nodeSubnetMask = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:SubnetMask"));
+            nodeSubnetMask = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:SubnetMask"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeSubnetMask);
-            _.SETm1a0(this, _.NnO(nodeSubnetMask, "nodeSubnetMask"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SubnetMask"))));
+            _.SETm1a0(this, _.NnO(nodeSubnetMask, "nodeSubnetMask"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("SubnetMask"))));
 
             //Das Node HwTypeId hinzufügen
-            nodeHWType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:HwTypeId"));
+            nodeHWType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:HwTypeId"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeHWType);
-            _.SETm1a0(this, _.NnO(nodeHWType, "nodeHWType"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("HwTypeId"))));
+            _.SETm1a0(this, _.NnO(nodeHWType, "nodeHWType"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("HwTypeId"))));
 
             //Das Node OsTypeId hinzufügen
-            nodeOSType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:OsTypeId"));
+            nodeOSType = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:OsTypeId"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeOSType);
-            _.SETm1a0(this, _.NnO(nodeOSType, "nodeOSType"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("OsTypeId"))));
+            _.SETm1a0(this, _.NnO(nodeOSType, "nodeOSType"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("OsTypeId"))));
 
             //Das Node ActivationState hinzufügen
-            nodeActState = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ActivationState"));
+            nodeActState = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:ActivationState"));
             _.CALLm1v1(this, _.NnO(nodeChgDeviceActualParams, "nodeChgDeviceActualParams"), "AppendChild", nodeActState);
-            _.SETm1a0(this, _.NnO(nodeActState, "nodeActState"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ActivationState"))));
+            _.SETm1a0(this, _.NnO(nodeActState, "nodeActState"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("ActivationState"))));
 
             return MIG_CreateCHGXML2Columbus_retVal;
         }
@@ -1336,10 +1336,10 @@ namespace TranslatedProgram
             object nodeDomain = null;
 
             //Root Element aus dem XML ermitteln.
-            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
+            xmlRoot = _.OBJ(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "DocumentElement"));
 
             //Das Node CreateInstanceReq hinzufügen
-            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
+            nodeCreateInstanceRq = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "CreateInstanceRq"));
             _.CALLm1v1(this, _.NnO(xmlRoot, "xmlRoot"), "AppendChild", nodeCreateInstanceRq);
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "id", "e7");
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "wfpNs", "ch.bw.wf.changemgmt.columbus_removedevice");
@@ -1347,26 +1347,26 @@ namespace TranslatedProgram
             _.CALLm1v2(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "SetAttribute", "sessionId", "s1");
 
             //Das Node ObserverKey hinzufügen
-            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
+            nodeObserverKey = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ObserverKey"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeObserverKey);
-            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ObserverKey"))));
+            _.SETm1a0(this, _.NnO(nodeObserverKey, "nodeObserverKey"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("ObserverKey"))));
 
             //Das Container Node ContextData hinzufügen
-            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
+            nodeContextData = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "ContextData"));
             _.CALLm1v1(this, _.NnO(nodeCreateInstanceRq, "nodeCreateInstanceRq"), "AppendChild", nodeContextData);
 
             //Das Container Node AddDeviceActualParams hinzufügen
-            nodeRemoveDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:RemoveDeviceActualParams"));
+            nodeRemoveDeviceActualParams = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:RemoveDeviceActualParams"));
             _.CALLm1v1(this, _.NnO(nodeContextData, "nodeContextData"), "AppendChild", nodeRemoveDeviceActualParams);
 
             //Das Container Node DeviceIdentification hinzufügen
-            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
+            nodeDeviceIdentification = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceIdentification"));
             _.CALLm1v1(this, _.NnO(nodeRemoveDeviceActualParams, "nodeRemoveDeviceActualParams"), "AppendChild", nodeDeviceIdentification);
 
             //Das Node DeviceName hinzufügen
-            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
+            nodeDeviceName = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:DeviceName"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDeviceName);
-            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("DeviceName"))));
+            _.SETm1a0(this, _.NnO(nodeDeviceName, "nodeDeviceName"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("DeviceName"))));
 
             //Das Node CompanyName hinzufügen
             //Dim nodeCmpyName : Set nodeCmpyName = pDict("XMLDocument").CreateElement("dt:CompanyName")
@@ -1374,9 +1374,9 @@ namespace TranslatedProgram
             //nodeCmpyName.Text = pDict("CompanyName")
 
             //Das Node Domain hinzufügen
-            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
+            nodeDomain = _.OBJ(_.CALLm1v1(this, _.NnO(_.CALLm0argp(this, pDict, _.ARGS.Val("XMLDocument")), null), "CreateElement", "dt:Domain"));
             _.CALLm1v1(this, _.NnO(nodeDeviceIdentification, "nodeDeviceIdentification"), "AppendChild", nodeDomain);
-            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("Domain"))));
+            _.SETm1a0(this, _.NnO(nodeDomain, "nodeDomain"), "Text", _.VAL(_.CALLm0argp(this, pDict, _.ARGS.Val("Domain"))));
 
             return MIG_CreateDELXML2Columbus_retVal;
         }

@@ -39,7 +39,7 @@ namespace TranslatedProgram
             object extendCaseSuccess = null;
             _.CALLm1v1(this, _outer, "LogText", "ProcessRequestMail start.");
 
-            mailRequest = _.OBJ(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("mailrequest")));
+            mailRequest = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("mailrequest")));
 
             _.CALLm1v1(this, _outer, "LogText", _.CONCAT("mail subject: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "subject")));
             _.CALLm1v1(this, _outer, "LogText", _.CONCAT("mail To: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To")));
@@ -238,7 +238,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             //Uncomment to enable logging
-            _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _.NnO(_env.session, null), _.ARGS.Val("processtext")), sText, VBScriptConstants.vbNewLine));
+            _.SETm0a1(this, _.NnO(_env.session, null), "processtext", _.CONCAT(_.CALLm0argp(this, _env.session, _.ARGS.Val("processtext")), sText, VBScriptConstants.vbNewLine));
         }
         //---------------------------------------------------------------------------------------- ExtractRefNumber ---
         public object ExtractRefNumber(ref object mailSubject)
