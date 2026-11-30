@@ -1369,7 +1369,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             int argumentsCountRendered = 0;
             if (knownFn == null)
             {
-                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}(this, {RenderNnO(targetAccessorName)}");// Pass "this" as the "context" argument
+                // Me.Member goes through the object (IDispatch in VBScript): a Private member is not found (error 438), only an unqualified name
+                // reaches it - so there is no "context" for Me (issue #244)
+                string callContext = (target is TargetCurrentClassToken) ? "null" : "this";
+                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}({callContext}, {RenderNnO(targetAccessorName)}"); // Pass "this" as the "context" argument
                 argumentsCountRendered = 2; // (this, target
 
 
