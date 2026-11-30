@@ -407,6 +407,10 @@ internal static class KnownTextResolver
             "vbOKOnly", "vbOKCancel", "vbAbortRetryIgnore", "vbYesNoCancel", "vbYesNo", "vbRetryCancel", "vbCritical", "vbQuestion", "vbExclamation",
             "vbInformation", "vbDefaultButton1", "vbDefaultButton2", "vbDefaultButton3", "vbDefaultButton4", "vbApplicationModal", "vbSystemModal",
             "vbOK", "vbCancel", "vbAbort", "vbRetry", "vbIgnore", "vbYes", "vbNo",
+            "vbMsgBoxHelpButton", "vbMsgBoxSetForeground", "vbMsgBoxRight", "vbMsgBoxRtlReading",
+
+            // Tristate constants (issue #243)
+            "vbUseDefault", "vbTrue", "vbFalse",
 
             // String Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs53.htm)
             "vbCr", "vbCrLf", "vbFormFeed", "vbLf", "vbNewLine", "vbNullChar", "vbNullString", "vbTab", "vbVerticalTab",
