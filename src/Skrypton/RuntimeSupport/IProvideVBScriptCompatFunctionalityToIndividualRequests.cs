@@ -233,6 +233,8 @@ namespace Skrypton.RuntimeSupport
         DateTime TIME();
         object DATEADD(object interval, object number, object value);
         object DATEDIFF(object interval, object date1, object date2);
+        object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek);
+        object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek, object firstWeekOfYear);
         object DATEPART(object interval, object valueDate);
         object DATEPART(object interval, object valueDate, object firstDayOfWeek);
         object DATEPART(object interval, object valueDate, object firstDayOfWeek, object firstWeekOfYear);

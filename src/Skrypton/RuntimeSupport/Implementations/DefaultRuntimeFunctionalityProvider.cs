@@ -1938,39 +1938,90 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidProcedureCallOrArgumentException("'DateAdd'");
             return dateValue;
         }
-        public object DATEDIFF(object interval, object date1, object date2) // TODO: Need to support optional firstDayOrWeek and firstWeekOfYear arguments
-        {
-            // TODO: Need to confirm that arguments are evaluated in the correct order (if date1 and date2 are invalid, which is reported?)
-            // TODO: Document that it returns VBScript "Long" (aka .NET Int32)
-            string i = CSTR(interval, "'DateDiff'");
-            DateTime d1 = CDATECore(date1, "'DateDiff'");
-            DateTime d2 = CDATECore(date2, "'DateDiff'");
+        public object DATEDIFF(object interval, object date1, object date2) => DATEDIFF(interval, date1, date2, VBScriptConstants.vbSunday, 1);
 
-            TimeSpan difference = d2.Subtract(d1);
-            switch (i)
+        public object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek) => DATEDIFF(interval, date1, date2, firstDayOfWeek, 1);
+
+        /// <summary>
+        /// DateDiff(interval, date1, date2, [firstdayofweek], [firstweekofyear]) - the number of interval boundaries between the dates (issues #253, #255):
+        /// yyyy, q, m by the calendar, y and d days, w whole weeks, ww the first days of the week, h, n, s; a Long (a Double beyond its range),
+        /// Null if a date is Null; another interval or firstdayofweek is error 5
+        /// </summary>
+        public object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek, object firstWeekOfYear)
+        {
+            object? intervalValue = _valueRetriever.VAL(interval, "'DateDiff'");
+            if (intervalValue == DBNull.Value)
+                throw new InvalidUseOfNullException("'DateDiff'");
+            string intervalText = _valueRetriever.STR(intervalValue, "'DateDiff'").ToUpperInvariant();
+            object? value1 = _valueRetriever.VAL(date1, "'DateDiff'");
+            object? value2 = _valueRetriever.VAL(date2, "'DateDiff'");
+            int firstDay = FirstDayOfWeek(firstDayOfWeek, "'DateDiff'");
+            object? weekOfYear = _valueRetriever.VAL(firstWeekOfYear, "'DateDiff'");
+            if (weekOfYear == DBNull.Value)
+                throw new InvalidUseOfNullException("'DateDiff'");
+            if ((value1 == DBNull.Value) || (value2 == DBNull.Value))
+                return DBNull.Value;
+            DateTime d1 = CDATECore(value1, "'DateDiff'");
+            DateTime d2 = CDATECore(value2, "'DateDiff'");
+
+            long days = (long)(d2.Date - d1.Date).TotalDays;
+            long difference;
+            switch (intervalText)
             {
+                case "YYYY":
+                    difference = d2.Year - d1.Year;
+                    break;
+                case "Q":
+                    difference = ((d2.Year * 4L) + ((d2.Month - 1) / 3)) - ((d1.Year * 4L) + ((d1.Month - 1) / 3));
+                    break;
+                case "M":
+                    difference = ((d2.Year * 12L) + d2.Month) - ((d1.Year * 12L) + d1.Month);
+                    break;
+                case "Y":
+                case "D":
+                    difference = days;
+                    break;
+                case "W":
+                    difference = days / 7; // whole weeks (towards zero)
+                    break;
+                case "WW":
+                    difference = (StartOfWeek(d2, firstDay) - StartOfWeek(d1, firstDay)).Days / 7;
+                    break;
+                case "H":
+                    difference = (days * 24) + (d2.Hour - d1.Hour);
+                    break;
+                case "N":
+                    difference = (((days * 24) + (d2.Hour - d1.Hour)) * 60) + (d2.Minute - d1.Minute);
+                    break;
+                case "S":
+                    difference = (((((days * 24) + (d2.Hour - d1.Hour)) * 60) + (d2.Minute - d1.Minute)) * 60) + (d2.Second - d1.Second);
+                    break;
                 default:
-                    throw NotSupportedExceptionFactory.Create($"DateDiff: unsupported interval '{interval}' (date1: {date1}, date2: {date2})"); // This will be a different exception type once all VBScript-support interval strings are supported
-                case "n": // minutes (Ignores seconds => Truncates both dates down to the minute)
-                    DateTime dtx1 = new DateTime(d1.Year, d1.Month, d1.Day, d1.Hour, d1.Minute, 0); // Truncate to minute precision
-                    DateTime dtx2 = new DateTime(d2.Year, d2.Month, d2.Day, d2.Hour, d2.Minute, 0); // Truncate to minute precision
-                    return (int)(dtx2 - dtx1).TotalMinutes;
-                case "d":
-                    /*
-    VBScript: DateDiff("d", "2024-01-01 12:00", "2024-01-02 11:00") == 0
-    Your current code → 1 (because of Ceiling)
-                    BUT!!!
-                    VBScript DateDiff("d", ...) counts day boundaries crossed, not elapsed 24-hour periods. => "d" should always be based on .Date, not TotalDays. (but wrong in other cases)
-                     */
-                    //return (int)(d2 - d1).TotalDays; //return (int)Math.Ceiling(difference.TotalDays);
-                    return (int)Math.Ceiling(difference.TotalDays);
-                case "m": // months
-                    int yearDifference = d2.Year - d1.Year;
-                    int monthDifference = d2.Month - d1.Month;
-                    return (yearDifference * 12) + monthDifference;
-                case "s":
-                    return (int)(d2 - d1).TotalSeconds;
+                    throw new InvalidProcedureCallOrArgumentException($"'DateDiff' (interval '{intervalText}')");
             }
+            return ((difference >= int.MinValue) && (difference <= int.MaxValue)) ? (object)(int)difference : (double)difference;
+        }
+
+        private static DateTime StartOfWeek(DateTime date, int firstDayOfWeek)
+        {
+            int dayOfWeek = (int)date.DayOfWeek + 1; // 1 is Sunday, as VBScript
+            return date.Date.AddDays(-((dayOfWeek - firstDayOfWeek + 7) % 7));
+        }
+
+        /// <summary>
+        /// The firstdayofweek argument: 1 (vbSunday) - 7 (vbSaturday), 0 the first day of the week of the system; another value is error 5, Null error 94
+        /// </summary>
+        private int FirstDayOfWeek(object firstDayOfWeek, string function)
+        {
+            object? value = _valueRetriever.VAL(firstDayOfWeek, function);
+            if (value == DBNull.Value)
+                throw new InvalidUseOfNullException(function);
+            int day = CLNG(value, function);
+            if (day == VBScriptConstants.vbUseSystemDayOfWeek)
+                day = (int)_culture.DateTimeFormat.FirstDayOfWeek + 1;
+            if ((day < 1) || (day > 7))
+                throw new InvalidProcedureCallOrArgumentException(function);
+            return day;
         }
         public object DATESERIAL(object year, object month, object day)
         {
@@ -2137,13 +2188,13 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             bool booleanAbbreviate = CBOOL(abbreviate, "'WeekdayName'"); // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
 
-            int numericFirstDayOfWeek = CLNG(firstDayOfWeek, "'WeekdayName'");
-            if (numericFirstDayOfWeek != VBScriptConstants.vbSunday)
-                throw NotSupportedExceptionFactory.Create($"WeekdayName: only firstDayOfWeek vbSunday (1) is supported, not {numericFirstDayOfWeek} (weekday: {numericValue})"); // TODO: Deal with firstDayOfWeek properly (and ensure evaluate arguments in correct order)
+            // the day numbers count from firstdayofweek: WeekdayName(1, False, vbMonday) is "Monday" (issue #255)
+            int numericFirstDayOfWeek = FirstDayOfWeek(firstDayOfWeek, "'WeekdayName'");
+            int sundayBasedDay = ((numericValue + numericFirstDayOfWeek - 2) % 7) + 1;
 
             // The first day in January 2017 is Sunday and VBScript treats day 1 as Sunday, so we can just take our 1-7 range and use that as the day number in Jan 2017
             // (then we take the name of the day for the generated date and we're all done)
-            return new DateTime(2017, 1, numericValue).ToString(booleanAbbreviate ? "ddd" : "dddd", CultureInfo.InvariantCulture);
+            return new DateTime(2017, 1, sundayBasedDay).ToString(booleanAbbreviate ? "ddd" : "dddd", CultureInfo.InvariantCulture);
         }
         public object HOUR(object? value)
         {
