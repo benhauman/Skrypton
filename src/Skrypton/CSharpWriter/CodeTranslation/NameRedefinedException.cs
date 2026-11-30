@@ -29,11 +29,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation
             if (name == null)
                 throw new ArgumentNullException(nameof(name));
 
-            return string.Format(CultureInfo.InvariantCulture,
-                "Name redefined at line {0}: \"{1}\"",
-                name.LineIndex + 1,
-                name.Content
-            );
+            return "Name redefined"; // the description of VBScript - the line is recorded (CompilationErrorLine), the name is Name (issue #268)
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Skrypton.RuntimeSupport;
 
 namespace Skrypton.ScriptControlSupport
@@ -68,6 +69,13 @@ namespace Skrypton.ScriptControlSupport
             }
             // the column of the statement on the line (0-based, as MSScriptControl's Error.Column - issue #87)
             Column = (Line > 0) ? ScriptStatementColumns.Find(GetSourceLine(scriptContent, Line), GetSourceLine(csCode, csLine), (error as Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException)?.HostTarget) : 0;
+            if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
+            {
+                // "Name redefined" is reported at the name (Dim y, x: the column of x - issue #268)
+                Match name = Regex.Match(GetSourceLine(scriptContent, Line), @"(?<![\w])" + Regex.Escape(redefined.Name.Content) + @"(?![\w])", RegexOptions.IgnoreCase);
+                if (name.Success)
+                    Column = name.Index;
+            }
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
         }
 

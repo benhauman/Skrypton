@@ -2,6 +2,7 @@
 using Skrypton.CSharpWriter.CodeTranslation.StatementTranslation;
 using Skrypton.CSharpWriter.Lists;
 using Skrypton.CSharpWriter.Logging;
+using Skrypton.LegacyParser;
 using Skrypton.LegacyParser.CodeBlocks;
 using Skrypton.LegacyParser.CodeBlocks.Basic;
 using Skrypton.LegacyParser.Tokens.Basic;
@@ -218,7 +219,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => constStatement.Values.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = constStatement.Values.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
             // its current scope. Note that this won't result in it being inserted before the explicit variable declarations, which is good. To illustrate:
@@ -317,7 +322,23 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => explicitVariableDeclarationBlock.Variables.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = explicitVariableDeclarationBlock.Variables.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
+
+            // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288)
+            NameToken[] procedureAndClassNames = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .Select(b => (b as AbstractFunctionBlock)?.Name ?? (b as ClassBlock)?.Name)
+                .Where(name => name != null)
+                .Select(name => name!)
+                .ToArray();
+            NameToken? procedureOrClassRedefinition = explicitVariableDeclarationBlock.Variables
+                .Select(v => v.Name)
+                .FirstOrDefault(variableName => procedureAndClassNames.Any(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase))); // not the name rewriter: it records the casing of what it compares
+            if (procedureOrClassRedefinition != null)
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(procedureOrClassRedefinition), procedureOrClassRedefinition.LineIndex);
 
             return translationResult.AddExplicitVariableDeclarations(
                 explicitVariableDeclarationBlock.Variables.Cast<ConstantNonNegativeArrayDimensionDimVariable>().Select(v => new VariableDeclaration(
