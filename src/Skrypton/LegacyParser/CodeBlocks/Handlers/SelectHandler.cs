@@ -118,129 +118,46 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 CodeBlockHandler codeBlockHandler = new CodeBlockHandler([["CASE"], ["END", "SELECT"]]);
                 while (true)
                 {
-                    // Try to grab value(s) for CASE block
-                    // - Get lists of tokens (may be multiple values, may be ELSE..)
-                    List<List<IToken>> exprValues = getEntryList(tokens, 1, new EndOfStatementNewLineToken(tokens[0].LineIndex));
-
-                    // - Remove the CASE token
-                    tokens.RemoveRange(0, 1);
-                    // - Remove the exprValues tokens
-                    bool doRemoveEofToken = true;
-                    bool doRemoveFromTokens = true;
-                    for (int exprValueIndex = 0; exprValueIndex < exprValues.Count; exprValueIndex++)
+                    // The values of the CASE (issue #246): expressions separated by commas (Case 1 To 4, 7, Is > 9, x + 2, (x > 2)) up to the end of the
+                    // statement - or up to a statement on the same line without a ":" (VBScript accepts "Case 1 hlObj.SetValue ..."): the values end where
+                    // an operand follows an operand. "Case Else" may be followed by a statement on the same line too.
+                    tokens.RemoveAt(0); // CASE
+                    bool caseElse = (tokens.Count > 0) && (tokens[0] is AtomToken) && tokens[0].Content.Equals("ELSE", StringComparison.OrdinalIgnoreCase);
+                    List<List<IToken>> exprValues = new List<List<IToken>>();
+                    if (caseElse)
                     {
-                        List<IToken> valueTokens = exprValues[exprValueIndex];
-                        if (valueTokens.Count > 1)
+                        tokens.RemoveAt(0);
+                    }
+                    else
+                    {
+                        int valueTokenCount = GetCaseValuesLength(tokens);
+                        if (valueTokenCount == 0)
+                            throw new InvalidOperationException($"CASE block with no comparison value. Line:{tokens.FirstOrDefault()?.LineIndex}");
+                        List<IToken> buffer = new List<IToken>();
+                        int bracketDepth = 0;
+                        foreach (IToken valueToken in tokens.Take(valueTokenCount))
                         {
-                            // VBScript uses new lines to determine where one statement starts and another one begins, but you can use a colon to terminate a statement instead which allows you to span multiple statements across one line.
-                            //
-                            //     For example:
-                            //
-                            //          Case 0: flag = "af": country = "Afghanistan"
-                            //     Is the equivalent of:
-                            //
-                            //          Case 0
-                            //            flag = "af"
-                            //            country = "Afghanistan"
-                            // + https://learn.microsoft.com/en-us/dotnet/visual-basic/language-reference/statements/select-case-statement
-                            // You can use multiple expressions or ranges in each Case clause. For example, the following line is valid:
-                            //   Case 1 To 4, 7 To 9, 11, 13, Is > maxNumber
-                            ////////////////////////////////////////////
-                            var firstToken = valueTokens[0]; // StringToken - not 'Is' : The Is keyword used in the Case and Case Else statements is not the same as the Is Operator, which is used for object reference comparison.
-                            var secondToken = valueTokens[1]; // NameToken : NOT a conditional operator after 'Is' or comma ','
-
-                            if (firstToken is StringToken strtkn && secondToken is NameToken nametkn)
+                            if (valueToken is OpenBrace)
+                                bracketDepth++;
+                            else if (valueToken is CloseBrace)
+                                bracketDepth--;
+                            if ((bracketDepth == 0) && (valueToken is ArgumentSeparatorToken))
                             {
-                                // Test with 'SelectCaseWithStringTokens'
-                                // condition token and statement tokens on the same line
-                                //    => remove only the condition token and all other token interpret as statement tokens.
-                                doRemoveEofToken = false;
-                                //valueTokens.RemoveRange(1, valueTokens.Count - 1);
-                                //tokens.RemoveRange(0, valueTokens.Count);
-                                tokens.RemoveRange(0, 1); // remove string token only and keep the rest for CASE - Expression processing
-                                doRemoveFromTokens = false;
-                                valueTokens.RemoveRange(1, valueTokens.Count - 1); // leave only the string token - they are in tokens.
-                                exprValues.RemoveRange(1, exprValues.Count - 1); // keep only the first exprValue for the condition
-                            }
-                            else if (exprValueIndex == 0 && firstToken is NumericValueToken numtkn && secondToken is NameToken nametkn3)
-                            {
-                                // Test with 'XMultipleTokensOnTheCaseLine2'
-                                // condition token and statement tokens on the same line
-                                //    => remove only the condition token and all other token interpret as statement tokens.
-                                doRemoveEofToken = false;
-                                //valueTokens.RemoveRange(0, 1); // remove the numeric token only and keep the rest for the 'CaseBlockExpressionSegment'
-                                tokens.RemoveRange(0, 1); // remove numeric token only and keep the rest for CASE - Expression processing
-                                //tokens.RemoveRange(0, valueTokens.Count);
-                                doRemoveFromTokens = false;
-                                valueTokens.RemoveRange(1, valueTokens.Count - 1); // leave only the numeric token
-                                exprValues.RemoveRange(1, exprValues.Count - 1);
-                                break;
-                            }
-                            else if (firstToken is KeyWordToken kwrdTkn && kwrdTkn.KeyWordId == KnownKeyWordId.KeywordElse && secondToken is NameToken nametkn2)
-                            {
-                                // test: XMultipleTokensOnTheCaseLine1
-                                doRemoveEofToken = false;
-                                tokens.RemoveRange(0, 1); // remove only the 'ELSE' and keep the rest for ELSE - Expression processing
-                                break;
-                                //valueTokens.RemoveRange(1, valueTokens.Count - 1);
-                                //tokens.RemoveRange(0, valueTokens.Count);
-                                //throw new NotImplementedException($"Multiple tokens on the 'case' line. Line:{valueTokens[0].LineIndex}. KeyWordId:{kwrdTkn.KeyWordId}, Second.Name:{nametkn2.Content}");
+                                exprValues.Add(buffer);
+                                buffer = new List<IToken>();
                             }
                             else
                             {
-                                throw new NotImplementedException($"Multiple tokens on the 'case' line. Line:{valueTokens[0].LineIndex}. First:{firstToken.GetType().Name}, Second:{secondToken.GetType().Name}");
+                                buffer.Add(valueToken);
                             }
                         }
-                        else
-                        {
-                            tokens.RemoveRange(0, valueTokens.Count);
-                        }
+                        exprValues.Add(buffer);
+                        if (exprValues.Any(v => v.Count == 0))
+                            throw new InvalidOperationException($"CASE block with an empty comparison value. Line:{tokens[0].LineIndex}");
+                        tokens.RemoveRange(0, valueTokenCount);
                     }
-
-                    // Quick check that it appears valid
-                    bool caseElse = false;
-                    bool elseWithExpressions = false;
-                    if (exprValues.Count == 0)
-                    {
-                        throw new InvalidOperationException("CASE block with no comparison value");
-                    }
-                    else
-                    {
-                        IToken firstExprToken = exprValues[0][0];
-                        if ((firstExprToken is AtomToken) && (firstExprToken.Content.Equals("ELSE", StringComparison.OrdinalIgnoreCase)))
-                        {
-                            if ((exprValues.Count > 1) || (exprValues[0].Count != 1))
-                            {
-                                // there are tokens on the 'CASE ELSE' line and this is allowed
-                                elseWithExpressions = true;
-                                //throw new InvalidOperationException($"Invalid CASE ELSE opening statement. Line:{firstExprToken.LineIndex}");
-                            }
-
-                            caseElse = true;
-                        }
-                        else
-                        {
-                            // not an ELSE
-                        }
-                    }
-
-                    if (elseWithExpressions)
-                    {
-                        // 'restore' exprValues
-                    }
-                    else
-                    {
-                        if (doRemoveFromTokens)
-                        {
-                            // - Remove the commas between expressions
-                            tokens.RemoveRange(0, exprValues.Count - 1);
-                        }
-                        if (doRemoveEofToken)
-                        {
-                            // - Remove the end-of-statement token
-                            tokens.RemoveRange(0, 1);
-                        }
-                    }
+                    if ((tokens.Count > 0) && (tokens[0] is AbstractEndOfStatementToken))
+                        tokens.RemoveAt(0);
 
                     // Try to grab single CASE block content
                     List<ICodeBlock> blockContent = codeBlockHandler.Process(tokens, out endSequenceMet);
@@ -303,6 +220,47 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             // All done!
             return new SelectBlock(new CodeExpression(expressionTokens), openingComments, content);
+        }
+
+        /// <summary>
+        /// The number of tokens of the values of a CASE (after the CASE token): up to the end of the statement or a comment, or up to the first token of a
+        /// statement on the same line - an operand that follows an operand outside of brackets (issue #246)
+        /// </summary>
+        private static int GetCaseValuesLength(List<IToken> tokens)
+        {
+            int bracketDepth = 0;
+            bool expectOperand = true;
+            int index = 0;
+            for (; index < tokens.Count; index++)
+            {
+                IToken token = tokens[index];
+                if ((bracketDepth == 0) && ((token is AbstractEndOfStatementToken) || (token is CommentToken)))
+                    break;
+                if (token is OpenBrace)
+                {
+                    bracketDepth++;
+                    expectOperand = true;
+                    continue;
+                }
+                if (token is CloseBrace)
+                {
+                    bracketDepth--;
+                    expectOperand = false;
+                    continue;
+                }
+                if (bracketDepth > 0)
+                    continue;
+                if ((token is ArgumentSeparatorToken) || (token is OperatorToken) || (token is MemberAccessorOrDecimalPointToken)
+                || ((token is AtomToken) && token.Content.Equals("TO", StringComparison.OrdinalIgnoreCase)))
+                {
+                    expectOperand = true;
+                    continue;
+                }
+                if (!expectOperand)
+                    break; // a statement on the same line
+                expectOperand = false;
+            }
+            return index;
         }
     }
 }
