@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using Skrypton.RuntimeSupport.Attributes;
 
 namespace Skrypton.RuntimeSupport.Exceptions
 {
@@ -88,11 +91,35 @@ namespace Skrypton.RuntimeSupport.Exceptions
             return new VBScriptErrorInfo(number, StandardDescription(number) ?? exception.Message, (StandardDescription(number) != null) ? RuntimeErrorSource : (exception.Source ?? ""));
         }
 
+        private const string ThrownByHostObjectDataKey = "Skrypton.ThrownByHostObject";
+
         /// <summary>
-        /// The VBScript error that a .NET exception corresponds to (the HRESULT for others, eg. the errors of COM components)
+        /// Marks an exception that the code of a host object threw (its type's assembly is on the stack of the exception): as with the Windows engine,
+        /// it reaches the script with its HRESULT and message, not mapped to a VBScript error by its type (issue #201). The script's own classes and
+        /// Skrypton's built-in components are not host objects. Always returns false, so that it can be used as an exception filter.
+        /// </summary>
+        internal static bool MarkIfThrownByHostObject(Exception exception, object target)
+        {
+            Type targetType = target.GetType();
+            if ((targetType.Assembly == typeof(VBScriptErrorInfo).Assembly) || (target is GlobalReferencesBase) || (targetType.GetCustomAttribute<SourceClassNameAttribute>(inherit: false) != null))
+                return false;
+            while ((exception is TargetInvocationException) && (exception.InnerException != null))
+                exception = exception.InnerException;
+            if (exception.Data.Contains(ThrownByHostObjectDataKey))
+                return false;
+            StackFrame[]? frames = new StackTrace(exception, fNeedFileInfo: false).GetFrames();
+            if ((frames != null) && frames.Any(frame => frame.GetMethod()?.DeclaringType?.Assembly == targetType.Assembly))
+                exception.Data[ThrownByHostObjectDataKey] = true;
+            return false;
+        }
+
+        /// <summary>
+        /// The VBScript error that a .NET exception corresponds to (the HRESULT for others, eg. the errors of COM components and of host objects)
         /// </summary>
         private static int NumberOf(Exception exception)
         {
+            if (exception.Data.Contains(ThrownByHostObjectDataKey))
+                return exception.HResult;
             switch (exception)
             {
                 case DivideByZeroException _: return 11;
