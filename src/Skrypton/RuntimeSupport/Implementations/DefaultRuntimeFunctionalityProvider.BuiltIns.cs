@@ -51,7 +51,13 @@ namespace Skrypton.RuntimeSupport.Implementations
         // ---------------------------------------------------------------------------------------------------------------------------------------
         // Numbers
 
-        public object EXP(object value) => Math.Exp(CDBL_Precise(value, "'Exp'"));
+        public object EXP(object value)
+        {
+            double result = Math.Exp(CDBL_Precise(value, "'Exp'"));
+            if (double.IsInfinity(result))
+                throw new VBScriptOverflowException("'Exp'"); // Exp(710) (issue #236)
+            return result;
+        }
 
         public object LOG(object value)
         {

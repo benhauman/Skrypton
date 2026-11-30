@@ -1,0 +1,41 @@
+1E308 * 10 -> 6 Empty
+1E308 + 1E308 -> 6 Empty
+-1E308 - 1E308 -> 6 Empty
+1E308 / 0.1 -> 6 Empty
+1E200 ^ 2 -> 6 Empty
+Exp(710) -> 6 Empty
+Exp(709) -> 0 Double
+CSng(1E39) -> 6 Empty
+CSng(-1E39) -> 6 Empty
+CSng(3E38) -> 0 Single
+CDbl("1.7976931348623157E308") -> 0 Double
+CDbl("1.8E308") -> 6 Empty
+CSng(1E38) * CSng(10) -> 0 Double
+CLng(2147483648) -> 6 Empty
+CInt(32768) -> 6 Empty
+CByte(256) -> 6 Empty
+-CDbl("1.7976931348623157E308") -> 0 Double
+Log(0) -> 5 Empty
+Sqr(-1) -> 5 Empty
+1E308 * -10 -> 6 Empty
+CDbl(1E30) * 2 -> 0 Double
+CDbl(1E30) -> 0 Double
+CDbl("1E30") -> 0 Double
+CDbl(1E308) * 1E308 -> 6 Empty
+1E300 * 1E10 / 1E10 -> 6 Empty
+CSng(1E30) + CSng(1E30) -> 0 Single
+Null  -> 94 Empty 
+Empty  -> 0 Byte 0
+String  -> 13 Empty 
+Double 255.5 -> 6 Empty 
+Double 254.5 -> 0 Byte 254
+Double -0.4 -> 0 Byte 0
+Double -0.5 -> 0 Byte 0
+Double -0.6 -> 6 Empty 
+String 256 -> 6 Empty 
+Integer 256 -> 6 Empty 
+Integer 255 -> 0 Byte 255
+String 12 -> 0 Byte 12
+Boolean True -> 0 Byte 255
+Double 2.5 -> 0 Byte 2
+Double 3.5 -> 0 Byte 4

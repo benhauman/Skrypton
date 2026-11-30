@@ -540,7 +540,24 @@ namespace Skrypton.RuntimeSupport.Implementations
         // Builtin functions - TODO: These are not fully specified yet (eg. LEFT requires more than one parameter and INSTR requires multiple parameters and
         // overloads to deal with optional parameters)
         // - Type conversions
-        public byte CBYTE(object value) { return CBYTECore(value, "'CByte'"); }
+        public byte CBYTE(object value)
+        {
+            // As VBScript (issues #236, #240): rounded half to even, outside of 0-255 an Overflow (CByte(255.5), CByte(-0.6), CByte("256")), Null is error 94, ""
+            // a Type mismatch, True is 255
+            object? valueSafe = _valueRetriever.VAL(value, "'CByte'");
+            if (valueSafe == DBNull.Value)
+                throw new InvalidUseOfNullException("'CByte'");
+            if (valueSafe == null)
+                return 0;
+            if (valueSafe is bool boolValue)
+                return boolValue ? (byte)255 : (byte)0;
+            if ((valueSafe is string text) && (text.Trim().Length == 0))
+                throw new TypeMismatchException("'CByte'");
+            double rounded = Math.Round(GetAsNumber<double>(valueSafe, "'CByte'", Convert.ToDouble), MidpointRounding.ToEven);
+            if ((rounded < byte.MinValue) || (rounded > byte.MaxValue))
+                throw new VBScriptOverflowException("'CByte'");
+            return (byte)rounded;
+        }
 
         private static readonly Encoding Windows1252 = InitializeEncodingWindows1252();
 
@@ -614,12 +631,17 @@ namespace Skrypton.RuntimeSupport.Implementations
             // results in 1 second being added, while adding 1.9999999999999999 seconds (16x 9s) results in 2 seconds being added. I don't think there's a way
             // to perfectly recreate all of VBScript's precision oddities in all cases, so I'm just trying to stick to it being consistent in as many places
             // as possible (which unfortunately means that there's a discrepancy between the internal and public CDBL implementations here).
-            return (double)((decimal)CDBL_Precise(value, "'CDbl'"));
+            double doubleValue = CDBL_Precise(value, "'CDbl'");
+            // (only within the range of decimal: CDbl("1E30") and CDbl("1.7976931348623157E308") were an Overflow - issue #236)
+            return (Math.Abs(doubleValue) < 7.9E27) ? (double)((decimal)doubleValue) : doubleValue;
         }
         private double CDBL_Precise(object? value) { return CDBL_Precise(value, null); }
         private double CDBL_Precise(object? value, string? optionalExceptionMessageForInvalidContent)
         {
-            return GetAsNumber<double>(value, optionalExceptionMessageForInvalidContent, Convert.ToDouble);
+            double result = GetAsNumber<double>(value, optionalExceptionMessageForInvalidContent, Convert.ToDouble);
+            if (double.IsInfinity(result))
+                throw new VBScriptOverflowException(optionalExceptionMessageForInvalidContent ?? ""); // "1.8E308" parses to infinity on .NET (issue #236)
+            return result;
         }
         public DateTime CDATE(object value) { return CDATECore(value, "'CDate'"); }
         private DateTime CDATECore(object? value, string exceptionMessageForInvalidContent)
@@ -635,7 +657,14 @@ namespace Skrypton.RuntimeSupport.Implementations
         public int CLNG(object? value) { return CLNG(value, "'CLng'"); }
         public int CLNG(object? value, string exceptionMessageForInvalidContent) { return GetAsNumber<int>(value, exceptionMessageForInvalidContent, Convert.ToInt32); }
         public float CSNG(object? value) { return CSNG(value, "'CSng'"); }
-        private float CSNG(object? value, string exceptionMessageForInvalidContent) { return GetAsNumber<float>(value, exceptionMessageForInvalidContent, Convert.ToSingle); }
+        private float CSNG(object? value, string exceptionMessageForInvalidContent)
+        {
+            // outside of the range of a Single: Overflow (CSng(1E39) was infinity - issue #236)
+            double doubleValue = GetAsNumber<double>(value, exceptionMessageForInvalidContent, Convert.ToDouble);
+            if (Math.Abs(doubleValue) > float.MaxValue)
+                throw new VBScriptOverflowException(exceptionMessageForInvalidContent);
+            return (float)doubleValue;
+        }
         public string CSTR(object value) { return CSTR(value, "'CStr'"); }
         private string CSTR(object value, string exceptionMessageForInvalidContent)
         {
