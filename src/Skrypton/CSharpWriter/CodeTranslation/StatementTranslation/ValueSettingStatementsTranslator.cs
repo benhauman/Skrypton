@@ -101,7 +101,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 NameToken? singleTokenAsName = memberAccessToken0 as NameToken;
                 if (singleTokenAsName == null)
                 {
-                    if (memberAccessToken0 is BuiltInFunctionToken binFun && binFun.FunctionId == BuiltInFunctionId.BuiltInFunctionSPACE)
+                    if (memberAccessToken0 is BuiltInFunctionToken binFun)
                     {
                         singleTokenAsName = new NameToken(false, binFun.ContentUpperX(), binFun.LineIndex);
                     }
