@@ -1,0 +1,19 @@
+d -> 0 [3/4/2020 5:06:07 PM] String
+d, 0 -> 0 [3/4/2020 5:06:07 PM] String
+d, 1 -> 0 [Wednesday, March 4, 2020] String
+d, 2 -> 0 [3/4/2020] String
+d, 3 -> 0 [5:06:07 PM] String
+d, 4 -> 0 [17:06] String
+t -> 0 [5:06:07 AM] String
+t, 4 -> 0 [05:06] String
+t, 2 -> 0 [12/30/1899] String
+0 -> 0 [12:00:00 AM] String
+#1/2/2020# -> 0 [1/2/2020] String
+#1/2/2020#, 3 -> 0 [12:00:00 AM] String
+d, 5 -> 5 [] Empty
+d, -1 -> 5 [] Empty
+Null -> 13 [] Empty
+"3/4/2020" -> 0 [3/4/2020] String
+43831.5 -> 0 [1/1/2020 12:00:00 PM] String
+d, "2" -> 0 [3/4/2020] String
+d, 2.6 -> 0 [5:06:07 PM] String
