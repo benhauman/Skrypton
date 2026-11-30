@@ -412,6 +412,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         }
                     }
                 }
+
+                // Err.Number = 5, Err.Description = "x", Err.Source = ..: the Err object of the runtime, as when Err is read (it was "_env.Err" - issue #252)
+                if ((targetAccessor is BuiltInValueToken) && targetAccessor.Content.Equals("Err", StringComparison.OrdinalIgnoreCase) && (optionalMemberAccessor != null))
+                    targetAccessorName = _supportRefName.Name + ".ERR";
             }
             else
             {
