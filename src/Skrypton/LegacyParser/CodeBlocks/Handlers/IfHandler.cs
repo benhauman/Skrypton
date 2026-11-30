@@ -260,13 +260,24 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             // Look for "ELSE" token (if present), ensuring we don't encounter any
             // "ELSEIF" tokens (which aren't valid in a single line "IF")
+            // - An ELSE belongs to the innermost IF that has none yet: in "IF 1 THEN IF 0 THEN A ELSE B" the ELSE is the nested IF's, so each nested
+            //   IF (not the IF of END IF) takes the next ELSE first (issue #224)
             int offsetElse = -1;
+            int nestedIfsWithoutElse = 0;
             for (int index = 0; index < ifTokens.Count; index++)
             {
                 IToken token = ifTokens[index];
                 if (token is AtomToken)
                 {
-                    if (token.Content.Equals("ELSE", StringComparison.OrdinalIgnoreCase))
+                    if (token.Content.Equals("IF", StringComparison.OrdinalIgnoreCase) && !((index > 0) && ifTokens[index - 1].Content.Equals("END", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        nestedIfsWithoutElse++;
+                    }
+                    else if (token.Content.Equals("ELSE", StringComparison.OrdinalIgnoreCase) && (nestedIfsWithoutElse > 0))
+                    {
+                        nestedIfsWithoutElse--;
+                    }
+                    else if (token.Content.Equals("ELSE", StringComparison.OrdinalIgnoreCase))
                     {
                         offsetElse = index;
                         break;
