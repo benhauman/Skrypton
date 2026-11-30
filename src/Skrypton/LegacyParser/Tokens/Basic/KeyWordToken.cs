@@ -68,6 +68,14 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             { "WHILE", KnownKeyWordId.KeywordWhile },
             { "WITH", KnownKeyWordId.KeywordWith },
             { "UNTIL", KnownKeyWordId.KeywordUntil },
+            // also keywords (KnownTextResolver), they were missing: While..Wend, Randomize, Rem, Default Property, On Error, Option Explicit did not compile
+            { "WEND", KnownKeyWordId.KeywordWend },
+            { "RANDOMIZE", KnownKeyWordId.KeywordRandomize },
+            { "REM", KnownKeyWordId.KeywordRem },
+            { "PROPERTY", KnownKeyWordId.KeywordProperty },
+            { "DEFAULT", KnownKeyWordId.KeywordDefault },
+            { "ERROR", KnownKeyWordId.KeywordError },
+            { "EXPLICIT", KnownKeyWordId.KeywordExplicit },
         };
     }
 
@@ -109,5 +117,12 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         KeywordWhile,
         KeywordWith,
         KeywordUntil,
+        KeywordWend,
+        KeywordRandomize,
+        KeywordRem,
+        KeywordProperty,
+        KeywordDefault,
+        KeywordError,
+        KeywordExplicit,
     }
 }
