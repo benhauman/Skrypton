@@ -20,10 +20,33 @@ public interface IHostFileSystemHostService
     IEnumerable<HostFileSystemDirectoryInfo> GetDirectories(string directory);
     bool DriveExists(string path); // OS‑dependent implementation
 
+    /// <summary>
+    /// The current directory of the script (WshShell.CurrentDirectory)
+    /// </summary>
+    string GetCurrentDirectory();
+
+    /// <summary>
+    /// Changes the current directory (WshShell.CurrentDirectory); a directory that does not exist raises a DirectoryNotFoundException
+    /// </summary>
+    void SetCurrentDirectory(string path);
+
+    /// <summary>
+    /// The path of a special folder of the system, "" if it has none (WshShell.SpecialFolders)
+    /// </summary>
+    string GetSpecialFolderPath(Environment.SpecialFolder folder);
+
     HostFileSystemDirectoryInfo GetDirectoryInfo(string path);
     HostFileSystemFileInfo GetFileInfo(string path);
     void CopyDirectory(string sourcePath, string newPath, bool overwrite);
     HostFileSystemDirectoryInfo GetSpecialFolderTemp();
+
+    /// <summary>
+    /// The attributes of a file or a folder (ReadOnly, Hidden, System, Directory, Archive ..) - File.Attributes / Folder.Attributes, and Force of
+    /// DeleteFile / DeleteFolder (a read-only one is Permission denied without Force)
+    /// </summary>
+    System.IO.FileAttributes GetAttributes(string path);
+
+    void SetAttributes(string path, System.IO.FileAttributes attributes);
 }
 public sealed class HostFileSystemDirectoryInfo
 {

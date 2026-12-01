@@ -21,12 +21,12 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [VBScript.RegExp](com/VBScript.RegExp.md) | 15 | 15 | 0 | 0 | 0 | 100% |
 | [Scripting.Dictionary](com/Scripting.Dictionary.md) | 10 | 9 | 1 | 0 | 0 | 95% |
 | [Msxml2.ServerXMLHTTP](com/Msxml2.ServerXMLHTTP.md) (also Msxml2.XMLHTTP, Microsoft.XMLHTTP) | 20 | 9 | 7 | 4 | 0 | 63% |
-| [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 40 | 16 | 36 | 0 | 52% |
+| [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 43 | 15 | 34 | 0 | 55% |
 | [ADODB.Stream](com/ADODB.Stream.md) | 22 | 10 | 3 | 9 | 0 | 52% |
 | [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 8 | 7 | 7 | 0 | 52% |
 | [ADODB.Command](com/ADODB.Command.md) | 30 | 14 | 2 | 14 | 0 | 50% |
 | [Msxml2.DOMDocument](com/Msxml2.DOMDocument.md) | 100 | 33 | 17 | 50 | 0 | 42% |
-| [WScript.Shell](com/WScript.Shell.md) | 41 | 27 | 4 | 10 | 0 | 71% |
+| [WScript.Shell](com/WScript.Shell.md) | 41 | 18 | 4 | 19 | 0 | 49% |
 | [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 3 | 26 | 18 | 0 | 34% |
 | [MAPI.Session](com/MAPI.Session.md) (member list partly unverified) | 39 | 9 | 6 | 24 | 0 | 31% |
 | [CDO.Message](com/CDO.Message.md) | 60 | 15 | 3 | 41 | 1 | 28% |

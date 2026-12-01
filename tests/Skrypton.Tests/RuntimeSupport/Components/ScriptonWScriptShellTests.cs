@@ -276,6 +276,122 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                     default: return null;
                 }
             }
+
+            public List<string> Writes { get; } = new List<string>();
+
+            public bool WriteValue(string root, string subKey, string valueName, HostRegistryValue value)
+            {
+                if (root != "HKEY_CURRENT_USER")
+                    return false; // access denied
+                string data = (value.Data is byte[] bytes) ? string.Join(",", bytes) : Convert.ToString(value.Data, System.Globalization.CultureInfo.InvariantCulture)!;
+                Writes.Add(subKey + "|" + valueName + "|" + value.Kind + "|" + value.Data.GetType().Name + "|" + data);
+                return true;
+            }
+
+            // HKEY_LOCAL_MACHINE\Software\Test has the value Sz and the subkey Leaf
+            public HostRegistryDeleteResult DeleteValue(string root, string subKey, string valueName)
+            {
+                if ((root != "HKEY_LOCAL_MACHINE") || !subKey.Equals(@"Software\Test", StringComparison.OrdinalIgnoreCase))
+                    return HostRegistryDeleteResult.KeyNotFound;
+                return valueName.Equals("Sz", StringComparison.OrdinalIgnoreCase) ? HostRegistryDeleteResult.Deleted : HostRegistryDeleteResult.ValueNotFound;
+            }
+
+            public HostRegistryDeleteResult DeleteKey(string root, string subKey)
+            {
+                if (root != "HKEY_LOCAL_MACHINE")
+                    return HostRegistryDeleteResult.KeyNotFound;
+                if (subKey.Equals(@"Software\Test", StringComparison.OrdinalIgnoreCase))
+                    return HostRegistryDeleteResult.AccessDenied; // it has a subkey
+                return subKey.Equals(@"Software\Test\Leaf", StringComparison.OrdinalIgnoreCase) ? HostRegistryDeleteResult.Deleted : HostRegistryDeleteResult.KeyNotFound;
+            }
+        }
+
+        /// <summary>
+        /// WshShell.RegWrite / RegDelete through the host's IHostRegistryHostService: the types, the conversions and the errors of Windows Script
+        /// Host (verified with cscript; CliParityTests.RegWriteAndRegDeleteAsWsh compares the real registry with cscript)
+        /// </summary>
+        [TestMethod]
+        public void RegWriteAndRegDeleteGoThroughTheHostService()
+        {
+            var registry = new TestRegistry();
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(
+                CreateRuntimeHost(CreateTestHostServices(s => s.RegisterHostService<IHostRegistryHostService>(() => registry))),
+                CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.ExecuteStatement(
+                "Dim sh : Set sh = CreateObject(\"WScript.Shell\")\r\n" +
+                "Dim k : k = \"HKCU\\Software\\W\\\"\r\n" +
+                "Sub R : collector.Report Err.Number & \" \" & Err.Source & \" \" & Err.Description : Err.Clear : End Sub\r\n" +
+                "On Error Resume Next\r\n" +
+                "sh.RegWrite k & \"s\", \"text\"\r\n" +
+                "sh.RegWrite k & \"x\", \"%TEMP%\", \"REG_EXPAND_SZ\"\r\n" +
+                "sh.RegWrite k & \"bool\", True\r\n" +
+                "sh.RegWrite k & \"n\", 12\r\n" +
+                "sh.RegWrite k & \"e\", Empty\r\n" +
+                "sh.RegWrite k & \"d\", 42, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d2\", \"17\", \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d3\", 2.5, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d4\", True, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"b1\", CByte(5), \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"b2\", 300, \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"b4\", 70000, \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"sub\\\", \"default\"\r\n" +
+                "R\r\n" +
+                "sh.RegWrite k & \"nl\", Null : R\r\n" +
+                "sh.RegWrite k & \"big\", 3000000000, \"REG_DWORD\" : R\r\n" +
+                "sh.RegWrite k & \"abc\", \"abc\", \"REG_DWORD\" : R\r\n" +
+                "sh.RegWrite k & \"dbl\", 5.5, \"REG_BINARY\" : R\r\n" +
+                "sh.RegWrite k & \"m\", \"a\", \"REG_MULTI_SZ\" : R\r\n" +
+                "sh.RegWrite k & \"t\", \"a\", \"reg_sz\" : R\r\n" +
+                "sh.RegWrite \"hkcu\\Software\\W\\v\", \"x\" : R\r\n" +
+                "sh.RegWrite \"HKLM\\Software\\W\\v\", \"x\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Sz\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Missing\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Nope\\Value\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Nope\\\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Leaf\\\" : R\r\n" +
+                "sh.RegDelete \"HKXX\\Software\\Test\\\" : R\r\n");
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    @"Software\W|s|Sz|String|text",
+                    @"Software\W|x|ExpandSz|String|%TEMP%",
+                    @"Software\W|bool|Sz|String|-1",
+                    @"Software\W|n|Sz|String|12",
+                    @"Software\W|e|Sz|String|",
+                    @"Software\W|d|DWord|Int32|42",
+                    @"Software\W|d2|DWord|Int32|17",
+                    @"Software\W|d3|DWord|Int32|2",
+                    @"Software\W|d4|DWord|Int32|-1",
+                    @"Software\W|b1|Binary|Byte[]|5",
+                    @"Software\W|b2|Binary|Byte[]|44,1",
+                    @"Software\W|b4|Binary|Byte[]|112,17,1,0",
+                    @"Software\W\sub||Sz|String|default",
+                },
+                registry.Writes.ToArray());
+            CollectionAssert.AreEqual(
+                new object[]
+                {
+                    "0  ",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "6 Microsoft VBScript runtime error Overflow",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "5 Microsoft VBScript runtime error Invalid procedure call or argument",
+                    "5 Microsoft VBScript runtime error Invalid procedure call or argument",
+                    "-2147024893 WshShell.RegWrite Invalid root in registry key \"hkcu\\Software\\W\\v\".",
+                    "-2147024891 WshShell.RegWrite Invalid root in registry key \"HKLM\\Software\\W\\v\".",
+                    "0  ",
+                    "-2147024894 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Test\\Missing\".",
+                    "-2147024894 WshShell.RegDelete Invalid root in registry key \"HKLM\\Software\\Nope\\Value\".",
+                    "-2147024894 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Nope\\\".",
+                    "-2147024891 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Test\\\".",
+                    "0  ",
+                    "-2147024893 WshShell.RegDelete Invalid root in registry key \"HKXX\\Software\\Test\\\".",
+                },
+                collector.Values.ToArray());
         }
 
         /// <summary>

@@ -1,0 +1,24 @@
+CurrentDirectory: String True
+set: 0 sub skrypton_cd_parity
+FSO follows: sub True
+relative: 0 skrypton_cd_parity
+relative sub: 0 sub
+missing: -2147024894 80070002 [] [] sub
+empty: -2147024773 8007007B [] sub
+restored: True False
+SpecialFolders: IWshCollection 18 18 18
+For Each: 18
+items: String String True True True
+by name = by index: True True True True True True True True True True True True True True True True True 
+case: True True True
+unknown: 0 String []
+empty name: 0 String []
+numeric name: 0 String []
+rounding: True True True
+Null, Empty, Nothing: True True True 0
+index 18: 9 9 [Subscript out of range] -
+index 99: 9 9 [Subscript out of range] -
+index -1: 9 9 [Subscript out of range] -
+index True: 9 9 [Subscript out of range] -
+SpecialFolders(18): 9 [Subscript out of range] -
+assign: 438 Object doesn't support this property or method

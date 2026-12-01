@@ -61,6 +61,10 @@ namespace Skrypton.RuntimeSupport.Components
         public HostFileSystemDirectoryInfo CreateDirectory(string path) => new HostFileSystemDirectoryInfo(path, Directory.CreateDirectory(path).Name, true);
 
         public void DeleteFile(string path) => File.Delete(path);
+        public FileAttributes GetAttributes(string path) => File.GetAttributes(path);
+
+        public void SetAttributes(string path, FileAttributes attributes) => File.SetAttributes(path, attributes);
+
         public void DeleteDirectory(string path, bool recursive) =>
             Directory.Delete(path, recursive);
 
@@ -127,6 +131,20 @@ namespace Skrypton.RuntimeSupport.Components
             if (!nfo.Exists)
                 throw new System.IO.DirectoryNotFoundException(path);
             return new HostFileSystemDirectoryInfo(path, nfo.Name, nfo.Exists);
+        }
+
+        public string GetCurrentDirectory() => Directory.GetCurrentDirectory();
+
+        public void SetCurrentDirectory(string path) => Directory.SetCurrentDirectory(path);
+
+        // the folder as the system defines it, also if it has not been created (as WSH)
+        public string GetSpecialFolderPath(Environment.SpecialFolder folder)
+        {
+            string path = Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+            // .NET (not .NET Framework) has no path for PrinterShortcuts; on Windows it is the default of FOLDERID_PrintHood
+            if ((path.Length == 0) && (folder == Environment.SpecialFolder.PrinterShortcuts) && System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
+                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Microsoft", "Windows", "Printer Shortcuts");
+            return path;
         }
     }
 }
