@@ -106,12 +106,35 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 .OfType<NameToken>()
                 .Concat(functionBlock.GetAllNestedBlocksInScope().OfType<ReDimStatement>().SelectMany(reDim => reDim.Variables).Select(v => v.Name))
                 .Where(name => implicitGlobals.Contains(name.Content) && !declaredInProcedure.Contains(name.Content));
+            // a name that the procedure uses first in the code of Execute is created there as a global variable (issue #256)
+            HashSet<string> createdByExecute = new HashSet<string>(
+                new ICodeBlock[] { functionBlock }.EnumerateAllTokens()
+                    .OfType<NameToken>()
+                    .GroupBy(name => name.Content, StringComparer.OrdinalIgnoreCase)
+                    .Where(names => names.First() is ExecuteCodeNameToken)
+                    .Select(names => names.Key)
+                    .Where(name => !declaredInProcedure.Contains(name)),
+                StringComparer.OrdinalIgnoreCase);
             string[] undeclaredNames = bodyTranslationResult.UndeclaredVariablesAccessed
                 .Concat(implicitGlobalsUsed)
+                .Where(name => !createdByExecute.Contains(name.Content))
                 .Select(name => _nameRewriter.GetMemberAccessTokenName(name))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
-            if (undeclaredNames.Length > 0)
+            if (functionBlock.Name.Content.StartsWith(Skrypton.LegacyParser.DynamicCodeLiteralInliner.GlobalCodeProcedurePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                // the statements of ExecuteGlobal in a procedure: they run in the global scope (issue #256)
+                translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                    string.Format(CultureInfo.InvariantCulture,
+                        "using var {0} = {1}.EnterGlobalCode();",
+                        _tempNameGenerator(new CSharpName("globalCode"), scopeAccessInformation).Name,
+                        _envRefName.Name
+                    ),
+                    indentationDepth + 1,
+                    functionBlock.Name.LineIndex
+                ));
+            }
+            else if (undeclaredNames.Length > 0)
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
                     string.Format(CultureInfo.InvariantCulture,

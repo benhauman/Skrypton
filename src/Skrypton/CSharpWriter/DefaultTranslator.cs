@@ -179,6 +179,12 @@ namespace Skrypton.CSharpWriter
 
         private static IToken[] GetTokens(CultureInfo culture, string scriptContent)
         {
+            // Execute / ExecuteGlobal / Eval with code that is known now (a literal, a constant expression) are translated with the script (issue #256)
+            return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(GetRawTokens(culture, scriptContent), code => GetRawTokens(culture, code));
+        }
+
+        private static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)
+        {
             // Break down content into String, Comment and UnprocessedContent tokens
             List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent);
 

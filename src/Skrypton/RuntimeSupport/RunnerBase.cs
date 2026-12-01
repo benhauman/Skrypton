@@ -70,7 +70,7 @@ namespace Skrypton.RuntimeSupport
         // script itself used (read or written) - not one that only a procedure used. An undeclared name in a procedure is the global variable if
         // it exists when the procedure is called, otherwise a local variable of that call (a frame of the procedure).
         private readonly HashSet<string> _existingGlobals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly Stack<Dictionary<string, object?>> _procedureFrames = new Stack<Dictionary<string, object?>>();
+        private readonly Stack<Dictionary<string, object?>?> _procedureFrames = new Stack<Dictionary<string, object?>?>(); // null: code of the script (ExecuteGlobal)
 
         /// <summary>
         /// Called when a procedure (Sub, Function, Property, method of a class) starts, with the undeclared names it uses: each name that is not a
@@ -113,17 +113,28 @@ namespace Skrypton.RuntimeSupport
             }
         }
 
+        /// <summary>
+        /// Called when code of the script runs in a procedure - the statements of ExecuteGlobal (issue #256): its undeclared names are the global
+        /// variables. Disposing the result ends it.
+        /// </summary>
+        public IDisposable EnterGlobalCode()
+        {
+            _procedureFrames.Push(null);
+            return new ProcedureFrame(this);
+        }
+
         private bool TryGetLocals(string referenceName, out Dictionary<string, object?> locals)
         {
-            if (_procedureFrames.Count == 0)
+            if ((_procedureFrames.Count > 0) && (_procedureFrames.Peek() is Dictionary<string, object?> frame) && frame.ContainsKey(referenceName))
             {
-                // a statement of the script: the name is a global variable from now on
-                _existingGlobals.Add(referenceName);
-                locals = null!;
-                return false;
+                locals = frame;
+                return true;
             }
-            locals = _procedureFrames.Peek();
-            return locals.ContainsKey(referenceName);
+            // a statement of the script, or a name that is not a local variable of the procedure (a name that the code of Execute created - issue
+            // #256): the name is a global variable from now on
+            _existingGlobals.Add(referenceName);
+            locals = null!;
+            return false;
         }
 
         protected object? GetExternalReferenceAsObject([CallerMemberName] string referenceName = "")
