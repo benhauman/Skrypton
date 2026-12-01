@@ -265,6 +265,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                     typeof(DateLiteralToken),
                     typeof(KeyWordToken),
                     typeof(NameToken),
+                    typeof(ExecuteCodeNameToken), // a name in the code of Execute in a procedure (issue #256)
                     typeof(NumericValueToken),
                     typeof(StringToken)
                 };

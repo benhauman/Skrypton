@@ -1,0 +1,24 @@
+P called x=5
+EX-A1 x=5
+EX-A2 10 9 True Boolean x=5
+EX-A3 y=7 16
+EX-B1 z=10 ab
+EX-B2 12
+EX-C1 v=11
+EX-S1 loc=42 newLocal=3 45
+EX-S1 after [3] []
+EX-S2 in R g=local
+EX-S2 g=global Sq(4)=16
+Hello 3
+EX-S7 []
+single-line If 12
+nested 5
+T1 local a=2
+T1 global a=[]
+T2 in b=2
+T2 in after b=3
+T2 global b=[3]
+T3 in d=1
+T3 global d=[]
+T4 p4=6 q4=6
+T4 global q4=[6] p4=[]

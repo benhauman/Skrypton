@@ -49,6 +49,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation
     ,typeof(OnErrorGoto0) // [DataContract(Namespace = "http://vbs")]
     ,typeof(WithBlock) // [DataContract(Namespace = "http://vbs")]
     ,typeof(DoNotRenameNameToken) // [DataContract(Namespace = "http://vbs")]
+    ,typeof(ExecuteCodeNameToken) // [DataContract(Namespace = "http://vbs")]
     ,typeof(KeyWordToken) // [DataContract(Namespace = "http://vbs")]
     ,typeof(SelectBlock) // [DataContract(Namespace = "http://vbs")]
     ,typeof(SelectBlock.CaseBlockSegment) // [DataContract(Namespace = "http://vbs")]

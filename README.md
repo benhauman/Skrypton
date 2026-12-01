@@ -173,7 +173,7 @@ Skrypton works for the translate-and-run path but is still under active construc
 
 **Known differences from Windows VBScript**
 - `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (Type mismatch). A method of a host object receives Nothing as `null`, the same as Empty, so it cannot tell them apart (#288).
-- `Eval`, `Execute` and `ExecuteGlobal` are not implemented yet (#256); `GetRef` is.
+- `Eval`, `Execute` and `ExecuteGlobal` work with code that is known when the script is translated - a string literal, a constant expression (literals, `Const`, `vbCrLf`, `&`) or a variable assigned once from one: the code is translated with the script, so a syntax error in it is reported before the script runs (Windows VBScript reports it when the statement runs). Code that is built at run time is not implemented yet (#256); `GetRef` is implemented.
 - `ScriptControl` does not keep a session: each `ExecuteStatement` compiles the code of `AddCode` together with the statement and runs it from the start, with new global variables - the code of the script runs again and nothing is kept between calls. MSScriptControl runs the code of `AddCode` once and keeps its global variables for the session (#302). Not supported for now.
 - `ScriptControl.Eval` is not supported (`NotImplementedException`); MSScriptControl evaluates the expression in the global scope of the session (#300).
 
@@ -203,7 +203,7 @@ raw string
 | Statements | `Set` / `Let`, `Call`, `Erase`, `Exit`, `Randomize`, `With`, `Option Explicit` |
 
 ### Built-in functions
-100+ VBScript intrinsics, including type conversion (`CInt`, `CLng`, `CDbl`, `CStr`, `CDate`, `CBool`, `Int`, `Fix`), strings (`Len`, `Mid`, `Left`, `Right`, `InStr`, `Replace`, `Split`, `Join`, `Trim`, `LCase`, `UCase`), math (`Abs`, `Round`, `Sqr`, `Rnd`, `Sgn`), type tests (`IsNull`, `IsEmpty`, `IsNumeric`, `IsObject`, `IsArray`, `TypeName`, `VarType`), arrays (`Array`, `LBound`, `UBound`), date/time (`Now`, `DateAdd`, `DateDiff`, `DatePart`, `FormatDateTime`), and objects (`CreateObject`, `GetObject`, `GetRef`) - `Eval`, `Execute` and `ExecuteGlobal` are not implemented yet (#256).
+100+ VBScript intrinsics, including type conversion (`CInt`, `CLng`, `CDbl`, `CStr`, `CDate`, `CBool`, `Int`, `Fix`), strings (`Len`, `Mid`, `Left`, `Right`, `InStr`, `Replace`, `Split`, `Join`, `Trim`, `LCase`, `UCase`), math (`Abs`, `Round`, `Sqr`, `Rnd`, `Sgn`), type tests (`IsNull`, `IsEmpty`, `IsNumeric`, `IsObject`, `IsArray`, `TypeName`, `VarType`), arrays (`Array`, `LBound`, `UBound`), date/time (`Now`, `DateAdd`, `DateDiff`, `DatePart`, `FormatDateTime`), and objects (`CreateObject`, `GetObject`, `GetRef`), and `Eval`, `Execute`, `ExecuteGlobal` with code known when the script is translated (#256).
 
 ### Project layout
 ```

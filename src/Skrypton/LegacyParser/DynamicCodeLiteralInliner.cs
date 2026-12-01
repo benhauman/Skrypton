@@ -1,0 +1,558 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Skrypton.LegacyParser.Tokens;
+using Skrypton.LegacyParser.Tokens.Basic;
+
+namespace Skrypton.LegacyParser
+{
+    /// <summary>
+    /// Execute, ExecuteGlobal and Eval with code that is known when the script is translated (issue #256): a string literal (A), a constant
+    /// expression - literals, Const values, vbCrLf .. joined with &amp; (B) - or a variable that is assigned such a value once, before, in the same
+    /// scope and used for nothing else (C1). The code is parsed with the script (a syntax error in it is a translation error) and inlined:
+    /// - Execute: the statements, in the scope of the statement (a procedure: its local variables)
+    /// - ExecuteGlobal (and Execute in the script): Sub / Function / Class / Dim / Const are definitions of the script; the other statements run where
+    ///   the statement is - in a procedure they are a generated procedure of the script that runs in the global scope
+    /// - Eval(code): the expression, in brackets ("=" is a comparison)
+    /// Other code (built when the script runs) is left as it is.
+    /// </summary>
+    internal static class DynamicCodeLiteralInliner
+    {
+        internal const string GlobalCodeProcedurePrefix = "SkryptonExecuteGlobal_";
+
+        private const int MaximumDepth = 8; // Execute "Execute ""x = 1"""
+
+        internal static IToken[] Inline(IToken[] tokens, Func<string, IToken[]> tokenize)
+        {
+            if (tokens == null)
+                throw new ArgumentNullException(nameof(tokens));
+            if (tokenize == null)
+                throw new ArgumentNullException(nameof(tokenize));
+            if (!tokens.OfType<BuiltInFunctionToken>().Any(IsDynamicCodeFunction))
+                return tokens;
+            var inliner = new Inliner(tokenize);
+            return inliner.Run(tokens, depth: 0);
+        }
+
+        private static bool IsDynamicCodeFunction(BuiltInFunctionToken token) => IsName(token, "EXECUTE") || IsName(token, "EXECUTEGLOBAL") || IsName(token, "EVAL");
+
+        private static bool IsName(IToken token, string upperName) => string.Equals(token.Content, upperName, StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsKeyword(IToken token, string upperName) => (token is AtomToken) && !(token is BuiltInFunctionToken) && IsName(token, upperName); // also a keyword that the tokenizer has not decided yet (MayBeKeywordOrNameToken)
+
+        private sealed class Statement
+        {
+            public Statement(List<IToken> tokens, IToken? end)
+            {
+                Tokens = tokens;
+                End = end;
+            }
+
+            public List<IToken> Tokens { get; }
+
+            public IToken? End { get; }
+
+            public int Scope { get; set; }
+
+            public int BlockDepth { get; set; }
+        }
+
+        private sealed class Assignment
+        {
+            public int Count { get; set; }
+
+            public int StatementIndex { get; set; } = -1;
+
+            public int BlockDepth { get; set; }
+
+            public List<IToken> Value { get; set; } = new List<IToken>();
+        }
+
+        private sealed class Inliner
+        {
+            private readonly Func<string, IToken[]> _tokenize;
+            private int _generatedProcedures;
+
+            public Inliner(Func<string, IToken[]> tokenize) => _tokenize = tokenize;
+
+            public IToken[] Run(IToken[] tokens, int depth)
+            {
+                List<Statement> statements = Split(tokens);
+                AssignScopes(statements);
+                Dictionary<(int Scope, string Name), List<IToken>> constants = CollectConstants(statements);
+                Dictionary<(int Scope, string Name), Assignment> assignments = CollectAssignments(statements);
+                Dictionary<(int Scope, string Name), int> uses = CountUses(statements);
+
+                var result = new List<IToken>();
+                var hoisted = new List<IToken>();
+                for (int index = 0; index < statements.Count; index++)
+                {
+                    Statement statement = statements[index];
+                    var context = new FoldContext(statements, index, constants, assignments, uses);
+                    List<IToken> rewritten = RewriteEvals(statement.Tokens, context, depth);
+                    rewritten = RewriteExecute(rewritten, statement, context, depth, hoisted);
+                    result.AddRange(rewritten);
+                    if (statement.End != null)
+                        result.Add(statement.End);
+                }
+                if (hoisted.Count > 0)
+                {
+                    int lastLine = (result.Count > 0) ? result[result.Count - 1].LineIndex : 0;
+                    if ((result.Count > 0) && !(result[result.Count - 1] is AbstractEndOfStatementToken))
+                        result.Add(new EndOfStatementNewLineToken(lastLine));
+                    result.AddRange(hoisted);
+                }
+                return result.ToArray();
+            }
+
+            private static List<Statement> Split(IEnumerable<IToken> tokens)
+            {
+                var statements = new List<Statement>();
+                var current = new List<IToken>();
+                foreach (IToken token in tokens)
+                {
+                    if ((token is AbstractEndOfStatementToken) || (token is CommentToken))
+                    {
+                        // a comment ends the statement too (no end-of-statement token follows it)
+                        statements.Add(new Statement(current, token));
+                        current = new List<IToken>();
+                    }
+                    else
+                    {
+                        current.Add(token);
+                    }
+                }
+                if (current.Count > 0)
+                    statements.Add(new Statement(current, null));
+                return statements;
+            }
+
+            /// <summary>
+            /// The scope of each statement (0: the script, then one number per procedure) and its depth of blocks in the scope (If .. End If, For ..
+            /// Next, Do .. Loop, While .. Wend, Select .. End Select, With .. End With)
+            /// </summary>
+            private static void AssignScopes(List<Statement> statements)
+            {
+                int scope = 0;
+                int procedures = 0;
+                int blockDepth = 0;
+                foreach (Statement statement in statements)
+                {
+                    List<IToken> code = statement.Tokens.Where(t => !(t is CommentToken)).ToList();
+                    IToken[] head = code.SkipWhile(t => IsKeyword(t, "PUBLIC") || IsKeyword(t, "PRIVATE") || IsKeyword(t, "DEFAULT")).ToArray();
+                    if ((head.Length > 0) && (IsKeyword(head[0], "SUB") || IsKeyword(head[0], "FUNCTION") || IsKeyword(head[0], "PROPERTY")))
+                    {
+                        procedures++;
+                        scope = procedures;
+                        blockDepth = 0;
+                        statement.Scope = scope;
+                        continue;
+                    }
+                    if ((code.Count >= 2) && IsKeyword(code[0], "END") && (IsKeyword(code[1], "SUB") || IsKeyword(code[1], "FUNCTION") || IsKeyword(code[1], "PROPERTY")))
+                    {
+                        statement.Scope = scope;
+                        scope = 0;
+                        blockDepth = 0;
+                        continue;
+                    }
+                    if ((code.Count >= 2) && IsKeyword(code[0], "END") && (IsKeyword(code[1], "IF") || IsKeyword(code[1], "SELECT") || IsKeyword(code[1], "WITH")))
+                        blockDepth = Math.Max(0, blockDepth - 1);
+                    else if ((code.Count >= 1) && (IsKeyword(code[0], "NEXT") || IsKeyword(code[0], "LOOP") || IsKeyword(code[0], "WEND")))
+                        blockDepth = Math.Max(0, blockDepth - 1);
+                    statement.Scope = scope;
+                    statement.BlockDepth = blockDepth;
+                    if (code.Count == 0)
+                        continue;
+                    bool opensIf = IsKeyword(code[0], "IF") && IsKeyword(code[code.Count - 1], "THEN");
+                    bool opensBlock = IsKeyword(code[0], "FOR") || IsKeyword(code[0], "DO") || IsKeyword(code[0], "WHILE") || IsKeyword(code[0], "SELECT") || IsKeyword(code[0], "WITH");
+                    if (opensIf || opensBlock)
+                        blockDepth++;
+                }
+            }
+
+            private static Dictionary<(int Scope, string Name), List<IToken>> CollectConstants(List<Statement> statements)
+            {
+                var constants = new Dictionary<(int Scope, string Name), List<IToken>>();
+                foreach (Statement statement in statements)
+                {
+                    IToken[] code = statement.Tokens.Where(t => !(t is CommentToken)).SkipWhile(t => IsKeyword(t, "PUBLIC") || IsKeyword(t, "PRIVATE")).ToArray();
+                    if ((code.Length < 4) || !IsKeyword(code[0], "CONST"))
+                        continue;
+                    // Const A = "x", B = "y"
+                    int position = 1;
+                    while (position + 2 < code.Length + 1)
+                    {
+                        if (!(code[position] is NameToken) || (position + 2 >= code.Length) || (code[position + 1].Content != "="))
+                            break;
+                        int end = position + 2;
+                        while ((end < code.Length) && !(code[end] is ArgumentSeparatorToken))
+                            end++;
+                        constants[(statement.Scope, code[position].Content.ToUpperInvariant())] = code.Skip(position + 2).Take(end - position - 2).ToList();
+                        position = end + 1;
+                    }
+                }
+                return constants;
+            }
+
+            /// <summary>
+            /// The assignments "name = value" of each scope (Set / ReDim count as an assignment that is not a constant)
+            /// </summary>
+            private static Dictionary<(int Scope, string Name), Assignment> CollectAssignments(List<Statement> statements)
+            {
+                var assignments = new Dictionary<(int Scope, string Name), Assignment>();
+                for (int index = 0; index < statements.Count; index++)
+                {
+                    Statement statement = statements[index];
+                    IToken[] code = statement.Tokens.Where(t => !(t is CommentToken)).ToArray();
+                    if (code.Length == 0)
+                        continue;
+                    NameToken? target = null;
+                    List<IToken>? value = null;
+                    if ((code.Length >= 3) && (code[0] is NameToken plainTarget) && (code[1].Content == "="))
+                    {
+                        target = plainTarget;
+                        value = code.Skip(2).ToList();
+                    }
+                    else if ((code.Length >= 2) && (IsKeyword(code[0], "SET") || IsKeyword(code[0], "REDIM")) && (code[code.Length > 2 && IsKeyword(code[1], "PRESERVE") ? 2 : 1] is NameToken otherTarget))
+                    {
+                        target = otherTarget;
+                    }
+                    if (target == null)
+                        continue;
+                    var key = (statement.Scope, target.Content.ToUpperInvariant());
+                    if (!assignments.TryGetValue(key, out Assignment? assignment))
+                    {
+                        assignment = new Assignment();
+                        assignments[key] = assignment;
+                    }
+                    assignment.Count++;
+                    assignment.StatementIndex = index;
+                    assignment.BlockDepth = statement.BlockDepth;
+                    assignment.Value = value ?? new List<IToken>();
+                    if (value == null)
+                        assignment.Count++; // Set / ReDim: never a constant
+                }
+                return assignments;
+            }
+
+            private static Dictionary<(int Scope, string Name), int> CountUses(List<Statement> statements)
+            {
+                var uses = new Dictionary<(int Scope, string Name), int>();
+                foreach (Statement statement in statements)
+                {
+                    foreach (NameToken name in statement.Tokens.OfType<NameToken>())
+                    {
+                        var key = (statement.Scope, name.Content.ToUpperInvariant());
+                        uses[key] = uses.TryGetValue(key, out int count) ? count + 1 : 1;
+                    }
+                }
+                return uses;
+            }
+
+            private sealed class FoldContext
+            {
+                public FoldContext(List<Statement> statements, int statementIndex, Dictionary<(int Scope, string Name), List<IToken>> constants, Dictionary<(int Scope, string Name), Assignment> assignments, Dictionary<(int Scope, string Name), int> uses)
+                {
+                    Statements = statements;
+                    StatementIndex = statementIndex;
+                    Constants = constants;
+                    Assignments = assignments;
+                    Uses = uses;
+                }
+
+                public List<Statement> Statements { get; }
+
+                public int StatementIndex { get; }
+
+                public Dictionary<(int Scope, string Name), List<IToken>> Constants { get; }
+
+                public Dictionary<(int Scope, string Name), Assignment> Assignments { get; }
+
+                public Dictionary<(int Scope, string Name), int> Uses { get; }
+
+                public int Scope => Statements[StatementIndex].Scope;
+            }
+
+            /// <summary>
+            /// The value of a constant string expression: literals (strings, whole numbers), Const values, vbCrLf / vbCr / vbLf / vbTab / vbNewLine
+            /// and variables assigned such a value once (C1), joined with &amp;, in brackets
+            /// </summary>
+            private static bool TryFold(List<IToken> expression, FoldContext context, int nesting, out string value)
+            {
+                value = "";
+                if ((expression.Count == 0) || (nesting > 4))
+                    return false;
+                var builder = new System.Text.StringBuilder();
+                int position = 0;
+                while (true)
+                {
+                    if (!TryFoldTerm(expression, ref position, context, nesting, out string term))
+                        return false;
+                    builder.Append(term);
+                    if (position == expression.Count)
+                        break;
+                    if (expression[position].Content != "&")
+                        return false;
+                    position++;
+                }
+                value = builder.ToString();
+                return true;
+            }
+
+            private static bool TryFoldTerm(List<IToken> expression, ref int position, FoldContext context, int nesting, out string value)
+            {
+                value = "";
+                if (position >= expression.Count)
+                    return false;
+                IToken token = expression[position];
+                if (token is StringToken text)
+                {
+                    value = text.Content;
+                    position++;
+                    return true;
+                }
+                if ((token is NumericValueToken number) && long.TryParse(number.Content, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long whole))
+                {
+                    value = whole.ToString(CultureInfo.InvariantCulture);
+                    position++;
+                    return true;
+                }
+                if (token is BuiltInValueToken builtIn)
+                {
+                    string? constant = builtIn.Content.ToUpperInvariant() switch
+                    {
+                        "VBCRLF" => "\r\n",
+                        "VBNEWLINE" => "\r\n",
+                        "VBCR" => "\r",
+                        "VBLF" => "\n",
+                        "VBTAB" => "\t",
+                        _ => null,
+                    };
+                    if (constant == null)
+                        return false;
+                    value = constant;
+                    position++;
+                    return true;
+                }
+                if (token is OpenBrace)
+                {
+                    int depth = 0;
+                    int end = position;
+                    for (; end < expression.Count; end++)
+                    {
+                        if (expression[end] is OpenBrace)
+                            depth++;
+                        else if ((expression[end] is CloseBrace) && (--depth == 0))
+                            break;
+                    }
+                    if (end >= expression.Count)
+                        return false;
+                    if (!TryFold(expression.Skip(position + 1).Take(end - position - 1).ToList(), context, nesting + 1, out value))
+                        return false;
+                    position = end + 1;
+                    return true;
+                }
+                if ((token is NameToken name) && TryFoldName(name, context, nesting, out value))
+                {
+                    position++;
+                    return true;
+                }
+                return false;
+            }
+
+            private static bool TryFoldName(NameToken name, FoldContext context, int nesting, out string value)
+            {
+                value = "";
+                string upperName = name.Content.ToUpperInvariant();
+                if (context.Constants.TryGetValue((context.Scope, upperName), out List<IToken>? constant) || context.Constants.TryGetValue((0, upperName), out constant))
+                    return TryFold(constant, context, nesting + 1, out value);
+
+                // C1: assigned once, before this statement, not in a block (it runs before it), in the same scope - and the name is used for nothing
+                // else in this scope than the assignment and this statement
+                if (!context.Assignments.TryGetValue((context.Scope, upperName), out Assignment? assignment) || (assignment.Count != 1))
+                    return false;
+                if ((assignment.StatementIndex >= context.StatementIndex) || (assignment.BlockDepth != 0))
+                    return false;
+                if ((context.Scope != 0) && context.Uses.ContainsKey((0, upperName)))
+                    return false; // the name of a variable of the script
+                int usesInStatement = context.Statements[context.StatementIndex].Tokens.OfType<NameToken>().Count(t => string.Equals(t.Content, upperName, StringComparison.OrdinalIgnoreCase));
+                if (context.Uses[(context.Scope, upperName)] != 1 + usesInStatement)
+                    return false;
+                return TryFold(assignment.Value, context, nesting + 1, out value);
+            }
+
+            /// <summary>
+            /// Eval(code) - the expression in brackets
+            /// </summary>
+            private List<IToken> RewriteEvals(List<IToken> tokens, FoldContext context, int depth)
+            {
+                var result = new List<IToken>();
+                for (int index = 0; index < tokens.Count; index++)
+                {
+                    IToken token = tokens[index];
+                    if (!((token is BuiltInFunctionToken function) && IsName(function, "EVAL") && (index + 1 < tokens.Count) && (tokens[index + 1] is OpenBrace)))
+                    {
+                        result.Add(token);
+                        continue;
+                    }
+                    int end = FindCloseBrace(tokens, index + 1);
+                    List<IToken> argument = (end < 0) ? new List<IToken>() : tokens.Skip(index + 2).Take(end - index - 2).ToList();
+                    if ((end < 0) || (depth >= MaximumDepth) || !TryFold(argument, context, 0, out string code))
+                    {
+                        result.Add(token);
+                        continue;
+                    }
+                    IToken[] expression = ParseCode(code, token.LineIndex, depth);
+                    if ((expression.Length == 0) || expression.Any(t => t is AbstractEndOfStatementToken))
+                    {
+                        result.Add(token); // not a single expression: as it was
+                        continue;
+                    }
+                    result.Add(new OpenBrace(token.LineIndex));
+                    result.AddRange(expression);
+                    result.Add(new CloseBrace(token.LineIndex));
+                    index = end;
+                }
+                return result;
+            }
+
+            private static int FindCloseBrace(List<IToken> tokens, int openIndex)
+            {
+                int depth = 0;
+                for (int index = openIndex; index < tokens.Count; index++)
+                {
+                    if (tokens[index] is OpenBrace)
+                        depth++;
+                    else if ((tokens[index] is CloseBrace) && (--depth == 0))
+                        return index;
+                }
+                return -1;
+            }
+
+            /// <summary>
+            /// Execute code / ExecuteGlobal code - as a statement, also after Then / Else of a single-line If
+            /// </summary>
+            private List<IToken> RewriteExecute(List<IToken> tokens, Statement statement, FoldContext context, int depth, List<IToken> hoisted)
+            {
+                for (int index = 0; index < tokens.Count; index++)
+                {
+                    IToken token = tokens[index];
+                    if (!((token is BuiltInFunctionToken function) && (IsName(function, "EXECUTE") || IsName(function, "EXECUTEGLOBAL"))))
+                        continue;
+                    bool atStart = (index == 0) || IsKeyword(tokens[index - 1], "THEN") || IsKeyword(tokens[index - 1], "ELSE");
+                    if (!atStart || (depth >= MaximumDepth))
+                        continue;
+                    bool singleLineIf = index > 0;
+                    int end = index + 1;
+                    while ((end < tokens.Count) && !(singleLineIf && IsKeyword(tokens[end], "ELSE")))
+                        end++;
+                    List<IToken> argument = tokens.Skip(index + 1).Take(end - index - 1).ToList();
+                    if ((argument.Count > 1) && (argument[0] is OpenBrace) && (FindCloseBrace(argument, 0) == argument.Count - 1))
+                        argument = argument.Skip(1).Take(argument.Count - 2).ToList();
+                    if (!TryFold(argument, context, 0, out string code))
+                        continue;
+
+                    IToken[] parsed = ParseCode(code, token.LineIndex, depth);
+                    bool isGlobal = IsName(function, "EXECUTEGLOBAL") || (statement.Scope == 0);
+                    SplitDefinitions(parsed, out List<IToken> definitions, out List<IToken> executable);
+                    if (definitions.Count > 0)
+                    {
+                        if (isGlobal)
+                        {
+                            hoisted.AddRange(definitions);
+                        }
+                        else if (Split(definitions.ToArray()).All(d => d.Tokens.Count > 0 && (IsKeyword(d.Tokens[0], "DIM") || IsKeyword(d.Tokens[0], "CONST"))))
+                        {
+                            // Dim / Const in the code of Execute in a procedure: a local variable / constant of the procedure
+                            executable = parsed.ToList();
+                        }
+                        else
+                        {
+                            continue; // a Sub / Function / Class in the code of Execute in a procedure: as it was
+                        }
+                    }
+                    List<IToken> replacement;
+                    if (isGlobal && (statement.Scope != 0) && executable.Any(t => !(t is AbstractEndOfStatementToken)))
+                    {
+                        // ExecuteGlobal in a procedure: the statements run in the global scope - a generated procedure of the script
+                        string procedureName = GlobalCodeProcedurePrefix + (++_generatedProcedures).ToString(CultureInfo.InvariantCulture);
+                        hoisted.AddRange(Tokenize("Sub " + procedureName, token.LineIndex));
+                        hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                        hoisted.AddRange(executable);
+                        if (!(executable.LastOrDefault() is AbstractEndOfStatementToken))
+                            hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                        hoisted.AddRange(Tokenize("End Sub", token.LineIndex));
+                        hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                        replacement = Tokenize(procedureName, token.LineIndex).ToList();
+                    }
+                    else
+                    {
+                        replacement = executable.SkipWhile(t => t is AbstractEndOfStatementToken).ToList();
+                        if (statement.Scope != 0)
+                        {
+                            // Execute in a procedure: a name that the procedure does not have yet is created as a global variable (not a local one)
+                            replacement = replacement.Select(t => (t.GetType() == typeof(NameToken)) ? new ExecuteCodeNameToken((NameToken)t) : t).ToList();
+                        }
+                        while ((replacement.Count > 0) && (replacement[replacement.Count - 1] is AbstractEndOfStatementToken))
+                            replacement.RemoveAt(replacement.Count - 1);
+                        if (singleLineIf)
+                        {
+                            // only statements on one line (Execute "a = 1 : b = 2") after Then / Else
+                            if (replacement.Any(t => t is EndOfStatementNewLineToken))
+                                continue;
+                            if (replacement.Count == 0)
+                                replacement = Tokenize("Rem", token.LineIndex).ToList();
+                        }
+                    }
+                    if (replacement.Count == 0)
+                        replacement = new List<IToken>(); // Execute "" - nothing
+                    return tokens.Take(index).Concat(replacement).Concat(tokens.Skip(end)).ToList();
+                }
+                return tokens;
+            }
+
+            /// <summary>
+            /// Sub / Function / Class blocks and Dim / Const statements of the code (definitions of the script for ExecuteGlobal) - and the other
+            /// statements
+            /// </summary>
+            private static void SplitDefinitions(IToken[] code, out List<IToken> definitions, out List<IToken> executable)
+            {
+                definitions = new List<IToken>();
+                executable = new List<IToken>();
+                List<Statement> statements = Split(code);
+                bool inDefinition = false;
+                foreach (Statement statement in statements)
+                {
+                    IToken[] head = statement.Tokens.Where(t => !(t is CommentToken)).SkipWhile(t => IsKeyword(t, "PUBLIC") || IsKeyword(t, "PRIVATE") || IsKeyword(t, "DEFAULT")).ToArray();
+                    bool starts = (head.Length > 0) && (IsKeyword(head[0], "SUB") || IsKeyword(head[0], "FUNCTION") || IsKeyword(head[0], "CLASS") || IsKeyword(head[0], "PROPERTY"));
+                    bool ends = (head.Length >= 2) && IsKeyword(head[0], "END") && (IsKeyword(head[1], "SUB") || IsKeyword(head[1], "FUNCTION") || IsKeyword(head[1], "CLASS"));
+                    bool declaration = (head.Length > 0) && (IsKeyword(head[0], "DIM") || IsKeyword(head[0], "CONST"));
+                    List<IToken> target = (inDefinition || starts || ends || declaration) ? definitions : executable;
+                    target.AddRange(statement.Tokens);
+                    target.Add(statement.End ?? new EndOfStatementNewLineToken(statement.Tokens.LastOrDefault()?.LineIndex ?? 0));
+                    if (starts && !IsKeyword(head[0], "PROPERTY"))
+                        inDefinition = true;
+                    if (ends)
+                        inDefinition = false;
+                }
+            }
+
+            /// <summary>
+            /// The tokens of the code, on the line of the statement (a syntax error is a translation error of the script), with its own literal Execute /
+            /// Eval inlined
+            /// </summary>
+            private IToken[] ParseCode(string code, int lineIndex, int depth)
+            {
+                IToken[] tokens = Tokenize(code, lineIndex).SkipWhile(t => t is AbstractEndOfStatementToken).ToArray();
+                return Run(tokens, depth + 1);
+            }
+
+            private IToken[] Tokenize(string code, int lineIndex)
+            {
+                // the line breaks in front put the tokens on the line of the statement (and the next lines of the code below it) - the first line is 1
+                return _tokenize(new string('\n', Math.Max(0, lineIndex - 1)) + code).SkipWhile(t => t is AbstractEndOfStatementToken).ToArray();
+            }
+        }
+    }
+}
