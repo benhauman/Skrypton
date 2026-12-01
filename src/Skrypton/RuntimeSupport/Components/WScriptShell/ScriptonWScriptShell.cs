@@ -94,6 +94,28 @@ namespace Skrypton.RuntimeSupport.Components
             return ProcessControl("AppActivate").ProcessActivate(Convert.ToInt32(App, CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// CreateShortcut(PathLink) - a WshShortcut for a ".lnk" or a WshURLShortcut for a ".url" (not case-sensitive; other names are 0x80020009
+        /// "The shortcut pathname must end with .lnk or .url.", as WSH), on the host's IHostShortcutHostService; the file is loaded if it exists
+        /// and written by Save. A relative path is relative to the current directory (FullName is the full path).
+        /// </summary>
+        [DispId(1002)]
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object CreateShortcut([In, MarshalAs(UnmanagedType.BStr)] string PathLink)
+        {
+            string path = PathLink ?? "";
+            string extension = System.IO.Path.GetExtension(path);
+            bool isLink = extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase);
+            if (!isLink && !extension.Equals(".url", StringComparison.OrdinalIgnoreCase))
+                throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80020009), "WshShell.CreateShortcut", "The shortcut pathname must end with .lnk or .url.");
+            string fullName = System.IO.Path.GetFullPath(path);
+            IHostShortcutHostService shortcuts = _runtimeHost.TryGetRuntimeHostService<IHostShortcutHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.CreateShortcut: shortcuts require the host to register an {nameof(IHostShortcutHostService)}");
+            return isLink
+                ? new ScriptonWshShortcut(fullName, shortcuts.OpenShellLink(fullName))
+                : new ScriptonWshUrlShortcut(fullName, shortcuts.OpenUrlShortcut(fullName));
+        }
+
         [DispId(1006)]
         public string ExpandEnvironmentStrings([In, MarshalAs(UnmanagedType.BStr)] string Src)
         {
