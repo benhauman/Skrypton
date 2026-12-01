@@ -792,6 +792,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
+        private const string FixedSizeArrayReDim = "ReDim of a fixed-size array";
+
         private TranslationResult? TryToTranslateReDim(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             var reDimStatement = block as ReDimStatement;
@@ -890,6 +892,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     {
                         isKnownIllegalAssignment = "The left-hand side of an assignment must be a variable, property or indexer and not <constant>";
                     }
+                    else if (scopeAccessInformation.IsFixedSizeArray(variable.Name))
+                    {
+                        // ReDim of a fixed-size array (Dim a(2)) is error 10 "This array is fixed or temporarily locked" after the arguments are evaluated
+                        // (issue #232)
+                        isKnownIllegalAssignment = FixedSizeArrayReDim;
+                    }
                     else
                     {
                         isKnownIllegalAssignment = null;
@@ -962,6 +970,15 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 }
                 if (isKnownIllegalAssignment != null)
                 {
+                    if (isKnownIllegalAssignment == FixedSizeArrayReDim)
+                    {
+                        // trappable with On Error Resume Next, as the other errors of the statement
+                        string raise = $"{_supportRefName.Name}.RAISEERROR(10);";
+                        if (mayRequireErrorWrapping)
+                            raise = GetHandleErrorContent(scopeAccessInformation.ErrorRegistrationTokenIfAny!) + " " + raise + " });";
+                        translatedReDimStatements = translatedReDimStatements.Add(new TranslatedStatement(TranslatedStatementKind.RawText, raise, indentationDepth, variable.Name.LineIndex));
+                        continue;
+                    }
                     string exceptionText = ("'" + variable.Name.Content + "'" + " : " + isKnownIllegalAssignment).ToLiteral();
                     translatedReDimStatements = translatedReDimStatements.Add(
                         new TranslatedStatement(TranslatedStatementKind.RawText, $"_.RAISEERROR(new {typeof(IllegalAssignmentException).FullName}({exceptionText}));",
@@ -1234,7 +1251,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             else if (!variableDeclaration.ConstantDimensionsIfAny.Any())
             {
                 string xleft0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
-                return $"{xleft0}{rewrittenName} = Array.Empty<object>();{inlineCommentText}";
+                return $"{xleft0}{rewrittenName} = VBScriptConstants.UnallocatedArray;{inlineCommentText}"; // Dim c(): no elements, UBound is error 9 (issue #232)
             }
 
             string left0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
@@ -1374,7 +1391,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
         }
 
-        private string GetHandleErrorContent(CSharpName errorRegistrationToken)
+        protected string GetHandleErrorContent(CSharpName errorRegistrationToken)
         {
             if (errorRegistrationToken == null)
                 throw new ArgumentNullException(nameof(errorRegistrationToken));

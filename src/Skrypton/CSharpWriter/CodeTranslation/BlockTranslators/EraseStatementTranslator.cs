@@ -33,6 +33,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
+        /// <summary>
+        /// The Erase in the error handling of On Error Resume Next (Erase v of a scalar is a Type mismatch that the script can trap - issue #232)
+        /// </summary>
+        private string WrapForErrorHandling(EraseStatement eraseStatement, ScopeAccessInformation scopeAccessInformation, string statement)
+        {
+            if (!scopeAccessInformation.MayRequireErrorWrapping(eraseStatement))
+                return statement;
+            return GetHandleErrorContent(scopeAccessInformation.ErrorRegistrationTokenIfAny!) + " " + statement + " });";
+        }
+
         public TranslationResult Translate(EraseStatement eraseStatement, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             if (eraseStatement == null)
@@ -230,15 +240,32 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 LogUndeclaredVariables(undeclaredVariablesInSingleEraseTarget, eraseStatement, scopeAccessInformation);
 
                 translationResult = translationResult.AddUndeclaredVariables(undeclaredVariablesInSingleEraseTarget);
-                if (singleEraseTarget.ArgumentsIfAny == null)
+                bool isFixedSizeArray = (singleEraseTarget.ArgumentsIfAny == null)
+                    && (singleEraseTarget.Target.Tokens.Count() == 1)
+                    && (singleEraseTarget.Target.Tokens.Single() is NameToken eraseTargetName)
+                    && scopeAccessInformation.IsFixedSizeArray(eraseTargetName);
+                if (isFixedSizeArray)
+                {
+                    // Erase of a fixed-size array (Dim a(2)) sets its elements to Empty and keeps its size (issue #232)
+                    translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                        WrapForErrorHandling(eraseStatement, scopeAccessInformation, string.Format(CultureInfo.InvariantCulture,
+                            "{0}.ERASEFIXED({1});",
+                            _supportRefName.Name,
+                            translatedSingleEraseTarget.TranslatedContent
+                        )),
+                        indentationDepth,
+                        singleEraseTarget.Target.Tokens.First().LineIndex
+                    ));
+                }
+                else if (singleEraseTarget.ArgumentsIfAny == null)
                 {
                     translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
-                        string.Format(CultureInfo.InvariantCulture,
+                        WrapForErrorHandling(eraseStatement, scopeAccessInformation, string.Format(CultureInfo.InvariantCulture,
                             "{0}.ERASE({1}, {2} => {{ {1} = {2}; }});",
                             _supportRefName.Name,
                             translatedSingleEraseTarget.TranslatedContent,
                             _tempNameGenerator(new CSharpName("v"), scopeAccessInformation).Name
-                        ),
+                        )),
                         indentationDepth,
                         singleEraseTarget.Target.Tokens.First().LineIndex
                     ));
@@ -257,13 +284,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         ))
                         .ToArray(); // Going to evaluate everything twice, might as well ToArray it
                     translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
-                        string.Format(CultureInfo.InvariantCulture,
+                        WrapForErrorHandling(eraseStatement, scopeAccessInformation, string.Format(CultureInfo.InvariantCulture,
                             "{0}.ERASE({1}{2}{3});",
                             _supportRefName.Name,
                             translatedSingleEraseTarget.TranslatedContent,
                             translatedArguments.Length != 0 ? ", " : "",
                             string.Join(", ", translatedArguments.Select(a => a.TranslatedContent))
-                        ),
+                        )),
                         indentationDepth,
                         singleEraseTarget.Target.Tokens.First().LineIndex
                     ));

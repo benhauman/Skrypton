@@ -1763,7 +1763,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             //   code to call "_.ERASE(ref outer.names)", which would be invalid C# code since "ref" cannot be used with property accessors
             if ((target == null) || !target.GetType().IsArray)
                 throw new TypeMismatchException("'Erase'");
-            targetSetter(Array.Empty<object>());
+            targetSetter(VBScriptConstants.UnallocatedArray); // a dynamic array without elements: UBound is error 9 (issue #232)
+        }
+        /// <summary>
+        /// Erase of a fixed-size array (Dim a(2)): its elements are Empty, its size stays (issue #232)
+        /// </summary>
+        /// <summary>
+        /// An assignment to a variable declared as an array (Dim a(2), Dim c()): the value is evaluated, then it is a Type mismatch (issue #232)
+        /// </summary>
+        public void ASSIGNARRAYVARIABLE(object value, string name) => throw new TypeMismatchException($"an array variable can not be assigned: {name} = {TYPENAME(value)}", null);
+
+        public void ERASEFIXED(object target)
+        {
+            if (!(target is Array array))
+                throw new TypeMismatchException("'Erase'");
+            Array.Clear(array, 0, array.Length);
         }
         public void ERASE(object target, params object[] arguments)
         {
@@ -1794,7 +1808,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // The element in the target array must also so be an array since that is what's effectively getting erased
                 throw new TypeMismatchException("'Erase'");
             }
-            targetArray.SetValue(Array.Empty<object>(), numericArguments);
+            targetArray.SetValue(VBScriptConstants.UnallocatedArray, numericArguments);
         }
         public string JOIN(object value) { return JOIN(value, " "); }
         public string JOIN(object? value, object? delimiter)
@@ -1838,6 +1852,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             Array? array = _valueRetriever.VAL(value, "'LBound'") as Array;
             if (array == null)
                 throw new TypeMismatchException("'LBound'");
+            if (ReferenceEquals(array, VBScriptConstants.UnallocatedArray))
+                throw new SubscriptOutOfRangeException("'LBound'"); // Dim c() without ReDim, or after Erase (issue #232)
             if ((dimensionInt < 1) || (dimensionInt > array.Rank))
                 throw new SubscriptOutOfRangeException("'LBound'");
             return array.GetLowerBound(dimensionInt - 1); // Note: VBScript uses one-based a dimension value here while C# is zero-based, hence the -1
@@ -1850,6 +1866,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             Array? array = _valueRetriever.VAL(value, "'UBound'") as Array;
             if (array == null)
                 throw new TypeMismatchException("'UBound'");
+            if (ReferenceEquals(array, VBScriptConstants.UnallocatedArray))
+                throw new SubscriptOutOfRangeException("'UBound'"); // Dim c() without ReDim, or after Erase (issue #232)
             if ((dimensionInt < 1) || (dimensionInt > array.Rank))
                 throw new SubscriptOutOfRangeException("'UBound'");
             return array.GetUpperBound(dimensionInt - 1); // Note: VBScript uses one-based a dimension value here while C# is zero-based, hence the -1
