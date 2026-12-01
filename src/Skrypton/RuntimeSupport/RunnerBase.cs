@@ -174,6 +174,11 @@ namespace Skrypton.RuntimeSupport
         }
 
         internal void DeclareVariable(string variableName) => _existingGlobals.Add(DefaultRuntimeSupportClassFactory.RewriteName(variableName));
+
+        /// <summary>
+        /// The undeclared global variables of the script that have a value (not the objects of the host)
+        /// </summary>
+        internal IEnumerable<KeyValuePair<string, object>> GetScriptVariables() => _externalReferences.Where(reference => !_hostReferences.Contains(reference.Key)).ToArray();
         protected void RestoreExternalReferenceAsObject(object newInstance, [CallerMemberName] string referenceName = "")
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
@@ -292,6 +297,21 @@ namespace Skrypton.RuntimeSupport
                 .Select(method => method.Name)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
+        }
+
+        /// <summary>
+        /// A ScriptControl session gets a new program (issue #302): the values of the global variables of this one go to the new one - the declared
+        /// (Dim) ones and the undeclared ones of the environment (not the objects of the host: the new environment has them)
+        /// </summary>
+        internal void CopyVariablesTo(GlobalReferencesBase target)
+        {
+            if (target == null)
+                throw new ArgumentNullException(nameof(target));
+            ThrowIfDisposed();
+            foreach (KeyValuePair<string, (Func<object?> GetValue, Action<object?> SetValue)> declared in _declaredVariables)
+                target.LetVariableValue(declared.Key, declared.Value.GetValue());
+            foreach (KeyValuePair<string, object> variable in _environment.GetScriptVariables())
+                target.LetVariableValue(variable.Key, variable.Value);
         }
 
         private void ThrowIfDisposed()
