@@ -955,6 +955,7 @@ namespace TranslatedProgram
         public void TreeKeyword_ondatachange()
         {
             _.CHECKABORT();
+            using var procedureFrame = _env.EnterProcedure();
             object isreserved = null;
             object agent = null;
             object agentid = null;
@@ -964,6 +965,7 @@ namespace TranslatedProgram
             object cn = null; /* Undeclared in source */
             object rs_resp = null; /* Undeclared in source */
             object rs_kwkwo = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(agentid), () => agentid, __value => agentid = __value), Local(nameof(responsibility), () => responsibility, __value => responsibility = __value), Local(nameof(kw), () => kw, __value => kw = __value), Local(nameof(kwo), () => kwo, __value => kwo = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_resp), () => rs_resp, __value => rs_resp = __value), Local(nameof(rs_kwkwo), () => rs_kwkwo, __value => rs_kwkwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {
@@ -1054,6 +1056,7 @@ namespace TranslatedProgram
         public void b_template_save_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame2 = _env.EnterProcedure();
             object isreserved = null;
             object name = null;
             object agent = null;
@@ -1064,6 +1067,7 @@ namespace TranslatedProgram
             object cn = null; /* Undeclared in source */
             object rs_team = null; /* Undeclared in source */
             object rs = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(name), () => name, __value => name = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(teamID), () => teamID, __value => teamID = __value), Local(nameof(teamDisplayname), () => teamDisplayname, __value => teamDisplayname = __value), Local(nameof(agent_displayname), () => agent_displayname, __value => agent_displayname = __value), Local(nameof(result), () => result, __value => result = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value), Local(nameof(rs), () => rs, __value => rs = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {
@@ -1124,6 +1128,7 @@ namespace TranslatedProgram
         public void b_template_load_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame3 = _env.EnterProcedure();
             object msg = null;
             object agent = null;
             object templateid = null;
@@ -1141,6 +1146,7 @@ namespace TranslatedProgram
             object mailadr = null; /* Undeclared in source */
             object sendmail = null; /* Undeclared in source */
             object Anfrageart = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(msg), () => msg, __value => msg = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(templateid), () => templateid, __value => templateid = __value), Local(nameof(tempmail), () => tempmail, __value => tempmail = __value), Local(nameof(CaseCallers), () => CaseCallers, __value => CaseCallers = __value), Local(nameof(Status), () => Status, __value => Status = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs), () => rs, __value => rs = __value), Local(nameof(strSubject), () => strSubject, __value => strSubject = __value), Local(nameof(varSubject), () => varSubject, __value => varSubject = __value), Local(nameof(strEmail), () => strEmail, __value => strEmail = __value), Local(nameof(CallerCount), () => CallerCount, __value => CallerCount = __value), Local(nameof(Caller), () => Caller, __value => Caller = __value), Local(nameof(CallerType), () => CallerType, __value => CallerType = __value), Local(nameof(mailadr), () => mailadr, __value => mailadr = __value), Local(nameof(sendmail), () => sendmail, __value => sendmail = __value), Local(nameof(Anfrageart), () => Anfrageart, __value => Anfrageart = __value));
             //Prüfen ob Template in der Checkbox ausgewählt wurde
             if (_.IF(_.OR(_.EQ(_.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "GetCurSel"), (Int16)(-1)), _.EQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.l_templateID, null), "text")), ""))))
             {
@@ -1337,6 +1343,7 @@ namespace TranslatedProgram
         public void b_template_change_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame4 = _env.EnterProcedure();
             object agent = null;
             object templateid = null;
             object templatename = null;
@@ -1348,6 +1355,7 @@ namespace TranslatedProgram
             object cn = null; /* Undeclared in source */
             object rs = null; /* Undeclared in source */
             object rs_team = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(templateid), () => templateid, __value => templateid = __value), Local(nameof(templatename), () => templatename, __value => templatename = __value), Local(nameof(editor), () => editor, __value => editor = __value), Local(nameof(agent_displayname), () => agent_displayname, __value => agent_displayname = __value), Local(nameof(msg2), () => msg2, __value => msg2 = __value), Local(nameof(name), () => name, __value => name = __value), Local(nameof(result), () => result, __value => result = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs), () => rs, __value => rs = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value));
             if (_.IF(_.OR(_.EQ(_.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "GetCurSel"), (Int16)(-1)), _.EQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.l_templateID, null), "text")), ""))))
             {
                 _.MSGBOX("Please select template from list first.");
@@ -1423,6 +1431,7 @@ namespace TranslatedProgram
         public void cb_template_load_onfocus()
         {
             _.CHECKABORT();
+            using var procedureFrame5 = _env.EnterProcedure();
             int errOn = _.GETERRORTRAPPINGTOKEN();
             object isreserved = null;
             object agent = null;
@@ -1434,6 +1443,7 @@ namespace TranslatedProgram
             object rs_team = null; /* Undeclared in source */
             object rs = null; /* Undeclared in source */
             object rs2 = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(teamID), () => teamID, __value => teamID = __value), Local(nameof(teamDisplayname), () => teamDisplayname, __value => teamDisplayname = __value), Local(nameof(anzahl_agent_templates), () => anzahl_agent_templates, __value => anzahl_agent_templates = __value), Local(nameof(anzahl_team_templates), () => anzahl_team_templates, __value => anzahl_team_templates = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value), Local(nameof(rs), () => rs, __value => rs = __value), Local(nameof(rs2), () => rs2, __value => rs2 = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {
@@ -1540,6 +1550,7 @@ namespace TranslatedProgram
         public void b_template_delete_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame6 = _env.EnterProcedure();
             object msg = null;
             object agent = null;
             object templateid = null;
@@ -1551,6 +1562,7 @@ namespace TranslatedProgram
             object rs_editor = null; /* Undeclared in source */
             object rs_team = null; /* Undeclared in source */
             object rs = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(msg), () => msg, __value => msg = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(templateid), () => templateid, __value => templateid = __value), Local(nameof(editor), () => editor, __value => editor = __value), Local(nameof(agent_displayname), () => agent_displayname, __value => agent_displayname = __value), Local(nameof(msg2), () => msg2, __value => msg2 = __value), Local(nameof(result), () => result, __value => result = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_editor), () => rs_editor, __value => rs_editor = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value), Local(nameof(rs), () => rs, __value => rs = __value));
             //Prüfen ob Template in der Checkbox ausgewählt wurde
             if (_.IF(_.OR(_.EQ(_.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "GetCurSel"), (Int16)(-1)), _.EQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.l_templateID, null), "text")), ""))))
             {
@@ -1628,6 +1640,7 @@ namespace TranslatedProgram
         public void cb_template_load_SelectionEndOK()
         {
             _.CHECKABORT();
+            using var procedureFrame7 = _env.EnterProcedure();
             int errOn2 = _.GETERRORTRAPPINGTOKEN();
             object agent = null;
             object team = null;
@@ -1641,6 +1654,7 @@ namespace TranslatedProgram
             object rs_agent = null; /* Undeclared in source */
             object i = null; /* Undeclared in source */
             object rs_team = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(team), () => team, __value => team = __value), Local(nameof(position), () => position, __value => position = __value), Local(nameof(teamID), () => teamID, __value => teamID = __value), Local(nameof(teamDisplayname), () => teamDisplayname, __value => teamDisplayname = __value), Local(nameof(anzahl_agent_templates), () => anzahl_agent_templates, __value => anzahl_agent_templates = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_teamid), () => rs_teamid, __value => rs_teamid = __value), Local(nameof(rs_anzahl), () => rs_anzahl, __value => rs_anzahl = __value), Local(nameof(rs_agent), () => rs_agent, __value => rs_agent = __value), Local(nameof(i), () => i, __value => i = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value));
             //Agentid auslesen anhand des aktuellen Agenten
             agent = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
 
@@ -2142,12 +2156,14 @@ namespace TranslatedProgram
         public void ButtonSearchMail_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame8 = _env.EnterProcedure();
             object ConString = null;
             object name = null; /* Undeclared in source */
             object cn2 = null; /* Undeclared in source */
             object rs2 = null; /* Undeclared in source */
             object Data = null; /* Undeclared in source */
             object i = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(ConString), () => ConString, __value => ConString = __value), Local(nameof(name), () => name, __value => name = __value), Local(nameof(cn2), () => cn2, __value => cn2 = __value), Local(nameof(rs2), () => rs2, __value => rs2 = __value), Local(nameof(Data), () => Data, __value => Data = __value), Local(nameof(i), () => i, __value => i = __value));
             //EMail-Adressen leeren
             _.SETm1a0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text", "");
             _.CALLm1v0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "ResetContent");
@@ -2277,12 +2293,14 @@ namespace TranslatedProgram
         public void ButtonSetAgent1_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame9 = _env.EnterProcedure();
             object isreserved = null;
             object agent = null;
             object agentid = null;
             object internalname = null;
             object cn = null; /* Undeclared in source */
             object rs_kwo = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(agentid), () => agentid, __value => agentid = __value), Local(nameof(internalname), () => internalname, __value => internalname = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_kwo), () => rs_kwo, __value => rs_kwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {
@@ -2319,6 +2337,7 @@ namespace TranslatedProgram
         public void ButtonSetKW_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame10 = _env.EnterProcedure();
             object isreserved = null;
             object agent = null;
             object keywordid = null;
@@ -2329,6 +2348,7 @@ namespace TranslatedProgram
             object rs_kw = null; /* Undeclared in source */
             object rs_resp = null; /* Undeclared in source */
             object rs_kwkwo = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(keywordid), () => keywordid, __value => keywordid = __value), Local(nameof(responsibility), () => responsibility, __value => responsibility = __value), Local(nameof(kw), () => kw, __value => kw = __value), Local(nameof(kwo), () => kwo, __value => kwo = __value), Local(nameof(cn1), () => cn1, __value => cn1 = __value), Local(nameof(rs_kw), () => rs_kw, __value => rs_kw = __value), Local(nameof(rs_resp), () => rs_resp, __value => rs_resp = __value), Local(nameof(rs_kwkwo), () => rs_kwkwo, __value => rs_kwkwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {
@@ -2795,6 +2815,7 @@ namespace TranslatedProgram
         public void ButtonSaveKW_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame11 = _env.EnterProcedure();
             object isreserved = null;
             object agent = null;
             object personid = null;
@@ -2803,6 +2824,7 @@ namespace TranslatedProgram
             object rs_person = null; /* Undeclared in source */
             object cn = null; /* Undeclared in source */
             object rs_kw = null; /* Undeclared in source */
+            using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(personid), () => personid, __value => personid = __value), Local(nameof(keywordid), () => keywordid, __value => keywordid = __value), Local(nameof(cn1), () => cn1, __value => cn1 = __value), Local(nameof(rs_person), () => rs_person, __value => rs_person = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_kw), () => rs_kw, __value => rs_kw = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
             {

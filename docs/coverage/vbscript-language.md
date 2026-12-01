@@ -33,8 +33,8 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
-| Eval | Partial | yes | code known at translation time and code of the run time in the code of the script work; code of the run time in a procedure / method of a class: not yet (#256) |
-| LoadPicture | Implemented | yes | a StdPicture object (TypeName Picture, default property Handle, Type, Width / Height in HIMETRIC, hPal); the file is read through the file system of the host and its header decoded in Skrypton (bitmap, GIF, JPEG, icon / cursor, metafile) - on every platform. Handle identifies the picture, it is not a GDI handle (an ActiveX control cannot draw it). Sizes at 96 dpi; errors 76, 432, 481, 94 as Windows. See also [VBScript in a Nutshell, LoadPicture](https://www.oreilly.com/library/view/vbscript-in-a/1565927206/re128.html) |
+| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script and in a procedure (the scope of the call) work; in a method of a class: not yet (#256) |
+| LoadPicture | Not implemented | no | NotImplementedException - needs an IPicture implementation |
 | SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
 
 ## Statements

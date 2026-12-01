@@ -44,6 +44,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation
         private readonly string _content;
         internal bool HasContent => _content.Length > 0;
 
+        internal string Content => _content;
+
         /// <summary>
         /// This will always be zero or greater
         /// </summary>
