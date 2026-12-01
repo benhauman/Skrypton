@@ -8,13 +8,13 @@
 
 | Area | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
-| Functions | 89 | 86 | 1 | 2 | 0 | 97% |
+| Functions | 89 | 87 | 1 | 1 | 0 | 98% |
 | Statements | 29 | 27 | 2 | 0 | 0 | 97% |
 | Objects and collections | 6 | 6 | 0 | 0 | 0 | 100% |
 | Events | 2 | 2 | 0 | 0 | 0 | 100% |
 | Operators | all | all | 0 | 0 | 0 | 100% |
 | Constants | all | all | 0 | 0 | 0 | 100% |
-| **Language** | | | | | | **~97%** |
+| **Language** | | | | | | **~98%** |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
 
@@ -34,7 +34,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
 | Eval | Partial | yes | code known at translation time and code of the run time in the code of the script work; code of the run time in a procedure / method of a class: not yet (#256) |
-| LoadPicture | Not implemented | no | NotImplementedException - needs an IPicture implementation |
+| LoadPicture | Implemented | yes | a StdPicture object (TypeName Picture, default property Handle, Type, Width / Height in HIMETRIC, hPal); the file is read through the file system of the host and its header decoded in Skrypton (bitmap, GIF, JPEG, icon / cursor, metafile) - on every platform. Handle identifies the picture, it is not a GDI handle (an ActiveX control cannot draw it). Sizes at 96 dpi; errors 76, 432, 481, 94 as Windows. See also [VBScript in a Nutshell, LoadPicture](https://www.oreilly.com/library/view/vbscript-in-a/1565927206/re128.html) |
 | SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
 
 ## Statements

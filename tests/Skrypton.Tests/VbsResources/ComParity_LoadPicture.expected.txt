@@ -1,0 +1,9 @@
+TypeName=Picture VarType=3
+Type=1 Width=53 Height=26
+Handle<>0=True hPal=0 default=Handle True
+Let: TypeName=Long
+read-only Width: 438 Object doesn't support this property or method
+empty name: 76 Path not found
+missing file: 432 File name or class name not found during Automation operation
+not a picture: 481 Invalid picture
+Null: 94 Invalid use of Null

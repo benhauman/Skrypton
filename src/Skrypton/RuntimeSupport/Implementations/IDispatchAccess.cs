@@ -340,6 +340,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             if (value is IReflect r)
                 return MyVarEnum.VT_DISPATCH;
+            if (Marshal.IsComObject(value))
+                return MyVarEnum.VT_DISPATCH; // a COM object (eg. the StdPicture of LoadPicture) - on .NET (Core) System.__ComObject is not IReflect
             ComVisibleAttribute? comVisibleAttributeIfAny = value.GetType().GetCustomAttributes(typeof(ComVisibleAttribute), inherit: false).OfType<ComVisibleAttribute>().FirstOrDefault();
             if (comVisibleAttributeIfAny != null)
                 return MyVarEnum.VT_DISPATCH;
