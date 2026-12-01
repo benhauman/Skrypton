@@ -475,9 +475,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             var parameterLessDelegate = (Func<object>)(() => "delegate result");
             var _ = DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever;
-            myAssert.Throws<TargetParameterCountException>(
+            // error 450 "Wrong number of arguments or invalid property assignment", as VBScript for a GetRef reference (issue #256)
+            Assert.AreEqual(450, Assert.ThrowsExactly<CustomException>(
                 () => _.CALL(context: null, target: parameterLessDelegate, members: [], argumentProvider: _.ARGS.Val(1).GetArgs())
-            );
+            ).ErrorNumber);
         }
 
         /// <summary>

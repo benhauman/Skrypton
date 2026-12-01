@@ -1609,6 +1609,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 supportFunctionCallContent.Append(argumentContent.TranslatedContent);
                 variablesAccessed = variablesAccessed.AddRange(argumentContent.VariablesAccessed);
             }
+            if (function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.GETREF))
+            {
+                // GetRef("Name") is a procedure of the script: the runtime finds it on the script (issue #256)
+                supportFunctionCallContent.Append(", ").Append(_outerRefName.Name);
+            }
             supportFunctionCallContent.Append(')');
             ExpressionReturnTypeOptions supportFunctionReturnType;
             if (function.ReturnExpressionReturnTypeOptionsIfKnown != null)

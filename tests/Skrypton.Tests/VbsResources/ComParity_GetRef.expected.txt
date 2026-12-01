@@ -1,0 +1,11 @@
+hi
+5
+Object 9 True
+6
+7
+hi
+nosuch 5
+class method 5
+argcount 450
+no set 0 hi
+null 13
