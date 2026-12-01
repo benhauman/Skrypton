@@ -41,4 +41,18 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// </summary>
         void DeclareGlobalVariable(string variableName);
     }
+
+    /// <summary>
+    /// The scope of one call of a procedure of the script (Sub / Function / Property): its parameters, its local variables and the global scope.
+    /// The procedure creates it (using) and disposes it when the call ends - also with an error; a disposed scope cannot be used.
+    /// </summary>
+    public interface IProcedureScriptScope : IScriptScope, IDisposable
+    {
+        IGlobalScriptScope GlobalScope { get; }
+
+        /// <summary>
+        /// Execute "Dim x" in a procedure: a local variable of the call
+        /// </summary>
+        void DeclareLocalVariable(string variableName);
+    }
 }

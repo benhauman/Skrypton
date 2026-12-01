@@ -57,8 +57,9 @@ namespace Skrypton.ScriptControlSupport
 
         private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult)
         {
-            if (!(scope is GlobalReferencesBase script))
-                throw new NotImplementedException("Dynamic script execution in a procedure. Code:" + code); // the scope of a procedure: not yet (issue #256)
+            // the script: the global scope itself, or the global scope of the scope of a procedure
+            if (!(((scope as IProcedureScriptScope)?.GlobalScope ?? scope) is GlobalReferencesBase script))
+                throw new NotImplementedException("Dynamic script execution in this scope. Code:" + code); // a method of a class: not yet (issue #256)
 
             var externalDependencies = new List<string> { ScriptObjectName };
             var externalMemberMethods = script.GetProcedureNames().Select(name => new ExternalMemberMethodInfo(ScriptObjectName, name)).ToList();
@@ -69,9 +70,10 @@ namespace Skrypton.ScriptControlSupport
             }
 
             string csCode;
+            var declaredNames = new List<string>();
             try
             {
-                csCode = DefaultTranslator.TranslateExecutable(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, undeclaredVariablesAreErrors: false);
+                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames);
             }
             catch (Exception e) when (!(e is SpecificVBScriptException))
             {
@@ -91,6 +93,14 @@ namespace Skrypton.ScriptControlSupport
             if (evalResult != null)
                 environmentReferences.InitializeExternalReference(EvalResultObjectName, evalResult);
             environmentReferences.SetCallingScope(scope);
+            foreach (string name in declaredNames)
+            {
+                // Dim in the code: a variable of the scope that runs it (a local variable of the procedure, or a global variable)
+                if (scope is IProcedureScriptScope procedureScope)
+                    procedureScope.DeclareLocalVariable(name);
+                else if (scope is IGlobalScriptScope globalScope)
+                    globalScope.DeclareGlobalVariable(name);
+            }
             using GlobalReferencesBase chunkReferences = runner.Run(environmentReferences);
         }
 

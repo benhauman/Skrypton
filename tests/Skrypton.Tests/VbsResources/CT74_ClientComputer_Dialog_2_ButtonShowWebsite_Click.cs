@@ -31,12 +31,14 @@ namespace TranslatedProgram
         public void ButtonShowWebsite_Click()
         {
             _.CHECKABORT();
+            using var procedureFrame = _env.EnterProcedure();
             object sServer = null;
             object sConn = null;
             object oConn = null;
             object sDatabaseName = null;
             object sUser = null;
             object sPassword = null;
+            using var _scope = CreateProcedureScope(Local(nameof(sServer), () => sServer, __value => sServer = __value), Local(nameof(sConn), () => sConn, __value => sConn = __value), Local(nameof(oConn), () => oConn, __value => oConn = __value), Local(nameof(sDatabaseName), () => sDatabaseName, __value => sDatabaseName = __value), Local(nameof(sUser), () => sUser, __value => sUser = __value), Local(nameof(sPassword), () => sPassword, __value => sPassword = __value));
             const Int16 adCmdStoredProc = (Int16)4;
             const Int16 adInteger = (Int16)3;
             const Int16 adVarWChar = (Int16)202;

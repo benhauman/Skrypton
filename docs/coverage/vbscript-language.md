@@ -33,7 +33,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | RGB | Implemented | no | |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
-| Eval | Partial | yes | code known at translation time and code of the run time in the code of the script work; code of the run time in a procedure / method of a class: not yet (#256) |
+| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script and in a procedure (the scope of the call) work; in a method of a class: not yet (#256) |
 | LoadPicture | Not implemented | no | NotImplementedException - needs an IPicture implementation |
 | SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
 
