@@ -20,14 +20,14 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Environment | Property | Implemented | no | PROCESS, SYSTEM (default), USER, VOLATILE (issue #107); through IHostEnvironmentVariablesHostService, otherwise the process environment. |
 | SpecialFolders | Property | Implemented | yes | The WshSpecialFolders collection; `SpecialFolders(name)` is its Item. Paths through IHostFileSystemHostService.GetSpecialFolderPath. |
 | AppActivate | Method | Partial | no | Only a process id; activating by window title raises NotSupportedException. Wait is ignored. |
-| CreateShortcut | Method | Not implemented | no | |
+| CreateShortcut | Method | Implemented | yes | A WshShortcut for ".lnk", a WshURLShortcut for ".url" (not case-sensitive; other names 0x80020009 "The shortcut pathname must end with .lnk or .url."). Needs IHostShortcutHostService (Skrypton.Windows: the shell's ShellLink and InternetShortcut, as WSH). |
 | Exec | Method | Partial | no | Runs the command to the end before it returns (Status is always 1); no StdIn. Needs IHostProcessControlHostService. |
 | ExpandEnvironmentStrings | Method | Implemented | yes | Unknown variables stay as `%NAME%`. |
 | LogEvent | Method | Implemented | no | Types 0, 1, 2, 4, 8, 16, other types error 5 (issues #116, #139); Windows Application log, source WSH. |
-| Popup | Method | Implemented | no | Through IHostMessageBoxHostService (Skrypton.Windows: MessageBoxTimeoutW of user32); the title "Windows Script Host" if there is none; -1 if SecondsToWait ran out. Unit tests (a message box cannot run on CI); the timeout and the errors were compared with cscript by hand. |
-| RegDelete | Method | Not implemented | no | |
-| RegRead | Method | Implemented | no | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
-| RegWrite | Method | Not implemented | no | |
+| Popup | Method | Not implemented | no | |
+| RegDelete | Method | Implemented | yes | A value, or a key if the name ends with "\"; a key with subkeys is not deleted (0x80070005) and the other errors of WSH. Needs IHostRegistryHostService (DeleteValue / DeleteKey). |
+| RegRead | Method | Implemented | yes | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
+| RegWrite | Method | Implemented | yes | REG_SZ (default), REG_EXPAND_SZ, REG_DWORD, REG_BINARY (case-sensitive; other types error 5) with the conversions of WSH: True is "-1" as a string, REG_DWORD rounds to even (Overflow beyond a Long), REG_BINARY writes the bytes of a Byte, an Integer or a Long; the key and its parents are created; access denied 0x80070005. Needs IHostRegistryHostService (WriteValue). |
 | Run | Method | Implemented | no | WindowStyle and WaitOnReturn; start errors as HRESULT_FROM_WIN32 (issue #165). Needs IHostProcessControlHostService. |
 | SendKeys | Method | Implemented | no | Through IHostSendKeysHostService (Skrypton.Windows: System.Windows.Forms.SendKeys, the syntax of WSH); an invalid syntax is error 5 and nothing is sent. Unit tests (keystrokes would go to the active window); the errors were compared with cscript by hand. |
 
@@ -56,24 +56,24 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Arguments | Property | Not implemented | no | No CreateShortcut. |
-| Description | Property | Not implemented | no | |
-| FullName | Property | Not implemented | no | |
-| Hotkey | Property | Not implemented | no | |
-| IconLocation | Property | Not implemented | no | |
-| RelativePath | Property | Not implemented | no | |
-| TargetPath | Property | Not implemented | no | |
-| WindowStyle | Property | Not implemented | no | |
-| WorkingDirectory | Property | Not implemented | no | |
-| Save | Method | Not implemented | no | |
+| Arguments | Property | Implemented | yes | |
+| Description | Property | Implemented | yes | |
+| FullName | Property | Implemented | yes | |
+| Hotkey | Property | Implemented | yes | The key names of WSH ("Alt+Ctrl+N"; modifiers Alt, Ctrl, Shift, Ext; VK names such as Back, Return, Prior, NUMPAD5, F1 - F24; other names error 5). |
+| IconLocation | Property | Implemented | yes | "path,index" ("" is error 5). |
+| RelativePath | Property | Implemented | yes | Can only be set (reading it is 438, as WSH). |
+| TargetPath | Property | Implemented | yes | |
+| WindowStyle | Property | Implemented | yes | |
+| WorkingDirectory | Property | Implemented | yes | |
+| Save | Method | Implemented | yes | |
 
 ## WshUrlShortcut object
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| FullName | Property | Not implemented | no | No CreateShortcut. |
-| TargetPath | Property | Not implemented | no | |
-| Save | Method | Not implemented | no | |
+| FullName | Property | Implemented | yes | |
+| TargetPath | Property | Implemented | yes | |
+| Save | Method | Implemented | yes | |
 
 ## WshSpecialFolders object
 
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Run, Exec, AppActivate, RegRead, Popup and SendKeys raise an error if the host has not registered the needed host service (process control, registry, message box, keystrokes); Skrypton.Windows registers them.
+- Run, Exec, AppActivate, RegRead, RegWrite and RegDelete raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
 - CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.

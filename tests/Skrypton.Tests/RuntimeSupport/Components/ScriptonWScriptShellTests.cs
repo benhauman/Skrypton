@@ -276,6 +276,122 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                     default: return null;
                 }
             }
+
+            public List<string> Writes { get; } = new List<string>();
+
+            public bool WriteValue(string root, string subKey, string valueName, HostRegistryValue value)
+            {
+                if (root != "HKEY_CURRENT_USER")
+                    return false; // access denied
+                string data = (value.Data is byte[] bytes) ? string.Join(",", bytes) : Convert.ToString(value.Data, System.Globalization.CultureInfo.InvariantCulture)!;
+                Writes.Add(subKey + "|" + valueName + "|" + value.Kind + "|" + value.Data.GetType().Name + "|" + data);
+                return true;
+            }
+
+            // HKEY_LOCAL_MACHINE\Software\Test has the value Sz and the subkey Leaf
+            public HostRegistryDeleteResult DeleteValue(string root, string subKey, string valueName)
+            {
+                if ((root != "HKEY_LOCAL_MACHINE") || !subKey.Equals(@"Software\Test", StringComparison.OrdinalIgnoreCase))
+                    return HostRegistryDeleteResult.KeyNotFound;
+                return valueName.Equals("Sz", StringComparison.OrdinalIgnoreCase) ? HostRegistryDeleteResult.Deleted : HostRegistryDeleteResult.ValueNotFound;
+            }
+
+            public HostRegistryDeleteResult DeleteKey(string root, string subKey)
+            {
+                if (root != "HKEY_LOCAL_MACHINE")
+                    return HostRegistryDeleteResult.KeyNotFound;
+                if (subKey.Equals(@"Software\Test", StringComparison.OrdinalIgnoreCase))
+                    return HostRegistryDeleteResult.AccessDenied; // it has a subkey
+                return subKey.Equals(@"Software\Test\Leaf", StringComparison.OrdinalIgnoreCase) ? HostRegistryDeleteResult.Deleted : HostRegistryDeleteResult.KeyNotFound;
+            }
+        }
+
+        /// <summary>
+        /// WshShell.RegWrite / RegDelete through the host's IHostRegistryHostService: the types, the conversions and the errors of Windows Script
+        /// Host (verified with cscript; CliParityTests.RegWriteAndRegDeleteAsWsh compares the real registry with cscript)
+        /// </summary>
+        [TestMethod]
+        public void RegWriteAndRegDeleteGoThroughTheHostService()
+        {
+            var registry = new TestRegistry();
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(
+                CreateRuntimeHost(CreateTestHostServices(s => s.RegisterHostService<IHostRegistryHostService>(() => registry))),
+                CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.ExecuteStatement(
+                "Dim sh : Set sh = CreateObject(\"WScript.Shell\")\r\n" +
+                "Dim k : k = \"HKCU\\Software\\W\\\"\r\n" +
+                "Sub R : collector.Report Err.Number & \" \" & Err.Source & \" \" & Err.Description : Err.Clear : End Sub\r\n" +
+                "On Error Resume Next\r\n" +
+                "sh.RegWrite k & \"s\", \"text\"\r\n" +
+                "sh.RegWrite k & \"x\", \"%TEMP%\", \"REG_EXPAND_SZ\"\r\n" +
+                "sh.RegWrite k & \"bool\", True\r\n" +
+                "sh.RegWrite k & \"n\", 12\r\n" +
+                "sh.RegWrite k & \"e\", Empty\r\n" +
+                "sh.RegWrite k & \"d\", 42, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d2\", \"17\", \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d3\", 2.5, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"d4\", True, \"REG_DWORD\"\r\n" +
+                "sh.RegWrite k & \"b1\", CByte(5), \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"b2\", 300, \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"b4\", 70000, \"REG_BINARY\"\r\n" +
+                "sh.RegWrite k & \"sub\\\", \"default\"\r\n" +
+                "R\r\n" +
+                "sh.RegWrite k & \"nl\", Null : R\r\n" +
+                "sh.RegWrite k & \"big\", 3000000000, \"REG_DWORD\" : R\r\n" +
+                "sh.RegWrite k & \"abc\", \"abc\", \"REG_DWORD\" : R\r\n" +
+                "sh.RegWrite k & \"dbl\", 5.5, \"REG_BINARY\" : R\r\n" +
+                "sh.RegWrite k & \"m\", \"a\", \"REG_MULTI_SZ\" : R\r\n" +
+                "sh.RegWrite k & \"t\", \"a\", \"reg_sz\" : R\r\n" +
+                "sh.RegWrite \"hkcu\\Software\\W\\v\", \"x\" : R\r\n" +
+                "sh.RegWrite \"HKLM\\Software\\W\\v\", \"x\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Sz\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Missing\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Nope\\Value\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Nope\\\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\\" : R\r\n" +
+                "sh.RegDelete \"HKLM\\Software\\Test\\Leaf\\\" : R\r\n" +
+                "sh.RegDelete \"HKXX\\Software\\Test\\\" : R\r\n");
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    @"Software\W|s|Sz|String|text",
+                    @"Software\W|x|ExpandSz|String|%TEMP%",
+                    @"Software\W|bool|Sz|String|-1",
+                    @"Software\W|n|Sz|String|12",
+                    @"Software\W|e|Sz|String|",
+                    @"Software\W|d|DWord|Int32|42",
+                    @"Software\W|d2|DWord|Int32|17",
+                    @"Software\W|d3|DWord|Int32|2",
+                    @"Software\W|d4|DWord|Int32|-1",
+                    @"Software\W|b1|Binary|Byte[]|5",
+                    @"Software\W|b2|Binary|Byte[]|44,1",
+                    @"Software\W|b4|Binary|Byte[]|112,17,1,0",
+                    @"Software\W\sub||Sz|String|default",
+                },
+                registry.Writes.ToArray());
+            CollectionAssert.AreEqual(
+                new object[]
+                {
+                    "0  ",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "6 Microsoft VBScript runtime error Overflow",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "13 Microsoft VBScript runtime error Type mismatch",
+                    "5 Microsoft VBScript runtime error Invalid procedure call or argument",
+                    "5 Microsoft VBScript runtime error Invalid procedure call or argument",
+                    "-2147024893 WshShell.RegWrite Invalid root in registry key \"hkcu\\Software\\W\\v\".",
+                    "-2147024891 WshShell.RegWrite Invalid root in registry key \"HKLM\\Software\\W\\v\".",
+                    "0  ",
+                    "-2147024894 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Test\\Missing\".",
+                    "-2147024894 WshShell.RegDelete Invalid root in registry key \"HKLM\\Software\\Nope\\Value\".",
+                    "-2147024894 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Nope\\\".",
+                    "-2147024891 WshShell.RegDelete Unable to remove registry key \"HKLM\\Software\\Test\\\".",
+                    "0  ",
+                    "-2147024893 WshShell.RegDelete Invalid root in registry key \"HKXX\\Software\\Test\\\".",
+                },
+                collector.Values.ToArray());
         }
 
         /// <summary>
@@ -325,6 +441,150 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 
             var noService = Assert.Throws<Exception>(() => Execute("collector.Report sh.RegRead(\"HKLM\\Software\\x\")\r\n", null));
             StringAssert.Contains(noService.ToString(), nameof(IHostRegistryHostService));
+        }
+
+        /// <summary>
+        /// Shortcuts in memory: what the script set is what it reads back; Save of a path with "missing" in it fails as a missing folder
+        /// </summary>
+        private sealed class TestShortcuts : IHostShortcutHostService
+        {
+            public List<string> Saved { get; } = new List<string>();
+
+            public IHostShellLink OpenShellLink(string fullName) => new Link(fullName, Saved);
+
+            public IHostUrlShortcut OpenUrlShortcut(string fullName) => new Url(fullName, Saved);
+
+            private sealed class Link : IHostShellLink
+            {
+                private readonly string _fullName;
+                private readonly List<string> _saved;
+
+                public Link(string fullName, List<string> saved)
+                {
+                    _fullName = fullName;
+                    _saved = saved;
+                }
+
+                public string Arguments { get; set; } = "";
+
+                public string Description { get; set; } = "";
+
+                public int Hotkey { get; set; }
+
+                public string IconPath { get; private set; } = "";
+
+                public int IconIndex { get; private set; }
+
+                public void SetIconLocation(string path, int index)
+                {
+                    IconPath = path;
+                    IconIndex = index;
+                }
+
+                public string RelativePath { get; private set; } = "";
+
+                public void SetRelativePath(string path) => RelativePath = path;
+
+                public string TargetPath { get; set; } = "";
+
+                public int WindowStyle { get; set; } = 1;
+
+                public string WorkingDirectory { get; set; } = "";
+
+                public void Save()
+                {
+                    if (_fullName.Contains("missing"))
+                        throw new System.IO.DirectoryNotFoundException(_fullName) { HResult = unchecked((int)0x80070003) };
+                    _saved.Add(System.IO.Path.GetFileName(_fullName) + " " + TargetPath + " " + Hotkey.ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
+                }
+            }
+
+            private sealed class Url : IHostUrlShortcut
+            {
+                private readonly string _fullName;
+                private readonly List<string> _saved;
+                private string _url = "";
+
+                public Url(string fullName, List<string> saved)
+                {
+                    _fullName = fullName;
+                    _saved = saved;
+                }
+
+                public string TargetPath
+                {
+                    get => _url;
+                    set => _url = value.Contains(":") ? value : throw new FormatException(value);
+                }
+
+                public void Save() => _saved.Add(System.IO.Path.GetFileName(_fullName) + " " + _url);
+            }
+        }
+
+        /// <summary>
+        /// WshShell.CreateShortcut through the host's IHostShortcutHostService: the names of WSH for Hotkey, IconLocation "path,index", the errors
+        /// (verified with cscript; CliParityTests.CreateShortcutAsWsh compares the shell's shortcuts with cscript); without a host service it is an
+        /// error
+        /// </summary>
+        [TestMethod]
+        public void CreateShortcutGoesThroughTheHostService()
+        {
+            var shortcuts = new TestShortcuts();
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(
+                CreateRuntimeHost(CreateTestHostServices(s => s.RegisterHostService<IHostShortcutHostService>(() => shortcuts))),
+                CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.ExecuteStatement(
+                "Dim sh : Set sh = CreateObject(\"WScript.Shell\")\r\n" +
+                "Sub R : collector.Report Err.Number & \" \" & Err.Source & \" \" & Err.Description : Err.Clear : End Sub\r\n" +
+                "On Error Resume Next\r\n" +
+                "Dim s : Set s = sh.CreateShortcut(\"a.LNK\")\r\n" +
+                "collector.Report TypeName(s) & \" \" & (s.FullName = CreateObject(\"Scripting.FileSystemObject\").GetAbsolutePathName(\"a.LNK\")) & \" [\" & s.IconLocation & \"] \" & s.WindowStyle\r\n" +
+                "s.TargetPath = \"C:\\x.exe\" : s.Hotkey = \"ctrl+alt+shift+ext+n\" : s.IconLocation = \"a,b.ico, -3\" : s.Save : R\r\n" +
+                "collector.Report s.Hotkey & \" [\" & s.IconLocation & \"]\"\r\n" +
+                "s.IconLocation = \"i.ico,x\" : collector.Report \"[\" & s.IconLocation & \"]\"\r\n" +
+                "s.IconLocation = \"\" : R\r\n" +
+                "Dim h\r\n" +
+                "For Each h In Array(\"Shift+f24\", \"numpad5\", \"Ctrl+\", \"Shift\", \"\", \"Ctrl+Alt+Esc\", \"Control+A\", \"A+Ctrl\", \"+A\")\r\n" +
+                "  s.Hotkey = \"Alt+Q\" : s.Hotkey = h : collector.Report \"[\" & h & \"] \" & Err.Number & \" [\" & s.Hotkey & \"]\" : Err.Clear\r\n" +
+                "Next\r\n" +
+                "Dim v : v = s.RelativePath : R\r\n" +
+                "Set s = sh.CreateShortcut(\"missing\\b.lnk\") : s.Save : R\r\n" +
+                "Set s = sh.CreateShortcut(\"b.txt\") : R\r\n" +
+                "Dim u : Set u = sh.CreateShortcut(\"c.url\")\r\n" +
+                "collector.Report TypeName(u)\r\n" +
+                "u.TargetPath = \"not a url\" : R\r\n" +
+                "u.TargetPath = \"https://example.com/\" : u.Save : R\r\n");
+            CollectionAssert.AreEqual(
+                new object[]
+                {
+                    "IWshShortcut True [,0] 1",
+                    "0  ",
+                    "Alt+Ctrl+Shift+Ext+N [a,b.ico,-3]",
+                    "[i.ico,0]",
+                    "5 Microsoft VBScript runtime error Invalid procedure call or argument",
+                    "[Shift+f24] 0 [Shift+F24]",
+                    "[numpad5] 0 [NUMPAD5]",
+                    "[Ctrl+] 0 [Ctrl+]",
+                    "[Shift] 0 [Shift]",
+                    "[] 0 []",
+                    "[Ctrl+Alt+Esc] 5 [Alt+Q]",
+                    "[Control+A] 5 [Alt+Q]",
+                    "[A+Ctrl] 5 [Alt+Q]",
+                    "[+A] 5 [Alt+Q]",
+                    "438 Microsoft VBScript runtime error Object doesn't support this property or method",
+                    "-2147024893 WshShortcut.Save Unable to save shortcut \"" + System.IO.Path.GetFullPath(@"missing\b.lnk") + "\".",
+                    "-2147352567 WshShell.CreateShortcut The shortcut pathname must end with .lnk or .url.",
+                    "IWshURLShortcut",
+                    "-2147217407 WshURLShortcut.TargetPath Invalid syntax in URL: \"not a url\".",
+                    "0  ",
+                },
+                collector.Values.ToArray());
+            CollectionAssert.AreEqual(new[] { @"a.LNK C:\x.exe 0F4E", "c.url https://example.com/" }, shortcuts.Saved.ToArray());
+
+            var noService = Assert.Throws<Exception>(() => Execute("collector.Report TypeName(sh.CreateShortcut(\"x.lnk\"))\r\n", null));
+            StringAssert.Contains(noService.ToString(), nameof(IHostShortcutHostService));
         }
     }
 }
