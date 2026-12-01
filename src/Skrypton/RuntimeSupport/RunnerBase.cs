@@ -158,6 +158,11 @@ namespace Skrypton.RuntimeSupport
         // Code of the run time (Execute / ExecuteGlobal / Eval - issue #256): the names that are not its own are the names of the scope that runs it
         private Scopes.IScriptScope? _callingScope;
 
+        /// <summary>
+        /// The scope that runs this code of the run time - null for a script (issue #256)
+        /// </summary>
+        internal Scopes.IScriptScope? CallingScope => _callingScope;
+
         internal void SetCallingScope(Scopes.IScriptScope callingScope) => _callingScope = callingScope ?? throw new ArgumentNullException(nameof(callingScope));
 
         /// <summary>
@@ -283,6 +288,36 @@ namespace Skrypton.RuntimeSupport
 
         // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it
         public void SetVariableReference(string variableName, object? obj) => LetVariableValue(variableName, obj);
+
+        private readonly Dictionary<string, Func<object>> _definedClasses = new Dictionary<string, Func<object>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// A class that code of the run time defines (ExecuteGlobal "Class C .." - issue #256): New C creates an instance with the factory
+        /// </summary>
+        public void DefineGlobalClass(string className, Func<object> createInstance)
+        {
+            ThrowIfDisposed();
+            if (string.IsNullOrEmpty(className)) throw new ArgumentException("Value cannot be null or empty.", nameof(className));
+            if (createInstance == null)
+                throw new ArgumentNullException(nameof(createInstance));
+            if (_definedClasses.ContainsKey(className))
+                throw new Exceptions.CustomException(1041, "", "Name redefined"); // a Class cannot be defined again (unlike a Sub / Function - as VBScript)
+            _definedClasses[className] = createInstance;
+        }
+
+        /// <summary>
+        /// New C of a class that the script does not have: a class that code of the run time defined - in this script, or in the scope that runs
+        /// this code of the run time; otherwise 506 Class not defined (as VBScript)
+        /// </summary>
+        public object CreateClassInstance(string className)
+        {
+            ThrowIfDisposed();
+            if (_definedClasses.TryGetValue(className ?? "", out Func<object>? createInstance))
+                return createInstance();
+            if (_environment.CallingScope != null)
+                return _environment.CallingScope.CreateClassInstance(className!);
+            throw new Exceptions.CustomException(506, "", ""); // Class not defined
+        }
 
         /// <summary>
         /// A procedure that code of the run time defines: a global of the script with the delegate as its value - the calls of the script (to an

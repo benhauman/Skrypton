@@ -53,7 +53,8 @@ namespace Skrypton.CSharpWriter
             return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors: false),
                 logger,
-                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(statementsOnly ? Skrypton.LegacyParser.SessionCode.Statements(tokens) : tokens, declaredNames, meName));
+                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(statementsOnly ? Skrypton.LegacyParser.SessionCode.Statements(tokens) : tokens, declaredNames, meName),
+                isCodeOfTheRunTime: true);
         }
 
         /// <summary>
@@ -66,7 +67,8 @@ namespace Skrypton.CSharpWriter
             return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 new DefaultTranslatorOptions(suppressions, TranslationIssuesCollectorDefault.Instance, emitsExecutionChecks: true, undeclaredVariablesAreErrors, registersGlobalVariables: true),
                 logger,
-                tokenTransform: Skrypton.LegacyParser.SessionCode.Definitions);
+                tokenTransform: Skrypton.LegacyParser.SessionCode.Definitions,
+                isCodeOfTheRunTime: true);
         }
 
         /// <summary>
@@ -100,7 +102,8 @@ namespace Skrypton.CSharpWriter
             ITranslatorOptions translatorOptions,
             ILogInformation logger,
             Action<IReadOnlyList<ICodeBlock>>? parsedBlocksObserver = null,
-            Func<IToken[], IToken[]>? tokenTransform = null
+            Func<IToken[], IToken[]>? tokenTransform = null,
+            bool isCodeOfTheRunTime = false
             )
         {
             if (scriptContent == null)
@@ -148,6 +151,9 @@ namespace Skrypton.CSharpWriter
 
             IReadOnlyList<ICodeBlock> parsedBlocks = CodeBlockHandler.RootBlock.Process(GetTokens(culture, scriptContent, tokenTransform).ToList(), out string[]? _);
             parsedBlocksObserver?.Invoke(parsedBlocks); // eg. the procedures of a compiled script, without a second parse (issue #187)
+            // New of a class that the script does not have: created by its name when it runs, if code of the run time may define it (issue #256)
+            statementTranslator.ResolvesUnknownClassesAtRunTime = isCodeOfTheRunTime || Skrypton.CSharpWriter.CodeTranslation.Extensions.IEnumerableOfCodeBlocksExtensions.EnumerateAllTokens(parsedBlocks).OfType<BuiltInFunctionToken>()
+                .Any(token => string.Equals(token.Content, "EXECUTE", StringComparison.OrdinalIgnoreCase) || string.Equals(token.Content, "EXECUTEGLOBAL", StringComparison.OrdinalIgnoreCase));
             // Option Explicit (the first statement of a script) applies to the whole script, including the procedures that may be translated first
             if (parsedBlocks.OfType<Skrypton.LegacyParser.CodeBlocks.Basic.OptionExplicit>().Any())
                 translatorOptions.OptionExplicitDetected();
