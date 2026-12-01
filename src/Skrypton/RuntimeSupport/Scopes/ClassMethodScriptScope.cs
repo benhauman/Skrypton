@@ -32,6 +32,8 @@ namespace Skrypton.RuntimeSupport.Scopes
 
         public void DeclareLocalVariable(string variableName) => _procedureScope.DeclareLocalVariable(variableName);
 
+        public void DefineLocalClass(string className, Func<object> createInstance) => _procedureScope.DefineLocalClass(className, createInstance);
+
         public void Dispose() => _procedureScope.Dispose();
     }
 }

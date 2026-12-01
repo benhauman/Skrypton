@@ -71,6 +71,11 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// Execute "Dim x" in a procedure: a local variable of the call
         /// </summary>
         void DeclareLocalVariable(string variableName);
+
+        /// <summary>
+        /// A Class that Execute defines in the procedure: a class of this call only (as VBScript: New outside of the call is 506 Class not defined)
+        /// </summary>
+        void DefineLocalClass(string className, Func<object> createInstance);
     }
 
     /// <summary>

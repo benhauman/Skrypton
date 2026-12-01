@@ -2086,11 +2086,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             {
                 // a class that the script does not have - code of the run time may define it (ExecuteGlobal "Class C .." - issue #256): the global
                 // scope creates it by its name when the statement runs (506 Class not defined, as VBScript, if it does not exist)
+                // (a procedure / method with code of the run time: the scope of its call - also a Class that Execute defined in this call)
+                bool inScopeOfTheCall = (scopeAccessInformation.ScopeDefiningParent is AbstractFunctionBlock procedure) && BlockTranslators.FunctionBlockTranslator.HasCodeOfTheRunTime(procedure);
                 return new TranslatedStatementContentDetailsWithContentType(TranslatedStatementContentDetailsKind.DotNewClassInstance,
                     string.Format(CultureInfo.InvariantCulture,
                         "{0}.NEW({1}.CreateClassInstance({2}))",
                         _supportRefName.Name,
-                        _outerRefName.Name,
+                        inScopeOfTheCall ? BlockTranslators.FunctionBlockTranslator.ProcedureScopeName : _outerRefName.Name,
                         newInstanceExpressionSegment.ClassName.Content.ToLiteral()
                     ),
                     ExpressionReturnTypeOptions.Reference,

@@ -51,7 +51,7 @@ namespace Skrypton.ScriptControlSupport
                 {
                     procedureScope.DeclareLocalVariable(name);
                     procedureScope.LetVariableValue(name, procedure);
-                });
+                }, (name, createInstance) => procedureScope.DefineLocalClass(name, createInstance));
                 Run(compatLayer, scope, code, evalResult: null, session: null, Skrypton.LegacyParser.SessionCode.WithoutProcedureBlocks);
                 return;
             }
@@ -70,7 +70,7 @@ namespace Skrypton.ScriptControlSupport
             return evalResult.Value;
         }
 
-        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session, Func<Skrypton.LegacyParser.Tokens.IToken[], Skrypton.LegacyParser.Tokens.IToken[]>? codePart = null, Action<string, Delegate>? defineProcedure = null)
+        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session, Func<Skrypton.LegacyParser.Tokens.IToken[], Skrypton.LegacyParser.Tokens.IToken[]>? codePart = null, Action<string, Delegate>? defineProcedure = null, Action<string, Func<object>>? defineClass = null)
         {
             // the script: the global scope itself, or the global scope of the scope of a procedure
             if (!(((scope as IProcedureScriptScope)?.GlobalScope ?? scope) is GlobalReferencesBase script))
@@ -149,8 +149,8 @@ namespace Skrypton.ScriptControlSupport
                 return;
             }
             // ExecuteGlobal (or Execute in the code of the script) with Sub / Function / Class: procedures and classes of the script from now on - the
-            // program of the code stays (the delegates and the factories use it); a Sub / Class that Execute defines in a procedure is not one of the
-            // script (MSDN) - not yet (#256)
+            // program of the code stays (the delegates and the factories use it); Execute in a procedure: defineProcedure / defineClass - of that call
+            // only (MSDN)
             foreach (string procedureName in definedProcedures)
             {
                 var procedure = (Delegate)compatLayer.GETREF(procedureName, chunkReferences);
@@ -159,11 +159,15 @@ namespace Skrypton.ScriptControlSupport
                 else
                     definingScope!.DefineGlobalProcedure(procedureName, procedure);
             }
-            foreach (Type classType in (defineProcedure == null) ? definedClasses : Array.Empty<Type>()) // (a Class that Execute defines in a procedure: not yet)
+            foreach (Type classType in definedClasses)
             {
                 Type type = classType;
-                definingScope!.DefineGlobalClass(type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false)!.Name,
-                    () => compatLayer.NEW(Activator.CreateInstance(type, compatLayer, environmentReferences, chunkReferences)!));
+                string className = type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false)!.Name;
+                Func<object> createInstance = () => compatLayer.NEW(Activator.CreateInstance(type, compatLayer, environmentReferences, chunkReferences)!);
+                if (defineClass != null)
+                    defineClass(className, createInstance); // Execute in a procedure: a class of this call only (as VBScript)
+                else
+                    definingScope!.DefineGlobalClass(className, createInstance);
             }
         }
 
