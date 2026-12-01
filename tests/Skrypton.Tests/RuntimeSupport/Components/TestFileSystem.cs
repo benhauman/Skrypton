@@ -41,6 +41,16 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
 
         string IHostFileSystemHostService.GetSpecialFolderPath(Environment.SpecialFolder folder) => "";
 
+        // one drive "T:" (fixed, ready) - the Drive object of FileSystemObject on a file system in memory
+        private static readonly HostFileSystemDriveInfo TestDrive = new HostFileSystemDriveInfo("T:", 2, isReady: true)
+        {
+            FileSystem = "NTFS", VolumeName = "TEST", SerialNumber = 1234, TotalSize = 3000000000, FreeSpace = 2000000000, AvailableSpace = 1000000000,
+        };
+
+        IReadOnlyList<HostFileSystemDriveInfo> IHostFileSystemHostService.GetDrives() => new[] { TestDrive };
+
+        HostFileSystemDriveInfo IHostFileSystemHostService.GetDrive(string drivePath) => string.Equals(drivePath, TestDrive.Path, StringComparison.OrdinalIgnoreCase) ? TestDrive : null;
+
         void IHostFileSystemHostService.CopyFile(string src, string dst, bool overwrite)
         {
             throw new NotImplementedException();

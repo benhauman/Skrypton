@@ -102,15 +102,37 @@ namespace Skrypton.RuntimeSupport.Components
             return ((parent.Length == 2) && (parent[1] == ':')) ? parent + trimmed[separator] : parent; // "C:\a" -> "C:\"
         }
 
-        public string GetDriveName(string Path)
+        /// <summary>
+        /// GetDriveName(Path) - "C:" of "C:\x" / "c:x", "\\server\share" of a UNC path (also with "/"), otherwise "" (as scrrun)
+        /// </summary>
+        public string GetDriveName(string Path) => DriveNameOf(Path);
+
+        internal static string DriveNameOf(string Path)
         {
             string path = Path ?? "";
+            if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
+            {
+                string[] parts = path.Substring(2).Split(Separators);
+                return ((parts.Length >= 2) && (parts[0].Length != 0) && (parts[1].Length != 0)) ? path.Substring(0, 2 + parts[0].Length + 1 + parts[1].Length) : "";
+            }
             return ((path.Length >= 2) && (path[1] == ':')) ? path.Substring(0, 2) : "";
         }
 
         private static string TrimTrailingSeparators(string path)
         {
             return (path ?? "").TrimEnd('\\', '/'); // "C:\a\dir\" -> "C:\a\dir", "C:\" -> "C:"
+        }
+
+        /// <summary>
+        /// The path is the root of a drive: "C:\", "C:", "\\server\share", "/"
+        /// </summary>
+        internal static bool IsRootOnlyPath(string path)
+        {
+            string trimmed = TrimTrailingSeparators(path);
+            if (IsRootOnly(trimmed))
+                return true;
+            string driveName = DriveNameOf(trimmed);
+            return (driveName.Length > 2) && string.Equals(driveName, trimmed, StringComparison.OrdinalIgnoreCase); // a network share
         }
 
         private static bool IsRootOnly(string trimmedPath) => (trimmedPath.Length == 0) || ((trimmedPath.Length == 2) && (trimmedPath[1] == ':'));
@@ -182,9 +204,46 @@ namespace Skrypton.RuntimeSupport.Components
             return _hostFileSystem.DriveExists(path);
         }
 
+        /// <summary>
+        /// GetDrive(DriveSpec) - the Drive of "C", "C:", "C:\" or a network share "\\server\share", as scrrun (verified with cscript): another
+        /// path (eg. "C:\Windows") is error 5, a drive that does not exist error 68 (Device unavailable)
+        /// </summary>
         public object GetDrive(string path)
         {
-            throw new NotSupportedException($"FileSystemObject.GetDrive('{path}'): Drive objects are not supported (DriveExists and GetDriveName are)");
+            string drivePath = DrivePathOf(path ?? "") ?? throw new InvalidProcedureCallOrArgumentException($"'FileSystemObject.GetDrive' ('{path}' is not a drive)");
+            return DriveOf(_hostFileSystem, drivePath);
+        }
+
+        /// <summary>
+        /// The Drives collection of the system (Count, Item(letter), For Each)
+        /// </summary>
+        public object Drives => new ScriptonDrives(_hostFileSystem);
+
+        private static readonly char[] Separators = { (char)92, (char)47 }; // backslash and slash
+
+        /// <summary>
+        /// "C:" for "c", "C:", "C:\" or "C:/"; "\\server\share" for a network share (with or without a separator at the end); null for other paths
+        /// </summary>
+        internal static string DrivePathOf(string spec)
+        {
+            if (spec.StartsWith(@"\\", StringComparison.Ordinal) || spec.StartsWith("//", StringComparison.Ordinal))
+            {
+                string[] parts = spec.Substring(2).Split(Separators);
+                bool isShare = (parts.Length >= 2) && (parts[0].Length != 0) && (parts[1].Length != 0) && ((parts.Length == 2) || ((parts.Length == 3) && (parts[2].Length == 0)));
+                return isShare ? spec.Substring(0, 2 + parts[0].Length + 1 + parts[1].Length) : null;
+            }
+            bool isLetter = (spec.Length >= 1) && char.IsLetter(spec[0]) && (spec[0] < 128);
+            bool isDrive = isLetter && ((spec.Length == 1) || ((spec[1] == ':') && ((spec.Length == 2) || ((spec.Length == 3) && Separators.Contains(spec[2])))));
+            return isDrive ? char.ToUpperInvariant(spec[0]) + ":" : null;
+        }
+
+        /// <summary>
+        /// The Drive of "C:" / "\servershare"; error 68 (Device unavailable) if the host has none
+        /// </summary>
+        internal static ScriptonDrive DriveOf(IHostFileSystemHostService hostFileSystem, string drivePath)
+        {
+            HostFileSystemDriveInfo info = hostFileSystem.GetDrive(drivePath) ?? throw new CustomException(68, ErrorSource, "Device unavailable");
+            return new ScriptonDrive(hostFileSystem, info);
         }
         public IFile GetFile(string path)
         {
@@ -258,7 +317,7 @@ namespace Skrypton.RuntimeSupport.Components
             return new ScriptonFileTextStream(path, _hostFileSystem.OpenTextFileWrite(path, createIfNotExists: true, overwriteIfExists: overwrite, append: false), IOMode.ForWriting, unicode);
         }
 
-        private const string ErrorSource = "Microsoft VBScript runtime error";
+        internal const string ErrorSource = "Microsoft VBScript runtime error";
 
         /// <summary>
         /// Error 53, File not found (as scrrun raises for a missing file)
@@ -390,6 +449,16 @@ namespace Skrypton.RuntimeSupport.Components
 
         public void Delete(bool force) => ScriptonFileSystemObject.DeleteFolderChecked(_hostFileSystem, Path, force); // always with what it has; force: also read-only (as scrrun)
 
+        /// <summary>
+        /// True for the root folder of a drive ("C:\", "\\server\share\", "/")
+        /// </summary>
+        public bool IsRootFolder => ScriptonFileSystemObject.IsRootOnlyPath(Path);
+
+        /// <summary>
+        /// The Drive of the folder (as scrrun)
+        /// </summary>
+        public object Drive => ScriptonFileSystemObject.DriveOf(_hostFileSystem, ScriptonFileSystemObject.DriveNameOf(Path));
+
         public void Delete() => Delete(false);
 
         public int Attributes
@@ -428,6 +497,11 @@ namespace Skrypton.RuntimeSupport.Components
         public DateTime DateLastAccessed => _nfo.DateLastAccessed;
 
         public string ParentFolder => ScriptonFileSystemObject.ParentFolderNameOf(_nfo.Path);
+
+        /// <summary>
+        /// The Drive of the file (as scrrun)
+        /// </summary>
+        public object Drive => ScriptonFileSystemObject.DriveOf(_hostFileSystem, ScriptonFileSystemObject.DriveNameOf(_nfo.Path));
 
         public ScriptonFile(IHostFileSystemHostService hostFileSystem, HostFileSystemFileInfo nfo)
         {

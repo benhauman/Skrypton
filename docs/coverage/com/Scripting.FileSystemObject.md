@@ -1,14 +1,14 @@
 # Scripting.FileSystemObject - coverage
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/filesystemobject-object (objects: [Drive](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/drive-object), [Drives](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/drives-collection), [File](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/file-object), [Files](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/files-collection), [Folder](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/folder-object), [Folders](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/folders-collection), [TextStream](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/textstream-object))
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/FileSystemObject/ScriptonFileSystemObject.cs`, file system access through `IHostFileSystemHostService` (default: `src/Skrypton/RuntimeSupport/Components/FileSystem/DefaultHostFileSystemHostService.cs`, System.IO)
-**Parity tests:** `ComParity_ScriptingFileSystemObject.vbs`, `ComParity_FileSystemObjectEncodings.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_ErrObject.vbs` (expected output captured with cscript and the real COM component); FSO is also used as a helper in other ComParity scripts
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/FileSystemObject/ScriptonFileSystemObject.cs`, `ScriptonDrive.cs` (Drive, Drives), file system access through `IHostFileSystemHostService` (default: `src/Skrypton/RuntimeSupport/Components/FileSystem/DefaultHostFileSystemHostService.cs`, System.IO)
+**Parity tests:** `ComParity_ScriptingFileSystemObject.vbs`, `ComParity_FileSystemObjectEncodings.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_ErrObject.vbs`, `ComParity_FileSystemObjectDeleteForce.vbs` (Windows only) (expected output captured with cscript and the real COM component); `tests/Skrypton.Windows.Tests/Drives.vbs` (Drives, GetDrive, the Drive object, File.Drive, Folder.Drive, GetDriveName: run live with cscript and the command line tool on the drives of the machine, Windows only); FSO is also used as a helper in other ComParity scripts
 
 ## Summary
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 92 | 43 | 15 | 34 | 0 | 55% |
+| 92 | 59 | 18 | 15 | 0 | 74% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members that the MSDN pages list for the objects below. The FileSystemObject page also lists Move, OpenAsTextStream, WriteLine, Name, Path, Size and Type; these are members of File / Folder / TextStream and are counted there only. The Folder page lists Add; it is the Folders collection method and is counted there.
 
@@ -28,7 +28,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | FolderExists | Method | Implemented | no | |
 | GetAbsolutePathName | Method | Implemented | no | System.IO Path.GetFullPath; on Linux Windows-style paths are resolved as relative paths. |
 | GetBaseName | Method | Implemented | yes | |
-| GetDrive | Method | Not implemented | no | Throws NotSupportedException (no Drive object). |
+| GetDrive | Method | Implemented | yes | "C", "C:", "C:\" or a network share "\servershare"; another path is error 5, a missing drive error 68 (Device unavailable). |
 | GetDriveName | Method | Partial | yes | Only `X:` paths; UNC paths (`\\server\share`) return "". |
 | GetExtensionName | Method | Implemented | yes | |
 | GetFile | Method | Implemented | yes | Missing file raises error 53. |
@@ -40,33 +40,33 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | MoveFile | Method | Partial | no | No wildcards. Destination folder handling as CopyFile. |
 | MoveFolder | Method | Partial | no | No wildcards. |
 | OpenTextFile | Method | Implemented | yes | IOMode 1/2/8, Create, Format (TristateFalse/True/UseDefault, ANSI and UTF-16 LE). Missing file without Create raises error 53. |
-| Drives | Property | Not implemented | no | No Drives collection. |
+| Drives | Property | Implemented | yes | The Drives collection of the host's IHostFileSystemHostService.GetDrives. |
 
 ## Drive object
 
-Not implemented: there is no Drive object (GetDrive throws, no Drives property, File.Drive / Folder.Drive missing).
+Through IHostFileSystemHostService (GetDrives / GetDrive; the default host service: System.IO.DriveInfo).
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| AvailableSpace | Property | Not implemented | no | |
-| DriveLetter | Property | Not implemented | no | |
-| DriveType | Property | Not implemented | no | |
-| FileSystem | Property | Not implemented | no | |
-| FreeSpace | Property | Not implemented | no | |
-| IsReady | Property | Not implemented | no | |
-| Path | Property | Not implemented | no | |
-| RootFolder | Property | Not implemented | no | |
-| SerialNumber | Property | Not implemented | no | |
-| ShareName | Property | Not implemented | no | |
-| TotalSize | Property | Not implemented | no | |
-| VolumeName | Property | Not implemented | no | |
+| AvailableSpace | Property | Implemented | yes | |
+| DriveLetter | Property | Implemented | yes | |
+| DriveType | Property | Implemented | yes | 0 unknown, 1 removable, 2 fixed, 3 network, 4 CD-ROM, 5 RAM disk. |
+| FileSystem | Property | Implemented | yes | |
+| FreeSpace | Property | Implemented | yes | |
+| IsReady | Property | Implemented | yes | |
+| Path | Property | Implemented | yes | |
+| RootFolder | Property | Implemented | yes | |
+| SerialNumber | Property | Partial | yes | A Long; 0 with the default host service (.NET has no volume serial number). |
+| ShareName | Property | Partial | yes | The share of a UNC drive; "" for a mapped drive letter with the default host service. |
+| TotalSize | Property | Implemented | yes | Doubles (also FreeSpace, AvailableSpace); a drive that is not ready: 71 Disk not ready. |
+| VolumeName | Property | Partial | yes | Read only (scrrun can also set it). |
 
 ## Drives collection
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Count | Property | Not implemented | no | |
-| Item | Property | Not implemented | no | |
+| Count | Property | Implemented | yes | |
+| Item | Property | Implemented | yes | Default member; "C", "c:", "C:\"; a number is error 5, a missing drive 68. |
 
 ## File object
 
@@ -80,7 +80,7 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 | DateCreated | Property | Implemented | no | From the host service file info. |
 | DateLastAccessed | Property | Implemented | no | |
 | DateLastModified | Property | Implemented | no | |
-| Drive | Property | Not implemented | no | |
+| Drive | Property | Implemented | yes | |
 | Name | Property | Partial | yes | Read only; setting Name (rename) is missing. |
 | ParentFolder | Property | Partial | no | Returns the folder path as a String, not a Folder object. |
 | Path | Property | Implemented | no | Default member. |
@@ -108,9 +108,9 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 | DateCreated | Property | Not implemented | no | |
 | DateLastAccessed | Property | Not implemented | no | |
 | DateLastModified | Property | Not implemented | no | |
-| Drive | Property | Not implemented | no | |
+| Drive | Property | Implemented | yes | |
 | Files | Property | Implemented | yes | Files collection (Count, Item, For Each). |
-| IsRootFolder | Property | Not implemented | no | |
+| IsRootFolder | Property | Implemented | yes | |
 | Name | Property | Partial | no | Read only; setting Name (rename) is missing. |
 | ParentFolder | Property | Not implemented | no | |
 | Path | Property | Implemented | yes | Default member (used through `fso.GetSpecialFolder(2)` as a string). |
@@ -155,3 +155,5 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 - No wildcard support in CopyFile, CopyFolder, DeleteFile, DeleteFolder, MoveFile, MoveFolder.
 - All access goes through the host's IHostFileSystemHostService; a host can restrict or redirect it.
 - Read-only (Force of DeleteFile / DeleteFolder / Delete, Attributes ReadOnly): on Linux and macOS .NET maps ReadOnly to the write permission of the file; a user that may write anyway (root) never sees a read-only file, so Force makes no difference there. ComParity_FileSystemObjectDeleteForce runs on Windows only.
+- Drives: the default host service lists System.IO.DriveInfo (on Linux and macOS the mount points, eg. "/"); .NET has no volume serial number (SerialNumber 0) and no share of a mapped drive letter (ShareName ""); a network share ("\\server\share") is a drive while it can be reached, without sizes.
+- scrrun's Drives.Item raises 5 for a key passed by reference (eg. the variable of a For Each over an array of letters) and only takes a literal or a value; Skrypton takes both.
