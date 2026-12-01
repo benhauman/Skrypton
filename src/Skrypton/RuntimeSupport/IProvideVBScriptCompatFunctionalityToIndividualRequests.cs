@@ -263,6 +263,7 @@ namespace Skrypton.RuntimeSupport
         // - Misc
         object GETLOCALE();
         object GETREF(object value);
+        object GETREF(object value, object scriptProcedures);
         object INPUTBOX(object prompt, object? title = null, object? defaultValue = null);
         object LOADPICTURE(object value);
         object MSGBOX(object value);

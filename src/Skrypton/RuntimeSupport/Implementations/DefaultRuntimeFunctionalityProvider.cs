@@ -1644,6 +1644,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return "Nothing";
             if (value is System.Reflection.Missing)
                 return "Error"; // an omitted argument (VT_ERROR - issue #154)
+            if (value is Delegate)
+                return "Object"; // GetRef (issue #256)
 
             Type type = value.GetType();
             if (type.IsArray && (type.GetElementType() == typeof(Object)))
@@ -1711,6 +1713,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return (short)MyVarEnum.VT_EMPTY; // VarType(Empty) is 0 (an Integer), not the enum name
             if (value is System.Reflection.Missing)
                 return (short)MyVarEnum.VT_ERROR; // an omitted argument (issue #154)
+            if (value is Delegate)
+                return (short)MyVarEnum.VT_DISPATCH; // GetRef: vbObject (issue #256)
             MyVarEnum variantType = IDispatchAccess.GetVariantType(value!);
             if ((variantType == MyVarEnum.VT_DISPATCH) && !((value is ScriptDispatchWrapper wrapper) && (wrapper.WrappedObject == null)))
             {
@@ -2318,7 +2322,34 @@ namespace Skrypton.RuntimeSupport.Implementations
         public object EXECUTE(object value) { throw new NotImplementedException("Dynamic script execution. Code:" + value); } // "script in script"
         public object EXECUTEGLOBAL(object value) { throw new NotImplementedException(); }
         // - Misc
-        public object GETREF(object value) { throw new NotImplementedException(); }
+        public object GETREF(object value) => throw new InvalidProcedureCallOrArgumentException("'GetRef' (the procedures of the script are not known)");
+
+        /// <summary>
+        /// GetRef("Name"): a reference to a Function or Sub of the script (the translation passes the object of the script as scriptProcedures) - a
+        /// delegate that the script calls as f(args), also with ByRef arguments; another name is error 5, Null error 13 (issue #256)
+        /// </summary>
+        public object GETREF(object value, object scriptProcedures)
+        {
+            if (scriptProcedures == null)
+                throw new ArgumentNullException(nameof(scriptProcedures));
+            object? nameValue = _valueRetriever.VAL(value, "'GetRef'");
+            if (nameValue == DBNull.Value)
+                throw new TypeMismatchException("'GetRef'");
+            string name = _valueRetriever.STR(nameValue, "'GetRef'");
+            string translatedName = ((name.Length > 0) && (_valueRetriever is VBScriptEsqueValueRetriever retriever)) ? retriever.RewriteName(name) : name; // "Add" is the C# method "rewritten_Add"
+            MethodInfo? procedure = scriptProcedures.GetType()
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .FirstOrDefault(m => !m.IsSpecialName && string.Equals(m.Name, translatedName, StringComparison.OrdinalIgnoreCase));
+            if (procedure == null)
+                throw new InvalidProcedureCallOrArgumentException("'GetRef'");
+
+            // a delegate with the parameters of the procedure (object, or ByRef object) - DynamicInvoke writes ByRef values back into the arguments
+            System.Linq.Expressions.ParameterExpression[] parameters = procedure.GetParameters()
+                .Select(p => System.Linq.Expressions.Expression.Parameter(p.ParameterType, p.Name))
+                .ToArray();
+            System.Linq.Expressions.Expression call = System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(scriptProcedures), procedure, parameters);
+            return System.Linq.Expressions.Expression.Lambda(call, parameters).Compile();
+        }
         public object INPUTBOX(object prompt, object? title = null, object? defaultValue = null)
         {
             // If the user clicks OK or presses ENTER, the InputBox function returns whatever is in the text box.

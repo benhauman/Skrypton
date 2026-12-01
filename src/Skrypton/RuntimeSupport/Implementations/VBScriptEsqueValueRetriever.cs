@@ -65,6 +65,14 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// </summary>
         public bool TryVAL(object? o, out bool parameterLessDefaultMemberWasAvailable, out object? asValueType)
         {
+            // a GetRef reference without parameters: its value is the result of the call (x = GetRef("Hello") without Set - issue #256)
+            if ((o is Delegate procedure) && (procedure.GetType().GetMethod("Invoke")!.GetParameters().Length == 0))
+            {
+                asValueType = procedure.DynamicInvoke();
+                parameterLessDefaultMemberWasAvailable = true;
+                return IsVBScriptValueType(asValueType);
+            }
+
             if (IsVBScriptValueType(o))
             {
                 asValueType = o!;
@@ -101,6 +109,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             parameterLessDefaultMemberWasAvailable = false;
             return false;
         }
+
+        /// <summary>
+        /// The C# name of a name of the script ("Add" is "rewritten_Add") - GetRef finds the procedure by it (issue #256)
+        /// </summary>
+        internal string RewriteName(string name) => _nameRewriter(name, 0);
 
         /// <summary>
         /// Reduce a reference down to a value type, applying VBScript defaults logic - thrown an exception if this is not possible (null is
@@ -1037,10 +1050,14 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 if (memberAccessorsArray.Length != 0)
                     throw new ArgumentException("May not specify any member accessors when target is a delegate");
+                // the parameters of the delegate (GetRef - issue #256): another number of arguments is error 450, as with VBScript
+                int parameterCount = delegateTarget.GetType().GetMethod("Invoke")!.GetParameters().Length;
+                if ((arguments.Length != 0) && (arguments.Length != parameterCount))
+                    throw new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
                 if (arguments.Length != 0)
                     return delegateTarget.DynamicInvoke(arguments);
 
-                if (delegateTarget.Method.GetParameters().Length == 0)
+                if (parameterCount == 0)
                     //lubo if (argumentProvider.UseBracketsWhereZeroArguments)
                     return delegateTarget.DynamicInvoke(arguments);
                 return delegateTarget;
