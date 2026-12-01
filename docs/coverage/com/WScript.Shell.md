@@ -20,7 +20,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Environment | Property | Implemented | no | PROCESS, SYSTEM (default), USER, VOLATILE (issue #107); through IHostEnvironmentVariablesHostService, otherwise the process environment. |
 | SpecialFolders | Property | Implemented | yes | The WshSpecialFolders collection; `SpecialFolders(name)` is its Item. Paths through IHostFileSystemHostService.GetSpecialFolderPath. |
 | AppActivate | Method | Partial | no | Only a process id; activating by window title raises NotSupportedException. Wait is ignored. |
-| CreateShortcut | Method | Not implemented | no | |
+| CreateShortcut | Method | Implemented | yes | A WshShortcut for ".lnk", a WshURLShortcut for ".url" (not case-sensitive; other names 0x80020009 "The shortcut pathname must end with .lnk or .url."). Needs IHostShortcutHostService (Skrypton.Windows: the shell's ShellLink and InternetShortcut, as WSH). |
 | Exec | Method | Partial | no | Runs the command to the end before it returns (Status is always 1); no StdIn. Needs IHostProcessControlHostService. |
 | ExpandEnvironmentStrings | Method | Implemented | yes | Unknown variables stay as `%NAME%`. |
 | LogEvent | Method | Implemented | no | Types 0, 1, 2, 4, 8, 16, other types error 5 (issues #116, #139); Windows Application log, source WSH. |
@@ -56,24 +56,24 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Arguments | Property | Not implemented | no | No CreateShortcut. |
-| Description | Property | Not implemented | no | |
-| FullName | Property | Not implemented | no | |
-| Hotkey | Property | Not implemented | no | |
-| IconLocation | Property | Not implemented | no | |
-| RelativePath | Property | Not implemented | no | |
-| TargetPath | Property | Not implemented | no | |
-| WindowStyle | Property | Not implemented | no | |
-| WorkingDirectory | Property | Not implemented | no | |
-| Save | Method | Not implemented | no | |
+| Arguments | Property | Implemented | yes | |
+| Description | Property | Implemented | yes | |
+| FullName | Property | Implemented | yes | |
+| Hotkey | Property | Implemented | yes | The key names of WSH ("Alt+Ctrl+N"; modifiers Alt, Ctrl, Shift, Ext; VK names such as Back, Return, Prior, NUMPAD5, F1 - F24; other names error 5). |
+| IconLocation | Property | Implemented | yes | "path,index" ("" is error 5). |
+| RelativePath | Property | Implemented | yes | Can only be set (reading it is 438, as WSH). |
+| TargetPath | Property | Implemented | yes | |
+| WindowStyle | Property | Implemented | yes | |
+| WorkingDirectory | Property | Implemented | yes | |
+| Save | Method | Implemented | yes | |
 
 ## WshUrlShortcut object
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| FullName | Property | Not implemented | no | No CreateShortcut. |
-| TargetPath | Property | Not implemented | no | |
-| Save | Method | Not implemented | no | |
+| FullName | Property | Implemented | yes | |
+| TargetPath | Property | Implemented | yes | |
+| Save | Method | Implemented | yes | |
 
 ## WshSpecialFolders object
 
