@@ -28,6 +28,8 @@ namespace Skrypton.RuntimeSupport.Scopes
 
         public void SetVariableReference(string variableName, object? obj) => _procedureScope.SetVariableReference(variableName, obj);
 
+        public object CreateClassInstance(string className) => _procedureScope.CreateClassInstance(className);
+
         public void DeclareLocalVariable(string variableName) => _procedureScope.DeclareLocalVariable(variableName);
 
         public void Dispose() => _procedureScope.Dispose();

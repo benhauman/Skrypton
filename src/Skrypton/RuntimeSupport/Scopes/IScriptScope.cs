@@ -28,6 +28,11 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// Set x = obj (a variable that does not exist is created)
         /// </summary>
         void SetVariableReference(string variableName, object? obj);
+
+        /// <summary>
+        /// New C - a class that code of the run time defined (ExecuteGlobal "Class C ..") - 506 Class not defined, if there is none
+        /// </summary>
+        object CreateClassInstance(string className);
     }
 
     /// <summary>
@@ -46,6 +51,12 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// the compiled code; a later definition replaces it)
         /// </summary>
         void DefineGlobalProcedure(string procedureName, Delegate procedure);
+
+        /// <summary>
+        /// A Class that code of the run time defines - a class of the script from now on (New creates an instance with the factory; a later
+        /// definition replaces it)
+        /// </summary>
+        void DefineGlobalClass(string className, Func<object> createInstance);
     }
 
     /// <summary>

@@ -95,6 +95,12 @@ namespace Skrypton.RuntimeSupport.Scopes
         // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it
         public void SetVariableReference(string variableName, object? obj) => LetVariableValue(variableName, obj);
 
+        public object CreateClassInstance(string className)
+        {
+            ThrowIfDisposed();
+            return _globalScope.CreateClassInstance(className);
+        }
+
         public void DeclareLocalVariable(string variableName)
         {
             ThrowIfDisposed();

@@ -510,7 +510,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             NewInstanceExpressionSegment? newInstanceExpressionSegment = segment as NewInstanceExpressionSegment;
             if (newInstanceExpressionSegment != null)
             {
-                return TranslateNewInstanceExpressionSegment(newInstanceExpressionSegment, scopeAccessInformation.ScopeDefiningParent.Scope);
+                return TranslateNewInstanceExpressionSegment(newInstanceExpressionSegment, scopeAccessInformation.ScopeDefiningParent.Scope, scopeAccessInformation);
             }
 
             RuntimeErrorExpressionSegment? runtimeErrorExpressionSegment = segment as RuntimeErrorExpressionSegment;
@@ -2046,9 +2046,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             );
         }
 
+        /// <summary>
+        /// New of a class that the script does not have is created by its name when the statement runs - the script has code of the run time that
+        /// may define it (Execute / ExecuteGlobal), or this is code of the run time (issue #256); otherwise it stays an error of the translation
+        /// </summary>
+        internal bool ResolvesUnknownClassesAtRunTime { get; set; }
+
         private TranslatedStatementContentDetailsWithContentType TranslateNewInstanceExpressionSegment(
             NewInstanceExpressionSegment newInstanceExpressionSegment,
-            ScopeLocationOptions scopeLocation)
+            ScopeLocationOptions scopeLocation,
+            ScopeAccessInformation scopeAccessInformation)
         {
             if (newInstanceExpressionSegment == null)
             {
@@ -2068,6 +2075,23 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     string.Format(CultureInfo.InvariantCulture,
                         "{0}.NEWREGEXP()",
                         _supportRefName.Name
+                    ),
+                    ExpressionReturnTypeOptions.Reference,
+                    new NonNullImmutableList<NameToken>()
+                );
+            }
+
+            if (ResolvesUnknownClassesAtRunTime
+                && !scopeAccessInformation.Classes.Any(c => _nameRewriter.AreNamesEquivalent(c, newInstanceExpressionSegment.ClassName)))
+            {
+                // a class that the script does not have - code of the run time may define it (ExecuteGlobal "Class C .." - issue #256): the global
+                // scope creates it by its name when the statement runs (506 Class not defined, as VBScript, if it does not exist)
+                return new TranslatedStatementContentDetailsWithContentType(TranslatedStatementContentDetailsKind.DotNewClassInstance,
+                    string.Format(CultureInfo.InvariantCulture,
+                        "{0}.NEW({1}.CreateClassInstance({2}))",
+                        _supportRefName.Name,
+                        _outerRefName.Name,
+                        newInstanceExpressionSegment.ClassName.Content.ToLiteral()
                     ),
                     ExpressionReturnTypeOptions.Reference,
                     new NonNullImmutableList<NameToken>()

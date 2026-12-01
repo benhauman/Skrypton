@@ -7,6 +7,7 @@ using System.Threading;
 using Skrypton.CSharpWriter;
 using Skrypton.CSharpWriter.CodeTranslation.BlockTranslators;
 using Skrypton.RuntimeSupport;
+using Skrypton.RuntimeSupport.Attributes;
 using Skrypton.RuntimeSupport.Exceptions;
 using Skrypton.RuntimeSupport.Scopes;
 
@@ -124,16 +125,27 @@ namespace Skrypton.ScriptControlSupport
                     globalScope.DeclareGlobalVariable(name);
             }
             GlobalReferencesBase chunkReferences = runner.Run(environmentReferences);
-            string[] definedProcedures = (scope is IGlobalScriptScope) ? chunkReferences.GetProcedureNames() : Array.Empty<string>();
-            if (definedProcedures.Length == 0)
+            IGlobalScriptScope? definingScope = scope as IGlobalScriptScope;
+            string[] definedProcedures = (definingScope != null) ? chunkReferences.GetProcedureNames() : Array.Empty<string>();
+            Type[] definedClasses = (definingScope != null)
+                ? programAssembly.GetTypes().Where(type => type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false) != null).ToArray()
+                : Array.Empty<Type>();
+            if ((definedProcedures.Length == 0) && (definedClasses.Length == 0))
             {
                 chunkReferences.Dispose(); // the code defined nothing - its program is not used any more
                 return;
             }
-            // ExecuteGlobal (or Execute in the code of the script) with Sub / Function: procedures of the script from now on - the program of the code
-            // stays (the delegates call it); a Sub / Function that Execute defines in a procedure is not one of the script (MSDN) - not yet (#256)
+            // ExecuteGlobal (or Execute in the code of the script) with Sub / Function / Class: procedures and classes of the script from now on - the
+            // program of the code stays (the delegates and the factories use it); a Sub / Class that Execute defines in a procedure is not one of the
+            // script (MSDN) - not yet (#256)
             foreach (string procedureName in definedProcedures)
-                ((IGlobalScriptScope)scope).DefineGlobalProcedure(procedureName, (Delegate)compatLayer.GETREF(procedureName, chunkReferences));
+                definingScope!.DefineGlobalProcedure(procedureName, (Delegate)compatLayer.GETREF(procedureName, chunkReferences));
+            foreach (Type classType in definedClasses)
+            {
+                Type type = classType;
+                definingScope!.DefineGlobalClass(type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false)!.Name,
+                    () => compatLayer.NEW(Activator.CreateInstance(type, compatLayer, environmentReferences, chunkReferences)!));
+            }
         }
 
         /// <summary>
