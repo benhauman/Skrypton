@@ -49,6 +49,11 @@ public interface IHostFileSystemHostService
     void SetAttributes(string path, System.IO.FileAttributes attributes);
 
     /// <summary>
+    /// Set the time of the last change of a file or a folder - Shell.Application FolderItem.ModifyDate
+    /// </summary>
+    void SetLastWriteTime(string path, DateTime lastWriteTime);
+
+    /// <summary>
     /// The drives of the system (FileSystemObject.Drives)
     /// </summary>
     IReadOnlyList<HostFileSystemDriveInfo> GetDrives();
@@ -62,6 +67,11 @@ public interface IHostFileSystemHostService
     /// The short (8.3) form of the path - File.ShortPath / Folder.ShortPath; the path itself where the file system has no short names
     /// </summary>
     string GetShortPath(string path);
+
+    /// <summary>
+    /// The long form of a path that has short (8.3) names in it - Shell.Application's paths; the path itself where the file system has no short names
+    /// </summary>
+    string GetLongPath(string path);
 
     /// <summary>
     /// The type of a file or a folder as the shell names it ("Text Document", "File folder") - File.Type / Folder.Type

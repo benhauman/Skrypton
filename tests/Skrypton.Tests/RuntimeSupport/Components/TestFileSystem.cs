@@ -53,6 +53,8 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
 
         string IHostFileSystemHostService.GetShortPath(string path) => path;
 
+        string IHostFileSystemHostService.GetLongPath(string path) => path;
+
         void IHostFileSystemHostService.SetVolumeName(string drivePath, string volumeName) => TestDrive.VolumeName = volumeName;
 
         string IHostFileSystemHostService.GetTypeName(string path, bool isFolder) => isFolder ? "File folder" : "File";
@@ -141,6 +143,8 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
         FileAttributes IHostFileSystemHostService.GetAttributes(string path) => _attributes.TryGetValue(path, out FileAttributes attributes) ? attributes : (_folders.ContainsKey(path) ? FileAttributes.Directory : FileAttributes.Archive);
 
         void IHostFileSystemHostService.SetAttributes(string path, FileAttributes attributes) => _attributes[path] = attributes;
+
+        void IHostFileSystemHostService.SetLastWriteTime(string path, DateTime lastWriteTime) => throw new NotImplementedException();
 
         StreamReader IHostFileSystemHostService.OpenTextFileRead(string path)
         {

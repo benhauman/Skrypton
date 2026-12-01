@@ -35,7 +35,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | GetFileName | Method | Implemented | yes | `\` and `/` are separators on every platform. |
 | GetFolder | Method | Implemented | yes | Missing folder raises error 76. |
 | GetParentFolderName | Method | Implemented | yes | |
-| GetSpecialFolder | Method | Implemented | yes | WindowsFolder (0), SystemFolder (1), TemporaryFolder (2); other values raise 5. |
+| GetSpecialFolder | Method | Implemented | yes | WindowsFolder (0), SystemFolder (1), TemporaryFolder (2: without a separator at the end, as scrrun; .NET gives its long path where scrrun keeps the short names of TEMP); other values raise 5. |
 | GetTempName | Method | Implemented | yes | `radXXXXX.tmp`. |
 | MoveFile | Method | Implemented | yes | Wildcards; destination folder handling as CopyFile; an existing destination raises 58. |
 | MoveFolder | Method | Implemented | yes | Wildcards; destination ending with a separator: into it; an existing destination raises 58. |
