@@ -237,7 +237,13 @@ namespace Skrypton.RuntimeSupport
         protected GlobalReferencesBase(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, EnvironmentReferencesBase env)
         {
             _environment = env ?? throw new ArgumentNullException(nameof(env));
+            ScriptEvents.ScriptStarts(this); // the procedures that receive the events of WScript.CreateObject(ProgID, Prefix)
         }
+
+        /// <summary>
+        /// The run of the script has ended (the global object is disposed)
+        /// </summary>
+        internal bool IsDisposed => _disposed;
 
         /// <summary>
         /// A variable that the script declares at script level (Dim) - the translation registers it (nameof) when the script has code of the run time
@@ -394,6 +400,7 @@ namespace Skrypton.RuntimeSupport
             if (disposing)
                 _declaredVariables.Clear();
             _disposed = true;
+            ScriptEvents.ScriptEnds(this);
         }
 
         //internal bool MembersCollected { get; set; }

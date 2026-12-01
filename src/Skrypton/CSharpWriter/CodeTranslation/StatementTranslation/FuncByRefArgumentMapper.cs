@@ -271,9 +271,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             // provably ByVal calls) but this is already complicated enough and the purpose of this is mostly aesthetic (to make the C# code a little more succinct, rather than
             // to fix any functional issue). Note: If error-trapping may be in play then none of this matters - if we're passing a ByRef argument to a builtin function within
             // a HANDLEERROR lambda then we'll need a ByRef alias otherwise we'd be trying to reference a ref argument within a lambda (which is not gonna fly).
+            // (a procedure of the script with the name of a built-in function - Sub Log(s) - is not the built-in function: its ByRef arguments
+            // are mapped)
             var isCallToBuiltInFunction =
                 (callSetItemExpressionSegment.MemberAccessTokens.Count == 1) &&
-                (callSetItemExpressionSegment.MemberAccessTokens.Single() is BuiltInFunctionToken);
+                (callSetItemExpressionSegment.MemberAccessTokens.Single() is BuiltInFunctionToken builtInFunction) &&
+                !(scopeAccessInformation.TryToGetDeclaredReferenceDetails(builtInFunction, _nameRewriter) is DeclaredReferenceDetails declared
+                    && ((declared.ReferenceType == ReferenceTypeOptions.Function) || (declared.ReferenceType == ReferenceTypeOptions.Property)));
             var callToFunctionHasArgumentsThatAreNestedCalls = callSetItemExpressionSegment.Arguments
                 .SelectMany(argumentExpression => argumentExpression.Segments)
                 .Select(segment =>

@@ -176,6 +176,17 @@ namespace Skrypton.RuntimeSupport.Components
                 NativeError = dbException.ErrorCode;
         }
 
+        /// <summary>
+        /// An error of a message of the database (Connection.InfoMessage)
+        /// </summary>
+        public ScriptonADODBError(int number, string description, string source, int nativeError) : base(typeof(ScriptonADODBError))
+        {
+            Number = number;
+            Description = description ?? "";
+            Source = source ?? "";
+            NativeError = nativeError;
+        }
+
         [DispId(1)]
         public int Number { get; }
 

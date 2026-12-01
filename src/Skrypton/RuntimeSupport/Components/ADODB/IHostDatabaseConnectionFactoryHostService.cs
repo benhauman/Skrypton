@@ -16,3 +16,18 @@ namespace Skrypton.RuntimeSupport.Components
         DbConnection CreateAndOpenDatabaseConnectionString(string connectionString, string userName, string password);
     }
 }
+
+namespace Skrypton.RuntimeSupport.Components
+{
+    /// <summary>
+    /// Optional, for a database connection factory (IHostDatabaseConnectionFactoryHostService) whose connections report informational messages
+    /// of the database (eg. PRINT of SQL Server): ADODB.Connection raises its InfoMessage event with them (Skrypton.Windows: OleDbConnection.InfoMessage)
+    /// </summary>
+    public interface IHostDatabaseInfoMessages
+    {
+        /// <summary>
+        /// Calls message(text, native error) for each informational message of the connection (one that the factory created)
+        /// </summary>
+        void ObserveInfoMessages(System.Data.Common.DbConnection connection, System.Action<string, int> message);
+    }
+}

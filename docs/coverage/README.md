@@ -12,7 +12,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 |---|---|---|---|---|---|---|
 | [VBScript language](vbscript-language.md) (functions, statements, objects) | 126 | 126 | 0 | 0 | 0 | 100% |
 | [MSScriptControl.ScriptControl](scriptcontrol.md) | 19 | 10 | 5 | 4 | 0 | 66% |
-| [WScript](com/WScript.md) (Windows Script Host object) | 33 | 13 | 7 | 13 | 0 | 50% |
+| [WScript](com/WScript.md) (Windows Script Host object) | 33 | 14 | 6 | 13 | 0 | 52% |
 
 ## COM objects
 
@@ -30,9 +30,9 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 3 | 26 | 18 | 0 | 34% |
 | [MAPI.Session](com/MAPI.Session.md) (member list partly unverified) | 39 | 9 | 6 | 24 | 0 | 31% |
 | [CDO.Message](com/CDO.Message.md) | 60 | 15 | 3 | 41 | 1 | 28% |
-| [ADODB.Connection](com/ADODB.Connection.md) | 30 | 21 | 0 | 9 | 0 | 70% |
+| [ADODB.Connection](com/ADODB.Connection.md) | 30 | 30 | 0 | 0 | 0 | 100% |
 | [CDO.Configuration](com/CDO.Configuration.md) | 26 | 5 | 0 | 20 | 1 | 20% |
-| [ADODB.Recordset](com/ADODB.Recordset.md) | 87 | 76 | 0 | 11 | 0 | 87% |
+| [ADODB.Recordset](com/ADODB.Recordset.md) | 87 | 87 | 0 | 0 | 0 | 100% |
 | [Outlook.Application](com/Outlook.Application.md) | 676 | 85 | 8 | 583 | 0 | 13% |
 | [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 1 | 5 | 45 | 0 | 7% |
 | [Excel.Application](com/Excel.Application.md) | 890 | 53 | 11 | 826 | 0 | 7% |
