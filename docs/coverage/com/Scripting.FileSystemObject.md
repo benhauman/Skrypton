@@ -154,3 +154,4 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 - UTF-16 reading of invalid code units: .NET produces U+FFFD, scrrun keeps the code units (issue #163).
 - No wildcard support in CopyFile, CopyFolder, DeleteFile, DeleteFolder, MoveFile, MoveFolder.
 - All access goes through the host's IHostFileSystemHostService; a host can restrict or redirect it.
+- Read-only (Force of DeleteFile / DeleteFolder / Delete, Attributes ReadOnly): on Linux and macOS .NET maps ReadOnly to the write permission of the file; a user that may write anyway (root) never sees a read-only file, so Force makes no difference there. ComParity_FileSystemObjectDeleteForce runs on Windows only.
