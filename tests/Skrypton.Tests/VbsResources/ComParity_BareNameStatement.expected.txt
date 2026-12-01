@@ -1,0 +1,20 @@
+Empty: 13 Type mismatch
+number: 13
+string: 13
+Null: 13 Type mismatch
+Dictionary: 438 Object doesn't support this property or method
+Nothing: 13 Type mismatch
+P ran
+GetRef: 0
+default ran
+class with default: 0
+class without default: 438 Object doesn't support this property or method
+array: 13 Type mismatch
+P ran
+procedure: 0
+Eval XX=Local
+Proc2 XX=Global
+Proc2 XX=Global
+outside: 13 Type mismatch
+global Proc2 XX=Global
+after global Execute: 0

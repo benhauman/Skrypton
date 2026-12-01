@@ -263,6 +263,12 @@ namespace Skrypton.RuntimeSupport
         object CREATEOBJECT(object value);
         object GETOBJECT(object value);
         object GETOBJECT(object path, object value); // for 'DesiredNumberOfArgumentsMatchedAgainst'
+        /// <summary>
+        /// A statement that is only a name ("x") - VBScript calls it (issue #328): an object with a parameter-less default member (also a GetRef
+        /// procedure) runs it; another object is 438 Object doesn't support this property or method; a value that is not an object (Empty, a number,
+        /// a string, Null, an array) or Nothing is 13 Type mismatch
+        /// </summary>
+        void CALLSTATEMENT(object value);
         object EVAL(object value);
         object EXECUTE(object value);
         object EXECUTEGLOBAL(object value);

@@ -2432,6 +2432,32 @@ namespace Skrypton.RuntimeSupport.Implementations
         // The code that is known when the script is translated is translated with the script (issue #256); code of the run time is not implemented
         // yet. Execute / ExecuteGlobal of a value that is not a string (Empty, Null, a number) is a Type mismatch, Execute "" does nothing; Eval(Empty)
         // is Empty (as Windows VBScript)
+        public void CALLSTATEMENT(object value)
+        {
+            // Nothing and the values that are not objects: Type mismatch (verified with cscript - issue #328)
+            if ((value is ScriptDispatchWrapper nothing) && (nothing.WrappedObject == null))
+                throw new TypeMismatchException("");
+            if (value is Delegate)
+            {
+                _valueRetriever.VAL(value); // a GetRef procedure: it runs
+                return;
+            }
+            MyVarEnum variantType;
+            try
+            {
+                variantType = IDispatchAccess.GetVariantType(value);
+            }
+            catch (NotSupportedException)
+            {
+                variantType = MyVarEnum.VT_DISPATCH; // another .NET object: as an object
+            }
+            if (variantType != MyVarEnum.VT_DISPATCH)
+                throw new TypeMismatchException("");
+            // an object: its parameter-less default member runs - without one: Object doesn't support this property or method
+            if (!_valueRetriever.TryVAL(value, out bool parameterLessDefaultMemberWasAvailable, out object? _) || !parameterLessDefaultMemberWasAvailable)
+                throw new ObjectDoesNotSupportPropertyOrMemberException("");
+        }
+
         public object EVAL(object value) => EVAL(null, value);
         public object EXECUTE(object value) => EXECUTE(null, value);
         public object EXECUTEGLOBAL(object value) => ExecuteCode(null, value, "ExecuteGlobal")!;

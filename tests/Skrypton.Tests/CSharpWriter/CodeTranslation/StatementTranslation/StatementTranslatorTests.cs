@@ -40,7 +40,7 @@ namespace Skrypton.Tests.CSharpWriter.CodeTranslation.StatementTranslation
             ]);
             var scopeAccessInformation = GetEmptyScopeAccessInformation();
             myAssert.AreEqualX(this,
-                null,//"_.VAL(_env.o)",
+                "_.CALLSTATEMENT(_env.o)", // a statement that is only a name: VBScript calls it (issue #328)
                 [new NameToken("o", lineIndex1)],
                 GetDefaultStatementTranslator().TranslateParsingExpression(expression, scopeAccessInformation, ExpressionReturnTypeOptions.None));
         }

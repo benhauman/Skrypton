@@ -2346,10 +2346,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             // return now. We can't do this if the return type is NotSpecified since in C# it's not valid to have a statement that is only an instance
             // of a class (but if it's wrapped in a call to OBJ or VAL then it's ok). This logic can only be applied to non-value-returning Statements,
             // Expressions that return values could exist as just "o" since that WOULD be valid C#.
+            // VBScript calls it (issue #328): CALLSTATEMENT runs the parameter-less default member of an object (also a GetRef procedure) and reports
+            // what VBScript reports for the others (Type mismatch, Object doesn't support this property or method)
             return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotVal,
                 string.Format(CultureInfo.InvariantCulture,
-                    "{0}.VAL({1})",
+                    "{0}.{1}({2})",
                     _supportRefName.Name,
+                    nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.CALLSTATEMENT),
                     rewrittenName
                 ),
                 new NonNullImmutableList<NameToken>(new[] { onlyMemberAccessTokenAsName })
