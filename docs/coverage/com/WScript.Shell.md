@@ -1,14 +1,14 @@
 # WScript.Shell - coverage
 
 **Microsoft documentation:** [WshShell Object](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/aew9yb99(v=vs.84)) ([Windows Script Host Object Model](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/a74hyyw0(v=vs.84)))
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, `ScriptonWshSpecialFolders.cs`, `ScriptonWshShortcut.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`, `WindowsHostShortcutHostService.cs`
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, `ScriptonWshSpecialFolders.cs`, `ScriptonWshShortcut.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`, `WindowsHostShortcutHostService.cs`, `WindowsHostSendKeysHostService.cs`, `WindowsHostDialogsHostServices.cs` (Popup)
 **Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName, ExpandEnvironmentStrings); `ComParity_WScriptShellFoldersAndDirectory.vbs` (CurrentDirectory, SpecialFolders); `tests/Skrypton.Windows.Tests/RegRead.vbs`, `RegWrite.vbs` and `CreateShortcut.vbs` (RegRead, RegWrite, RegDelete, CreateShortcut, WshShortcut, WshURLShortcut: run live with cscript and the command line tool, Windows only); `ComParity_ExcelApplication.vbs` and `ComParity_WordApplication.vbs` use ExpandEnvironmentStrings (expected output captured with cscript and the real COM component)
 
 ## Summary
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 41 | 20 | 4 | 17 | 0 | 53.7% |
+| 41 | 36 | 4 | 1 | 0 | 92.7% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the MSDN pages of WshShell, [WshEnvironment](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/6s7w15a0(v=vs.84)), [WshScriptExec](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/2f38xsxe(v=vs.84)), [WshShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/xk6kst2k(v=vs.84)), [WshUrlShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/265a4017(v=vs.84)) and [WshSpecialFolders](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/9x9e7edx(v=vs.84)).
 
@@ -24,7 +24,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Exec | Method | Partial | no | Runs the command to the end before it returns (Status is always 1); no StdIn. Needs IHostProcessControlHostService. |
 | ExpandEnvironmentStrings | Method | Implemented | yes | Unknown variables stay as `%NAME%`. |
 | LogEvent | Method | Implemented | no | Types 0, 1, 2, 4, 8, 16, other types error 5 (issues #116, #139); Windows Application log, source WSH. |
-| Popup | Method | Not implemented | no | |
+| Popup | Method | Implemented | no | Through IHostMessageBoxHostService (Skrypton.Windows: MessageBoxTimeoutW of user32); the title "Windows Script Host" if there is none; -1 if SecondsToWait ran out. Unit tests (a message box cannot run on CI); the timeout and the errors were compared with cscript by hand. |
 | RegDelete | Method | Implemented | yes | A value, or a key if the name ends with "\"; a key with subkeys is not deleted (0x80070005) and the other errors of WSH. Needs IHostRegistryHostService (DeleteValue / DeleteKey). |
 | RegRead | Method | Implemented | yes | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
 | RegWrite | Method | Implemented | yes | REG_SZ (default), REG_EXPAND_SZ, REG_DWORD, REG_BINARY (case-sensitive; other types error 5) with the conversions of WSH: True is "-1" as a string, REG_DWORD rounds to even (Overflow beyond a Long), REG_BINARY writes the bytes of a Byte, an Integer or a Long; the key and its parents are created; access denied 0x80070005. Needs IHostRegistryHostService (WriteValue). |
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Run, Exec, AppActivate, RegRead, RegWrite, RegDelete and CreateShortcut raise an error if the host has not registered the needed host service (process control, registry, shortcuts); Skrypton.Windows registers them.
+- Run, Exec, AppActivate, RegRead, RegWrite, RegDelete, CreateShortcut, Popup and SendKeys raise an error if the host has not registered the needed host service (process control, registry, shortcuts, message box, keystrokes); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
 - CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.
