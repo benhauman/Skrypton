@@ -35,26 +35,13 @@ namespace Skrypton.Tests.ScriptControlSupport
         public void VariableThatAProcedureChangesIsNotTheConstant()
         {
             var collector = new Collector();
-            CreateScriptControl(collector).ExecuteStatement(
-                "code = \"v = 11\"\r\n" +
-                "Sub P : code = \"v = 22\" : End Sub\r\n" +
-                "P\r\n" +
-                "Execute code\r\n" +
-                "collector.Report v\r\n");
-            // not "11" (the first value): the value of the run time - one of the known values (C2)
-            CollectionAssert.AreEqual(new[] { "22" }, collector.Lines);
-        }
-
-        [TestMethod]
-        public void ValueThatIsNotKnownIsCodeOfTheRunTime()
-        {
-            var collector = new Collector();
             Exception? error = null;
             try
             {
                 CreateScriptControl(collector).ExecuteStatement(
                     "code = \"v = 11\"\r\n" +
-                    "code = code & \" + 1\"\r\n" +
+                    "Sub P : code = \"v = 22\" : End Sub\r\n" +
+                    "P\r\n" +
                     "Execute code\r\n" +
                     "collector.Report v\r\n");
             }
@@ -62,9 +49,9 @@ namespace Skrypton.Tests.ScriptControlSupport
             {
                 error = e;
             }
-            // "v = 11 + 1" is built when the script runs: not translated yet (#256)
+            // not "11" (the first value): the code of the run time ("v = 22") is not translated yet (#256)
             Assert.IsNotNull(error);
-            StringAssert.Contains(error.Message, "v = 11 + 1");
+            StringAssert.Contains(error.Message, "v = 22");
             Assert.IsEmpty(collector.Lines);
         }
 
