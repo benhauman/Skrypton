@@ -45,7 +45,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Option Explicit | Implemented | yes (the error: CliParityTests.OptionExplicitErrorIsTheOneOfCscript) | an undeclared variable is reported when the script is translated (strict default - decided); Windows VBScript raises error 500 when the line runs. Also a name that only code of the run time declares (ExecuteGlobal "Dim x" : x = 1) is a translation error in Skrypton - Windows VBScript accepts it. Skrypton reports all the undeclared variables at once (line and procedure) after the error of VBScript; fixed with it: an undeclared For Each variable was not reported |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
 | Execute | Partial | yes | as Eval (#256) |
-| ExecuteGlobal | Partial | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function / Class that code of the run time defines: not yet (#256) |
+| ExecuteGlobal | Partial | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function that it defines is a procedure of the script (calls, GetRef, redefinition); not yet: a Class that code of the run time defines (#256) |
 
 ## Objects, collections and events
 

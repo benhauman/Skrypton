@@ -65,6 +65,10 @@ namespace Skrypton.ScriptControlSupport
             ScriptClassBase? classInstance = (scope as IClassMethodScriptScope)?.ClassInstance as ScriptClassBase;
 
             var externalDependencies = new List<string> { ScriptObjectName };
+            string[] procedureNames = script.GetProcedureNames();
+            // the global variables of the script (also the objects of the host and the procedures that code of the run time defined): the procedures
+            // of the code use them (not local variables of the same name) - names that C# rewrites (rewritten_) are left out
+            externalDependencies.AddRange(script.GetGlobalNames().Where(name => !name.StartsWith("rewritten_", StringComparison.Ordinal) && !procedureNames.Contains(name, StringComparer.OrdinalIgnoreCase)));
             if (session != null)
                 externalDependencies.AddRange(session.HostObjectNames); // the objects of the host of the session (the scope resolves them)
             var externalMemberMethods = new List<ExternalMemberMethodInfo>();
@@ -119,7 +123,17 @@ namespace Skrypton.ScriptControlSupport
                 else if (scope is IGlobalScriptScope globalScope)
                     globalScope.DeclareGlobalVariable(name);
             }
-            using GlobalReferencesBase chunkReferences = runner.Run(environmentReferences);
+            GlobalReferencesBase chunkReferences = runner.Run(environmentReferences);
+            string[] definedProcedures = (scope is IGlobalScriptScope) ? chunkReferences.GetProcedureNames() : Array.Empty<string>();
+            if (definedProcedures.Length == 0)
+            {
+                chunkReferences.Dispose(); // the code defined nothing - its program is not used any more
+                return;
+            }
+            // ExecuteGlobal (or Execute in the code of the script) with Sub / Function: procedures of the script from now on - the program of the code
+            // stays (the delegates call it); a Sub / Function that Execute defines in a procedure is not one of the script (MSDN) - not yet (#256)
+            foreach (string procedureName in definedProcedures)
+                ((IGlobalScriptScope)scope).DefineGlobalProcedure(procedureName, (Delegate)compatLayer.GETREF(procedureName, chunkReferences));
         }
 
         /// <summary>
