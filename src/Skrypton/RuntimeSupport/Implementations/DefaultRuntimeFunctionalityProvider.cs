@@ -2507,7 +2507,17 @@ namespace Skrypton.RuntimeSupport.Implementations
             string result = svc.ShowInputBox(promptText, titleText, defaultText);
             return result;
         }
-        public object LOADPICTURE(object value) { throw new NotImplementedException(); }
+        /// <summary>
+        /// LoadPicture(picturename): a StdPicture object (TypeName "Picture"; its default property is Handle) - the file is read through the file
+        /// system of the host. Null: Invalid use of Null; another value is the name of a file (as Windows VBScript).
+        /// </summary>
+        public object LOADPICTURE(object value)
+        {
+            if (value == DBNull.Value)
+                throw new InvalidUseOfNullException("'LoadPicture'");
+            Components.IHostFileSystemHostService fileSystem = _runtimeHost.TryGetRuntimeHostService<Components.IHostFileSystemHostService>() ?? Components.DefaultHostFileSystemHostService.Instance;
+            return Components.ScriptonStdPicture.Load(fileSystem, CSTR(value));
+        }
         public object MSGBOX(object value)
         {
             string prompt = _valueRetriever.STR(value);

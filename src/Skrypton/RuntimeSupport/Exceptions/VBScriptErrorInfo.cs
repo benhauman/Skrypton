@@ -122,6 +122,14 @@ namespace Skrypton.RuntimeSupport.Exceptions
         /// </summary>
         private static int NumberOf(Exception exception)
         {
+            // a member of a COM object that it does not have (or that it cannot set, eg. a read-only property): "Object doesn't support this
+            // property or method", as Windows VBScript
+            if ((exception is Implementations.IDispatchAccess.IDispatchAccessException dispatchError)
+                && ((dispatchError.ErrorType == Implementations.IDispatchAccess.CommonErrors.DISP_E_MEMBERNOTFOUND)
+                    || (dispatchError.ErrorType == Implementations.IDispatchAccess.CommonErrors.DISP_E_UNKNOWNNAME)))
+            {
+                return 438;
+            }
             if (exception.Data.Contains(ThrownByHostObjectDataKey))
                 return exception.HResult;
             switch (exception)

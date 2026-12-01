@@ -8,13 +8,13 @@
 
 | Area | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
-| Functions | 89 | 86 | 1 | 2 | 0 | 97% |
+| Functions | 89 | 87 | 1 | 1 | 0 | 98% |
 | Statements | 29 | 27 | 2 | 0 | 0 | 97% |
 | Objects and collections | 6 | 6 | 0 | 0 | 0 | 100% |
 | Events | 2 | 2 | 0 | 0 | 0 | 100% |
 | Operators | all | all | 0 | 0 | 0 | 100% |
 | Constants | all | all | 0 | 0 | 0 | 100% |
-| **Language** | | | | | | **~97%** |
+| **Language** | | | | | | **~98%** |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
 
