@@ -34,5 +34,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         /// issue #202): true for the executable program, false for the rendering without scaffolding
         /// </summary>
         bool EmitsExecutionChecks { get; }
+
+        /// <summary>
+        /// The global variables (Dim at script level) are registered by name (RegisterGlobalVariable) also without code of the run time - the program
+        /// of a ScriptControl session, that code of the run time uses (issue #302)
+        /// </summary>
+        bool RegistersGlobalVariables { get; }
     }
 }

@@ -39,24 +39,24 @@ namespace Skrypton.ScriptControlSupport
         /// <summary>
         /// Execute / ExecuteGlobal: the statements of the code
         /// </summary>
-        internal void Execute(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code)
+        internal void Execute(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, SessionOptions? session = null)
         {
-            Run(compatLayer, scope, code, evalResult: null);
+            Run(compatLayer, scope, code, evalResult: null, session);
         }
 
         /// <summary>
         /// Eval: the value of the expression ("=" is a comparison)
         /// </summary>
-        internal object? Evaluate(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string expression)
+        internal object? Evaluate(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string expression, SessionOptions? session = null)
         {
             if (expression.IndexOfAny(StatementSeparators) >= 0)
                 throw new SyntaxError("'Eval' (one expression)");
             var evalResult = new EvalResult();
-            Run(compatLayer, scope, EvalResult.MethodName + " (" + expression + ")", evalResult);
+            Run(compatLayer, scope, EvalResult.MethodName + " (" + expression + ")", evalResult, session);
             return evalResult.Value;
         }
 
-        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult)
+        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session)
         {
             // the script: the global scope itself, or the global scope of the scope of a procedure
             if (!(((scope as IProcedureScriptScope)?.GlobalScope ?? scope) is GlobalReferencesBase script))
@@ -65,6 +65,8 @@ namespace Skrypton.ScriptControlSupport
             ScriptClassBase? classInstance = (scope as IClassMethodScriptScope)?.ClassInstance as ScriptClassBase;
 
             var externalDependencies = new List<string> { ScriptObjectName };
+            if (session != null)
+                externalDependencies.AddRange(session.HostObjectNames); // the objects of the host of the session (the scope resolves them)
             var externalMemberMethods = new List<ExternalMemberMethodInfo>();
             string[] classMethodNames = (classInstance == null) ? Array.Empty<string>() : classInstance.GetMethodNames();
             if (classInstance != null)
@@ -75,6 +77,8 @@ namespace Skrypton.ScriptControlSupport
             externalMemberMethods.AddRange(script.GetProcedureNames()
                 .Where(name => !classMethodNames.Contains(name, StringComparer.OrdinalIgnoreCase))
                 .Select(name => new ExternalMemberMethodInfo(ScriptObjectName, name)));
+            if (session != null)
+                externalMemberMethods.AddRange(session.HostMemberMethods); // AddObject(addMembers: true): the members of the object are global names
             if (evalResult != null)
             {
                 externalDependencies.Add(EvalResultObjectName);
@@ -85,7 +89,7 @@ namespace Skrypton.ScriptControlSupport
             var declaredNames = new List<string>();
             try
             {
-                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName);
+                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName, statementsOnly: session?.StatementsOnly ?? false);
             }
             catch (Exception e) when (!(e is SpecificVBScriptException))
             {
@@ -121,6 +125,26 @@ namespace Skrypton.ScriptControlSupport
         /// <summary>
         /// The value of the expression of Eval
         /// </summary>
+        /// <summary>
+        /// The code of a ScriptControl session (issue #302): the objects of the host (AddObject - the scope of the session resolves them) and their
+        /// members as global names (addMembers); StatementsOnly - the definitions of the code are in the program of the session already
+        /// </summary>
+        internal sealed class SessionOptions
+        {
+            internal SessionOptions(IReadOnlyCollection<string> hostObjectNames, IReadOnlyCollection<ExternalMemberMethodInfo> hostMemberMethods, bool statementsOnly)
+            {
+                HostObjectNames = hostObjectNames ?? throw new ArgumentNullException(nameof(hostObjectNames));
+                HostMemberMethods = hostMemberMethods ?? throw new ArgumentNullException(nameof(hostMemberMethods));
+                StatementsOnly = statementsOnly;
+            }
+
+            internal IReadOnlyCollection<string> HostObjectNames { get; }
+
+            internal IReadOnlyCollection<ExternalMemberMethodInfo> HostMemberMethods { get; }
+
+            internal bool StatementsOnly { get; }
+        }
+
         internal sealed class EvalResult
         {
             internal const string MethodName = nameof(SkryptonEvalResult);

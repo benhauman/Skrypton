@@ -15,7 +15,7 @@ using Skrypton.CSharpWriter.CodeTranslation.BlockTranslators;
 
 namespace Skrypton.ScriptControlSupport
 {
-    public sealed class ScriptControlClass : IScriptControl
+    public sealed class ScriptControlClass : IScriptControl, IDisposable
     {
         private int _timeout = -1; // -1 means no timeout (infinite execution time)
         private bool _allowUI;// Disable UI by default for security reasons (MessageBox, InputBox, etc.)
@@ -145,9 +145,15 @@ namespace Skrypton.ScriptControlSupport
             ResetCore();
         }
 
+        /// <summary>
+        /// Reset: the code of AddCode is discarded - and the session (its variables and procedures - KeepSession, issue #302)
+        /// </summary>
         private void ResetCore()
         {
-            throw new NotImplementedException();
+            _session?.Dispose();
+            _session = null;
+            _code.Clear();
+            _error.Clear();
         }
 
         private readonly StringBuilder _code = new StringBuilder();
@@ -155,11 +161,52 @@ namespace Skrypton.ScriptControlSupport
         {
             if (string.IsNullOrEmpty(code)) throw new ArgumentException("Value cannot be null or empty.", nameof(code));
             _code.Append(code);
+            if (_config.KeepSession)
+            {
+                // the session (issue #302): the statements of the code run now, once - as MSScriptControl
+                _code.Append(NewLineNormalized);
+                RunInSession(session => session.Add(code), code);
+            }
         }
 
+        /// <summary>
+        /// Eval: the value of the expression in the global scope of the session (KeepSession - issue #300)
+        /// </summary>
         object IScriptControl.Eval(string expression)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(expression)) throw new ArgumentException("Value cannot be null or empty.", nameof(expression));
+            if (!_config.KeepSession)
+                throw new NotImplementedException("ScriptControl.Eval needs the session: ScriptControlConfiguration keepSession: true (issue #300)");
+            return RunInSession(session => session.Evaluate(expression), expression)!;
+        }
+
+        // The session of KeepSession (issue #302) - one compat layer for the whole session (Err, the objects of the script)
+        private ScriptControlSession? _session;
+
+        private object? RunInSession(Func<ScriptControlSession, object?> work, string code)
+        {
+            _error.Clear();
+            _session ??= new ScriptControlSession(_config, EngineCulture, CreateCompatLayer(), _addedObjects, _addedObjectMembers);
+            try
+            {
+                return work(_session);
+            }
+            catch (Exception e)
+            {
+                _error.SetFrom(e, _session.ProgramAssembly, null, code, _session.ProgramCode);
+                throw;
+            }
+        }
+
+        private void RunInSession(Action<ScriptControlSession> work, string code) => RunInSession(session => { work(session); return null; }, code);
+
+        /// <summary>
+        /// Ends the session (KeepSession - its variables, the objects of the script, the compat layer)
+        /// </summary>
+        public void Dispose()
+        {
+            _session?.Dispose();
+            _session = null;
         }
 
         public void TestTranslatedStatement(string programName, string csCode, string[] nowarn, bool doRun, Action<GlobalReferencesBase> testHandler)
@@ -205,6 +252,13 @@ namespace Skrypton.ScriptControlSupport
         {
             if (string.IsNullOrEmpty(statement))
                 throw new ArgumentException("Value cannot be null or empty.", nameof(statement));
+
+            if (_config.KeepSession)
+            {
+                // the session (issue #302): the statement runs in the global scope of the session - its definitions join the session
+                RunInSession(session => session.Add(statement), statement);
+                return;
+            }
 
             // As with MSScriptControl, Error describes the error raised by the most recent call (and is cleared by a call that succeeds), see issue #47
             _error.Clear();
@@ -351,6 +405,8 @@ namespace Skrypton.ScriptControlSupport
             if (string.IsNullOrEmpty(procedureName))
                 throw new ArgumentException("Value cannot be null or empty.", nameof(procedureName));
             object?[] arguments = parameters ?? Array.Empty<object?>();
+            if (_config.KeepSession)
+                return RunInSession(session => session.Run(procedureName, arguments), procedureName)!; // a procedure of the session (issue #302)
 
             _error.Clear();
             LastCompiledScriptKey = null;
@@ -492,7 +548,7 @@ namespace Skrypton.ScriptControlSupport
 
         internal readonly string[] NoWarn;
 
-        public ScriptControlConfiguration(bool tempEnabled, string? tempDirectoryPath, bool enabledLoadFromDisk, string[] translationSuppression, string[] noWarn, bool treatWarningsAsErrors = true, bool undeclaredVariablesAreErrors = true)
+        public ScriptControlConfiguration(bool tempEnabled, string? tempDirectoryPath, bool enabledLoadFromDisk, string[] translationSuppression, string[] noWarn, bool treatWarningsAsErrors = true, bool undeclaredVariablesAreErrors = true, bool keepSession = false)
         {
             _translationSuppression = translationSuppression ?? throw new ArgumentNullException(nameof(translationSuppression));
             TempEnabled = tempEnabled;
@@ -501,6 +557,7 @@ namespace Skrypton.ScriptControlSupport
             NoWarn = noWarn ?? throw new ArgumentNullException(nameof(noWarn));
             TreatWarningsAsErrors = treatWarningsAsErrors;
             UndeclaredVariablesAreErrors = undeclaredVariablesAreErrors;
+            KeepSession = keepSession;
         }
 
         /// <summary>
@@ -509,6 +566,13 @@ namespace Skrypton.ScriptControlSupport
         /// implicitly declared unless the script has Option Explicit (see issue #86).
         /// </summary>
         public bool UndeclaredVariablesAreErrors { get; }
+
+        /// <summary>
+        /// The session of MSScriptControl (issue #302 - opt-in, default: false): AddCode runs its statements once and keeps the variables and
+        /// procedures, ExecuteStatement / Eval / Run use them, Reset ends the session. Without it (default) each ExecuteStatement runs the code of
+        /// AddCode with the statement from the start, with new global variables (issue #187), and Eval is not supported.
+        /// </summary>
+        public bool KeepSession { get; }
 
         internal bool EnabledLoadFromDisk { get; }
 

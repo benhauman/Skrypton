@@ -16,7 +16,7 @@ namespace Skrypton.CSharpWriter
         /// undeclaredVariablesAreErrors: true (Skrypton's default) - every undeclared variable is an error (SKY101..SKY109) unless suppressed;
         /// false - VBScript's rule: undeclared variables are implicitly declared unless the script has "Option Explicit" (issue #86)
         /// </summary>
-        public DefaultTranslatorOptions(IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool emitsExecutionChecks, bool undeclaredVariablesAreErrors = true)
+        public DefaultTranslatorOptions(IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool emitsExecutionChecks, bool undeclaredVariablesAreErrors = true, bool registersGlobalVariables = false)
         {
             _issuesCollector = issuesCollector ?? throw new ArgumentNullException(nameof(issuesCollector));
             foreach (string suppression in suppressions.Select(x => x.ToUpperInvariant()).Distinct())
@@ -25,6 +25,7 @@ namespace Skrypton.CSharpWriter
             }
             _undeclaredVariablesAreErrors = undeclaredVariablesAreErrors;
             EmitsExecutionChecks = emitsExecutionChecks;
+            RegistersGlobalVariables = registersGlobalVariables;
         }
 
         public bool AcceptTranslationError(string errorKey)
@@ -41,6 +42,8 @@ namespace Skrypton.CSharpWriter
         public bool UsesVBScriptRuleForUndeclaredVariables => !_undeclaredVariablesAreErrors;
 
         public bool EmitsExecutionChecks { get; }
+
+        public bool RegistersGlobalVariables { get; }
 
         private readonly List<(string VariableName, int LineIndex, string UsedIn)> _undefinedVariables = new List<(string, int, string)>();
 

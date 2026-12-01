@@ -202,7 +202,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 CSharpProgramCodeBuilder programBuilder = new CSharpProgramCodeBuilder();
                 TranslateCode1Program(programBuilder, dateLiteralsToValidateAtRuntime);
                 TranslateCode2Outermost(programBuilder, scopeAccessInformation, outerExecutableBlocksTranslationResult);
-                TranslateCode3Program(programBuilder, explicitVariableDeclarationsFromWithOuterScope, HasCodeOfTheRunTime(blocks));
+                TranslateCode3Program(programBuilder, explicitVariableDeclarationsFromWithOuterScope, HasCodeOfTheRunTime(blocks) || _translatorOptions.RegistersGlobalVariables);
                 TranslateCode4Outermost(programBuilder, annotatedFunctions, scopeAccessInformation, outerExecutableBlocksTranslationResult);
 
                 TranslationResult classBlocksTranslationResult = Translate(TrimTrailingBlankLines(annotatedClasses.SelectMany(c => c.LeadingComments.Cast<ICodeBlock>().Concat([c.CodeBlock])).ToNonNullImmutableList()),
