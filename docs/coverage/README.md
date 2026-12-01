@@ -21,7 +21,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [VBScript.RegExp](com/VBScript.RegExp.md) | 15 | 15 | 0 | 0 | 0 | 100% |
 | [Scripting.Dictionary](com/Scripting.Dictionary.md) | 10 | 10 | 0 | 0 | 0 | 100% |
 | [Msxml2.ServerXMLHTTP](com/Msxml2.ServerXMLHTTP.md) (also Msxml2.XMLHTTP, Microsoft.XMLHTTP) | 20 | 9 | 7 | 4 | 0 | 63% |
-| [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 59 | 18 | 15 | 0 | 74% |
+| [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 92 | 0 | 0 | 0 | 100% |
 | [ADODB.Stream](com/ADODB.Stream.md) | 22 | 10 | 3 | 9 | 0 | 52% |
 | [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 8 | 7 | 7 | 0 | 52% |
 | [ADODB.Command](com/ADODB.Command.md) | 30 | 14 | 2 | 14 | 0 | 50% |

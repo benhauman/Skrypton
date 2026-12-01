@@ -1,0 +1,54 @@
+CreateFolder existing: 58 [File already exists]
+CreateFolder missing parent: 76 [Path not found]
+CopyFile *.txt: 0 []
+  TrueTrueFalse
+CopyFile no match: 53 [File not found]
+CopyFile ? overwrite False: 58 [File already exists]
+DeleteFile *.txt: 0 []
+  False
+DeleteFile no match: 53 [File not found]
+MoveFile *.log: 0 []
+  TrueFalse
+CopyFolder: 0 []
+  TrueTrue
+CopyFolder overwrite False: 58 [File already exists]
+CopyFolder wildcard: 0 []
+  TrueTrue
+DeleteFolder wildcard: 0 []
+  False
+MoveFolder wildcard: 0 []
+  TrueFalse
+File ParentFolder Folder <b>\src
+ShortName String [a.txt] ShortPath True
+File.Copy to folder\: 0 []
+File.Copy no overwrite argument: 0 []
+File.Copy again: 0 []
+File.Name =: 0 []
+  renamed.txt True <b>\src\renamed.txt
+File.Name = existing: 58 [File already exists]
+File.Move to folder\: 0 []
+  <b>\dst\renamed.txt
+Folder Size Long 6 ParentFolder Folder True
+Dates Date Date Date
+Folder ShortName String [src]
+Folder.CreateTextFile: 0 []
+  True
+Folder.CreateTextFile existing, False: 58 [File already exists]
+SubFolders.Add: 0 []
+  Folder <b>\src\added
+SubFolders.Add existing: 58 [File already exists]
+Folder.Name =: 0 []
+  <b>\src2
+Folder.Copy no overwrite argument: 0 []
+  True
+write 1/1
+after ab 1/3
+after WriteLine 2/1
+after 2 blank 4/1
+after x crlf yz 5/3
+read 1/1
+after Read 1 1/2
+after ReadLine 2/1
+after SkipLine 3/1
+after ReadAll 5/3
+GetSpecialFolder 3: 5 [Invalid procedure call or argument]

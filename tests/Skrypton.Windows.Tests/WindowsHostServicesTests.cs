@@ -26,7 +26,9 @@ namespace Skrypton.Windows.Tests
             Assert.IsInstanceOfType<WindowsHostEnvironmentVariablesHostService>(host.TryGetRuntimeHostService<IHostEnvironmentVariablesHostService>());
             Assert.IsInstanceOfType<WindowsHostEventLogHostService>(host.TryGetRuntimeHostService<IHostEventLogHostService>());
             Assert.IsInstanceOfType<WindowsHostRegistryHostService>(host.TryGetRuntimeHostService<IHostRegistryHostService>());
-            Assert.IsNull(host.TryGetRuntimeHostService<IHostFileSystemHostService>(), "the built-in components use the process file system");
+            Assert.IsInstanceOfType<WindowsHostShortcutHostService>(host.TryGetRuntimeHostService<IHostShortcutHostService>());
+            Assert.IsInstanceOfType<WindowsHostSendKeysHostService>(host.TryGetRuntimeHostService<IHostSendKeysHostService>());
+            Assert.IsInstanceOfType<WindowsHostFileSystemHostService>(host.TryGetRuntimeHostService<IHostFileSystemHostService>(), "the file system of the process, with what Windows knows of drives, short names and types");
             Assert.IsNull(host.Unregister<IHostOutlookHostService>().TryGetRuntimeHostService<IHostOutlookHostService>());
         }
 

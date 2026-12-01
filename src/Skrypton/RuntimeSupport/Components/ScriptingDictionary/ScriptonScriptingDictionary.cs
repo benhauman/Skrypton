@@ -198,9 +198,51 @@ namespace Skrypton.RuntimeSupport.Components
         }
 
         /// <summary>
-        /// For Each enumerates the keys (a snapshot, in insertion order)
+        /// For Each enumerates the keys in insertion order as they are when the loop reaches them: a key removed in the loop is not reached, a
+        /// key added is (as scrrun, verified with cscript); if the key of the current pass is removed, the loop ends
         /// </summary>
-        public IEnumerator GetEnumerator() => Keys().GetEnumerator();
+        public IEnumerator GetEnumerator() => EnumerateKeys().GetEnumerator();
+
+        private IEnumerable<object?> EnumerateKeys()
+        {
+            LinkedListNode<KeyValuePair<object?, object?>>? node = _entries.First;
+            while (node != null)
+            {
+                yield return node.Value.Key;
+                node = (node.List == null) ? null : node.Next;
+            }
+        }
+
+        /// <summary>
+        /// HashVal(Key) - the hash of a key that scrrun uses (not documented; verified with cscript): a string h = h * 17 + character (as an
+        /// unsigned 32-bit number; the lower case of text compare), a number the bits of its Single value, both modulo 1201; Empty, Null, 0 and
+        /// numbers beyond a Long 0; an array is error 5. An object hashes by its identity here (scrrun: by its address).
+        /// </summary>
+        [DispId(10)]
+        public int HashVal(object? key)
+        {
+            const uint Buckets = 1201;
+            object? value = new VariantKey(key).Value;
+            if (value is string text)
+            {
+                if (_compareMode != 0)
+                    text = text.ToLower(CultureInfo.CurrentCulture);
+                uint hash = 0;
+                foreach (char c in text)
+                    hash = unchecked((hash * 17) + c);
+                return (int)(hash % Buckets);
+            }
+            if ((value != null) && TryGetNumber(value, out double number))
+            {
+                if ((number > int.MaxValue) || (number < int.MinValue))
+                    return 0;
+                uint bits = BitConverter.ToUInt32(BitConverter.GetBytes((float)number), 0);
+                return (int)(bits % Buckets);
+            }
+            if ((value == null) || (value is DBNull))
+                return 0;
+            return (int)((uint)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(value) % Buckets);
+        }
 
         [DispId(-4)] // DISPID_NEWENUM
 #pragma warning disable CA1707 // The name is the COM member name
@@ -211,7 +253,10 @@ namespace Skrypton.RuntimeSupport.Components
         {
             public VariantKey(object? key)
             {
-                // Nothing is a ScriptDispatchWrapper around null - as a key it is the same as any other Nothing
+                // an array is not a key (error 5, as scrrun); Nothing is a ScriptDispatchWrapper around null - as a key it is the same as any
+                // other Nothing
+                if (key is Array)
+                    throw new InvalidProcedureCallOrArgumentException("'Dictionary' (an array is not a key)");
                 Value = (key is ScriptDispatchWrapper wrapper) ? (wrapper.WrappedObject ?? NothingKey) : key;
             }
 
@@ -220,6 +265,12 @@ namespace Skrypton.RuntimeSupport.Components
 
         private static readonly object NothingKey = new object();
 
+        /// <summary>
+        /// The keys as scrrun compares them (verified with cscript): Empty is the same key as 0 / False and as "" (but 0 and "" are different
+        /// keys); numbers, Booleans (True is -1) and Dates (their number) compare by value - a Currency rounded to 4 decimals, a Single with a
+        /// Double as Singles (CSng(0.1) is the key 0.1); a number and a string are different keys; Null is only Null; objects compare by
+        /// reference and Nothing is only Nothing
+        /// </summary>
         private sealed class VariantKeyComparer : IEqualityComparer<VariantKey>
         {
             private readonly StringComparer _strings;
@@ -234,54 +285,68 @@ namespace Skrypton.RuntimeSupport.Components
                 object? a = x.Value;
                 object? b = y.Value;
                 if ((a == null) || (b == null))
-                    return (a == null) && (b == null); // Empty is only equal to Empty
+                    return ((a == null) && (b == null)) || IsEmptyEquivalent(a ?? b!);
                 if ((a is string sa) && (b is string sb))
                     return _strings.Equals(sa, sb);
                 if (TryGetNumber(a, out double na) && TryGetNumber(b, out double nb))
-                    return na.Equals(nb);
-                if ((a is DateTime da) && (b is DateTime db))
-                    return da == db;
+                {
+                    if ((a is decimal) || (b is decimal))
+                        return RoundCurrency(na) == RoundCurrency(nb);
+                    if (((a is float) && ((b is float) || (b is double))) || ((b is float) && (a is double)))
+                        return (float)na == (float)nb;
+                    return na == nb;
+                }
                 if (IsValueKey(a) || IsValueKey(b))
                     return false; // eg. a number and a string are different keys
-                return ReferenceEquals(a, b); // object keys are compared by reference
+                return ReferenceEquals(a, b); // object keys are compared by reference (DBNull.Value: Null is only Null)
             }
 
             public int GetHashCode(VariantKey obj)
             {
+                // the keys that are equal hash the same: Empty, "", 0 and False hash to 0; numbers by their rounded value (a Currency or a Single
+                // can be equal to a Double that is not exactly the same)
                 object? value = obj.Value;
                 if (value == null)
                     return 0;
                 if (value is string s)
-                    return _strings.GetHashCode(s);
+                    return (s.Length == 0) ? 0 : _strings.GetHashCode(s);
                 if (TryGetNumber(value, out double number))
-                    return number.GetHashCode();
-                if (value is DateTime date)
-                    return date.GetHashCode();
+                    return Math.Round(number, MidpointRounding.ToEven).GetHashCode();
                 return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(value);
             }
 
-            private static bool IsValueKey(object value) => (value is string) || (value is DateTime) || TryGetNumber(value, out _);
+            private static bool IsEmptyEquivalent(object value) => ((value is string s) && (s.Length == 0)) || (TryGetNumber(value, out double number) && (number == 0));
 
-            private static bool TryGetNumber(object value, out double number)
+            private static decimal RoundCurrency(double value) => ((value > (double)decimal.MaxValue) || (value < (double)decimal.MinValue)) ? (decimal)Math.Sign(value) * decimal.MaxValue : Math.Round((decimal)value, 4, MidpointRounding.ToEven);
+
+            private static bool IsValueKey(object value) => (value is string) || TryGetNumber(value, out _);
+        }
+
+        /// <summary>
+        /// A number of a key: the numeric subtypes, a Boolean (True is -1) and a Date (its number)
+        /// </summary>
+        private static bool TryGetNumber(object value, out double number)
+        {
+            switch (value)
             {
-                switch (value)
-                {
-                    case byte _:
-                    case short _:
-                    case int _:
-                    case long _:
-                    case float _:
-                    case double _:
-                    case decimal _:
-                        number = Convert.ToDouble(value, CultureInfo.InvariantCulture);
-                        return true;
-                    case bool boolean:
-                        number = boolean ? -1 : 0;
-                        return true;
-                    default:
-                        number = 0;
-                        return false;
-                }
+                case byte _:
+                case short _:
+                case int _:
+                case long _:
+                case float _:
+                case double _:
+                case decimal _:
+                    number = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+                    return true;
+                case bool boolean:
+                    number = boolean ? -1 : 0;
+                    return true;
+                case DateTime date:
+                    number = date.ToOADate();
+                    return true;
+                default:
+                    number = 0;
+                    return false;
             }
         }
     }

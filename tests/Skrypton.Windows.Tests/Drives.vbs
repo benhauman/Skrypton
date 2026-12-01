@@ -34,7 +34,9 @@ WScript.Echo "DriveType " & TypeName(d.DriveType) & " " & d.DriveType
 WScript.Echo "IsReady " & TypeName(d.IsReady) & " " & d.IsReady
 WScript.Echo "FileSystem " & TypeName(d.FileSystem) & " " & d.FileSystem
 WScript.Echo "VolumeName " & TypeName(d.VolumeName) & " " & (d.VolumeName = fso.GetDrive("c").VolumeName)
-WScript.Echo "SerialNumber " & TypeName(d.SerialNumber)
+WScript.Echo "SerialNumber " & TypeName(d.SerialNumber) & " " & (d.SerialNumber <> 0) & " " & d.SerialNumber & " [" & d.VolumeName & "]" & " " & (d.SerialNumber = fso.GetDrive("c:").SerialNumber)
+d.VolumeName = d.VolumeName
+Show "set VolumeName (same name)"
 WScript.Echo "ShareName " & TypeName(d.ShareName) & " [" & d.ShareName & "]"
 WScript.Echo "TotalSize " & TypeName(d.TotalSize) & " " & (d.TotalSize > 0)
 WScript.Echo "FreeSpace " & TypeName(d.FreeSpace) & " " & (d.FreeSpace > 0) & " " & (d.FreeSpace <= d.TotalSize)

@@ -51,6 +51,12 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
 
         HostFileSystemDriveInfo IHostFileSystemHostService.GetDrive(string drivePath) => string.Equals(drivePath, TestDrive.Path, StringComparison.OrdinalIgnoreCase) ? TestDrive : null;
 
+        string IHostFileSystemHostService.GetShortPath(string path) => path;
+
+        void IHostFileSystemHostService.SetVolumeName(string drivePath, string volumeName) => TestDrive.VolumeName = volumeName;
+
+        string IHostFileSystemHostService.GetTypeName(string path, bool isFolder) => isFolder ? "File folder" : "File";
+
         void IHostFileSystemHostService.CopyFile(string src, string dst, bool overwrite)
         {
             throw new NotImplementedException();
