@@ -1386,10 +1386,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             int argumentsCountRendered = 0;
             if (knownFn == null)
             {
+                // Me.Member goes through the object (IDispatch in VBScript): a Private member is not found (error 438), only an unqualified name
+                // reaches it - so there is no "context" for Me (issue #244)
+                string callContext = (target is TargetCurrentClassToken) ? "null" : "this";
                 // A call of the target itself (f(1), no member) of an Empty target is a Type mismatch (UnknownFn(1) is error 13, as with VBScript), not
                 // "Object required" which NnO raises - the runtime CALL reports it (issue #257)
                 string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName);
-                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}(this, {renderedTarget}");// Pass "this" as the "context" argument
+                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}({callContext}, {renderedTarget}"); // Pass "this" as the "context" argument
                 argumentsCountRendered = 2; // (this, target
 
 
