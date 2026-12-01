@@ -1,0 +1,94 @@
+new: State 0 CursorLocation 2 CursorType 0 LockType 1 MaxRecords 0 CacheSize 1 PageSize 10 Source [] TypeName(ActiveConnection) Nothing
+EOF closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Recordset]
+RecordCount closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Recordset]
+MoveNext closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Recordset]
+Append: 0 0 [] []
+Fields before open 5
+Append bad type: 3001 BB9 [Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.] [ADODB.Fields]
+Delete bad: 3265 CC1 [Item cannot be found in the collection corresponding to the requested name or ordinal.] [ADODB.Fields]
+Open: 0 0 [] []
+Value at EOF: 3021 BCD [Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.] [ADODB.Field]
+MoveNext at EOF: 3021 BCD [Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.] [ADODB.Recordset]
+Append when open: 3219 C93 [Operation is not allowed in this context.] [ADODB.Fields]
+AddNew: 0 0 [] []
+EditMode 2 RecordCount 1 AbsolutePosition 1 ID [] Empty
+Update: 0 0 [] []
+EditMode 2 ID=1;Name=Alpha;Amount=12.5;Born=5/1/1990;Flag=True; Status 1
+AddNew with arrays: 0 0 [] []
+AddNew with one field: 0 0 [] []
+Update with field: 0 0 [] []
+RecordCount 4 ID=4;Name=Delta;Amount=99;Born=;Flag=;
+edit EditMode 2 Value Delta2 OriginalValue  UnderlyingValue 
+too long: 3021 BCD [Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.] [ADODB.Recordset]
+type mismatch: 3021 BCD [Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.] [ADODB.Recordset]
+first ID=1;Name=Alpha;Amount=12.5;Born=5/1/1990;Flag=True; AbsolutePosition 1
+Move 2 ID=3;Name=Gamma;Amount=;Born=;Flag=;
+Move -1 ID=2;Name=Beta;Amount=7;Born=;Flag=;
+Move 10 EOF True
+Move 10: 3021 BCD [Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.] [ADODB.Recordset]
+Move -20: 0 0 [] []
+BOF True
+Move 1 from first: 0 0 [] []
+ID=2;Name=Beta;Amount=7;Born=;Flag=;
+AbsolutePosition 3 ID=3;Name=Gamma;Amount=;Born=;Flag=;
+AbsolutePosition 9: 0 0 [] []
+Bookmark Empty
+back to bookmark ID=1;Name=Alpha;Amount=12.5;Born=5/1/1990;Flag=True;
+Sort: 3421 D5D [Application uses a value of the wrong type for the current operation.] [ADODB.Recordset]
+sorted first ID=3;Name=Gamma;Amount=;Born=;Flag=; Sort [Name DESC]
+Filter: 0 0 [] []
+filter RecordCount 1 ID=1;Name=Alpha;Amount=12.5;Born=5/1/1990;Flag=True; Filter [Amount > 10]
+LIKE 0 <no record>
+OR 2
+filter none 3 Filter [0] Long
+bad filter: 3001 BB9 [Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.] [ADODB.Recordset]
+Find ID=3;Name=Gamma;Amount=;Born=;Flag=;
+Find none EOF True
+Find none: 0 0 [] []
+Find backward ID=2;Name=Beta;Amount=7;Born=;Flag=;
+GetRows Variant() 4 2 Alpha EOF True
+GetRows 2 1 1 Beta
+GetString 1|Alpha|12.5|5/1/1990|-1#2|Beta|7|(null)|(null)#3|Gamma|(null)|(null)|(null)#
+PageSize 2 PageCount 2 AbsolutePage 1
+page 2 ID=3;Name=Gamma;Amount=;Born=;Flag=;
+Clone: 0 0 [] []
+clone RecordCount 3 ID=1;Name=Alpha;Amount=12.5;Born=5/1/1990;Flag=True; State 1
+Delete: 0 0 [] []
+after delete 2 2 Status 262144
+deleted record value: -2147217885 80040E23 [Row handle referred to a deleted row or a row marked for deletion.] [Microsoft Cursor Engine]
+next ID=2;Name=Beta;Amount=7;Born=;Flag=;
+Supports True True True True
+Field: Type 6 DefinedSize 8 ActualSize 0 Attributes 52 Precision 0 NumericScale 0 Status 0
+Name: Type 200 DefinedSize 20 ActualSize 5 Attributes 4
+ID: Type 3 DefinedSize 4 Attributes 20 Precision 0
+Born: Null Flag Empty Amount Null ID Long Name String
+Properties Properties True Field Properties Properties
+NextRecordset Empty
+NextRecordset: 3251 CB3 [Current provider does not support returning multiple recordsets from a single execution.] [ADODB.Recordset]
+Requery: 3219 C93 [Operation is not allowed in this context.] [ADODB.Recordset]
+Resync: -2147467259 80004005 [Insufficient base table information for updating or refreshing.] [Microsoft Cursor Engine]
+Seek: 3251 CB3 [Current provider does not support the necessary interface for Index functionality.] [ADODB.Recordset]
+Index: 3251 CB3 [Current provider does not support the necessary interface for Index functionality.] [ADODB.Recordset]
+UpdateBatch: 0 0 [] []
+CancelBatch: 0 0 [] []
+Close: 0 0 [] []
+Close again: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Recordset]
+AbsolutePosition -1 0
+EditMode -1 3021
+Status -1 3021
+AbsolutePage -1 0
+Bookmark Long 3021
+Bookmark Double 1 0
+EOF AbsolutePosition -3 0
+EOF EditMode -3 3021 Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.
+EOF Bookmark 3021 Either BOF or EOF is True, or the current record has been deleted. Requested operation requires a current record.
+EOF AbsolutePage -3 0
+BOF AbsolutePosition -2 0
+Bookmark = Empty 3001 Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.
+Bookmark = 99 3001 Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.
+AbsolutePosition = 0 3001 Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.
+AbsolutePosition = 5 0 EOF True
+Move 5 0 EOF True
+Move 1 from last 0 EOF True
+Move -5 0 BOF True
+Compare Empty 3421 Application uses a value of the wrong type for the current operation.

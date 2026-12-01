@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/stream-object-properties-methods-and-events
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBStream`)
-**Parity tests:** `ComParity_ByteFunctions.vbs`, `ComParity_FileSystemObjectEncodings.vbs`, `ComParity_Msxml2BinaryData.vbs`, `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_ADODBStreamCommandConnection.vbs`, `ComParity_ADODBSaveOpen.vbs`, `ComParity_ByteFunctions.vbs`, `ComParity_FileSystemObjectEncodings.vbs`, `ComParity_Msxml2BinaryData.vbs`, `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (expected output captured with cscript and the real COM component), `tests/Skrypton.Windows.Tests/Adodb.vbs` (live with cscript)
 
 ## Summary
 
@@ -18,30 +18,29 @@ The stream is an in-memory buffer. LoadFromFile / SaveToFile use the host `IHost
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Charset | Property | Implemented | yes | Default "Unicode". Any .NET encoding name (utf-8, us-ascii, iso-8859-1, ...). |
-| EOS | Property | Implemented | no | |
-| LineSeparator | Property | Not implemented | no | WriteText with adWriteLine always appends CR LF. |
-| Mode | Property | Not implemented | no | |
-| Position | Property | Implemented | yes | |
-| Size | Property | Implemented | no | |
-| State | Property | Not implemented | no | |
-| Type | Property | Partial | yes | 1 binary, 2 text (default). The value is not enforced: Read/Write work in text mode and ReadText/WriteText in binary mode (ADO raises an error). |
-| Cancel | Method | Not implemented | no | |
-| Close | Method | Implemented | yes | |
-| CopyTo | Method | Not implemented | no | |
-| Flush | Method | Not implemented | no | |
-| LoadFromFile | Method | Implemented | yes | Replaces the content, Position 0. |
-| Open | Method | Partial | yes | Always opens an empty in-memory stream. Source (URL / Record), Mode, Options, UserName, Password are ignored. |
+| Charset | Property | Implemented | yes | Default "Unicode"; only at position 0 (3219), an unknown name 3219. |
+| EOS | Property | Implemented | yes |  |
+| LineSeparator | Property | Implemented | yes | adCRLF (default), adLF, adCR. |
+| Mode | Property | Implemented | yes | Kept; only while closed (3705). |
+| Position | Property | Implemented | yes |  |
+| Size | Property | Implemented | yes | Closed 3704. |
+| State | Property | Implemented | yes | 0 / 1. |
+| Type | Property | Implemented | yes | adTypeText (default) / adTypeBinary; while open only at position 0 (3219). |
+| Cancel | Method | Implemented | yes | In memory: nothing runs. |
+| Close | Method | Implemented | yes | Closed 3704. |
+| CopyTo | Method | Implemented | yes | The bytes (or characters of a text stream) from the position to another Stream. |
+| Flush | Method | Implemented | yes |  |
+| LoadFromFile | Method | Implemented | no | Through the host's IHostFileSystemHostService. |
+| Open | Method | Implemented | yes | In memory (a URL or a Record as source is not opened). |
 | Read | Method | Implemented | yes | Returns a Byte array; NumBytes or all (adReadAll). |
-| ReadText | Method | Partial | no | NumChars or all; adReadLine (-2) reads all instead of one line. Skips the BOM at the start. |
-| SaveToFile | Method | Implemented | yes | adSaveCreateNotExist (1), adSaveCreateOverWrite (2). |
-| SetEOS | Method | Not implemented | no | |
-| SkipLine | Method | Not implemented | no | |
-| Stat | Method | Not implemented | no | |
+| ReadText | Method | Implemented | yes | adReadAll, adReadLine (with LineSeparator) or a number of characters. |
+| SaveToFile | Method | Implemented | no | adSaveCreateNotExist / adSaveCreateOverWrite. |
+| SetEOS | Method | Implemented | yes |  |
+| SkipLine | Method | Implemented | yes |  |
+| Stat | Method | Implemented | yes |  |
 | Write | Method | Implemented | no | Byte array only. |
-| WriteText | Method | Implemented | yes | adWriteLine (1) appends CR LF. Writes the BOM first for UTF-8 and Unicode, as ADO. |
+| WriteText | Method | Implemented | yes | adWriteChar / adWriteLine (LineSeparator). |
 
 ## Known differences
 
-- Errors are .NET exceptions with Skrypton messages, not the ADO error numbers (for example 3704 on a closed stream).
-- Changing Type or Charset does not require Position 0, as ADO does.
+- The stream is in memory: Open of a URL or of a Record is not supported; LoadFromFile / SaveToFile go through the host's IHostFileSystemHostService.

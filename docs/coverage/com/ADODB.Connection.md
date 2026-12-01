@@ -1,8 +1,8 @@
 # ADODB.Connection - coverage
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/connection-object-properties-methods-and-events
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBConnection`), `src/Skrypton/RuntimeSupport/Components/ADODB/IHostDatabaseConnectionFactoryHostService.cs`, `src/Skrypton.Windows/WindowsHostOleDbConnectionFactoryHostService.cs` (OLE DB provider connections on Windows)
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName only; expected output captured with cscript and the real COM component). No parity test for the members: a parity test would need a database.
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBConnection`), `ScriptonADODBShared.cs` (Errors, Properties, the errors of ADO), `src/Skrypton/RuntimeSupport/Components/ADODB/IHostDatabaseConnectionFactoryHostService.cs`
+**Parity tests:** `ComParity_ADODBRecordset.vbs` (a disconnected recordset: AddNew / Update / CancelUpdate / Delete, Move, bookmarks, Sort, Filter, Find, GetRows, GetString, pages, Clone, the errors), `ComParity_ADODBSaveOpen.vbs` (Save / Open of a file or a Stream), `ComParity_ADODBStreamCommandConnection.vbs` (Stream, Command and Connection without a database) (expected output captured with cscript), `tests/Skrypton.Windows.Tests/Adodb.vbs` (live with cscript: the OLE DB providers of the machine), `ScriptonADODBWriteBackTests` (the write-back to a database: unit tests on the test database), `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs`
 
 ## Summary
 
@@ -16,28 +16,28 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Attributes | Property | Not implemented | no | |
+| Attributes | Property | Implemented | yes | Kept. |
 | CommandTimeout | Property | Implemented | no | Default 30. Used by Execute and Recordset.Open. |
 | ConnectionString | Property | Implemented | no | Default member (`cmd.ActiveConnection = cn` without Set gives the string, issue #177). |
-| ConnectionTimeout | Property | Partial | no | Stored (default 15), not passed to the provider. |
-| CursorLocation | Property | Not implemented | no | |
-| DefaultDatabase | Property | Not implemented | no | |
-| Errors | Collection | Not implemented | no | Provider errors are raised as script errors; no Errors collection. |
-| IsolationLevel | Property | Not implemented | no | |
-| Mode | Property | Not implemented | no | |
-| Properties | Collection | Not implemented | no | |
-| Provider | Property | Not implemented | no | Provider is only read from the connection string (Windows host: OLE DB, default MSDASQL). |
-| State | Property | Implemented | no | 0 (adStateClosed) or 1 (adStateOpen). |
-| Version | Property | Not implemented | no | |
-| BeginTrans | Method | Partial | no | Local transaction of the connection, returns 1. Nested transactions raise an error. Not enlisted in a host TransactionScope (issue #99). |
-| CommitTrans | Method | Implemented | no | |
-| RollbackTrans | Method | Implemented | no | |
-| Cancel | Method | Not implemented | no | |
-| Close | Method | Implemented | no | Disposes an open transaction. |
-| Execute | Method | Partial | no | Returns a static read-only Recordset (closed if no rows), RecordsAffected is set. Of Options only adCmdStoredProc (4) is used; adCmdTable, adExecuteNoRecords, async options are ignored. |
-| Open | Method | Partial | no | Needs a host `IHostDatabaseConnectionFactoryHostService` (no default; Windows host uses OLE DB). Options (adAsyncConnect) ignored. Opening an open connection raises an error. |
-| OpenSchema | Method | Not implemented | no | |
-| BeginTransComplete | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix); Skrypton does not connect COM events yet. |
+| ConnectionTimeout | Property | Implemented | no | Kept (default 15); the host creates the connection. |
+| CursorLocation | Property | Implemented | yes | Kept (default adUseServer, 2). |
+| DefaultDatabase | Property | Implemented | no | The database of the open connection (ChangeDatabase); closed 3704. |
+| Errors | Collection | Implemented | yes | The error of the provider of an Open that failed (Count, Item, Clear, Refresh). |
+| IsolationLevel | Property | Implemented | yes | Default adXactReadCommitted; BeginTrans uses it. |
+| Mode | Property | Implemented | yes | Kept; only while closed (3705). |
+| Properties | Collection | Implemented | no | Data Source, Initial Catalog, Connect Timeout, Provider Name, DBMS Version (fewer than a provider has). |
+| Provider | Property | Implemented | yes | From the connection string (MSDASQL by default); only while closed. |
+| State | Property | Implemented | yes | 0 (adStateClosed) or 1 (adStateOpen). |
+| Version | Property | Implemented | yes | "10.0". |
+| BeginTrans | Method | Implemented | no | Local transaction of the connection with IsolationLevel, returns 1. Nested transactions raise an error. Not enlisted in a host TransactionScope (issue #99). |
+| CommitTrans | Method | Implemented | no |  |
+| RollbackTrans | Method | Implemented | no |  |
+| Cancel | Method | Implemented | no | Cancels the statement that runs. |
+| Close | Method | Implemented | yes | Disposes an open transaction; closed 3704. |
+| Execute | Method | Implemented | no | Returns a Recordset (closed if no rows), RecordsAffected is set; Options adCmdStoredProc (4). |
+| Open | Method | Implemented | yes | Through the host's IHostDatabaseConnectionFactoryHostService (Windows host: OLE DB); a provider that cannot be found 3706. |
+| OpenSchema | Method | Implemented | no | adSchemaCatalogs, Columns, Indexes, Procedures, Tables, Views as a Recordset (DbConnection.GetSchema); others 3251. |
+| BeginTransComplete | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix), which Skrypton does not connect yet. |
 | CommitTransComplete | Event | Not implemented | no | See BeginTransComplete. |
 | RollbackTransComplete | Event | Not implemented | no | See BeginTransComplete. |
 | ConnectComplete | Event | Not implemented | no | See BeginTransComplete. |
@@ -49,6 +49,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Errors are .NET exceptions with Skrypton messages (for example "the connection is not open"), not the ADO error numbers (3704, 3709, ...) and provider descriptions.
 - Without a host database connection factory, Open fails; there is no built-in provider in the portable core.
 - The connection is opened outside an ambient System.Transactions transaction, as Windows ADO does (issue #99).
+- Errors of the provider (after Open) are those of the .NET provider (number, description).
+- Events need WScript.CreateObject with a prefix, which Skrypton does not connect yet.

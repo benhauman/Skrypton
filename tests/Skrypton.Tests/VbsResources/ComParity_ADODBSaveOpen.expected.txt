@@ -1,0 +1,15 @@
+Save: 0 []
+Save again: 58 [File already exists]
+Open file: 0 []
+count 2 fields 6
+  ID Type 3 Long [1]
+  Name Type 202 String [O'Neil & <Co>]
+  Price Type 6 Currency [12.3456]
+  Day Type 7 Date [2/29/2020 1:45:00 PM]
+  Ok Type 11 Boolean [True]
+  Ratio Type 5 Double [0.25]
+second 2 Second Null
+Save to stream: 0 []
+Open stream: 0 []
+stream count 2 O'Neil & <Co>
+Open missing file: -2147287038 [File no-such-file.xml cannot be found.]
