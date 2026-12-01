@@ -199,17 +199,8 @@ namespace Skrypton.RuntimeSupport.Components
         public object RegRead([In, MarshalAs(UnmanagedType.BStr)] string Name)
         {
             string name = Name ?? "";
-            int separator = name.IndexOf('\\');
-            string? root = (separator < 0) ? null : ToRegistryRoot(name.Substring(0, separator));
-            if (root == null)
-                throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070003), RegReadErrorSource, $"Invalid root in registry key \"{name}\".");
-            string path = name.Substring(separator + 1);
-            int lastSeparator = path.LastIndexOf('\\');
-            string subKey = (lastSeparator < 0) ? "" : path.Substring(0, lastSeparator);
-            string valueName = (lastSeparator < 0) ? path : path.Substring(lastSeparator + 1);
-
-            IHostRegistryHostService registry = _runtimeHost.TryGetRuntimeHostService<IHostRegistryHostService>() ?? throw new InvalidOperationException(
-                $"WshShell.RegRead: reading the registry requires the host to register an {nameof(IHostRegistryHostService)}");
+            ParseRegistryName(name, RegReadErrorSource, out string root, out string subKey, out string valueName);
+            IHostRegistryHostService registry = Registry("RegRead", "reading");
             HostRegistryValue? value = registry.ReadValue(root, subKey, valueName, out bool keyExists);
             if (!keyExists)
                 throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070002), RegReadErrorSource, $"Invalid root in registry key \"{name}\".");
@@ -233,6 +224,139 @@ namespace Skrypton.RuntimeSupport.Components
                 default:
                     throw new Skrypton.RuntimeSupport.TypeMismatchException($"'WshShell.RegRead' ({name} is a {value.Kind} value)");
             }
+        }
+
+        private const string RegWriteErrorSource = "WshShell.RegWrite";
+
+        private const string RegDeleteErrorSource = "WshShell.RegDelete";
+
+        /// <summary>
+        /// RegWrite(Name, Value, [Type = "REG_SZ"]) - writes a value through the host's IHostRegistryHostService, as Windows Script Host (verified
+        /// with cscript): the Type is "REG_SZ", "REG_EXPAND_SZ", "REG_DWORD" or "REG_BINARY" (case-sensitive, other types are error 5); REG_SZ /
+        /// REG_EXPAND_SZ store the Value as a string (True is "-1", Null is a Type mismatch); REG_DWORD stores it as a Long (rounded to even, beyond
+        /// a Long an Overflow, text that is not a number a Type mismatch); REG_BINARY stores the bytes of a Byte (1), an Integer (2) or a Long (4),
+        /// other values are a Type mismatch. A Name that ends with "\" is the default value of the key; the key and its parents are created. The
+        /// errors of WSH: a root that is not known 0x80070003, access denied 0x80070005 (both "Invalid root in registry key").
+        /// </summary>
+        [DispId(2001)]
+        public void RegWrite(
+            [In, MarshalAs(UnmanagedType.BStr)] string Name,
+            [In, MarshalAs(UnmanagedType.Struct)] object? Value,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? Type)
+        {
+            string name = Name ?? "";
+            string type = (Type is System.Reflection.Missing) ? "REG_SZ" : (Convert.ToString(Type, CultureInfo.InvariantCulture) ?? "");
+            HostRegistryValue value;
+            switch (type)
+            {
+                case "REG_SZ":
+                    value = new HostRegistryValue(HostRegistryValueKind.Sz, ToRegistryString(Value));
+                    break;
+                case "REG_EXPAND_SZ":
+                    value = new HostRegistryValue(HostRegistryValueKind.ExpandSz, ToRegistryString(Value));
+                    break;
+                case "REG_DWORD":
+                    value = new HostRegistryValue(HostRegistryValueKind.DWord, ToRegistryDWord(Value));
+                    break;
+                case "REG_BINARY":
+                    value = new HostRegistryValue(HostRegistryValueKind.Binary, ToRegistryBinary(Value));
+                    break;
+                default:
+                    throw new Skrypton.RuntimeSupport.Exceptions.InvalidProcedureCallOrArgumentException($"'WshShell.RegWrite' ('{type}' is not a type that RegWrite writes)");
+            }
+            ParseRegistryName(name, RegWriteErrorSource, out string root, out string subKey, out string valueName);
+            if (!Registry("RegWrite", "writing").WriteValue(root, subKey, valueName, value))
+                throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070005), RegWriteErrorSource, $"Invalid root in registry key \"{name}\".");
+        }
+
+        /// <summary>
+        /// RegDelete(Name) - deletes a value, or a key if the Name ends with "\", through the host's IHostRegistryHostService, as Windows Script Host
+        /// (verified with cscript): a key that has subkeys is not deleted (0x80070005); a value or a key that does not exist is 0x80070002 ("Unable
+        /// to remove registry key", "Invalid root in registry key" for a value of a key that does not exist); a root that is not known 0x80070003.
+        /// </summary>
+        [DispId(2002)]
+        public void RegDelete([In, MarshalAs(UnmanagedType.BStr)] string Name)
+        {
+            string name = Name ?? "";
+            ParseRegistryName(name, RegDeleteErrorSource, out string root, out string subKey, out string valueName);
+            IHostRegistryHostService registry = Registry("RegDelete", "deleting from");
+            HostRegistryDeleteResult result = (valueName.Length == 0) ? registry.DeleteKey(root, subKey) : registry.DeleteValue(root, subKey, valueName);
+            switch (result)
+            {
+                case HostRegistryDeleteResult.Deleted:
+                    return;
+                case HostRegistryDeleteResult.KeyNotFound when valueName.Length != 0:
+                    throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070002), RegDeleteErrorSource, $"Invalid root in registry key \"{name}\".");
+                case HostRegistryDeleteResult.AccessDenied:
+                    throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070005), RegDeleteErrorSource, $"Unable to remove registry key \"{name}\".");
+                default:
+                    throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070002), RegDeleteErrorSource, $"Unable to remove registry key \"{name}\".");
+            }
+        }
+
+        private static string ToRegistryString(object? value)
+        {
+            // as the conversion of a VARIANT to a string (VariantChangeType): True is "-1", Empty is ""
+            if (value is DBNull)
+                throw new TypeMismatchException("'WshShell.RegWrite' (Null is not a string)");
+            if (value is bool boolean)
+                return boolean ? "-1" : "0";
+            return Convert.ToString(value, CultureInfo.CurrentCulture) ?? "";
+        }
+
+        private static int ToRegistryDWord(object? value)
+        {
+            double number;
+            if (value == null)
+                number = 0; // Empty
+            else if (value is bool boolean)
+                number = boolean ? -1 : 0;
+            else if ((value is string text) && double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out double parsed))
+                number = parsed;
+            else if ((value is IConvertible) && !(value is string) && !(value is DBNull) && !(value is DateTime))
+                number = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+            else
+                throw new TypeMismatchException($"'WshShell.RegWrite' ({value} is not a number for REG_DWORD)");
+            number = Math.Round(number, MidpointRounding.ToEven);
+            if ((number < int.MinValue) || (number > int.MaxValue))
+                throw new Skrypton.RuntimeSupport.Exceptions.VBScriptOverflowException(number);
+            return (int)number;
+        }
+
+        private static byte[] ToRegistryBinary(object? value)
+        {
+            // the bytes of the VARIANT: a Byte, an Integer or a Long (little-endian, as Windows stores them)
+            switch (value)
+            {
+                case byte b:
+                    return new[] { b };
+                case short integer:
+                    return new[] { (byte)integer, (byte)(integer >> 8) };
+                case int number:
+                    return new[] { (byte)number, (byte)(number >> 8), (byte)(number >> 16), (byte)(number >> 24) };
+                default:
+                    throw new TypeMismatchException("'WshShell.RegWrite' (REG_BINARY needs a Byte, an Integer or a Long)");
+            }
+        }
+
+        /// <summary>
+        /// The root (its full name), the key below it and the value name ("" for the default value of the key) of a registry name as WSH reads it
+        /// </summary>
+        private static void ParseRegistryName(string name, string errorSource, out string root, out string subKey, out string valueName)
+        {
+            int separator = name.IndexOf('\\');
+            root = ((separator < 0) ? null : ToRegistryRoot(name.Substring(0, separator)))
+                ?? throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80070003), errorSource, $"Invalid root in registry key \"{name}\".");
+            string path = name.Substring(separator + 1);
+            int lastSeparator = path.LastIndexOf('\\');
+            subKey = (lastSeparator < 0) ? "" : path.Substring(0, lastSeparator);
+            valueName = (lastSeparator < 0) ? path : path.Substring(lastSeparator + 1);
+        }
+
+        private IHostRegistryHostService Registry(string member, string action)
+        {
+            return _runtimeHost.TryGetRuntimeHostService<IHostRegistryHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.{member}: {action} the registry requires the host to register an {nameof(IHostRegistryHostService)}");
         }
 
         private static string? ToRegistryRoot(string root)

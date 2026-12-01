@@ -25,9 +25,9 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | ExpandEnvironmentStrings | Method | Implemented | yes | Unknown variables stay as `%NAME%`. |
 | LogEvent | Method | Implemented | no | Types 0, 1, 2, 4, 8, 16, other types error 5 (issues #116, #139); Windows Application log, source WSH. |
 | Popup | Method | Not implemented | no | |
-| RegDelete | Method | Not implemented | no | |
-| RegRead | Method | Implemented | no | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
-| RegWrite | Method | Not implemented | no | |
+| RegDelete | Method | Implemented | yes | A value, or a key if the name ends with "\"; a key with subkeys is not deleted (0x80070005) and the other errors of WSH. Needs IHostRegistryHostService (DeleteValue / DeleteKey). |
+| RegRead | Method | Implemented | yes | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
+| RegWrite | Method | Implemented | yes | REG_SZ (default), REG_EXPAND_SZ, REG_DWORD, REG_BINARY (case-sensitive; other types error 5) with the conversions of WSH: True is "-1" as a string, REG_DWORD rounds to even (Overflow beyond a Long), REG_BINARY writes the bytes of a Byte, an Integer or a Long; the key and its parents are created; access denied 0x80070005. Needs IHostRegistryHostService (WriteValue). |
 | Run | Method | Implemented | no | WindowStyle and WaitOnReturn; start errors as HRESULT_FROM_WIN32 (issue #165). Needs IHostProcessControlHostService. |
 | SendKeys | Method | Not implemented | no | |
 
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Run, Exec, AppActivate and RegRead raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
+- Run, Exec, AppActivate, RegRead, RegWrite and RegDelete raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
 - CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.
