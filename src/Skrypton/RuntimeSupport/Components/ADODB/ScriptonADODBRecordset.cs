@@ -72,6 +72,11 @@ namespace Skrypton.RuntimeSupport.Components
         public int Status { get; set; }
 
         public bool Deleted { get; set; }
+
+        /// <summary>
+        /// A row that AddNew added (its changes raise no adRsnFirstChange / adRsnUpdate events, as ADO)
+        /// </summary>
+        public bool Added { get; set; }
     }
 
     /// <summary>
@@ -245,7 +250,7 @@ namespace Skrypton.RuntimeSupport.Components
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     [DefaultMember("Fields")] // rs("name") is rs.Fields("name")
-    internal sealed class ScriptonADODBRecordset : ScriptonIReflectOnClrType
+    internal sealed class ScriptonADODBRecordset : ScriptonIReflectOnClrType, IScriptEventSource
     {
         public const string ProgId = "ADODB.Recordset";
 
@@ -422,8 +427,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Command, a file that Save wrote (adCmdFile, or no connection) or a Stream with such a text; without a Source the fields that
         /// Fields.Append added (a disconnected recordset)
         /// </summary>
-        [DispId(1022)]
-        public void Open(
+        private void OpenCore(
             [Optional] object? Source,
             [Optional] object? ActiveConnection,
             [Optional, DefaultParameterValue(-1)] int CursorType,
@@ -473,7 +477,9 @@ namespace Skrypton.RuntimeSupport.Components
             };
             this.ActiveConnection = adoConnection;
             using DbCommand dbCommand = adoConnection.CreateCommand(sourceText, ScriptonADODBConnection.IsStoredProcedure(Options) ? System.Data.CommandType.StoredProcedure : System.Data.CommandType.Text, adoConnection.CommandTimeout);
-            Load(adoConnection, dbCommand, MaxRecords, out _);
+            adoConnection.RaiseWillExecute(sourceText, _cursorType, _lockType, Options, null, this);
+            Load(adoConnection, dbCommand, MaxRecords, out int recordsAffected);
+            adoConnection.RaiseExecuteComplete(recordsAffected, null, this);
             this.Source = sourceText; // a statement without rows leaves the recordset closed (as ADO): the next access is 3704
         }
 
@@ -515,8 +521,7 @@ namespace Skrypton.RuntimeSupport.Components
             _currentDeleted = false;
         }
 
-        [DispId(1014)]
-        public void Close()
+        private void CloseCore()
         {
             OpenStore("Close");
             _open = false;
@@ -531,6 +536,176 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         [DispId(1055)]
         public void Cancel() => OpenStore("Cancel");
+
+
+        // --- Events (WScript.CreateObject("ADODB.Recordset", "Prefix_")): as Windows ADO raises them (verified with cscript) ---
+
+        private Action<string, object?[]>? _events;
+
+        void IScriptEventSource.ConnectEvents(Action<string, object?[]> raise) => _events = raise;
+
+        private void Raise(string name, params object?[] arguments) => _events?.Invoke(name, arguments);
+
+        private static object Nothing => VBScriptConstants.Nothing;
+
+        /// <summary>
+        /// WillMove (adStatusOK), the move, EndOfRecordset when it reaches the end (MoveNext, Move, a filter or a sort that reads all rows),
+        /// MoveComplete - adReason: 10 adRsnMove, 12 adRsnMoveFirst, 13 adRsnMoveNext, 14 adRsnMovePrevious, 15 adRsnMoveLast, 7 adRsnRequery
+        /// </summary>
+        private void Moving(int reason, Action move, bool readsAll = false)
+        {
+            Raise("WillMove", reason, 1, this);
+            move();
+            if (readsAll || ((reason is 10 or 13) && _open && (_index >= _view.Count)))
+                Raise("EndOfRecordset", false, 1, this);
+            Raise("MoveComplete", reason, Nothing, 1, this);
+        }
+
+        [DispId(1022)]
+        public void Open(
+            [Optional] object? Source,
+            [Optional] object? ActiveConnection,
+            [Optional, DefaultParameterValue(-1)] int CursorType,
+            [Optional, DefaultParameterValue(-1)] int LockType,
+            [Optional, DefaultParameterValue(-1)] int Options)
+        {
+            OpenCore(Source, ActiveConnection, CursorType, LockType, Options);
+            if (!_open)
+                return;
+            if ((Options != -1) && ((Options & 0x60) != 0)) // adAsyncFetch / adAsyncFetchNonBlocking: the rows are read at once
+            {
+                Raise("FetchProgress", _store.Rows.Count, _store.Rows.Count, 1, this);
+                Raise("FetchComplete", Nothing, 1, this);
+            }
+            Raise("WillMove", 10, 3, this); // adStatusCantDeny
+            Raise("MoveComplete", 10, Nothing, 1, this);
+        }
+
+        [DispId(1014)]
+        public void Close()
+        {
+            CloseCore();
+            Raise("RecordsetChangeComplete", 9, Nothing, 1, this); // adRsnClose
+        }
+
+        [DispId(1018)]
+        public void MoveNext() => Moving(13, MoveNextCore);
+
+        [DispId(1019)]
+        public void MovePrevious() => Moving(14, MovePreviousCore);
+
+        [DispId(1020)]
+        public void MoveFirst() => Moving(12, MoveFirstCore);
+
+        [DispId(1021)]
+        public void MoveLast() => Moving(15, MoveLastCore);
+
+        [DispId(1017)]
+        public void Move(int NumRecords, [Optional] object? Start) => Moving(10, () => MoveCore(NumRecords, Start));
+
+        [DispId(1058)]
+        public void Find(string Criteria, [Optional, DefaultParameterValue(0)] int SkipRows, [Optional, DefaultParameterValue(1)] int SearchDirection, [Optional] object? Start)
+        {
+            Moving(10, () => FindCore(Criteria, SkipRows, SearchDirection, Start));
+        }
+
+        /// <summary>
+        /// AddNew: at the end of the recordset EndOfRecordset and a move first, then WillMove, WillChangeRecord (adRsnAddNew), the new record,
+        /// RecordChangeComplete, MoveComplete (as ADO)
+        /// </summary>
+        [DispId(1012)]
+        public void AddNew([Optional] object? FieldList, [Optional] object? Values)
+        {
+            if ((_events != null) && _open && (_editBuffer == null) && (_index >= _view.Count))
+            {
+                Raise("EndOfRecordset", false, 1, this);
+                Raise("WillMove", 10, 1, this);
+                Raise("MoveComplete", 10, Nothing, 1, this);
+            }
+            Raise("WillMove", 10, 1, this);
+            Raise("WillChangeRecord", 1, 1, 1, this); // adRsnAddNew
+            AddNewCore(FieldList, Values);
+            Raise("RecordChangeComplete", 1, 1, Nothing, 1, this);
+            Raise("MoveComplete", 10, Nothing, 1, this);
+        }
+
+        /// <summary>
+        /// Update: the record that was changed (not a new one, which AddNew added) - WillChangeRecord / RecordChangeComplete (adRsnUpdate)
+        /// </summary>
+        [DispId(1025)]
+        public void Update([Optional] object? Fields, [Optional] object? Values)
+        {
+            bool changesRecord = _open && (_editBuffer != null) && (_editRow != null) && (_editRow.Status != 1) && !_editRow.Added;
+            if (changesRecord)
+                Raise("WillChangeRecord", 3, 1, 1, this);
+            UpdateCore(Fields, Values);
+            if (changesRecord)
+                Raise("RecordChangeComplete", 3, 1, Nothing, 1, this);
+        }
+
+        [DispId(1013)]
+        public void CancelUpdate()
+        {
+            int reason = (_editMode == AdEditAdd) ? 5 : 4; // adRsnUndoAddNew / adRsnUndoUpdate
+            bool undoes = _open && (_editBuffer != null);
+            if (undoes)
+                Raise("WillChangeRecord", reason, 1, 1, this);
+            CancelUpdateCore();
+            if (undoes)
+                Raise("RecordChangeComplete", reason, 1, Nothing, 1, this);
+        }
+
+        [DispId(1015)]
+        public void Delete([Optional, DefaultParameterValue(1)] int AffectRecords)
+        {
+            Raise("WillChangeRecord", 2, 1, 1, this); // adRsnDelete
+            DeleteCore(AffectRecords);
+            Raise("RecordChangeComplete", 2, 1, Nothing, 1, this);
+        }
+
+        [DispId(1035)]
+        public void UpdateBatch([Optional, DefaultParameterValue(3)] int AffectRecords)
+        {
+            int pending = _open ? _store.Rows.Count(r => r.Status != 0) : 0;
+            if (pending > 0)
+                Raise("WillChangeRecord", 3, pending, 1, this);
+            UpdateBatchCore(AffectRecords);
+            if (pending > 0)
+                Raise("RecordChangeComplete", 3, pending, Nothing, 1, this);
+        }
+
+        [DispId(1023)]
+        public void Requery([Optional, DefaultParameterValue(-1)] int Options)
+        {
+            Raise("WillChangeRecordset", 7, 1, this); // adRsnRequery
+            RequeryCore(Options);
+            Raise("RecordsetChangeComplete", 7, Nothing, 1, this);
+        }
+
+        [DispId(1024)]
+        public void Resync([Optional, DefaultParameterValue(3)] int AffectRecords, [Optional, DefaultParameterValue(2)] int ResyncValues)
+        {
+            Raise("WillChangeRecordset", 8, 1, this); // adRsnResynch
+            ResyncCore(AffectRecords, ResyncValues);
+            Raise("RecordsetChangeComplete", 8, Nothing, 1, this);
+        }
+
+        /// <summary>
+        /// A value of a field: WillChangeField / FieldChangeComplete (the first change of a record that was not changed: WillChangeRecord /
+        /// RecordChangeComplete with adRsnFirstChange around them)
+        /// </summary>
+        internal void SetValue(int fieldIndex, object? value)
+        {
+            bool firstChange = (_events != null) && (_editBuffer == null) && _open && !_currentDeleted && (_index >= 0) && (_index < _view.Count) && (_view[_index].Status == 0) && !_view[_index].Added;
+            if (firstChange)
+                Raise("WillChangeRecord", 11, 1, 1, this); // adRsnFirstChange
+            ScriptonADODBField[] fields = { new ScriptonADODBField(this, fieldIndex) }; // an array of Field objects: Object()
+            Raise("WillChangeField", 1, fields, 1, this);
+            SetValueCore(fieldIndex, value);
+            Raise("FieldChangeComplete", 1, fields, Nothing, 1, this);
+            if (firstChange)
+                Raise("RecordChangeComplete", 11, 1, Nothing, 1, this);
+        }
 
         // --- State and settings ---
 
@@ -686,7 +861,7 @@ namespace Skrypton.RuntimeSupport.Components
                 CompleteEdit();
                 if (value < 1)
                     throw AdoErrors.WrongArguments(ErrorSource);
-                SetIndex(Math.Min(value - 1, _view.Count)); // after the last record: EOF (as ADO)
+                Moving(10, () => SetIndex(Math.Min(value - 1, _view.Count))); // after the last record: EOF (as ADO)
             }
         }
 
@@ -710,7 +885,7 @@ namespace Skrypton.RuntimeSupport.Components
                 int index = (value - 1) * Math.Max(1, PageSize);
                 if ((value < 1) || (index >= _view.Count))
                     throw AdoErrors.WrongArguments(ErrorSource);
-                SetIndex(index);
+                Moving(10, () => SetIndex(index));
             }
         }
 
@@ -727,7 +902,7 @@ namespace Skrypton.RuntimeSupport.Components
                 int index = IndexOfBookmark(value);
                 if (index < 0)
                     throw AdoErrors.WrongArguments(ErrorSource);
-                SetIndex(index);
+                Moving(10, () => SetIndex(index));
             }
         }
 
@@ -765,8 +940,7 @@ namespace Skrypton.RuntimeSupport.Components
             return _view.FindIndex(r => r.Bookmark == number);
         }
 
-        [DispId(1018)]
-        public void MoveNext()
+        private void MoveNextCore()
         {
             CompleteEdit();
             if (_currentDeleted)
@@ -779,8 +953,7 @@ namespace Skrypton.RuntimeSupport.Components
             _index++;
         }
 
-        [DispId(1019)]
-        public void MovePrevious()
+        private void MovePreviousCore()
         {
             CompleteEdit();
             if (BOF)
@@ -789,16 +962,14 @@ namespace Skrypton.RuntimeSupport.Components
             _index--;
         }
 
-        [DispId(1020)]
-        public void MoveFirst()
+        private void MoveFirstCore()
         {
             OpenStore("MoveFirst");
             CompleteEdit();
             SetIndex(0);
         }
 
-        [DispId(1021)]
-        public void MoveLast()
+        private void MoveLastCore()
         {
             OpenStore("MoveLast");
             CompleteEdit();
@@ -809,8 +980,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Move(NumRecords, [Start]) - from the current record (or the bookmark Start; 1 adBookmarkFirst, 2 adBookmarkLast); before the first
         /// record is BOF, after the last EOF; moving from EOF forward or from BOF backward is error 3021
         /// </summary>
-        [DispId(1017)]
-        public void Move(int NumRecords, [Optional] object? Start)
+        private void MoveCore(int NumRecords, [Optional] object? Start)
         {
             OpenStore("Move");
             CompleteEdit();
@@ -920,7 +1090,7 @@ namespace Skrypton.RuntimeSupport.Components
 
         internal object? GetOriginalValue(int fieldIndex) => (_editMode == AdEditAdd) ? null : Current("ADODB.Field").Original[fieldIndex];
 
-        internal void SetValue(int fieldIndex, object? value)
+        private void SetValueCore(int fieldIndex, object? value)
         {
             if ((_lockType == AdLockReadOnly) && (_connection != null))
                 throw AdoErrors.ReadOnly();
@@ -990,8 +1160,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// AddNew([FieldList], [Values]) - a new record (its fields Empty) that Update adds; with FieldList and Values (a name and a value or arrays
         /// of them) it is added at once
         /// </summary>
-        [DispId(1012)]
-        public void AddNew([Optional] object? FieldList, [Optional] object? Values)
+        private void AddNewCore([Optional] object? FieldList, [Optional] object? Values)
         {
             OpenStore("AddNew");
             CheckUpdatable();
@@ -1001,6 +1170,7 @@ namespace Skrypton.RuntimeSupport.Components
             AdoRow added = _store.AddRow(new object?[_store.Fields.Count]);
             added.Original = new object?[_store.Fields.Count];
             added.Status = 1;
+            added.Added = true;
             RefreshView();
             int addedIndex = _view.IndexOf(added);
             SetIndex((addedIndex >= 0) ? addedIndex : _view.Count);
@@ -1024,11 +1194,11 @@ namespace Skrypton.RuntimeSupport.Components
                 if (items.Length != names.Length)
                     throw AdoErrors.WrongArguments(ErrorSource);
                 for (int i = 0; i < names.Length; i++)
-                    SetValue(FieldIndex(names[i], "ADODB.Fields"), items[i]);
+                    SetValueCore(FieldIndex(names[i], "ADODB.Fields"), items[i]); // the values of AddNew / Update raise no field events (as ADO)
             }
             else if (fields != null)
             {
-                SetValue(FieldIndex(fields, "ADODB.Fields"), fieldValues);
+                SetValueCore(FieldIndex(fields, "ADODB.Fields"), fieldValues);
             }
         }
 
@@ -1036,8 +1206,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Update([Fields], [Values]) - saves the record that is edited or added (a field of a new record that has no value is Null); for a
         /// recordset of a database it is written to the table at once, or at UpdateBatch with adLockBatchOptimistic
         /// </summary>
-        [DispId(1025)]
-        public void Update([Optional] object? Fields, [Optional] object? Values)
+        private void UpdateCore([Optional] object? Fields, [Optional] object? Values)
         {
             OpenStore("Update");
             if (!AdoErrors.IsMissing(Fields) && (Fields != null))
@@ -1072,8 +1241,7 @@ namespace Skrypton.RuntimeSupport.Components
             }
         }
 
-        [DispId(1013)]
-        public void CancelUpdate()
+        private void CancelUpdateCore()
         {
             OpenStore("CancelUpdate");
             if ((_editBuffer == null) && !_currentDeleted && ((_index < 0) || (_index >= _view.Count)))
@@ -1095,8 +1263,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// Delete([AffectRecords]) - deletes the current record: it is no longer counted, its values are an error until the next move (as ADO)
         /// </summary>
-        [DispId(1015)]
-        public void Delete([Optional, DefaultParameterValue(1)] int AffectRecords)
+        private void DeleteCore([Optional, DefaultParameterValue(1)] int AffectRecords)
         {
             CheckUpdatable();
             if (_editMode == AdEditAdd)
@@ -1125,8 +1292,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// UpdateBatch([AffectRecords]) - writes the pending changes (adLockBatchOptimistic) to the table of a recordset of a database
         /// </summary>
-        [DispId(1035)]
-        public void UpdateBatch([Optional, DefaultParameterValue(3)] int AffectRecords)
+        private void UpdateBatchCore([Optional, DefaultParameterValue(3)] int AffectRecords)
         {
             OpenStore("UpdateBatch");
             CompleteEdit();
@@ -1285,8 +1451,11 @@ namespace Skrypton.RuntimeSupport.Components
                 {
                     _filter = Convert.ToInt32(filter, CultureInfo.InvariantCulture);
                 }
-                RefreshView();
-                SetIndex(0);
+                Moving(7, () => // adRsnRequery: the filter reads all rows (EndOfRecordset)
+                {
+                    RefreshView();
+                    SetIndex(0);
+                }, readsAll: true);
             }
         }
 
@@ -1303,10 +1472,11 @@ namespace Skrypton.RuntimeSupport.Components
                 CompleteEdit();
                 _ = SortKeys(value ?? "");
                 _sort = value ?? "";
-                AdoRow? current = ((_index >= 0) && (_index < _view.Count)) ? _view[_index] : null;
-                RefreshView();
-                SetIndex(0);
-                _ = current;
+                Moving(7, () => // adRsnRequery: the sort reads all rows (EndOfRecordset)
+                {
+                    RefreshView();
+                    SetIndex(0);
+                }, readsAll: true);
             }
         }
 
@@ -1359,8 +1529,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Find(Criteria, [SkipRows], [SearchDirection], [Start]) - the next record (1 adSearchForward) or the previous one (-1 adSearchBackward)
         /// that matches one criterion; none: EOF (forward) or BOF (backward), without an error
         /// </summary>
-        [DispId(1058)]
-        public void Find(string Criteria, [Optional, DefaultParameterValue(0)] int SkipRows, [Optional, DefaultParameterValue(1)] int SearchDirection, [Optional] object? Start)
+        private void FindCore(string Criteria, [Optional, DefaultParameterValue(0)] int SkipRows, [Optional, DefaultParameterValue(1)] int SearchDirection, [Optional] object? Start)
         {
             OpenStore("Find");
             CompleteEdit();
@@ -1502,8 +1671,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// Requery([Options]) - reads the rows of the query again; a recordset without a query is error 3219 (as ADO)
         /// </summary>
-        [DispId(1023)]
-        public void Requery([Optional, DefaultParameterValue(-1)] int Options)
+        private void RequeryCore([Optional, DefaultParameterValue(-1)] int Options)
         {
             OpenStore("Requery");
             if (_commandSource == null)
@@ -1523,8 +1691,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Resync - the values of the rows again from the database: the rows have no base table information for that (as ADO's cursor engine
         /// without a key: 0x80004005)
         /// </summary>
-        [DispId(1024)]
-        public void Resync([Optional, DefaultParameterValue(3)] int AffectRecords, [Optional, DefaultParameterValue(2)] int ResyncValues)
+        private void ResyncCore([Optional, DefaultParameterValue(3)] int AffectRecords, [Optional, DefaultParameterValue(2)] int ResyncValues)
         {
             OpenStore("Resync");
             if ((_commandSource != null) && _store.Fields.Any(f => f.IsKey))

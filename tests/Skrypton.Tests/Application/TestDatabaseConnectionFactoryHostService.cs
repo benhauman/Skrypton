@@ -13,8 +13,15 @@ namespace Skrypton.Tests.Application
     /// A test IHostDatabaseConnectionFactoryHostService: every connection answers every statement from the results function (an empty result
     /// with no rows by default) and records the executed statements - no database is needed
     /// </summary>
-    internal sealed class TestDatabaseConnectionFactoryHostService : IHostDatabaseConnectionFactoryHostService
+    internal sealed class TestDatabaseConnectionFactoryHostService : IHostDatabaseConnectionFactoryHostService, IHostDatabaseInfoMessages
     {
+        private Action<string, int>? _infoMessage;
+
+        /// <summary>
+        /// A statement "PRINT text" reports the text as an informational message (as SQL Server)
+        /// </summary>
+        public void ObserveInfoMessages(DbConnection connection, Action<string, int> message) => _infoMessage = message;
+
         private readonly Func<string, DataTable?> _results;
 
         public TestDatabaseConnectionFactoryHostService(Func<string, DataTable?>? results = null)
@@ -34,6 +41,8 @@ namespace Skrypton.Tests.Application
         internal DataTable GetResult(TestDbCommand command)
         {
             ExecutedCommands.Add(command);
+            if (command.CommandText.StartsWith("PRINT ", StringComparison.OrdinalIgnoreCase))
+                _infoMessage?.Invoke(command.CommandText.Substring(6).Trim('\''), 0);
             return _results(command.CommandText) ?? new DataTable();
         }
     }

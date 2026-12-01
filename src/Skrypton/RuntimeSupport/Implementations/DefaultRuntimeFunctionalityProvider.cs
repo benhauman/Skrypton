@@ -1692,6 +1692,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             Type type = value.GetType();
             if (type.IsArray && (type.GetElementType() == typeof(Object)))
                 return "Variant()";
+            if (type.IsArray && (type.GetElementType() is Type elementType) && elementType.IsClass && (elementType != typeof(string)))
+                return "Object()"; // an array of objects of a component (VT_ARRAY | VT_DISPATCH, eg. the Fields of ADO's WillChangeField)
             if (_valueRetriever.IsVBScriptValueType(value))
             {
                 if (type == typeof(bool))

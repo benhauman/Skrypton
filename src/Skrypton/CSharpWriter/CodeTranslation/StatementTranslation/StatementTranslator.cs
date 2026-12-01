@@ -707,6 +707,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         // the BuiltIn-Function has been overwritten. VBScript: Dim space, Function F(log) (issue #197)
                         builtInFunctionIsOverwrittenAsVariable = true;
                     }
+                    else if ((targetReferenceDetailsZ != null) && ((targetReferenceDetailsZ.ReferenceType == ReferenceTypeOptions.Function) || (targetReferenceDetailsZ.ReferenceType == ReferenceTypeOptions.Property)))
+                    {
+                        // a procedure of the script with the name of a built-in function is called, not the function: Sub Log(s) .. Log "x"
+                        // (as cscript)
+                        builtInFunctionIsOverwrittenAsVariable = true;
+                    }
                     else if (scopeAccessInformation.ExternalDependencies.Any(dependency => !(dependency is ImplicitGlobalNameToken) && string.Equals(dependency.Content, aTkn.Content, StringComparison.OrdinalIgnoreCase)))
                     {
                         // an object of the host (AddObject) with the name of a built-in function hides the function: int.Add "k", 1 (issue #305)

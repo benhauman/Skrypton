@@ -2,13 +2,13 @@
 
 **Microsoft documentation:** [WScript Object](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/at5ydy31(v=vs.84)) ([WshArguments](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/ss1ysb2a(v=vs.84)), [WshNamed](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/d6y04sbb(v=vs.84)), [WshUnnamed](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/ah2hawwc(v=vs.84)))
 **Implementation:** `src/Skrypton.Windows/ScriptonWScript.cs` (WScript, WshArguments, StdIn / StdOut / StdErr text streams), `src/Skrypton.Windows/ScriptonScriptRunner.cs` (adds the WScript object to scripts run as with cscript.exe)
-**Parity tests:** none (the ComParity scripts write with `Out`, not WScript)
+**Parity tests:** `tests/Skrypton.Windows.Tests/AdodbEvents.vbs` (CreateObject with a prefix: live with cscript and the command line tool); the ComParity scripts write with `Out`, not WScript
 
 ## Summary
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 33 | 13 | 7 | 13 | 0 | 50.0% |
+| 33 | 14 | 6 | 13 | 0 | 51.5% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the MSDN pages of the WScript, WshArguments, WshNamed and WshUnnamed objects, plus WScript.Timeout (WSH 5.6 property, not on the WScript object page).
 
@@ -30,7 +30,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Timeout | Property | Partial | no | Read / write, but the script is not stopped after the timeout. |
 | Version | Property | Implemented | no | "5.812". |
 | ConnectObject | Method | Not implemented | no | |
-| CreateObject | Method | Partial | no | The second argument (event prefix) raises NotSupportedException; events are not connected. |
+| CreateObject | Method | Implemented | yes | With a Prefix the events of the object call the procedures Prefix + event name (ADODB.Connection, ADODB.Recordset; events without a procedure are not raised); an object without events raises 0x80020009 "Could not connect object." (as Windows Script Host). |
 | DisconnectObject | Method | Not implemented | no | |
 | Echo | Method | Partial | no | Up to 8 arguments, separated by spaces; Boolean as -1 / 0, Null as "null", text up to the first Chr(0) (issues #119, #152, #244). |
 | GetObject | Method | Implemented | no | |

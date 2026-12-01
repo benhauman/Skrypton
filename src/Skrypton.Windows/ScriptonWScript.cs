@@ -105,11 +105,17 @@ namespace Skrypton.Windows
 
         public object CreateObject(string progId) => _createObject(progId);
 
+        /// <summary>
+        /// CreateObject(ProgID, Prefix) - the events of the object call the procedures Prefix + event name of the script (Sub cn_ConnectComplete
+        /// ..; events without a procedure are not raised); an object without events is 0x80020009 "Could not connect object.", as Windows Script
+        /// Host. The built-in objects with events: ADODB.Connection, ADODB.Recordset.
+        /// </summary>
         public object CreateObject(string progId, string prefix)
         {
-            if (!string.IsNullOrEmpty(prefix))
-                throw new NotSupportedException($"WScript.CreateObject: connecting the events of '{progId}' to procedures ('{prefix}') is not supported");
-            return _createObject(progId);
+            object instance = _createObject(progId);
+            if (!string.IsNullOrEmpty(prefix) && !Skrypton.RuntimeSupport.ScriptEvents.Connect(instance, prefix))
+                throw Skrypton.RuntimeSupport.ScriptEvents.CouldNotConnect();
+            return instance;
         }
 
         public object GetObject(string pathName) => _getObject(pathName, "");

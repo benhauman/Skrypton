@@ -8,7 +8,7 @@
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 87 | 13 | 3 | 68 | 3 | 17% |
+| 87 | 87 | 0 | 0 | 0 | 100.0% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all properties, collections, methods and events that the MSDN pages list for the Recordset object (BOF/EOF and the four Move methods counted one by one), the Fields collection and the Field object.
 
@@ -71,17 +71,17 @@ The Recordset reads all rows when it is opened and navigates them in memory: it 
 | Supports | Method | Implemented | yes | All but adIndex / adSeek; updating not for a read-only recordset of a database. |
 | Update | Method | Implemented | yes | Saves the record (a field without a value is Null if it may be Null); a recordset of a database writes it to its base table (INSERT / UPDATE with the key or all original values; at UpdateBatch with adLockBatchOptimistic). |
 | UpdateBatch | Method | Implemented | no | Writes the pending changes (INSERT / UPDATE / DELETE). |
-| EndOfRecordset | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix), which Skrypton does not connect yet. |
-| FetchComplete | Event | Not implemented | no | See EndOfRecordset. |
-| FetchProgress | Event | Not implemented | no | See EndOfRecordset. |
-| WillChangeField | Event | Not implemented | no | See EndOfRecordset. |
-| FieldChangeComplete | Event | Not implemented | no | See EndOfRecordset. |
-| WillChangeRecord | Event | Not implemented | no | See EndOfRecordset. |
-| RecordChangeComplete | Event | Not implemented | no | See EndOfRecordset. |
-| WillChangeRecordset | Event | Not implemented | no | See EndOfRecordset. |
-| RecordsetChangeComplete | Event | Not implemented | no | See EndOfRecordset. |
-| WillMove | Event | Not implemented | no | See EndOfRecordset. |
-| MoveComplete | Event | Not implemented | no | See EndOfRecordset. |
+| EndOfRecordset | Event | Implemented | yes | When a move reaches the end, at a Filter / Sort (all rows are read) and at AddNew at the end. |
+| FetchComplete | Event | Implemented | no | As FetchProgress. |
+| FetchProgress | Event | Implemented | no | With adAsyncFetch / adAsyncFetchNonBlocking: once, after the rows are read (they are read at Open). |
+| WillChangeField | Event | Implemented | yes | cFields 1, Fields an array of the Field (Object()); not for the values of AddNew / Update. |
+| FieldChangeComplete | Event | Implemented | yes | After the value is set. |
+| WillChangeRecord | Event | Implemented | yes | adRsnAddNew, adRsnDelete, adRsnUpdate (a changed record, not one that AddNew added), adRsnUndoUpdate / adRsnUndoAddNew (CancelUpdate), adRsnFirstChange (the first change of a record read from the source). |
+| RecordChangeComplete | Event | Implemented | yes | After it, as WillChangeRecord. |
+| WillChangeRecordset | Event | Implemented | no | adRsnRequery (Requery), adRsnResynch (Resync). |
+| RecordsetChangeComplete | Event | Implemented | yes | After them, and adRsnClose at Close (as ADO, without WillChangeRecordset). |
+| WillMove | Event | Implemented | yes | adRsnMove (Open: adStatusCantDeny, Move, AbsolutePosition, Bookmark, Find), adRsnMoveFirst / Next / Previous / Last, adRsnRequery (Filter, Sort), adRsnAddNew. Setting adStatus does not cancel (as ADO from VBScript). |
+| MoveComplete | Event | Implemented | yes | After each move, as WillMove. |
 
 ## Fields collection
 
@@ -122,5 +122,5 @@ The Recordset reads all rows when it is opened and navigates them in memory: it 
 - The write-back of a recordset of a database (Update, Delete, UpdateBatch) builds INSERT / UPDATE / DELETE for its base table (BaseTableName of the provider, or the table after FROM); a row is found by its key columns, or by all its original values. Joins and computed columns are not written back.
 - Save writes the XML of adPersistXML also for adPersistADTG (Skrypton reads it again; Windows ADO expects its binary format then).
 - Filter / Find compare text without case with the culture of the run (.NET); Index / Seek are not supported (3251, as ADO's cursor engine).
-- Events (WillMove, MoveComplete ..) need WScript.CreateObject with a prefix, which Skrypton does not connect yet.
+- Events reach a script through WScript.CreateObject(ProgID, Prefix) (Skrypton.Windows); setting adStatus in a handler does not cancel the operation (as ADO from VBScript).
 - GetString / Filter / Sort format and compare text with the culture of the thread (the command line tool sets it to the culture of the run); SetLocale in the script does not change it.

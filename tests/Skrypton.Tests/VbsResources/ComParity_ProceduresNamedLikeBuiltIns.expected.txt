@@ -1,0 +1,4 @@
+my Log a
+my Log b
+my Log c
+my Left my Trim

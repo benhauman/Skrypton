@@ -12,8 +12,17 @@ namespace Skrypton.Windows
     /// used, as with ADO. The connection is opened outside of an ambient System.Transactions transaction (a host's TransactionScope): it does not
     /// enlist in it, as Windows ADO does not (issue #99)
     /// </summary>
-    public sealed class WindowsHostOleDbConnectionFactoryHostService : IHostDatabaseConnectionFactoryHostService
+    public sealed class WindowsHostOleDbConnectionFactoryHostService : IHostDatabaseConnectionFactoryHostService, IHostDatabaseInfoMessages
     {
+        /// <summary>
+        /// The informational messages of an OLE DB connection (OleDbConnection.InfoMessage) - ADODB.Connection's InfoMessage event
+        /// </summary>
+        public void ObserveInfoMessages(DbConnection connection, Action<string, int> message)
+        {
+            if ((connection is OleDbConnection oleDb) && (message != null))
+                oleDb.InfoMessage += (sender, e) => message(e.Message, e.ErrorCode);
+        }
+
         public DbConnection CreateAndOpenDatabaseConnectionString(string connectionString, string userName, string password)
         {
             var builder = new OleDbConnectionStringBuilder(connectionString ?? "");

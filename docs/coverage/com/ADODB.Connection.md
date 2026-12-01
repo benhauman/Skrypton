@@ -8,7 +8,7 @@
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 30 | 6 | 4 | 20 | 0 | 27% |
+| 30 | 30 | 0 | 0 | 0 | 100.0% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all properties, collections, methods and events that the MSDN "Connection Object Properties, Methods, and Events" page lists.
 
@@ -37,19 +37,19 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Execute | Method | Implemented | no | Returns a Recordset (closed if no rows), RecordsAffected is set; Options adCmdStoredProc (4). |
 | Open | Method | Implemented | yes | Through the host's IHostDatabaseConnectionFactoryHostService (Windows host: OLE DB); a provider that cannot be found 3706. |
 | OpenSchema | Method | Implemented | no | adSchemaCatalogs, Columns, Indexes, Procedures, Tables, Views as a Recordset (DbConnection.GetSchema); others 3251. |
-| BeginTransComplete | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix), which Skrypton does not connect yet. |
-| CommitTransComplete | Event | Not implemented | no | See BeginTransComplete. |
-| RollbackTransComplete | Event | Not implemented | no | See BeginTransComplete. |
-| ConnectComplete | Event | Not implemented | no | See BeginTransComplete. |
-| Disconnect | Event | Not implemented | no | See BeginTransComplete. |
-| ExecuteComplete | Event | Not implemented | no | See BeginTransComplete. |
-| InfoMessage | Event | Not implemented | no | See BeginTransComplete. |
-| WillConnect | Event | Not implemented | no | See BeginTransComplete. |
-| WillExecute | Event | Not implemented | no | See BeginTransComplete. |
+| BeginTransComplete | Event | Implemented | no | TransactionLevel 1. |
+| CommitTransComplete | Event | Implemented | no |  |
+| RollbackTransComplete | Event | Implemented | no |  |
+| ConnectComplete | Event | Implemented | no | After Open: pError Nothing, or the Error of the provider with adStatusErrorsOccurred. |
+| Disconnect | Event | Implemented | no | At Close. |
+| ExecuteComplete | Event | Implemented | no | After them, with the Recordset. |
+| InfoMessage | Event | Implemented | no | The informational messages of the database (eg. PRINT) when the host's database factory reports them (IHostDatabaseInfoMessages; Skrypton.Windows: OleDbConnection.InfoMessage). |
+| WillConnect | Event | Implemented | yes | Before Open (also when the provider cannot be found: then no ConnectComplete, as ADO). |
+| WillExecute | Event | Implemented | no | Before Execute, Command.Execute (pCommand) and Recordset.Open (pRecordset). |
 
 ## Known differences
 
 - Without a host database connection factory, Open fails; there is no built-in provider in the portable core.
 - The connection is opened outside an ambient System.Transactions transaction, as Windows ADO does (issue #99).
 - Errors of the provider (after Open) are those of the .NET provider (number, description).
-- Events need WScript.CreateObject with a prefix, which Skrypton does not connect yet.
+- Events reach a script through WScript.CreateObject(ProgID, Prefix) (Skrypton.Windows); setting adStatus in a handler does not cancel the operation (as ADO from VBScript).

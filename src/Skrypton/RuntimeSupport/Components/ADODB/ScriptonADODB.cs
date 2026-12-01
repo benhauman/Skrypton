@@ -23,7 +23,7 @@ namespace Skrypton.RuntimeSupport.Components
     [DefaultMember("ConnectionString")] // "cmd.ActiveConnection = cn" (without Set) is the connection string, as with ADO (issue #177)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
-    internal sealed class ScriptonADODBConnection : ScriptonIReflectOnClrType
+    internal sealed class ScriptonADODBConnection : ScriptonIReflectOnClrType, IScriptEventSource
     {
         public const string ProgId = "ADODB.Connection";
 
@@ -131,6 +131,30 @@ namespace Skrypton.RuntimeSupport.Components
             new ScriptonADODBProperty("DBMS Version", 8, (State == 1) ? (_connection!.ServerVersion ?? "") : ""),
         });
 
+        // --- Events (WScript.CreateObject("ADODB.Connection", "Prefix_")), as Windows ADO raises them ---
+
+        private Action<string, object?[]>? _events;
+
+        void IScriptEventSource.ConnectEvents(Action<string, object?[]> raise) => _events = raise;
+
+        private void Raise(string name, params object?[] arguments) => _events?.Invoke(name, arguments);
+
+        /// <summary>
+        /// WillExecute before a statement of Execute, Command.Execute or Recordset.Open (adStatusOK)
+        /// </summary>
+        internal void RaiseWillExecute(string source, int cursorType, int lockType, int options, object? command, object? recordset)
+        {
+            Raise("WillExecute", source, cursorType, lockType, options, 1, command ?? VBScriptConstants.Nothing, recordset ?? VBScriptConstants.Nothing, this);
+        }
+
+        /// <summary>
+        /// ExecuteComplete after it (the number of the records that it changed, the Recordset)
+        /// </summary>
+        internal void RaiseExecuteComplete(int recordsAffected, object? command, object? recordset)
+        {
+            Raise("ExecuteComplete", recordsAffected, VBScriptConstants.Nothing, 1, command ?? VBScriptConstants.Nothing, recordset ?? VBScriptConstants.Nothing, this);
+        }
+
         /// <summary>
         /// The type of the connection that the host created (the write-back of a Recordset chooses the parameters of its statements by it)
         /// </summary>
@@ -153,6 +177,7 @@ namespace Skrypton.RuntimeSupport.Components
             if (provider.Success)
                 _provider = provider.Groups["name"].Value.Trim();
 
+            Raise("WillConnect", this.ConnectionString, UserID ?? "", Password ?? "", Options, 1, this);
             IHostDatabaseConnectionFactoryHostService factory = _runtimeHost.TryGetRuntimeHostService<IHostDatabaseConnectionFactoryHostService>()
                 ?? throw new InvalidOperationException($"ADODB.Connection.Open: opening database connections requires the host to register an {nameof(IHostDatabaseConnectionFactoryHostService)}");
             // Windows ADO knows nothing of System.Transactions: the connection is opened outside of the host's ambient transaction (a
@@ -178,10 +203,17 @@ namespace Skrypton.RuntimeSupport.Components
             catch (Exception e) when ((e is DbException) || (e is ArgumentException))
             {
                 _errors.Add(e);
+                Raise("ConnectComplete", _errors.Item(0), 2, this); // adStatusErrorsOccurred
                 throw;
             }
             _errors.Clear();
             _connection = connection;
+            if (factory is IHostDatabaseInfoMessages infoMessages)
+            {
+                // the informational messages of the database (PRINT ..): the InfoMessage event, with an Error of the message
+                infoMessages.ObserveInfoMessages(connection, (text, nativeError) => Raise("InfoMessage", new ScriptonADODBError(0, text ?? "", "", nativeError), 1, this));
+            }
+            Raise("ConnectComplete", VBScriptConstants.Nothing, 1, this);
         }
 
         [DispId(5)]
@@ -193,6 +225,7 @@ namespace Skrypton.RuntimeSupport.Components
             _transaction = null;
             _connection!.Dispose();
             _connection = null;
+            Raise("Disconnect", 1, this);
         }
 
         /// <summary>
@@ -216,7 +249,9 @@ namespace Skrypton.RuntimeSupport.Components
             _running = command;
             try
             {
+                RaiseWillExecute(CommandText, -1, -1, Options, null, null);
                 ScriptonADODBRecordset recordset = ScriptonADODBRecordset.FromCommand(_runtimeHost, this, command, out int recordsAffected);
+                RaiseExecuteComplete(recordsAffected, null, recordset);
                 RecordsAffected = recordsAffected;
                 return recordset;
             }
@@ -236,6 +271,7 @@ namespace Skrypton.RuntimeSupport.Components
             if (_transaction != null)
                 throw new InvalidOperationException("ADODB.Connection.BeginTrans: nested transactions are not supported");
             _transaction = connection.BeginTransaction(ToIsolationLevel(_isolationLevel));
+            Raise("BeginTransComplete", 1, VBScriptConstants.Nothing, 1, this);
             return 1;
         }
 
@@ -255,6 +291,7 @@ namespace Skrypton.RuntimeSupport.Components
             (_transaction ?? throw new InvalidOperationException("ADODB.Connection.CommitTrans: there is no transaction")).Commit();
             _transaction.Dispose();
             _transaction = null;
+            Raise("CommitTransComplete", VBScriptConstants.Nothing, 1, this);
         }
 
         [DispId(9)]
@@ -264,6 +301,7 @@ namespace Skrypton.RuntimeSupport.Components
             (_transaction ?? throw new InvalidOperationException("ADODB.Connection.RollbackTrans: there is no transaction")).Rollback();
             _transaction.Dispose();
             _transaction = null;
+            Raise("RollbackTransComplete", VBScriptConstants.Nothing, 1, this);
         }
 
         /// <summary>
@@ -493,7 +531,9 @@ namespace Skrypton.RuntimeSupport.Components
             _running = command;
             try
             {
+                connection.RaiseWillExecute(commandText, -1, -1, Options, this, null);
                 recordset = ScriptonADODBRecordset.FromCommand(_runtimeHost, connection, command, out recordsAffected);
+                connection.RaiseExecuteComplete(recordsAffected, this, recordset);
             }
             finally
             {
