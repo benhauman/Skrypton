@@ -44,7 +44,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | |
 | Option Explicit | Implemented | yes (the error: CliParityTests.OptionExplicitErrorIsTheOneOfCscript) | an undeclared variable is reported when the script is translated (strict default - decided); Windows VBScript raises error 500 when the line runs. Also a name that only code of the run time declares (ExecuteGlobal "Dim x" : x = 1) is a translation error in Skrypton - Windows VBScript accepts it. Skrypton reports all the undeclared variables at once (line and procedure) after the error of VBScript; fixed with it: an undeclared For Each variable was not reported |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
-| Execute | Implemented | yes | as Eval; a Sub / Function that Execute defines in a procedure has the global scope and can only be called in that call of the procedure (MSDN) (#256) |
+| Execute | Implemented | yes | as Eval; a Sub / Function / Class that Execute defines in a procedure has the global scope and belongs to that call of the procedure only (MSDN) (#256) |
 | ExecuteGlobal | Implemented | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function / Class that it defines belongs to the script (calls, GetRef, New; a Sub / Function can be redefined, a Class not - 1041 Name redefined, as VBScript) |
 
 ## Objects, collections and events
@@ -62,4 +62,3 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 - A syntax error in code of the run time (Execute / Eval) is error 1002 (Syntax error); Windows VBScript reports the specific error (eg. 1006 Expected ')').
 - `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (#288).
 - `Option Explicit`: an undeclared name is a translation error (decided) - Windows VBScript raises error 500 when the line runs, and accepts a name that code of the run time declares (`ExecuteGlobal "Dim x"` before `x = 1`).
-- A `Class` that `Execute` defines inside a procedure is not supported yet (a Sub / Function is; a Class that `ExecuteGlobal` or `Execute` in the code of the script defines is) (#256).

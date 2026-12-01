@@ -95,10 +95,20 @@ namespace Skrypton.RuntimeSupport.Scopes
         // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it
         public void SetVariableReference(string variableName, object? obj) => LetVariableValue(variableName, obj);
 
+        private readonly Dictionary<string, Func<object>> _localClasses = new Dictionary<string, Func<object>>(StringComparer.OrdinalIgnoreCase);
+
+        public void DefineLocalClass(string className, Func<object> createInstance)
+        {
+            ThrowIfDisposed();
+            _localClasses[className ?? throw new ArgumentNullException(nameof(className))] = createInstance ?? throw new ArgumentNullException(nameof(createInstance));
+        }
+
         public object CreateClassInstance(string className)
         {
             ThrowIfDisposed();
-            return _globalScope.CreateClassInstance(className);
+            if (_localClasses.TryGetValue(className ?? "", out Func<object>? createInstance))
+                return createInstance(); // a Class that Execute defined in this call
+            return _globalScope.CreateClassInstance(className!);
         }
 
         public void DeclareLocalVariable(string variableName)

@@ -322,7 +322,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         /// Whether the procedure has Execute / Eval with code of the run time (the code that is known when the script is translated is translated
         /// with it - issue #256)
         /// </summary>
-        private static bool HasCodeOfTheRunTime(AbstractFunctionBlock functionBlock)
+        internal static bool HasCodeOfTheRunTime(AbstractFunctionBlock functionBlock)
         {
             return new ICodeBlock[] { functionBlock }.EnumerateAllTokens().OfType<BuiltInFunctionToken>().Any(token =>
                 string.Equals(token.Content, "EXECUTE", StringComparison.OrdinalIgnoreCase)
