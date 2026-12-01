@@ -138,10 +138,10 @@ namespace TranslatedProgram
             object strAttrValue = null;
             //Aus dem Dictionary wird das Attribut und der dazugehoerige Wert ermittelt.
             AttrDef = "";
-            AttrDef = _.CONCAT("PersonInformation.", _.CALLm0argp(this, _.NnO(dict, "dict"), _.ARGS.Val("PersInfoAttr")));
+            AttrDef = _.CONCAT("PersonInformation.", _.CALLm0argp(this, dict, _.ARGS.Val("PersInfoAttr")));
 
             strAttrValue = "";
-            strAttrValue = _.VAL(_.CALLm0argp(this, _.NnO(dict, "dict"), _.ARGS.Val("DefValue")));
+            strAttrValue = _.VAL(_.CALLm0argp(this, dict, _.ARGS.Val("DefValue")));
 
             _.CALLm1argp(this, _.NnO(hlObject, "hlObject"), "SetValue", _.ARGS.Ref(AttrDef, v6 => { AttrDef = v6; }).Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strAttrValue, v7 => { strAttrValue = v7; }));
         }
@@ -317,7 +317,7 @@ namespace TranslatedProgram
                 rsltOrgUnit = _.VAL(_.CALLm1v4(this, _.NnO(hlPerson, "hlPerson"), "GetItems", 65536, (Int16)0, (Int16)0, "Person2Organization"));
                 if (_.IF(_.GTE(_.NullableNUM(_.UBOUND(rsltOrgUnit)), (Int16)0)))
                 {
-                    FirstOrgUnit = _.OBJ(_.CALLm0argp(this, _.NnO(rsltOrgUnit, "rsltOrgUnit"), _.ARGS.Val((Int16)0)));
+                    FirstOrgUnit = _.OBJ(_.CALLm0argp(this, rsltOrgUnit, _.ARGS.Val((Int16)0)));
                 }
             }
 
@@ -548,13 +548,13 @@ namespace TranslatedProgram
             //Festhalten auf welcher Ebene ggf. eine Software Suite oberhalb des
             //Start Folders existiert. Die Variable muss von aussen mit einem Startwert
             //initialisiert werden.
-            if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel"))), (Int16)0), _.EQ(_.NullableSTR(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel"))), ""))))
+            if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel"))), (Int16)0), _.EQ(_.NullableSTR(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel"))), ""))))
             {
                 _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", (Int16)1);
             }
             else
             {
-                _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareSuiteFolderLevel")), (Int16)1));
+                _.SETm0a1(this, _.NnO(pDict, "pDict"), "SoftwareSuiteFolderLevel", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareSuiteFolderLevel")), (Int16)1));
             }
 
             //Amhand des Flags "Software Suite" festellen ob ein Lizenzumschlag als Software Suite
@@ -638,7 +638,7 @@ namespace TranslatedProgram
             object pDict_vref2 = pDict;
             try
             {
-                ifResult5 = _.IF(_.GTE(_.NullableNUM(_.UBOUND(_.CALLm0argp(this, _.NnO(pDict_vref2, "pDict_vref2"), _.ARGS.Val("SoftwareLicenses")))), (Int16)0));
+                ifResult5 = _.IF(_.GTE(_.NullableNUM(_.UBOUND(_.CALLm0argp(this, pDict_vref2, _.ARGS.Val("SoftwareLicenses")))), (Int16)0));
             }
             finally { pDict = pDict_vref2; }
             if (ifResult5)
@@ -748,7 +748,7 @@ namespace TranslatedProgram
             objType = "";
             lstLicStatus = "";
 
-            var enumerationContent3 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
+            var enumerationContent3 = _.ENUMERABLE(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -770,7 +770,7 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref21, v78 => { hlContext_vref21 = v78; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref21; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                     }
                 }
                 else
@@ -783,19 +783,19 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref22, v79 => { hlContext_vref22 = v79; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref22; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                         object hlContext_vref23 = hlContext;
                         try
                         {
                             SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref23, v80 => { hlContext_vref23 = v80; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref23; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter")), SWInstCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")), SWInstCounter));
                     }
                 }
             }
             //Anzahl freier Lizenzen berechnen und in den Folder schreiben.
-            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter"))));
+            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter"))));
 
         }
         //----------------------------------------------------------------------------------------------------------
@@ -814,7 +814,7 @@ namespace TranslatedProgram
             objType = "";
             lstLicStatus = "";
 
-            var enumerationContent4 = _.ENUMERABLE(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
+            var enumerationContent4 = _.ENUMERABLE(_.CALLm0argp(this, pDict, _.ARGS.Val("SoftwareLicenses"))).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -833,7 +833,7 @@ namespace TranslatedProgram
                         SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref24, v81 => { hlContext_vref24 = v81; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref24; }
-                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
 
                     object hlContext_vref25 = hlContext;
                     try
@@ -841,7 +841,7 @@ namespace TranslatedProgram
                         SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref25, v82 => { hlContext_vref25 = v82; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref25; }
-                    if (_.IF(_.GT(SWInstCounter, _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter")))))
+                    if (_.IF(_.GT(SWInstCounter, _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")))))
                     {
                         _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.VAL(SWInstCounter));
                     }
@@ -857,12 +857,12 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref26, v83 => { hlContext_vref26 = v83; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref26; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
                     }
                 }
             }
             //Anzahl freier Lizenzen berechnen und in den Folder schreiben.
-            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("SumInstLicCounter"))));
+            _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumFreeLicCounter", _.SUBT(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter"))));
         }
         //----------------------------------------------------------------------------------------------------------
         //Diese Function ueberprueft den ganzzahligen Wert (Integer).
@@ -1049,7 +1049,7 @@ namespace TranslatedProgram
                 rsltParent = _.VAL(_.CALLm1argp(this, _.NnO(hlChild, "hlChild"), "GetItems", _.ARGS.Val(65536).Val(_.SUBT((Int16)1)).Val(_.SUBT((Int16)1)).RefIfArray(pDict_vref9, _.ARGS.Val("AssocID"))));
             }
             finally { pDict = pDict_vref9; }
-            if (_.IF(_.GTE(_.UBOUND(rsltParent), _.CALLm0argp(this, _.NnO(pDict, "pDict"), _.ARGS.Val("ParentCounter")))))
+            if (_.IF(_.GTE(_.UBOUND(rsltParent), _.CALLm0argp(this, pDict, _.ARGS.Val("ParentCounter")))))
             {
                 objParent = VBScriptConstants.Nothing;
                 var enumerationContent5 = _.ENUMERABLE(rsltParent).GetEnumerator();

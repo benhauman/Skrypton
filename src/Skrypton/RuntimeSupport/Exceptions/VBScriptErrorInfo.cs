@@ -16,6 +16,11 @@ namespace Skrypton.RuntimeSupport.Exceptions
         public const string RuntimeErrorSource = "Microsoft VBScript runtime error";
 
         /// <summary>
+        /// The Exception.Data key of the name of a member that was not found (error 438), which VBScript names when it reports the error to the host
+        /// </summary>
+        internal const string MemberNameDataKey = "Skrypton.MemberName";
+
+        /// <summary>
         /// The descriptions of the VBScript runtime errors (as Windows VBScript reports them)
         /// </summary>
         private static readonly Dictionary<int, string> Descriptions = new Dictionary<int, string>
@@ -79,7 +84,8 @@ namespace Skrypton.RuntimeSupport.Exceptions
                 // Err.Raise (and the errors of the built-in components): the description and source given, otherwise those of the VBScript error
                 string? standard = StandardDescription(custom.ErrorNumber);
                 string description = (custom.ErrDescription.Length > 0) ? custom.ErrDescription : (standard ?? "Unknown runtime error");
-                string source = (custom.ErrSource.Length > 0) ? custom.ErrSource : ((standard != null) ? RuntimeErrorSource : "");
+                // Err.Raise 1000 without a source: "Microsoft VBScript runtime error" also for a number without a description (issue #258)
+                string source = (custom.ErrSource.Length > 0) ? custom.ErrSource : RuntimeErrorSource;
                 return new VBScriptErrorInfo(custom.ErrorNumber, description, source);
             }
             if (exception is SpecificVBScriptException specific)

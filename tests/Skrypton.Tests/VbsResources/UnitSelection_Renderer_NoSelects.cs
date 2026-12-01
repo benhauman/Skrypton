@@ -185,12 +185,12 @@ namespace TranslatedProgram
                         iLinkedUnitKey = (Int16)0;
                     }
 
-                    iUnitQty = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Ref(Item, v6 => { Item = v6; }))));
-                    iUnitMinOccupancy = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("minoccu_", strTemp)))));
-                    iUnitMaxCapacity = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("maxcap_", strTemp)))));
+                    iUnitQty = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Ref(Item, v6 => { Item = v6; }))));
+                    iUnitMinOccupancy = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("minoccu_", strTemp)))));
+                    iUnitMaxCapacity = _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("maxcap_", strTemp)))));
 
-                    strUnitName = _.VAL(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("name_", strTemp))));
-                    strAvailClassId = _.VAL(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("availclass_", strTemp))));
+                    strUnitName = _.VAL(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("name_", strTemp))));
+                    strAvailClassId = _.VAL(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("availclass_", strTemp))));
                     if (_.IF(_.GT(_.NullableNUM(iUnitQty), (Int16)0)))
                     {
                         var loopEnd = _.NUM(iUnitQty);
@@ -219,7 +219,7 @@ namespace TranslatedProgram
             // If successfully received requirement data, complete form - otherwise render error
             if (_.IF(_.GT(_.NullableNUM(iThisReqmnt), (Int16)0)))
             {
-                _.CALLm1v1(this, _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"availcal\" value=\"", _.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val("availcal")), "\" />"));
+                _.CALLm1v1(this, _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"availcal\" value=\"", _.CALLm0argp(this, _outer.Request, _.ARGS.Val("availcal")), "\" />"));
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"_nStays\" value=\"", iStayNum, "\" />"));
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"_nReqs\" value=\"", iThisReqmnt, "\" />"));
 
@@ -798,7 +798,7 @@ namespace TranslatedProgram
             if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(objDictAvaiStays, "objDictAvaiStays"), "Count")), (Int16)0)))
             {
                 aryAvailStaysKeys = _.VAL(_.CALLm1v0(this, _.NnO(objDictAvaiStays, "objDictAvaiStays"), "Keys"));
-                dStart1 = _.REPLACE(_.CALLm0argp(this, _.NnO(aryAvailStaysKeys, "aryAvailStaysKeys"), _.ARGS.Val((Int16)0)), "sd_", "");
+                dStart1 = _.REPLACE(_.CALLm0argp(this, aryAvailStaysKeys, _.ARGS.Val((Int16)0)), "sd_", "");
                 _.ERASE(aryAvailStaysKeys, v28 => { aryAvailStaysKeys = v28; });
             }
             else
@@ -979,9 +979,9 @@ namespace TranslatedProgram
                         {
                             bStartNewStay = true;
                             //we expect value in the format [stayNo]_[indicative]
-                            aryStay = _.SPLIT(_.CALLm0argp(this, _.NnO(objDictAvailStays, "objDictAvailStays"), _.ARGS.Val(_.CONCAT("sd_", dDate))), "_");
-                            strStayNumber = _.VAL(_.CALLm0argp(this, _.NnO(aryStay, "aryStay"), _.ARGS.Val((Int16)0)));
-                            bStayIndicative = _.CBOOL(_.CALLm0argp(this, _.NnO(aryStay, "aryStay"), _.ARGS.Val((Int16)1)));
+                            aryStay = _.SPLIT(_.CALLm0argp(this, objDictAvailStays, _.ARGS.Val(_.CONCAT("sd_", dDate))), "_");
+                            strStayNumber = _.VAL(_.CALLm0argp(this, aryStay, _.ARGS.Val((Int16)0)));
+                            bStayIndicative = _.CBOOL(_.CALLm0argp(this, aryStay, _.ARGS.Val((Int16)1)));
                             _.CALLm1v1(this, _.NnO(objDictAvailStays, "objDictAvailStays"), "Remove", _.CONCAT("sd_", dDate));
                             _.ERASE(aryStay, v47 => { aryStay = v47; });
                         }
@@ -1346,11 +1346,11 @@ namespace TranslatedProgram
                         {
 
                             // We expect value in the format [stayNo]_[indicative]
-                            aryStay = _.SPLIT(_.CALLm0argp(this, _.NnO(objDictAvaiStays, "objDictAvaiStays"), _.ARGS.Ref(strAvailStayKey, v63 => { strAvailStayKey = v63; })), "_");
-                            sStayNo = _.VAL(_.CALLm0argp(this, _.NnO(aryStay, "aryStay"), _.ARGS.Val((Int16)0)));
+                            aryStay = _.SPLIT(_.CALLm0argp(this, objDictAvaiStays, _.ARGS.Ref(strAvailStayKey, v63 => { strAvailStayKey = v63; })), "_");
+                            sStayNo = _.VAL(_.CALLm0argp(this, aryStay, _.ARGS.Val((Int16)0)));
                             sStayNo = _.CONCAT(sStayNo, "-", intIndex);
 
-                            bStayIndicative = _.CBOOL(_.CALLm0argp(this, _.NnO(aryStay, "aryStay"), _.ARGS.Val((Int16)1)));
+                            bStayIndicative = _.CBOOL(_.CALLm0argp(this, aryStay, _.ARGS.Val((Int16)1)));
                             if (_.IF(_.AND(_.NOT(bStayIndicative), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative"))))
                             {
                                 bStayIndicative = _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative"));
@@ -1946,7 +1946,7 @@ namespace TranslatedProgram
             {
                 _.CHECKABORT();
                 intUnitSel = _.ADD(intUnitSel, (Int16)1);
-                if (_.IF(_.GT(_.NullableNUM(_.LEN(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val(_.CONCAT("URslt", intUnitSel))))), (Int16)0)))
+                if (_.IF(_.GT(_.NullableNUM(_.LEN(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("URslt", intUnitSel))))), (Int16)0)))
                 {
                     _.CALLm1argp(this, _outer, "BookingUI_UnitSel_AddReqUnitSelection", _.ARGS.Ref(arrReqUnitSelections, v124 => { arrReqUnitSelections = v124; }).RefIfArray(_outer.Request, _.ARGS.Val(_.CONCAT("URslt", intUnitSel))).Ref(arrReqUnitOptions, v125 => { arrReqUnitOptions = v125; }));
                 }
@@ -1986,13 +1986,13 @@ namespace TranslatedProgram
             // ReqNo as the previous entry. If so, add to that entry's unit list.
             if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count")), (Int16)0)))
             {
-                objEntryPrev = _.OBJ(_.CALLm0argp(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), _.ARGS.Val(_.SUBT(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count"), (Int16)1))));
-                if (_.IF(_.EQ(_.CALLm0argp(this, _.NnO(objEntryPrev, "objEntryPrev"), _.ARGS.Val("ReqNo")), intReqNo)))
+                objEntryPrev = _.OBJ(_.CALLm0argp(this, arrReqUnitOptions, _.ARGS.Val(_.SUBT(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count"), (Int16)1))));
+                if (_.IF(_.EQ(_.CALLm0argp(this, objEntryPrev, _.ARGS.Val("ReqNo")), intReqNo)))
                 {
                     object intUnitKey_vref = intUnitKey;
                     try
                     {
-                        _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(objEntryPrev, "objEntryPrev"), _.ARGS.Val("Units")), null), "Add", _.ARGS.Ref(intUnitKey_vref, v128 => { intUnitKey_vref = v128; }));
+                        _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, objEntryPrev, _.ARGS.Val("Units")), null), "Add", _.ARGS.Ref(intUnitKey_vref, v128 => { intUnitKey_vref = v128; }));
                     }
                     finally { intUnitKey = intUnitKey_vref; }
                     return BookingUI_UnitSel_AddReqUnitOption_retVal;
@@ -2007,7 +2007,7 @@ namespace TranslatedProgram
             object intUnitKey_vref2 = intUnitKey;
             try
             {
-                _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(objEntry, "objEntry"), _.ARGS.Val("Units")), null), "Add", _.ARGS.Ref(intUnitKey_vref2, v129 => { intUnitKey_vref2 = v129; }));
+                _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, objEntry, _.ARGS.Val("Units")), null), "Add", _.ARGS.Ref(intUnitKey_vref2, v129 => { intUnitKey_vref2 = v129; }));
             }
             finally { intUnitKey = intUnitKey_vref2; }
             _.CALLm1argp(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Add", _.ARGS.Ref(objEntry, v130 => { objEntry = v130; }));
@@ -2062,7 +2062,7 @@ namespace TranslatedProgram
             // Ensure entries in string are numeric (exit if not)
             _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn);
             _.HANDLEERROR(errOn, () => {
-                intUnitKey = _.CLNG(_.CALLm0argp(this, _.NnO(arrSegments, "arrSegments"), _.ARGS.Val((Int16)0)));
+                intUnitKey = _.CLNG(_.CALLm0argp(this, arrSegments, _.ARGS.Val((Int16)0)));
             });
             if (_.IF(() => _.ERR, errOn))
             {
@@ -2070,7 +2070,7 @@ namespace TranslatedProgram
                 return BookingUI_UnitSel_AddReqUnitSelection_retVal;
             }
             _.HANDLEERROR(errOn, () => {
-                intNumAdults = _.CLNG(_.CALLm0argp(this, _.NnO(arrSegments, "arrSegments"), _.ARGS.Val((Int16)1)));
+                intNumAdults = _.CLNG(_.CALLm0argp(this, arrSegments, _.ARGS.Val((Int16)1)));
             });
             if (_.IF(() => _.ERR, errOn))
             {
@@ -2078,7 +2078,7 @@ namespace TranslatedProgram
                 return BookingUI_UnitSel_AddReqUnitSelection_retVal;
             }
             _.HANDLEERROR(errOn, () => {
-                intNumChildren = _.CLNG(_.CALLm0argp(this, _.NnO(arrSegments, "arrSegments"), _.ARGS.Val((Int16)2)));
+                intNumChildren = _.CLNG(_.CALLm0argp(this, arrSegments, _.ARGS.Val((Int16)2)));
             });
             if (_.IF(() => _.ERR, errOn))
             {
@@ -2133,11 +2133,11 @@ namespace TranslatedProgram
                         // UnitKey, then we've got a possible match
                         bool ifResult3;
                         object arrReqUnitOptions_zref3 = arrReqUnitOptions;
-                        ifResult3 = _.IF(() => _.AND(_.EQ(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitOptions_zref3, "arrReqUnitOptions_zref3"), _.ARGS.Ref(intIndex, v133 => { intIndex = v133; })), null), _.ARGS.Val("NumPeople")), _.CALLm0argp(this, _.NnO(objEntry, "objEntry"), _.ARGS.Val("NumPeople"))), _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitOptions_zref3, "arrReqUnitOptions_zref3"), _.ARGS.Ref(intIndex, v134 => { intIndex = v134; })), null), _.ARGS.Val("Units")), null), "Contains", _.ARGS.RefIfArray(objEntry, _.ARGS.Val("UnitKey")))), errOn);
+                        ifResult3 = _.IF(() => _.AND(_.EQ(_.CALLm0argp(this, _.CALLm0argp(this, arrReqUnitOptions_zref3, _.ARGS.Ref(intIndex, v133 => { intIndex = v133; })), _.ARGS.Val("NumPeople")), _.CALLm0argp(this, objEntry, _.ARGS.Val("NumPeople"))), _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.CALLm0argp(this, arrReqUnitOptions_zref3, _.ARGS.Ref(intIndex, v134 => { intIndex = v134; })), _.ARGS.Val("Units")), null), "Contains", _.ARGS.RefIfArray(objEntry, _.ARGS.Val("UnitKey")))), errOn);
                         if (ifResult3)
                         {
                             object arrReqUnitOptions_zref4 = arrReqUnitOptions;
-                            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, _.NnO(objEntry, "objEntry"), _.ARGS.Val("PossReqNos")), null), "Add", _.ARGS.RefIfArray(arrReqUnitOptions_zref4, _.ARGS.Ref(intIndex, v135 => { intIndex = v135; }), _.ARGS.Val("ReqNo")));
+                            _.CALLm1argp(this, _.NnO(_.CALLm0argp(this, objEntry, _.ARGS.Val("PossReqNos")), null), "Add", _.ARGS.RefIfArray(arrReqUnitOptions_zref4, _.ARGS.Ref(intIndex, v135 => { intIndex = v135; }), _.ARGS.Val("ReqNo")));
                         }
                         if (!loopConstraintsInitialized)
                             break;
@@ -2158,7 +2158,7 @@ namespace TranslatedProgram
 
             // If there is at least one possible requirement match, add entry to list
             // (Otherwise, we can't do anything with the selection so don't bother with it)
-            if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, _.NnO(objEntry, "objEntry"), _.ARGS.Val("PossReqNos")), null), "Count")), (Int16)0)))
+            if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(_.CALLm0argp(this, objEntry, _.ARGS.Val("PossReqNos")), null), "Count")), (Int16)0)))
             {
                 object arrReqUnitSelections_zref = arrReqUnitSelections;
                 _.CALLm1argp(this, _.NnO(arrReqUnitSelections_zref, "arrReqUnitSelections_zref"), "Add", _.ARGS.Ref(objEntry, v136 => { objEntry = v136; }));
@@ -2213,7 +2213,7 @@ namespace TranslatedProgram
                 for (intIndexSel = loopStart17; _.StrictLTE(intIndexSel, loopEnd17); intIndexSel = _.ADD(intIndexSel, (Int16)1))
                 {
                     _.CHECKABORT();
-                    lsPossReqNos = _.OBJ(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), _.ARGS.Ref(intIndexSel, v137 => { intIndexSel = v137; })), null), _.ARGS.Val("PossReqNos")));
+                    lsPossReqNos = _.OBJ(_.CALLm0argp(this, _.CALLm0argp(this, arrReqUnitSelections, _.ARGS.Ref(intIndexSel, v137 => { intIndexSel = v137; })), _.ARGS.Val("PossReqNos")));
                     if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(lsPermutations, "lsPermutations"), "Count")), (Int16)0)))
                     {
                         // This is the first pass, so initialise the permutations list with
@@ -2270,7 +2270,7 @@ namespace TranslatedProgram
                                     for (intIndexPerm = loopStart21; _.StrictLTE(intIndexPerm, loopEnd21); intIndexPerm = _.ADD(intIndexPerm, (Int16)1))
                                     {
                                         _.CHECKABORT();
-                                        _.CALLm1v1(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.CONCAT(_.CALLm0argp(this, _.NnO(lsTemp, "lsTemp"), _.ARGS.Ref(intIndexPerm, v140 => { intIndexPerm = v140; })), ",", _.CALLm0argp(this, _.NnO(lsPossReqNos, "lsPossReqNos"), _.ARGS.Ref(intIndexPoss, v141 => { intIndexPoss = v141; }))));
+                                        _.CALLm1v1(this, _.NnO(lsPermutations, "lsPermutations"), "Add", _.CONCAT(_.CALLm0argp(this, lsTemp, _.ARGS.Ref(intIndexPerm, v140 => { intIndexPerm = v140; })), ",", _.CALLm0argp(this, lsPossReqNos, _.ARGS.Ref(intIndexPoss, v141 => { intIndexPoss = v141; }))));
                                     }
                                 }
                                 else
@@ -2304,7 +2304,7 @@ namespace TranslatedProgram
                     if (_.IF(_.GT(intScore, intBestScore)))
                     {
                         intBestScore = _.VAL(intScore);
-                        strBestPermutation = _.VAL(_.CALLm0argp(this, _.NnO(lsPermutations, "lsPermutations"), _.ARGS.Ref(intIndex, v143 => { intIndex = v143; })));
+                        strBestPermutation = _.VAL(_.CALLm0argp(this, lsPermutations, _.ARGS.Ref(intIndex, v143 => { intIndex = v143; })));
                     }
                 }
             }
@@ -2347,8 +2347,8 @@ namespace TranslatedProgram
                 for (intIndexSel = loopStart24; _.StrictLTE(intIndexSel, loopEnd24); intIndexSel = _.ADD(intIndexSel, (Int16)1))
                 {
                     _.CHECKABORT();
-                    intIndexOption = _.SUBT(_.CALLm0argp(this, _.NnO(arrMatches, "arrMatches"), _.ARGS.Ref(intIndexSel, v144 => { intIndexSel = v144; })), (Int16)1);
-                    intUnitKey = _.VAL(_.CALLm0argp(this, _.NnO(_.CALLm0argp(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), _.ARGS.Ref(intIndexSel, v145 => { intIndexSel = v145; })), null), _.ARGS.Val("UnitKey")));
+                    intIndexOption = _.SUBT(_.CALLm0argp(this, arrMatches, _.ARGS.Ref(intIndexSel, v144 => { intIndexSel = v144; })), (Int16)1);
+                    intUnitKey = _.VAL(_.CALLm0argp(this, _.CALLm0argp(this, arrReqUnitSelections, _.ARGS.Ref(intIndexSel, v145 => { intIndexSel = v145; })), _.ARGS.Val("UnitKey")));
                     _.SETm0a1(this, _.NnO(lsUnitKeys, "lsUnitKeys"), intIndexOption, _.VAL(intUnitKey));
                 }
             }
@@ -2415,7 +2415,7 @@ namespace TranslatedProgram
 
             // Render each stay result with link to further details
             // - 2009-08-10 DWR: Why do we not render this if "_stay" is in the querystring???
-            if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val("_stay"))), "")))
+            if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm0argp(this, _outer.Request, _.ARGS.Val("_stay"))), "")))
             {
                 return BookingUI_StaySummary_retVal;
             }
@@ -2630,7 +2630,7 @@ namespace TranslatedProgram
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", "<a href=\"");
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _.NnO(_outer.Server, null), "HtmlEncode", _.ARGS.Ref(strProductBookingWebIfAny, v177 => { strProductBookingWebIfAny = v177; })));
                 _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", "\"");
-                if (_.IF(_.OR(_.CALLm1v0(this, _.NnO(_outer.Page, null), "IsPartialRender"), _.EQ(_.NullableSTR(_.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val("PartialRenderType"))), "html"))))
+                if (_.IF(_.OR(_.CALLm1v0(this, _.NnO(_outer.Page, null), "IsPartialRender"), _.EQ(_.NullableSTR(_.CALLm0argp(this, _outer.Request, _.ARGS.Val("PartialRenderType"))), "html"))))
                 {
                     // If in Partial Render then set target="_blank" instead of rel="external" (we only do the latter for strict adherence to standards and then
                     // use javascript to transform after rendering - when requesting additional content through javascript this transformation won't be performed
@@ -2718,7 +2718,7 @@ namespace TranslatedProgram
                 // Note: lsRemoteUnitSelections has zero-based index, iReqNo is one-based
                 if (_.IF(_.AND(_.GTE(_.NullableNUM(iReqNo), (Int16)1), _.LTE(iReqNo, _.CALLm1v0(this, _.NnO(lsRemoteUnitSelections, "lsRemoteUnitSelections"), "Count")))))
                 {
-                    BookingUI_GetPreSelectedUnitKey_retVal = _.VAL(_.CALLm0argp(this, _.NnO(lsRemoteUnitSelections, "lsRemoteUnitSelections"), _.ARGS.Val(_.SUBT(iReqNo, (Int16)1))));
+                    BookingUI_GetPreSelectedUnitKey_retVal = _.VAL(_.CALLm0argp(this, lsRemoteUnitSelections, _.ARGS.Val(_.SUBT(iReqNo, (Int16)1))));
                     return BookingUI_GetPreSelectedUnitKey_retVal;
                 }
             }
@@ -2852,7 +2852,7 @@ namespace TranslatedProgram
                 bPrecise = true;
                 sPostfix = "1";
             }
-            else if (_.IF(_.EQ(_.CLNG(_.CONCAT("0", _.CALLm0argp(this, _.NnO(_outer.Request, null), _.ARGS.Val("_stay")))), aiStayNum)))
+            else if (_.IF(_.EQ(_.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Val("_stay")))), aiStayNum)))
             {
                 sPostfix = "1";
             }
@@ -2985,7 +2985,7 @@ namespace TranslatedProgram
                     for (iChildAgeIndex = loopStart27; _.StrictLTE(iChildAgeIndex, loopEnd27); iChildAgeIndex = _.ADD(iChildAgeIndex, (Int16)1))
                     {
                         _.CHECKABORT();
-                        _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iChildAgeIndex, "\" value=\"", _.CALLm0argp(this, _.NnO(aryChildAges, "aryChildAges"), _.ARGS.Ref(iChildAgeIndex, v192 => { iChildAgeIndex = v192; })), "\" />"));
+                        _.CALLm1v1(this, _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iChildAgeIndex, "\" value=\"", _.CALLm0argp(this, aryChildAges, _.ARGS.Ref(iChildAgeIndex, v192 => { iChildAgeIndex = v192; })), "\" />"));
                     }
                 }
                 else
@@ -3450,13 +3450,13 @@ namespace TranslatedProgram
                 for (i = loopStart30; _.StrictLTE(i, loopEnd30); i = _.ADD(i, (Int16)2))
                 {
                     _.CHECKABORT();
-                    if (_.IF(_.EQ(_.NullableSTR(_.UCASE(_.TRIM(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Ref(i, v204 => { i = v204; }))))), "DEFAULT")))
+                    if (_.IF(_.EQ(_.NullableSTR(_.UCASE(_.TRIM(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Ref(i, v204 => { i = v204; }))))), "DEFAULT")))
                     {
-                        strPostUrl_ExtDflt = _.VAL(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Val(_.ADD(i, (Int16)1))));
+                        strPostUrl_ExtDflt = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.ADD(i, (Int16)1))));
                     }
-                    else if (_.IF(_.EQ(_.UCASE(_.TRIM(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Ref(i, v205 => { i = v205; })))), _.UCASE(_.TRIM(asEstateID)))))
+                    else if (_.IF(_.EQ(_.UCASE(_.TRIM(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Ref(i, v205 => { i = v205; })))), _.UCASE(_.TRIM(asEstateID)))))
                     {
-                        strPostUrl_Ext = _.VAL(_.CALLm0argp(this, _.NnO(aryExtBookEstate, "aryExtBookEstate"), _.ARGS.Val(_.ADD(i, (Int16)1))));
+                        strPostUrl_Ext = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.ADD(i, (Int16)1))));
                         break;
                     }
                 }

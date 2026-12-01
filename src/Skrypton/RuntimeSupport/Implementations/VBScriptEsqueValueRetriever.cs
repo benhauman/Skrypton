@@ -120,6 +120,9 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             if (IsVBScriptNothing(o))
                 return !throwOnNothing ? DBNull.Value : throw new ObjectVariableNotSetException(exceptionMessageForInvalidContent ?? ""); // lubo
+            // an object whose default member needs arguments (y = dict, without Set: Item(key)) is error 450, as with VBScript (issue #257)
+            if ((o != null) && Enumerable.Range(1, MaximumArgumentCountForArityCheck - 1).Any(count => GetDefaultGetMethods(o.GetType(), count, allowPrivateAccess: false).Length > 0))
+                throw WrongNumberOfArguments();
             throw new ObjectDoesNotSupportPropertyOrMemberException(exceptionMessageForInvalidContent ?? "Invalid argument.");
         }
 
@@ -283,7 +286,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             if (IsVBScriptValueType(o))
             {
-                throw new ObjectRequiredException(optionalExceptionMessageForInvalidContent ?? "");
+                // "Object required: '[number: 5]'" (Set x = 5), as VBScript names the value (issue #258)
+                throw new ObjectRequiredException(optionalExceptionMessageForInvalidContent ?? "") { HostTarget = ValueText(o) };
             }
 
             return o;
@@ -1625,6 +1629,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                 {
                     //.throw new MissingMemberException(targetType.FullName);
                     //throw new IDispatchAccess.IDispatchAccessException($"Missing default member for type '{targetType.FullName}.'", target, null, -99, IDispatchAccess.CommonErrors.DISP_E_MEMBERNOTFOUND);
+                    // a default member with other arguments (y = dict, without Set: Item(key)) is error 450, as with VBScript (issue #257)
+                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && (GetDefaultGetMethods(targetType, count, allowPrivateAccess).Length > 0)))
+                        throw WrongNumberOfArguments();
                     throw new ObjectDoesNotSupportPropertyOrMemberException($"Missing default member for type '{targetType.FullName}.'", null);
                 }
                 else
@@ -1686,7 +1693,15 @@ namespace Skrypton.RuntimeSupport.Implementations
                         argstext += marker + argval + marker;
                     }
 
-                    throw new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
+                    // the member with another number of arguments: error 450, as with VBScript (F2(1) for Function F2(a, b) - issue #257)
+                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && GetNamedGetMethods(targetType, optionalName, count, allowPrivateAccess).Any()))
+                    {
+                        return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
+                    }
+
+                    var missingMember = new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
+                    missingMember.Data[Exceptions.VBScriptErrorInfo.MemberNameDataKey] = optionalName; // "Object doesn't support this property or method: 'NoSuch'" (issue #258)
+                    throw missingMember;
                 }
             }
 
@@ -1703,6 +1718,10 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         //    return null;
         //}
+
+        private const int MaximumArgumentCountForArityCheck = 16;
+
+        private static Exceptions.CustomException WrongNumberOfArguments() => new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
 
         private GetterInfo GenerateCompiledLinqExpressionGetInvoker(Type targetType, MethodInfo method, int numberOfArguments)
         {
@@ -2226,6 +2245,15 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// How VBScript names an array index in "Subscript out of range" - "[number: 5]" ("[string: "x"]" for text)
         /// </summary>
+        private static string? ValueText(object value)
+        {
+            if (value is string text)
+                return "[string: \"" + text + "\"]";
+            if ((value is byte) || (value is short) || (value is int) || (value is float) || (value is double) || (value is decimal))
+                return "[number: " + Convert.ToString(value, CultureInfo.InvariantCulture) + "]";
+            return null;
+        }
+
         private static string? ArrayIndexText(object?[] indexes)
         {
             if (indexes.Length == 0)

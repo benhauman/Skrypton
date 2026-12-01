@@ -944,7 +944,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // - Negative values => InvalidProcedureCallOrArgumentException (though zero is, of course, an acceptable input)
             double numericValue = CDBL_Precise(value, "'Sqr'");
             if (numericValue < 0)
-                throw new InvalidProcedureCallOrArgumentException($"numericValue must be positive. value:{value}");
+                throw new InvalidProcedureCallOrArgumentException($"'Sqr' (numericValue must be positive. value:{value})");
             return Math.Sqrt(numericValue);
         }
         /// <summary>
@@ -2687,12 +2687,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 numericNumber = CLNG(number);
             }
+            catch (VBScriptOverflowException)
+            {
+                throw; // Err.Raise 4294967295 is an Overflow (issue #257)
+            }
             catch (Exception e)
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            if (numericNumber == 0)
-                throw new InvalidProcedureCallOrArgumentException("Err.Raise");
+            if ((numericNumber == 0) || (numericNumber > 65535))
+                throw new InvalidProcedureCallOrArgumentException("Err.Raise"); // also a number above 65535 (Err.Raise 65536 is error 5 - issue #257)
             string sourceString, descriptionString;
             try
             {
@@ -2704,7 +2708,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            throw new CustomException(numericNumber, sourceString, descriptionString);
+            // a negative number (an HRESULT, vbObjectError + n) has no description of VBScript: Err.Raise -1 has the description "" (issue #257)
+            throw (numericNumber < 0) ? CustomException.AsGiven(numericNumber, sourceString, descriptionString) : new CustomException(numericNumber, sourceString, descriptionString);
         }
 
         public void SETERROR(Exception e)
@@ -2884,6 +2889,10 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // "abc" is not a number: the error names the function (CInt("abc") is "Type mismatch: 'CInt'", as with VBScript)
                 throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
             }
+            catch (InvalidUseOfNullException e) when (optionalExceptionMessageForInvalidContent != null)
+            {
+                throw new InvalidUseOfNullException(optionalExceptionMessageForInvalidContent, e); // "Invalid use of Null: 'CInt'" (issue #258)
+            }
             if (value is DateTime)
                 value = DateToDouble((DateTime)value);
             if (value is T)
@@ -2894,7 +2903,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             catch (OverflowException e)
             {
-                throw new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
+                // "Overflow: 'CInt'", as with VBScript (issue #258)
+                throw (optionalExceptionMessageForInvalidContent != null) ? new VBScriptOverflowException(optionalExceptionMessageForInvalidContent, e) : new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
             }
             catch (Exception e)
             {

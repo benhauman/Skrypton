@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Skrypton.RuntimeSupport
 {
@@ -14,9 +15,16 @@ namespace Skrypton.RuntimeSupport
             : base(GetMessage(basicErrorDescription, additionalInformationIfAny), innerException)
         {
             _basicDescription = basicErrorDescription;
+            // A built-in function that raises the error passes its name ("'Mid'", "'CInt' (detail)") - VBScript names it when it reports the error to the
+            // host ("Invalid procedure call or argument: 'Mid'" - issues #84, #258)
+            Match functionName = (additionalInformationIfAny == null) ? Match.Empty : FunctionNameInformation.Match(additionalInformationIfAny);
+            if (functionName.Success)
+                HostTarget = functionName.Groups[1].Value;
         }
 
         private readonly string? _basicDescription;
+
+        private static readonly Regex FunctionNameInformation = new Regex(@"^'([A-Za-z][A-Za-z0-9]*)'(?:\s*\(.*\))?$", RegexOptions.Compiled);
 
         /// <summary>
         /// The description of the error without the additional information (eg. "Type mismatch") - Err.Description

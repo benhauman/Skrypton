@@ -33,7 +33,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object hlObj = null; /* Undeclared in source */
             object IsAgent = null; /* Undeclared in source */
-            if (_.IF(_.EQ(_.CALLm0argp(this, _.NnO(IsAgent, "IsAgent"), _.ARGS.Ref(hlObj, v => { hlObj = v; })), true)))
+            if (_.IF(_.EQ(_.CALLm0argp(this, IsAgent, _.ARGS.Ref(hlObj, v => { hlObj = v; })), true)))
             {
                 _.MSGBOX("TT");
             }
