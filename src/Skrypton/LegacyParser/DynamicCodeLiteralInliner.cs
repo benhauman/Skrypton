@@ -492,7 +492,10 @@ namespace Skrypton.LegacyParser
                         if (statement.Scope != 0)
                         {
                             // Execute in a procedure: a name that the procedure does not have yet is created as a global variable (not a local one)
-                            replacement = replacement.Select(t => (t.GetType() == typeof(NameToken)) ? new ExecuteCodeNameToken((NameToken)t) : t).ToList();
+                            // (not a member of an object - o.Name)
+                            replacement = replacement.Select((t, i) => ((t.GetType() == typeof(NameToken)) && !((i > 0) && (replacement[i - 1] is MemberAccessorOrDecimalPointToken)))
+                                ? new ExecuteCodeNameToken((NameToken)t)
+                                : t).ToList();
                         }
                         while ((replacement.Count > 0) && (replacement[replacement.Count - 1] is AbstractEndOfStatementToken))
                             replacement.RemoveAt(replacement.Count - 1);

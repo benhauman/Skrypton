@@ -194,6 +194,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 outerExecutableBlocksTranslationResult.TranslatedStatements,
                 new NonNullImmutableList<VariableDeclaration>(),
                 outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed
+                    .AddRange(GetGlobalsCreatedByExecute(annotatedFunctions.Select(f => f.CodeBlock), scopeAccessInformation, outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed).ToArray())
             );
 
             if (_outputType == OutputTypeOptions.Executable)
@@ -247,6 +248,29 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             if (classBlocksTranslationResult.TranslatedStatements.Any())
             {
                 outerBuilder.AddRange(classBlocksTranslationResult.TranslatedStatements);
+            }
+        }
+
+        /// <summary>
+        /// The names that the code of Execute in a procedure creates are global variables of the script (issue #256), also when no statement of the
+        /// script uses them: another procedure sees them (not a local variable of the procedure - its parameter or Dim - and not a name that the
+        /// script declares)
+        /// </summary>
+        private IEnumerable<NameToken> GetGlobalsCreatedByExecute(IEnumerable<AbstractFunctionBlock> procedures, ScopeAccessInformation scopeAccessInformation, IEnumerable<NameToken> globalsUsed)
+        {
+            var known = new HashSet<string>(globalsUsed.Select(name => name.Content), StringComparer.OrdinalIgnoreCase);
+            foreach (AbstractFunctionBlock procedure in procedures)
+            {
+                var locals = new HashSet<string>(
+                    procedure.Parameters.Select(p => p.Name.Content)
+                        .Concat(procedure.Statements.OfType<DimStatement>().SelectMany(dim => dim.Variables).Select(v => v.Name.Content))
+                        .Concat(new[] { procedure.Name.Content }),
+                    StringComparer.OrdinalIgnoreCase);
+                foreach (ExecuteCodeNameToken name in new ICodeBlock[] { procedure }.EnumerateAllTokens().OfType<ExecuteCodeNameToken>())
+                {
+                    if (!locals.Contains(name.Content) && !scopeAccessInformation.IsDeclaredReference(name, _nameRewriter) && known.Add(name.Content))
+                        yield return new ImplicitGlobalNameToken(name);
+                }
             }
         }
 
