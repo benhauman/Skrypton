@@ -1,0 +1,6 @@
+Microsoft.XMLDOM: DOMDocument t 1 IXMLDOMSelection 0
+Microsoft.XMLDOM.1.0: DOMDocument t 1 IXMLDOMSelection 0
+Microsoft.FreeThreadedXMLDOM: DOMDocument t 1 IXMLDOMSelection 0
+Microsoft.FreeThreadedXMLDOM.1.0: DOMDocument t 1 IXMLDOMSelection 0
+MSXML.DOMDocument: DOMDocument t 1 IXMLDOMSelection 0
+MSXML2.DOMDocument: DOMDocument t 1 IXMLDOMSelection 0
