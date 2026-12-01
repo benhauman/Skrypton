@@ -63,6 +63,15 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     : ExpressionReturnTypeOptions.Value,
                 _logger.Warning
             );
+            // A variable declared as an array (Dim a(2), Dim c()) can not be assigned: the value is evaluated, then it is a Type mismatch (issue #232)
+            if ((statement.ValueToSet.Tokens.Count() == 1) && (statement.ValueToSet.Tokens.Single() is NameToken targetName) && scopeAccessInformation.IsArrayVariable(targetName))
+            {
+                return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.SetText,
+                    $"{_supportRefName.Name}.ASSIGNARRAYVARIABLE({translatedExpressionContentDetails.TranslatedContent}, {targetName.Content.ToLiteral()})",
+                    translatedExpressionContentDetails.VariablesAccessed
+                );
+            }
+
             ValueSettingStatementAssignmentFormatDetails assignmentFormatDetails = GetAssignmentFormatDetails(statement, scopeAccessInformation, translatedExpressionContentDetails);
 
             string formattedAssignmentCsCode = assignmentFormatDetails.AssignmentFormat(); // _.VAL(_outer.CharCode);

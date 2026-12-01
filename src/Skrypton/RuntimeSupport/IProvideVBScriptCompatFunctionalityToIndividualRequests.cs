@@ -220,6 +220,8 @@ namespace Skrypton.RuntimeSupport
 #pragma warning disable CA1716 // Identifiers should not match keywords
         void ERASE(object target, Action<object> targetSetter);
         void ERASE(object target, params object[] arguments);
+        void ERASEFIXED(object target);
+        void ASSIGNARRAYVARIABLE(object value, string name);
 #pragma warning restore CA1716 // Identifiers should not match keywords
         string JOIN(object value);
         string JOIN(object value, object delimiter);
