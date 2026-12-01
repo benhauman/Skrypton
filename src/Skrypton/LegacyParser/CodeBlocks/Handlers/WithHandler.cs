@@ -30,6 +30,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // generate an ParsingExpression for the WithBlock).
             var token = getToken(tokens, offset: 1, allowedTokenTypes: new Type[] { typeof(OpenBrace), typeof(MemberAccessorOrDecimalPointToken), typeof(NameToken)
                 , typeof(BuiltInFunctionToken)  // 'CreateObject' immediately after WITH. With accepts any object codeExpression! Test:CT130_ClientComputer_Dialog_567_Button1_Click
+                , typeof(KeyWordToken) // With New RegExp (issue #254)
             });
             var targetTokensSource = tokens.Skip(1).ToList();
             var numberOfItemsInTargetTokensSource = targetTokensSource.Count;

@@ -286,7 +286,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             if (IsVBScriptValueType(o))
             {
-                throw new ObjectRequiredException(optionalExceptionMessageForInvalidContent ?? "");
+                // "Object required: '[number: 5]'" (Set x = 5), as VBScript names the value (issue #258)
+                throw new ObjectRequiredException(optionalExceptionMessageForInvalidContent ?? "") { HostTarget = ValueText(o) };
             }
 
             return o;
@@ -1698,7 +1699,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                         return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
                     }
 
-                    throw new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
+                    var missingMember = new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
+                    missingMember.Data[Exceptions.VBScriptErrorInfo.MemberNameDataKey] = optionalName; // "Object doesn't support this property or method: 'NoSuch'" (issue #258)
+                    throw missingMember;
                 }
             }
 
@@ -2242,6 +2245,15 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// How VBScript names an array index in "Subscript out of range" - "[number: 5]" ("[string: "x"]" for text)
         /// </summary>
+        private static string? ValueText(object value)
+        {
+            if (value is string text)
+                return "[string: \"" + text + "\"]";
+            if ((value is byte) || (value is short) || (value is int) || (value is float) || (value is double) || (value is decimal))
+                return "[number: " + Convert.ToString(value, CultureInfo.InvariantCulture) + "]";
+            return null;
+        }
+
         private static string? ArrayIndexText(object?[] indexes)
         {
             if (indexes.Length == 0)

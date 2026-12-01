@@ -9,7 +9,7 @@ namespace Skrypton.RuntimeSupport.Exceptions
     [Serializable]
     public sealed class InvalidUseOfNullException : SpecificVBScriptException
     {
-        private const string BASIC_ERROR_DESCRIPTION = "Invalid use of null";
+        private const string BASIC_ERROR_DESCRIPTION = "Invalid use of Null";
 
         [Obsolete("do not use it")] public InvalidUseOfNullException() : this(null, innerException: null) { }
         [Obsolete("do not use it")] public InvalidUseOfNullException(Exception innerException) : this(null, innerException) { }

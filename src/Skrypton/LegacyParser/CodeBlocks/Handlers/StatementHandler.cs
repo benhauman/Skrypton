@@ -105,7 +105,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     isSetStatement = true;
                 }
                 else
-                    cullFirstToken = true;
+                    cullFirstToken = !firstTokenAsKeyword.Content.Equals("NEW", StringComparison.OrdinalIgnoreCase); // With New RegExp keeps "New" (issue #254)
                 if (cullFirstToken)
                     initialTokens = initialTokens.Skip(1).ToList();
             }

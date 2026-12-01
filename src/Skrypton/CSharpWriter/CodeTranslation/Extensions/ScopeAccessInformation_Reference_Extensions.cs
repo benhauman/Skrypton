@@ -56,6 +56,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             // it does not need any target-container logic re-applying
             if (target is ProcessedNameToken)
                 return null;
+            if (target is BuiltInValueToken)
+                return null; // Nothing in Nothing.Foo (issue #254)
 
             var rewrittenTargetName = target is NameToken targetNameToken ? nameRewriter.RewriteVBScriptName(targetNameToken).Name : nameRewriter.RewriteVBScriptFunctionName((BuiltInFunctionToken)target).Name;
             var targetReferenceDetailsIfAvailable = scopeAccessInformation.TryToGetDeclaredReferenceDetails(target, nameRewriter);
@@ -98,6 +100,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             if (nameRewriter == null)
                 throw new ArgumentNullException(nameof(nameRewriter));
             NameToken? targetNameToken = target as NameToken;
+            if ((targetNameToken == null) && !(target is BuiltInFunctionToken))
+                return null; // a value such as Nothing in Nothing.Foo is not a declared reference (issue #254)
 
             // If the target corresponds to the containing "WITH" reference (if any) then use that ("WITH a: .Go: END WITH" is translated
             // approximately into "var w123 = a; w123.Go();" where the "w123" is the DirectedWithReferenceIfAny and so we don't need to

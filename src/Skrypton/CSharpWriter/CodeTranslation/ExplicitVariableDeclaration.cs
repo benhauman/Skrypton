@@ -16,7 +16,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation
 
             if (initializationValue != null)
             {
-                if (initializationValue is NumericValueToken numToken || initializationValue is StringToken strToken)
+                // a literal: a number, a string, a date or True / False / Null / Empty / Nothing (issue #254)
+                if ((initializationValue is NumericValueToken) || (initializationValue is StringToken) || (initializationValue is DateLiteralToken) || (initializationValue is BuiltInValueToken))
                 {
                     // keep
                     InitializationValue = initializationValue;

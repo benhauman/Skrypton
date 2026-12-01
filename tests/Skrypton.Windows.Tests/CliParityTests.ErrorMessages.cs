@@ -1,0 +1,65 @@
+#nullable enable
+using System;
+using System.IO;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Skrypton.Windows.Tests
+{
+    public sealed partial class CliParityTests
+    {
+        /// <summary>
+        /// The message of an unhandled error (issue #258): the script runs with cscript and with the command line tool - the error lines must be the
+        /// same (what VBScript names: the built-in function, the value, the source "(null)" and the system message of an HRESULT)
+        /// </summary>
+        [TestMethod]
+        [DataRow("x = Mid(\"abc\", 0)")]
+        [DataRow("x = CLng(\"a\")")]
+        [DataRow("x = CInt(1E10)")]
+        [DataRow("x = Sqr(-1)")]
+        [DataRow("x = String(-1, \"a\")")]
+        [DataRow("Set x = 5")]
+        [DataRow("x = CInt(Null)")]
+        [DataRow("Err.Raise vbObjectError + 5")]
+        [DataRow("Err.Raise 1000")]
+        [DataRow("Dim a : a = 5 : a.Foo")]
+        [DataRow("x = Array(1)(5)")]
+        [DataRow("Err.Raise 5, \"MySrc\", \"My description\"")]
+        public void UnhandledErrorMessageAsCscript(string statement)
+        {
+            string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");
+            File.WriteAllText(script, statement + "\r\n");
+            try
+            {
+                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + script + "\"")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                };
+                string expected;
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!)
+                {
+                    expected = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
+                    process.WaitForExit();
+                }
+                CliRunner.Result result = CliRunner.Run(new[] { script });
+                Assert.AreEqual(ErrorLine(expected), ErrorLine(result.StandardError + result.StandardOutput), statement);
+            }
+            finally
+            {
+                File.Delete(script);
+            }
+        }
+
+        /// <summary>
+        /// The first line of the error without the path of the script: "(1, 1) Microsoft VBScript runtime error: ..."
+        /// </summary>
+        private static string ErrorLine(string output)
+        {
+            string line = CliRunner.Lines(output)[0];
+            int end = line.IndexOf(".vbs", StringComparison.OrdinalIgnoreCase);
+            return (end < 0) ? line : line.Substring(end + 4);
+        }
+    }
+}

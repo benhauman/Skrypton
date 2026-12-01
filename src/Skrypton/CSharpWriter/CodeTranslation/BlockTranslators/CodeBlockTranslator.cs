@@ -2,6 +2,7 @@
 using Skrypton.CSharpWriter.CodeTranslation.StatementTranslation;
 using Skrypton.CSharpWriter.Lists;
 using Skrypton.CSharpWriter.Logging;
+using Skrypton.LegacyParser;
 using Skrypton.LegacyParser.CodeBlocks;
 using Skrypton.LegacyParser.CodeBlocks.Basic;
 using Skrypton.LegacyParser.Tokens.Basic;
@@ -218,7 +219,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => constStatement.Values.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = constStatement.Values.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
             // its current scope. Note that this won't result in it being inserted before the explicit variable declarations, which is good. To illustrate:
@@ -317,7 +322,23 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => explicitVariableDeclarationBlock.Variables.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = explicitVariableDeclarationBlock.Variables.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
+
+            // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288)
+            NameToken[] procedureAndClassNames = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .Select(b => (b as AbstractFunctionBlock)?.Name ?? (b as ClassBlock)?.Name)
+                .Where(name => name != null)
+                .Select(name => name!)
+                .ToArray();
+            NameToken? procedureOrClassRedefinition = explicitVariableDeclarationBlock.Variables
+                .Select(v => v.Name)
+                .FirstOrDefault(variableName => procedureAndClassNames.Any(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase))); // not the name rewriter: it records the casing of what it compares
+            if (procedureOrClassRedefinition != null)
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(procedureOrClassRedefinition), procedureOrClassRedefinition.LineIndex);
 
             return translationResult.AddExplicitVariableDeclarations(
                 explicitVariableDeclarationBlock.Variables.Cast<ConstantNonNegativeArrayDimensionDimVariable>().Select(v => new VariableDeclaration(
@@ -1176,7 +1197,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string variableAccessTokenName = _nameRewriter.GetMemberAccessTokenName(variableDeclaration.Name);
             return TranslateVariableInitialization(variableDeclaration, variableAccessTokenName, scopeLocation, asUnreferencedVar, indentationDepth);
         }
-        protected static string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
+        protected string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
         {
             if (variableDeclaration == null)
                 throw new ArgumentNullException(nameof(variableDeclaration));
@@ -1215,6 +1236,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                             initText = $"\"{strToken.Content}\"";
                             typeText = "string";
                         }
+                        else if (variableDeclaration.InitializationValue is DateLiteralToken dateToken)
+                        {
+                            // Const D = #1/2/2020# (issue #254): parsed at run time as a date literal in an expression
+                            initText = $"{_supportRefName.Name}.DateLiteralParser.Parse(\"{dateToken.Content}\")";
+                            typeText = "DateTime";
+                        }
+                        else if (variableDeclaration.InitializationValue is BuiltInValueToken builtInToken)
+                        {
+                            // Const B = True / False / Null / Empty / Nothing (issue #254)
+                            (initText, typeText) = ConstantBuiltInValue(builtInToken);
+                        }
                         else
                         {
                             throw new InvalidOperationException($"{rewrittenName} ({variableDeclaration.InitializationValue.GetType().Name}) = {variableDeclaration.InitializationValue.Content}");
@@ -1226,7 +1258,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         typeText = "object";
                     }
 
-                    string constText = variableDeclaration.IsConstant ? "const " : "";
+                    // C# constants are numbers, strings and booleans - a date or Null / Empty / Nothing is a local variable
+                    bool isCSharpConstant = (typeText != "DateTime") && (typeText != "object");
+                    string constText = (variableDeclaration.IsConstant && isCSharpConstant) ? "const " : "";
                     string locText = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? $"{constText}{typeText} " : "";
                     return $"{locText}{rewrittenName} = {initText};{inlineCommentText}";
                 });
@@ -1240,6 +1274,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string left0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
             string right2 = string.Join(", ", variableDeclaration.ConstantDimensionsIfAny.Select(d => d + 1));
             return $"{left0}{rewrittenName} = new object[{right2}];{inlineCommentText}";
+        }
+
+        private static (string InitText, string TypeText) ConstantBuiltInValue(BuiltInValueToken token)
+        {
+            switch (token.Content.ToUpperInvariant())
+            {
+                case "TRUE": return ("true", "bool");
+                case "FALSE": return ("false", "bool");
+                case "NULL": return ("DBNull.Value", "object");
+                case "EMPTY": return ("null", "object");
+                case "NOTHING": return ("VBScriptConstants.Nothing", "object");
+                default: throw new InvalidOperationException($"Unsupported constant value '{token.Content}'");
+            }
         }
 
         private static string RenderBlockCS0219(VariableDeclaration variableDeclaration, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth, Func<string> renderer)
