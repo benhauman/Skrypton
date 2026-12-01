@@ -112,6 +112,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         internal object VALCore(object? o, string? exceptionMessageForInvalidContent, bool throwOnNothing)
         {
+            if (o is Missing)
+                throw new TypeMismatchException(exceptionMessageForInvalidContent ?? "''"); // an omitted argument (VT_ERROR) as a value: InStr(, "abc", "b") is a Type mismatch (issue #284)
             bool parameterLessDefaultMemberWasAvailable;
             if (TryVAL(o, out parameterLessDefaultMemberWasAvailable, out o))
                 return o!;

@@ -1,8 +1,25 @@
-Integer|Error|3
-Error|Error|3
-Error|Error|3
-Integer|Error|3
-Error|Error|3
-Integer|Error|3
-10 False False False True
-OpenTextFile(p, , False): abc
+FormatNumber(-1.5, 2, , True) -> String [(1.50)]
+FormatNumber(1234.5, , , , False) -> String [1234.50]
+FormatCurrency(-1, , , False) -> String [-$1.00]
+FormatPercent(0.5, , True) -> String [50.00%]
+InStr(, abc, b) -> ERR 13
+Replace(abcb, b, x, , , 1) -> ERR 13
+Replace(abcb, b, x, , 1) -> ERR 13
+Split(a,b , , , 1) -> ERR 13
+InStrRev(abcb, b, , 1) -> ERR 13
+Filter(.., a, , 1) -> ERR 13
+WeekdayName(1, , 1) -> String [Sunday]
+DatePart(d, date, , 1) -> ERR 13
+Array(1, , 2)(1) -> String [Error]
+1:a|b,c
+2:a|b|c
+2:a|b|c
+1:aXb|c
+1:a|bxc
+-1:
+-1:
+0:abc
+2:a||b
+Err 5
+Err 5
+Err 94

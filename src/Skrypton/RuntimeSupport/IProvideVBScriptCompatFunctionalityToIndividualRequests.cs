@@ -195,6 +195,8 @@ namespace Skrypton.RuntimeSupport
         object SPACE(object value);
         object[] SPLIT(object value);
         object[] SPLIT(object value, object delimiter);
+        object[] SPLIT(object value, object delimiter, object count);
+        object[] SPLIT(object value, object delimiter, object count, object compare);
         object STRCOMP(object string1, object string2);
         object STRCOMP(object string1, object string2, object compare);
         object STRREVERSE(object value);

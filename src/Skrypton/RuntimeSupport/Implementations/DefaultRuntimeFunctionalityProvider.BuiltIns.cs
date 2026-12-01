@@ -337,7 +337,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 number *= 100;
 
             NumberFormatInfo format = _culture.NumberFormat;
-            int digits = CLNG(numDigitsAfterDecimal, function);
+            // an omitted argument is the default: FormatNumber(x, 2, , True) (issue #284)
+            int digits = (numDigitsAfterDecimal is System.Reflection.Missing) ? -1 : CLNG(numDigitsAfterDecimal, function);
             // the regional setting: the currency digits of the culture; for numbers 2, the Windows setting of (nearly) every locale - .NET's
             // NumberDecimalDigits comes from ICU, which has 3 (eg. for en-US)
             if (digits < 0)
@@ -396,6 +397,8 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         private bool Tristate(object value, string function, bool regionalSetting)
         {
+            if (value is System.Reflection.Missing)
+                return regionalSetting; // an omitted argument (issue #284)
             int tristate = CLNG(value, function);
             return (tristate == VbUseDefault) ? regionalSetting : (tristate != 0);
         }
