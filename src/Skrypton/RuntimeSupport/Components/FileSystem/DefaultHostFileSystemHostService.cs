@@ -61,6 +61,10 @@ namespace Skrypton.RuntimeSupport.Components
         public HostFileSystemDirectoryInfo CreateDirectory(string path) => new HostFileSystemDirectoryInfo(path, Directory.CreateDirectory(path).Name, true);
 
         public void DeleteFile(string path) => File.Delete(path);
+        public FileAttributes GetAttributes(string path) => File.GetAttributes(path);
+
+        public void SetAttributes(string path, FileAttributes attributes) => File.SetAttributes(path, attributes);
+
         public void DeleteDirectory(string path, bool recursive) =>
             Directory.Delete(path, recursive);
 

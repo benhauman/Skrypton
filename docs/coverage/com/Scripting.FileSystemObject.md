@@ -8,7 +8,7 @@
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 92 | 40 | 16 | 36 | 0 | 52% |
+| 92 | 43 | 15 | 34 | 0 | 55% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members that the MSDN pages list for the objects below. The FileSystemObject page also lists Move, OpenAsTextStream, WriteLine, Name, Path, Size and Type; these are members of File / Folder / TextStream and are counted there only. The Folder page lists Add; it is the Folders collection method and is counted there.
 
@@ -21,8 +21,8 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | CopyFolder | Method | Partial | no | No wildcards. Copies only the files directly in the folder, no subfolders. |
 | CreateFolder | Method | Partial | no | An existing folder does not raise error 58 (Directory.CreateDirectory succeeds). |
 | CreateTextFile | Method | Implemented | yes | Overwrite and Unicode arguments; Overwrite = False on an existing file raises error 58. |
-| DeleteFile | Method | Partial | yes | No wildcards. Force is ignored (read-only files are not deleted). Missing file raises error 53. |
-| DeleteFolder | Method | Partial | yes | No wildcards. Force is ignored. Missing folder raises error 76. |
+| DeleteFile | Method | Partial | yes | No wildcards. A read-only file: 70 Permission denied without Force, deleted with Force. Missing file raises error 53. |
+| DeleteFolder | Method | Partial | yes | No wildcards. The folder with all it has; a read-only file or folder in it: 70 Permission denied without Force (nothing deleted), deleted with Force. Missing folder raises error 76. |
 | DriveExists | Method | Implemented | no | Uses System.IO DriveInfo. |
 | FileExists | Method | Implemented | yes | |
 | FolderExists | Method | Implemented | no | |
@@ -73,10 +73,10 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
 | Copy | Method | Partial | no | Overwrite argument is required (scrrun: optional, default True). Destination folder ending with a separator is not handled. |
-| Delete | Method | Implemented | no | Force is ignored. |
+| Delete | Method | Implemented | yes | A read-only file: 70 Permission denied without Force, deleted with Force. |
 | Move | Method | Partial | no | Destination folder ending with a separator is not handled. |
 | OpenAsTextStream | Method | Implemented | yes | IOMode and Tristate as OpenTextFile. |
-| Attributes | Property | Not implemented | no | |
+| Attributes | Property | Implemented | yes | ReadOnly, Hidden, System, Archive can be set; Directory, Alias, Compressed are read (.NET Normal is 0). |
 | DateCreated | Property | Implemented | no | From the host service file info. |
 | DateLastAccessed | Property | Implemented | no | |
 | DateLastModified | Property | Implemented | no | |
@@ -102,9 +102,9 @@ Not implemented: there is no Drive object (GetDrive throws, no Drives property, 
 |---|---|---|---|---|
 | Copy | Method | Partial | no | Overwrite argument is required. Copies only the files directly in the folder, no subfolders. |
 | CreateTextFile | Method | Not implemented | no | |
-| Delete | Method | Partial | no | Force argument is required and is passed as "recursive": Delete False fails on a non-empty folder. |
+| Delete | Method | Implemented | yes | Force is optional; the folder with all it has; read-only content: 70 without Force, deleted with Force. |
 | Move | Method | Implemented | no | |
-| Attributes | Property | Not implemented | no | |
+| Attributes | Property | Implemented | yes | As File.Attributes (Directory 16). |
 | DateCreated | Property | Not implemented | no | |
 | DateLastAccessed | Property | Not implemented | no | |
 | DateLastModified | Property | Not implemented | no | |

@@ -107,6 +107,12 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
             throw new NotImplementedException();
         }
 
+        private readonly Dictionary<string, FileAttributes> _attributes = new Dictionary<string, FileAttributes>(StringComparer.OrdinalIgnoreCase);
+
+        FileAttributes IHostFileSystemHostService.GetAttributes(string path) => _attributes.TryGetValue(path, out FileAttributes attributes) ? attributes : (_folders.ContainsKey(path) ? FileAttributes.Directory : FileAttributes.Archive);
+
+        void IHostFileSystemHostService.SetAttributes(string path, FileAttributes attributes) => _attributes[path] = attributes;
+
         StreamReader IHostFileSystemHostService.OpenTextFileRead(string path)
         {
             if (_allfiles.TryGetValue(path, out StringBuilder content))
