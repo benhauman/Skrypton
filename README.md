@@ -155,6 +155,9 @@ int exitCode = runner.RunFile("report.vbs", args);
 ```
 
 ## Project status
+
+**Coverage:** [docs/coverage](docs/coverage/README.md) tracks, per member, how much of the VBScript language, MSScriptControl and each COM object that `CreateObject` provides is implemented and which parity tests compare it with Windows.
+
 Skrypton works for the translate-and-run path but is still under active construction. Honest status:
 
 **Working today**
