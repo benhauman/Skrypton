@@ -18,10 +18,25 @@ namespace Skrypton.Windows
             return (MessageBoxResult)result; // the results of MessageBox are those of MsgBox (vbOK 1, vbCancel 2, .. vbNo 7)
         }
 
+        /// <summary>
+        /// WshShell.Popup: MessageBoxTimeoutW of user32 (the message box that closes itself, as Windows Script Host's Popup); its result on
+        /// timeout (32000) is TimedOut (-1)
+        /// </summary>
+        public MessageBoxResult ShowMessageBox(string prompt, MessageBoxButtons buttons, string title, int secondsToWait)
+        {
+            const int MessageBoxTimedOut = 32000;
+            uint milliseconds = (secondsToWait > 0) ? (uint)Math.Min((long)secondsToWait * 1000, uint.MaxValue - 1) : uint.MaxValue; // INFINITE
+            int result = NativeMethods.MessageBoxTimeoutW(IntPtr.Zero, prompt ?? "", title ?? "", (uint)buttons | MB_SETFOREGROUND, 0, milliseconds);
+            return (result == MessageBoxTimedOut) ? MessageBoxResult.TimedOut : (MessageBoxResult)result;
+        }
+
         private static class NativeMethods
         {
             [DllImport("user32.dll", CharSet = CharSet.Unicode)]
             internal static extern int MessageBoxW(IntPtr hWnd, string lpText, string lpCaption, uint uType);
+
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+            internal static extern int MessageBoxTimeoutW(IntPtr hWnd, string lpText, string lpCaption, uint uType, ushort wLanguageId, uint dwMilliseconds);
         }
     }
 

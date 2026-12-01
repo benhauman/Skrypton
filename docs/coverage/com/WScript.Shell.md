@@ -8,7 +8,7 @@
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 41 | 18 | 4 | 19 | 0 | 48.8% |
+| 41 | 20 | 4 | 17 | 0 | 53.7% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the MSDN pages of WshShell, [WshEnvironment](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/6s7w15a0(v=vs.84)), [WshScriptExec](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/2f38xsxe(v=vs.84)), [WshShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/xk6kst2k(v=vs.84)), [WshUrlShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/265a4017(v=vs.84)) and [WshSpecialFolders](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/9x9e7edx(v=vs.84)).
 
@@ -24,12 +24,12 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Exec | Method | Partial | no | Runs the command to the end before it returns (Status is always 1); no StdIn. Needs IHostProcessControlHostService. |
 | ExpandEnvironmentStrings | Method | Implemented | yes | Unknown variables stay as `%NAME%`. |
 | LogEvent | Method | Implemented | no | Types 0, 1, 2, 4, 8, 16, other types error 5 (issues #116, #139); Windows Application log, source WSH. |
-| Popup | Method | Not implemented | no | |
+| Popup | Method | Implemented | no | Through IHostMessageBoxHostService (Skrypton.Windows: MessageBoxTimeoutW of user32); the title "Windows Script Host" if there is none; -1 if SecondsToWait ran out. Unit tests (a message box cannot run on CI); the timeout and the errors were compared with cscript by hand. |
 | RegDelete | Method | Not implemented | no | |
 | RegRead | Method | Implemented | no | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
 | RegWrite | Method | Not implemented | no | |
 | Run | Method | Implemented | no | WindowStyle and WaitOnReturn; start errors as HRESULT_FROM_WIN32 (issue #165). Needs IHostProcessControlHostService. |
-| SendKeys | Method | Not implemented | no | |
+| SendKeys | Method | Implemented | no | Through IHostSendKeysHostService (Skrypton.Windows: System.Windows.Forms.SendKeys, the syntax of WSH); an invalid syntax is error 5 and nothing is sent. Unit tests (keystrokes would go to the active window); the errors were compared with cscript by hand. |
 
 ## WshEnvironment object
 
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Run, Exec, AppActivate and RegRead raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
+- Run, Exec, AppActivate, RegRead, Popup and SendKeys raise an error if the host has not registered the needed host service (process control, registry, message box, keystrokes); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
 - CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.

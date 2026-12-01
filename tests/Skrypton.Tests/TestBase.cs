@@ -419,6 +419,11 @@ namespace Skrypton.Tests
         {
             return MessageBoxResult.vbOK;
         }
+
+        public MessageBoxResult ShowMessageBox(string prompt, MessageBoxButtons buttons, string title, int secondsToWait)
+        {
+            return (secondsToWait > 0) ? MessageBoxResult.TimedOut : MessageBoxResult.vbOK;
+        }
     }
 
     internal sealed class TestInputBoxHostService : IHostInputBoxHostService

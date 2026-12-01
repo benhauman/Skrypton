@@ -145,6 +145,45 @@ namespace Skrypton.RuntimeSupport.Components
 
         private IHostFileSystemHostService FileSystem => _runtimeHost.TryGetRuntimeHostService<IHostFileSystemHostService>() ?? DefaultHostFileSystemHostService.Instance;
 
+        /// <summary>
+        /// Popup(Text, [SecondsToWait = 0], [Title = "Windows Script Host"], [Type = 0]) - a message box through the host's IHostMessageBoxHostService
+        /// that closes itself after SecondsToWait (0: it waits for the user); returns the button (the values of MsgBox) or -1 if the time ran out
+        /// (verified with cscript)
+        /// </summary>
+        [DispId(1001)]
+        public int Popup(
+            [In, MarshalAs(UnmanagedType.BStr)] string Text,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? SecondsToWait,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? Title,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? Type)
+        {
+            int seconds = (SecondsToWait is System.Reflection.Missing) ? 0 : Convert.ToInt32(SecondsToWait, CultureInfo.InvariantCulture);
+            string title = (Title is System.Reflection.Missing) ? "Windows Script Host" : (Convert.ToString(Title, CultureInfo.CurrentCulture) ?? "");
+            int type = (Type is System.Reflection.Missing) ? 0 : Convert.ToInt32(Type, CultureInfo.InvariantCulture);
+            IHostMessageBoxHostService messageBox = _runtimeHost.TryGetRuntimeHostService<IHostMessageBoxHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.Popup: a message box requires the host to register an {nameof(IHostMessageBoxHostService)}");
+            return (int)messageBox.ShowMessageBox(Text ?? "", (MessageBoxButtons)type, title, seconds);
+        }
+
+        /// <summary>
+        /// SendKeys(String, [Wait = False]) - keystrokes to the active window through the host's IHostSendKeysHostService; a string with an invalid
+        /// syntax ("{BAD}", "{", "(a" ..) is error 5 and nothing is sent, as WSH (verified with cscript)
+        /// </summary>
+        [DispId(3011)]
+        public void SendKeys([In, MarshalAs(UnmanagedType.BStr)] string String, [In, MarshalAs(UnmanagedType.Struct), Optional] object? Wait)
+        {
+            IHostSendKeysHostService sendKeys = _runtimeHost.TryGetRuntimeHostService<IHostSendKeysHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.SendKeys: sending keystrokes requires the host to register an {nameof(IHostSendKeysHostService)}");
+            try
+            {
+                sendKeys.SendKeys(String ?? "", !(Wait is System.Reflection.Missing) && (Wait != null) && ToBool(Wait));
+            }
+            catch (ArgumentException e)
+            {
+                throw new Skrypton.RuntimeSupport.Exceptions.InvalidProcedureCallOrArgumentException($"'WshShell.SendKeys' ({e.Message})", e);
+            }
+        }
+
         [DispId(1006)]
         public string ExpandEnvironmentStrings([In, MarshalAs(UnmanagedType.BStr)] string Src)
         {
