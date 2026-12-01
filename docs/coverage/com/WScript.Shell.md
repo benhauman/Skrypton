@@ -1,8 +1,8 @@
 # WScript.Shell - coverage
 
 **Microsoft documentation:** [WshShell Object](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/aew9yb99(v=vs.84)) ([Windows Script Host Object Model](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/a74hyyw0(v=vs.84)))
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, `ScriptonWshSpecialFolders.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName, ExpandEnvironmentStrings); `ComParity_WScriptShellFoldersAndDirectory.vbs` (CurrentDirectory, SpecialFolders); `ComParity_ExcelApplication.vbs` and `ComParity_WordApplication.vbs` use ExpandEnvironmentStrings (expected output captured with cscript and the real COM component)
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, `ScriptonWshSpecialFolders.cs`, `ScriptonWshShortcut.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`, `WindowsHostShortcutHostService.cs`
+**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName, ExpandEnvironmentStrings); `ComParity_WScriptShellFoldersAndDirectory.vbs` (CurrentDirectory, SpecialFolders); `tests/Skrypton.Windows.Tests/RegRead.vbs`, `RegWrite.vbs` and `CreateShortcut.vbs` (RegRead, RegWrite, RegDelete, CreateShortcut, WshShortcut, WshURLShortcut: run live with cscript and the command line tool, Windows only); `ComParity_ExcelApplication.vbs` and `ComParity_WordApplication.vbs` use ExpandEnvironmentStrings (expected output captured with cscript and the real COM component)
 
 ## Summary
 
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Run, Exec, AppActivate, RegRead, RegWrite and RegDelete raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
+- Run, Exec, AppActivate, RegRead, RegWrite, RegDelete and CreateShortcut raise an error if the host has not registered the needed host service (process control, registry, shortcuts); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
 - CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.

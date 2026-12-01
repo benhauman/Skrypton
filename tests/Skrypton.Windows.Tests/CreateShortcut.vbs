@@ -1,9 +1,9 @@
 ' WshShell.CreateShortcut: the test runs this script with cscript and with the command line tool (a folder of its own in the temporary folder,
-' which it removes) and compares the output - the shortcuts are the shell's (.lnk ShellLink, .url InternetShortcut), as WSH writes and reads them
+' which it removes; the test replaces RUNID with a name of the run) and compares the output - the shortcuts are the shell's (.lnk ShellLink, .url InternetShortcut), as WSH writes and reads them
 On Error Resume Next
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
-dir = fso.BuildPath(fso.GetSpecialFolder(2).Path, "skrypton_shortcut_parity")
+dir = fso.BuildPath(fso.GetSpecialFolder(2).Path, "skrypton_shortcut_parity_RUNID")
 If fso.FolderExists(dir) Then fso.DeleteFolder dir, True
 fso.CreateFolder dir
 Sub Show(label)

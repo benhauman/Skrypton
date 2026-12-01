@@ -91,6 +91,41 @@ namespace Skrypton.Windows.Tests
             AssertSameOutput("WmiTimeZone", expected, result);
         }
 
+        /// <summary>
+        /// Runs a script of tests\Skrypton.Windows.Tests with cscript and with the command line tool and compares the outputs - on a copy in which
+        /// RUNID is a name of this run: Skrypton.Windows.Tests and Skrypton.Windows.NetFx.Tests run at the same time, so a script must not use
+        /// the same folder or registry key in both
+        /// </summary>
+        private static void AssertSameOutputAsCscriptForThisRun(string scriptName)
+        {
+            string text = File.ReadAllText(Path.Combine(CliRunner.RepositoryRoot, "tests", "Skrypton.Windows.Tests", scriptName));
+            string runId = Guid.NewGuid().ToString("N").Substring(0, 12);
+            string script = Path.Combine(Path.GetTempPath(), Path.GetFileNameWithoutExtension(scriptName) + "_" + runId + ".vbs");
+            File.WriteAllText(script, text.Replace("RUNID", runId));
+            try
+            {
+                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + script + "\"")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                };
+                string expected;
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!)
+                {
+                    expected = process.StandardOutput.ReadToEnd();
+                    process.WaitForExit();
+                    Assert.AreEqual(0, process.ExitCode, "cscript: " + expected + process.StandardError.ReadToEnd());
+                }
+                AssertSameOutput(Path.GetFileNameWithoutExtension(scriptName), expected, CliRunner.Run(new[] { script }));
+            }
+            finally
+            {
+                File.Delete(script);
+            }
+        }
+
         private static void AssertSameOutput(string name, string expected, CliRunner.Result result)
         {
             string[] expectedLines = CliRunner.Lines(expected);
