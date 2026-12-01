@@ -44,6 +44,19 @@ namespace Skrypton.CSharpWriter
         }
 
         /// <summary>
+        /// Code of the run time (Execute / ExecuteGlobal / Eval - issue #256): its Dim statements declare variables of the scope that runs it - the names
+        /// (declaredNames) are declared there by the caller, they are not variables of the code
+        /// </summary>
+        internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames)
+        {
+            ILogInformation logger = CommentsLogger(renderCommentsAboutUndeclaredVariables: true, new DelegateWrappingWarningLogger(warning => System.Diagnostics.Trace.WriteLine(warning, "Skrypton")));
+            return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
+                CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors: false),
+                logger,
+                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(tokens, declaredNames));
+        }
+
+        /// <summary>
         /// The options for a translation to the output type: the executable program checks for an aborted run in every loop iteration and procedure (issue #202)
         /// </summary>
         internal static DefaultTranslatorOptions CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions outputType, IReadOnlyCollection<string> suppressions, TranslationIssuesCollectorBase issuesCollector, bool undeclaredVariablesAreErrors = true) => new DefaultTranslatorOptions(suppressions, issuesCollector, emitsExecutionChecks: outputType == OuterScopeBlockTranslator.OutputTypeOptions.Executable, undeclaredVariablesAreErrors);
@@ -68,7 +81,8 @@ namespace Skrypton.CSharpWriter
             OuterScopeBlockTranslator.OutputTypeOptions outputType,
             ITranslatorOptions translatorOptions,
             ILogInformation logger,
-            Action<IReadOnlyList<ICodeBlock>>? parsedBlocksObserver = null
+            Action<IReadOnlyList<ICodeBlock>>? parsedBlocksObserver = null,
+            Func<IToken[], IToken[]>? tokenTransform = null
             )
         {
             if (scriptContent == null)
@@ -114,7 +128,7 @@ namespace Skrypton.CSharpWriter
                 logger
             );
 
-            IReadOnlyList<ICodeBlock> parsedBlocks = Parse(culture, scriptContent);
+            IReadOnlyList<ICodeBlock> parsedBlocks = CodeBlockHandler.RootBlock.Process(GetTokens(culture, scriptContent, tokenTransform).ToList(), out string[]? _);
             parsedBlocksObserver?.Invoke(parsedBlocks); // eg. the procedures of a compiled script, without a second parse (issue #187)
             // Option Explicit (the first statement of a script) applies to the whole script, including the procedures that may be translated first
             if (parsedBlocks.OfType<Skrypton.LegacyParser.CodeBlocks.Basic.OptionExplicit>().Any())
@@ -177,10 +191,13 @@ namespace Skrypton.CSharpWriter
             }
         }
 
-        private static IToken[] GetTokens(CultureInfo culture, string scriptContent)
+        private static IToken[] GetTokens(CultureInfo culture, string scriptContent, Func<IToken[], IToken[]>? tokenTransform = null)
         {
             // Execute / ExecuteGlobal / Eval with code that is known now (a literal, a constant expression) are translated with the script (issue #256)
-            return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(GetRawTokens(culture, scriptContent), code => GetRawTokens(culture, code), code => CanTranslate(culture, code));
+            IToken[] tokens = GetRawTokens(culture, scriptContent);
+            if (tokenTransform != null)
+                tokens = tokenTransform(tokens);
+            return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(tokens, code => GetRawTokens(culture, code), code => CanTranslate(culture, code));
         }
 
         /// <summary>

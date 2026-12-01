@@ -49,11 +49,25 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             CSharpName? returnValueName = functionBlock.HasReturnValue
                 ? _tempNameGenerator(new CSharpName($"{functionBlock.Name.Content}_retVal"), scopeAccessInformation.Extend(functionBlock, functionBlock.Statements.ToNonNullImmutableList())) // Ensure call Extend so that ScopeDefiningParent is the current function
                 : null;
+            // code of the run time (Execute / Eval - issue #256) in a procedure of the script: its scope (see AddProcedureScope) - a ByRef parameter
+            // gets another C# name, the local variable of its name is copied in and out
+            bool hasCodeOfTheRunTime = HasCodeOfTheRunTime(functionBlock);
+            bool isProcedureOfTheScript = scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope;
+            var byRefParameterNames = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (hasCodeOfTheRunTime && isProcedureOfTheScript)
+            {
+                foreach (AbstractFunctionBlock.Parameter parameter in functionBlock.Parameters.Where(p => p.ByRef))
+                {
+                    string localName = _nameRewriter.GetMemberAccessTokenName(parameter.Name);
+                    byRefParameterNames[localName] = _tempNameGenerator(new CSharpName(localName + "_byref"), scopeAccessInformation).Name;
+                }
+            }
             TranslationResult translationResult = TranslationResult.Empty.Add(
                 TranslateFunctionHeader(
                     functionBlock,
                     scopeAccessInformation,
                     returnValueName,
+                    byRefParameterNames,
                     indentationDepth
                 )
             );
@@ -134,8 +148,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     functionBlock.Name.LineIndex
                 ));
             }
-            else if (undeclaredNames.Length > 0)
+            else if ((undeclaredNames.Length > 0) || (hasCodeOfTheRunTime && isProcedureOfTheScript))
             {
+                // (a procedure with code of the run time always has its frame: its scope reads the local variables of this call from it)
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
                     string.Format(CultureInfo.InvariantCulture,
                         "using var {0} = {1}.EnterProcedure({2});",
@@ -149,8 +164,51 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
             if (errorRegistrationStatementIfAny != null)
                 translationResult = translationResult.Add(errorRegistrationStatementIfAny);
+            if (hasCodeOfTheRunTime && isProcedureOfTheScript)
+            {
+                // code of the run time (Execute / Eval - issue #256): the scope of this call - created after the local variables, disposed when the
+                // call ends (using); a ByRef parameter is copied into a local variable of its name (a lambda of the scope cannot capture a ref
+                // parameter) and copied back when the call ends - also with an error
+                foreach (KeyValuePair<string, string> byRefParameter in byRefParameterNames)
+                {
+                    translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                        string.Format(CultureInfo.InvariantCulture, "object {0} = {1};", byRefParameter.Key, byRefParameter.Value),
+                        indentationDepth + 1,
+                        functionBlock.Name.LineIndex));
+                }
+                if (byRefParameterNames.Count > 0)
+                {
+                    translationResult = translationResult
+                        .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "try", indentationDepth + 1, functionBlock.Name.LineIndex))
+                        .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceOpen, "{", indentationDepth + 1, functionBlock.Name.LineIndex));
+                }
+                bodyTranslationResult = AddProcedureScope(bodyTranslationResult, functionBlock, returnValueName, isSingleReturnValueStatementFunction, indentationDepth + 1);
+            }
+            else if (hasCodeOfTheRunTime)
+            {
+                // a method of a class: code of the run time there is not implemented yet (issue #256) - the runtime reports it
+                translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                    "Skrypton.RuntimeSupport.Scopes.IScriptScope " + ProcedureScopeName + " = null;",
+                    indentationDepth + 1,
+                    functionBlock.Name.LineIndex));
+            }
             translationResult = translationResult.Add(bodyTranslationResult);
             int lineIndexForClosingScaffolding = translationResult.TranslatedStatements.Last().LineIndexOfStatementStartInSource;
+            if (byRefParameterNames.Count > 0)
+            {
+                translationResult = translationResult
+                    .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "}", indentationDepth + 1, lineIndexForClosingScaffolding))
+                    .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "finally", indentationDepth + 1, lineIndexForClosingScaffolding))
+                    .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceOpen, "{", indentationDepth + 1, lineIndexForClosingScaffolding));
+                foreach (KeyValuePair<string, string> byRefParameter in byRefParameterNames)
+                {
+                    translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
+                        string.Format(CultureInfo.InvariantCulture, "{0} = {1};", byRefParameter.Value, byRefParameter.Key),
+                        indentationDepth + 2,
+                        lineIndexForClosingScaffolding));
+                }
+                translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "}", indentationDepth + 1, lineIndexForClosingScaffolding));
+            }
             if (errorRegistrationTokenIfAny != null)
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText,
@@ -252,7 +310,53 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 .AddUndeclaredVariables(undeclaredVariables);
         }
 
-        private TranslatedStatement[] TranslateFunctionHeader(AbstractFunctionBlock functionBlock, ScopeAccessInformation scopeAccessInformation, CSharpName? returnValueNameIfAny, int indentationDepth)
+        /// <summary>
+        /// The C# name of the scope of a call of a procedure that has code of the run time (issue #256) - a VBScript name cannot start with "_"
+        /// </summary>
+        internal const string ProcedureScopeName = "_scope";
+
+        /// <summary>
+        /// Whether the procedure has Execute / Eval with code of the run time (the code that is known when the script is translated is translated
+        /// with it - issue #256)
+        /// </summary>
+        private static bool HasCodeOfTheRunTime(AbstractFunctionBlock functionBlock)
+        {
+            return new ICodeBlock[] { functionBlock }.EnumerateAllTokens().OfType<BuiltInFunctionToken>().Any(token =>
+                string.Equals(token.Content, "EXECUTE", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(token.Content, "EVAL", StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// The scope of the call (issue #256): "using var _scope = CreateProcedureScope(Local(nameof(x), () => x, __value => x = __value), ...);"
+        /// after the declarations of the local variables of the body - with the parameters, the local variables and the return value
+        /// </summary>
+        private TranslationResult AddProcedureScope(TranslationResult body, AbstractFunctionBlock functionBlock, CSharpName? returnValueName, bool isSingleReturnValueStatementFunction, int indentationDepth)
+        {
+            // the declarations of the local variables come first ("object x = null;" - also the undeclared ones)
+            int declarationCount = body.TranslatedStatements.TakeWhile(statement =>
+                statement.Content.StartsWith("object ", StringComparison.Ordinal)).Count();
+            IEnumerable<string> localNames = body.TranslatedStatements.Take(declarationCount)
+                .Select(statement => statement.Content.Substring("object ".Length).Split(' ', ';')[0]);
+            var locals = new List<string>();
+            foreach (string name in functionBlock.Parameters.Select(p => _nameRewriter.GetMemberAccessTokenName(p.Name)).Concat(localNames).Distinct(StringComparer.Ordinal))
+                locals.Add(string.Format(CultureInfo.InvariantCulture, "Local(nameof({0}), () => {0}, __value => {0} = __value)", name));
+            if ((returnValueName != null) && functionBlock.Statements.Any() && !isSingleReturnValueStatementFunction)
+            {
+                // the return value: the name of the function (F = 1)
+                locals.Add(string.Format(CultureInfo.InvariantCulture, "Local({0}, () => {1}, __value => {1} = __value)",
+                    _nameRewriter.GetMemberAccessTokenName(functionBlock.Name).ToLiteral(), returnValueName.Name));
+            }
+            var scopeStatement = new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                string.Format(CultureInfo.InvariantCulture, "using var {0} = CreateProcedureScope({1});", ProcedureScopeName, string.Join(", ", locals)),
+                indentationDepth,
+                functionBlock.Name.LineIndex);
+            return new TranslationResult(
+                body.TranslatedStatements.Take(declarationCount).ToNonNullImmutableList().Add(scopeStatement).AddRange(body.TranslatedStatements.Skip(declarationCount).ToArray()),
+                body.ExplicitVariableDeclarations,
+                body.UndeclaredVariablesAccessed);
+        }
+
+        private TranslatedStatement[] TranslateFunctionHeader(AbstractFunctionBlock functionBlock, ScopeAccessInformation scopeAccessInformation, CSharpName? returnValueNameIfAny, Dictionary<string, string> byRefParameterNames, int indentationDepth)
         {
             if (functionBlock == null)
                 throw new ArgumentNullException(nameof(functionBlock));
@@ -277,7 +381,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 if (parameter.ByRef)
                     content.Append("ref ");
                 content.Append("object ");
-                content.Append(_nameRewriter.GetMemberAccessTokenName(parameter.Name));
+                string parameterName = _nameRewriter.GetMemberAccessTokenName(parameter.Name);
+                content.Append(byRefParameterNames.TryGetValue(parameterName, out string? renamed) ? renamed : parameterName);
                 if (index < (numberOfParameters - 1))
                     content.Append(", ");
             }

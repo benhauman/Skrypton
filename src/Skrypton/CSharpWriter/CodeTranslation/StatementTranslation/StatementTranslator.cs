@@ -1590,8 +1590,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             else if ((function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.EXECUTE))
                 || (function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.EVAL)))
             {
-                // Execute / Eval: the scope where the statement is - the code of the script: its global scope (a procedure: not yet)
-                supportFunctionCallContent.Append((scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope) ? _outerRefName.Name : "null").Append(", ");
+                // Execute / Eval: the scope where the statement is - the code of the script: its global scope; a procedure: the scope of its call
+                supportFunctionCallContent.Append((scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope) ? _outerRefName.Name : BlockTranslators.FunctionBlockTranslator.ProcedureScopeName).Append(", ");
             }
             foreach (var indexedArgumentValue in argumentValues.Select((arg, index) => new { Argument = arg, Index = index }))
             {

@@ -74,6 +74,11 @@ namespace Skrypton.RuntimeSupport
         private readonly Stack<Dictionary<string, object?>?> _procedureFrames = new Stack<Dictionary<string, object?>?>(); // null: code of the script (ExecuteGlobal)
 
         /// <summary>
+        /// The local variables of the call of the procedure that runs now (#226 frame) - null in the code of the script
+        /// </summary>
+        internal Dictionary<string, object?>? CurrentProcedureFrame => (_procedureFrames.Count > 0) ? _procedureFrames.Peek() : null;
+
+        /// <summary>
         /// Called when a procedure (Sub, Function, Property, method of a class) starts, with the undeclared names it uses: each name that is not a
         /// global variable yet is a local variable of this call (issue #226). Disposing the result (a using declaration in the procedure) ends the call,
         /// also with an error.
@@ -217,6 +222,21 @@ namespace Skrypton.RuntimeSupport
         /// <summary>
         /// A variable that the script declares at script level (Dim) - the translation registers it (nameof) when the script has code of the run time
         /// </summary>
+        /// <summary>
+        /// The scope of the call of a procedure that has code of the run time (Execute / Eval - issue #256): the procedure creates it after its local
+        /// variables (using) - its own frame (#226) must be the current one
+        /// </summary>
+        protected Scopes.IProcedureScriptScope CreateProcedureScope(params Scopes.ScriptLocalVariable[] locals)
+        {
+            ThrowIfDisposed();
+            return new Scopes.ProcedureScriptScope(this, _environment, locals);
+        }
+
+        /// <summary>
+        /// A local variable or a parameter of a procedure for its scope - the name is the name of the C# variable (nameof)
+        /// </summary>
+        protected static Scopes.ScriptLocalVariable Local(string name, Func<object?> getValue, Action<object?> setValue) => new Scopes.ScriptLocalVariable(name, getValue, setValue);
+
         protected void RegisterGlobalVariable(string variableName, Func<object?> getValue, Action<object?> setValue)
         {
             if (string.IsNullOrEmpty(variableName)) throw new ArgumentException("Value cannot be null or empty.", nameof(variableName));

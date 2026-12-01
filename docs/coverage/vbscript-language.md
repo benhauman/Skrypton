@@ -33,7 +33,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
-| Eval | Partial | yes | code known at translation time and code of the run time in the code of the script work; code of the run time in a procedure / method of a class: not yet (#256) |
+| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script and in a procedure (the scope of the call) work; in a method of a class: not yet (#256) |
 | LoadPicture | Not implemented | no | NotImplementedException - needs an IPicture implementation |
 | SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
 

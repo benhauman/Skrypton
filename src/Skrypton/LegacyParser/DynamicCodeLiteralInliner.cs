@@ -88,6 +88,8 @@ namespace Skrypton.LegacyParser
                 Dictionary<(int Scope, string Name), List<IToken>> constants = CollectConstants(statements);
                 Dictionary<(int Scope, string Name), Assignment> assignments = CollectAssignments(statements);
                 Dictionary<(int Scope, string Name), int> uses = CountUses(statements);
+                HashSet<int> scopesWithResumeNext = new HashSet<int>(statements.Where(s => IsOnErrorResumeNext(s.Tokens)).Select(s => s.Scope));
+                HashSet<int> scopesWithCodeOfTheRunTime = FindProceduresWithCodeOfTheRunTime(statements, constants, assignments, uses);
 
                 var result = new List<IToken>();
                 var hoisted = new List<IToken>();
@@ -95,8 +97,10 @@ namespace Skrypton.LegacyParser
                 {
                     Statement statement = statements[index];
                     var context = new FoldContext(statements, index, constants, assignments, uses);
-                    List<IToken> rewritten = RewriteEvals(statement.Tokens, context, depth);
-                    rewritten = RewriteExecute(rewritten, statement, context, depth, hoisted);
+                    bool keepCodeOfTheRunTime = scopesWithCodeOfTheRunTime.Contains(statement.Scope);
+                    List<IToken> rewritten = keepCodeOfTheRunTime ? statement.Tokens : RewriteEvals(statement.Tokens, context, depth);
+                    if (!keepCodeOfTheRunTime)
+                        rewritten = RewriteExecute(rewritten, statement, context, depth, hoisted, scopesWithResumeNext);
                     result.AddRange(rewritten);
                     if (statement.End != null)
                         result.Add(statement.End);
@@ -440,7 +444,7 @@ namespace Skrypton.LegacyParser
             /// <summary>
             /// Execute code / ExecuteGlobal code - as a statement, also after Then / Else of a single-line If
             /// </summary>
-            private List<IToken> RewriteExecute(List<IToken> tokens, Statement statement, FoldContext context, int depth, List<IToken> hoisted)
+            private List<IToken> RewriteExecute(List<IToken> tokens, Statement statement, FoldContext context, int depth, List<IToken> hoisted, HashSet<int> scopesWithResumeNext)
             {
                 for (int index = 0; index < tokens.Count; index++)
                 {
@@ -460,12 +464,19 @@ namespace Skrypton.LegacyParser
                     List<IToken>? replacement;
                     if ((argument.Count == 1) && (argument[0] is NumericValueToken))
                         continue; // Execute 5: not a string - a Type mismatch when the statement runs
+                    // The code of Execute has its own On Error state (as a call - verified with cscript): an error in it ends the code, and its
+                    // On Error does not change the one of the procedure. Inlined code would share the On Error of the procedure - so code with On
+                    // Error, or in a scope with On Error Resume Next, runs as code of the run time (a syntax error in it is still an error of the
+                    // script: then it is inlined and the translation reports it).
+                    bool hasOwnErrorState = scopesWithResumeNext.Contains(statement.Scope);
                     if (TryFold(argument, context, 0, out string code))
                     {
+                        if ((hasOwnErrorState || HasOnError(code, token.LineIndex)) && _isValidCode(code))
+                            continue;
                         if (!TryTranslateCode(code, function, statement, token, depth, singleLineIf, allowDefinitions: true, hoisted, out replacement))
                             continue;
                     }
-                    else if (singleLineIf || !TryTranslateKnownSet(argument, tokens.Skip(index).Take(end - index).ToList(), function, statement, token, context, depth, hoisted, out replacement))
+                    else if (singleLineIf || hasOwnErrorState || !TryTranslateKnownSet(argument, tokens.Skip(index).Take(end - index).ToList(), function, statement, token, context, depth, hoisted, out replacement))
                     {
                         continue;
                     }
@@ -501,7 +512,7 @@ namespace Skrypton.LegacyParser
                 var caseHoisted = new List<IToken>();
                 foreach (string value in values)
                 {
-                    if (!IsValidCode(value)
+                    if (!IsValidCode(value) || HasOnError(value, token.LineIndex)
                         || !TryTranslateCode(value, function, statement, token, depth, singleLineIf: false, allowDefinitions: false, caseHoisted, out List<IToken> caseCode))
                         return false;
                     cases.AddRange(Tokenize("Case " + ToStringExpression(value), token.LineIndex));
@@ -528,6 +539,81 @@ namespace Skrypton.LegacyParser
             /// the statement stays code of the run time (an error when it runs with that value)
             /// </summary>
             private bool IsValidCode(string code) => _isValidCode(code);
+
+            /// <summary>
+            /// The procedures that have Execute / Eval with code of the run time (its argument is not a constant): their other Execute / Eval are not
+            /// inlined either - code of the run time may declare local variables of the call (Dim) that the other code uses, so all of it resolves
+            /// its names in the scope of the call when it runs (a syntax error in a literal is still an error of the script - that code is inlined)
+            /// </summary>
+            private HashSet<int> FindProceduresWithCodeOfTheRunTime(List<Statement> statements, Dictionary<(int Scope, string Name), List<IToken>> constants, Dictionary<(int Scope, string Name), Assignment> assignments, Dictionary<(int Scope, string Name), int> uses)
+            {
+                var scopes = new HashSet<int>();
+                var scopesWithInvalidLiteral = new HashSet<int>();
+                for (int index = 0; index < statements.Count; index++)
+                {
+                    Statement statement = statements[index];
+                    if (statement.Scope == 0)
+                        continue;
+                    var context = new FoldContext(statements, index, constants, assignments, uses);
+                    foreach (List<IToken> argument in DynamicCodeArguments(statement.Tokens))
+                    {
+                        if (!TryFold(argument, context, 0, out string code))
+                            scopes.Add(statement.Scope);
+                        else if (!_isValidCode(code))
+                            scopesWithInvalidLiteral.Add(statement.Scope);
+                    }
+                }
+                scopes.ExceptWith(scopesWithInvalidLiteral);
+                return scopes;
+            }
+
+            /// <summary>
+            /// The arguments of Execute / ExecuteGlobal (the rest of the statement) and Eval(...) in the statement
+            /// </summary>
+            private static IEnumerable<List<IToken>> DynamicCodeArguments(List<IToken> tokens)
+            {
+                for (int index = 0; index < tokens.Count; index++)
+                {
+                    if (!(tokens[index] is BuiltInFunctionToken function))
+                        continue;
+                    if (IsName(function, "EVAL") && (index + 1 < tokens.Count) && (tokens[index + 1] is OpenBrace))
+                    {
+                        int end = FindCloseBrace(tokens, index + 1);
+                        if (end > index)
+                            yield return tokens.Skip(index + 2).Take(end - index - 2).ToList();
+                    }
+                    else if (IsName(function, "EXECUTE") || IsName(function, "EXECUTEGLOBAL"))
+                    {
+                        List<IToken> argument = tokens.Skip(index + 1).TakeWhile(t => !IsKeyword(t, "ELSE")).ToList();
+                        if ((argument.Count > 1) && (argument[0] is OpenBrace) && (FindCloseBrace(argument, 0) == argument.Count - 1))
+                            argument = argument.Skip(1).Take(argument.Count - 2).ToList();
+                        yield return argument;
+                    }
+                }
+            }
+
+            /// <summary>
+            /// On Error Resume Next
+            /// </summary>
+            private static bool IsOnErrorResumeNext(List<IToken> tokens)
+            {
+                IToken[] code = tokens.Where(t => !(t is CommentToken)).ToArray();
+                return (code.Length >= 4) && IsKeyword(code[0], "ON") && IsKeyword(code[1], "ERROR") && IsKeyword(code[2], "RESUME");
+            }
+
+            /// <summary>
+            /// Whether the code has an On Error statement (its own On Error state - it must run as code of the run time)
+            /// </summary>
+            private bool HasOnError(string code, int lineIndex)
+            {
+                IToken[] tokens = Tokenize(code, lineIndex);
+                for (int index = 0; index + 1 < tokens.Length; index++)
+                {
+                    if (IsKeyword(tokens[index], "ON") && IsKeyword(tokens[index + 1], "ERROR"))
+                        return true;
+                }
+                return false;
+            }
 
             /// <summary>
             /// The VBScript expression of a string: "..." joined with vbCrLf / vbCr / vbLf (a string literal has no line break)
