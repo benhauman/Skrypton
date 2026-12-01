@@ -95,10 +95,22 @@ namespace Skrypton.ScriptControlSupport
         /// </summary>
         Procedures IScriptControl.Procedures => CompiledScriptCache.GetProcedures(EngineCulture, _code.ToString()); // parsed once per script text (issue #187)
 
+        /// <summary>
+        /// _AboutBox (DISPID_ABOUTBOX, -552): the dialog of the control with its name and version - shown through the message box of the host (as
+        /// MsgBox); a host without one (no user interface) shows nothing
+        /// </summary>
         void IScriptControl._AboutBox()
         {
-            throw new NotImplementedException();
+            string version = typeof(ScriptControlClass).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? typeof(ScriptControlClass).Assembly.GetName().Version?.ToString()
+                ?? "";
+            EngineRuntimeHost.TryGetRuntimeHostService<IHostMessageBoxHostService>()?.ShowMessageBox(
+                "Skrypton Script Control " + version + Environment.NewLine + "VBScript translated to C#, compiled with Roslyn and run on .NET.",
+                MessageBoxButtons.vbOkOnly,
+                AboutBoxTitle);
         }
+
+        internal const string AboutBoxTitle = "About Skrypton Script Control";
 
         private readonly Dictionary<string, object> _addedObjects = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string[]> _addedObjectMembers = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
