@@ -59,6 +59,8 @@ namespace Skrypton.RuntimeSupport
         public void InitializeExternalReference(string referenceName, object reference)
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
+            // the C# name of the reference, as the translation names its property: "out" (a C# keyword) is "rewritten_out" (issue #301)
+            referenceName = DefaultRuntimeSupportClassFactory.RewriteName(referenceName);
             _externalReferences[referenceName] = reference ?? throw new ArgumentNullException(nameof(reference)); // Use DBValue.Null for nulls.
             _hostReferences.Add(referenceName); // an object of the host (AddObject) - the script may not replace it
         }
