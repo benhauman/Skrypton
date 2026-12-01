@@ -2435,9 +2435,21 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
 
-        public object EVAL(object value) { throw new NotImplementedException("Dynamic script evaluation. Code:" + value); }
-        public object EXECUTE(object value) { throw new NotImplementedException("Dynamic script execution. Code:" + value); } // "script in script"
-        public object EXECUTEGLOBAL(object value) { throw new NotImplementedException(); }
+        // The code that is known when the script is translated is translated with the script (issue #256); code of the run time is not implemented
+        // yet. Execute / ExecuteGlobal of a value that is not a string (Empty, Null, a number) is a Type mismatch, Execute "" does nothing; Eval(Empty)
+        // is Empty (as Windows VBScript)
+        public object EVAL(object value) => (value == null) ? null! : throw new NotImplementedException("Dynamic script evaluation. Code:" + value);
+        public object EXECUTE(object value) => ExecuteCode(value, "Execute");
+        public object EXECUTEGLOBAL(object value) => ExecuteCode(value, "ExecuteGlobal");
+
+        private static object ExecuteCode(object value, string statementName)
+        {
+            if (!(value is string code))
+                throw new TypeMismatchException("'" + statementName + "'");
+            if (string.IsNullOrWhiteSpace(code))
+                return null!;
+            throw new NotImplementedException("Dynamic script execution. Code:" + code); // "script in script"
+        }
         // - Misc
         public object GETREF(object value) => throw new InvalidProcedureCallOrArgumentException("'GetRef' (the procedures of the script are not known)");
 

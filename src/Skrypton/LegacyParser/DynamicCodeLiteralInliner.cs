@@ -452,69 +452,170 @@ namespace Skrypton.LegacyParser
                     List<IToken> argument = tokens.Skip(index + 1).Take(end - index - 1).ToList();
                     if ((argument.Count > 1) && (argument[0] is OpenBrace) && (FindCloseBrace(argument, 0) == argument.Count - 1))
                         argument = argument.Skip(1).Take(argument.Count - 2).ToList();
-                    if (!TryFold(argument, context, 0, out string code))
+                    List<IToken>? replacement;
+                    if ((argument.Count == 1) && (argument[0] is NumericValueToken))
+                        continue; // Execute 5: not a string - a Type mismatch when the statement runs
+                    if (TryFold(argument, context, 0, out string code))
+                    {
+                        if (!TryTranslateCode(code, function, statement, token, depth, singleLineIf, allowDefinitions: true, hoisted, out replacement))
+                            continue;
+                    }
+                    else if (singleLineIf || !TryTranslateKnownSet(argument, tokens.Skip(index).Take(end - index).ToList(), function, statement, token, context, depth, hoisted, out replacement))
+                    {
                         continue;
-
-                    IToken[] parsed = ParseCode(code, token.LineIndex, depth);
-                    bool isGlobal = IsName(function, "EXECUTEGLOBAL") || (statement.Scope == 0);
-                    SplitDefinitions(parsed, out List<IToken> definitions, out List<IToken> executable);
-                    if (definitions.Count > 0)
-                    {
-                        if (isGlobal)
-                        {
-                            hoisted.AddRange(definitions);
-                        }
-                        else if (Split(definitions.ToArray()).All(d => d.Tokens.Count > 0 && (IsKeyword(d.Tokens[0], "DIM") || IsKeyword(d.Tokens[0], "CONST"))))
-                        {
-                            // Dim / Const in the code of Execute in a procedure: a local variable / constant of the procedure
-                            executable = parsed.ToList();
-                        }
-                        else
-                        {
-                            continue; // a Sub / Function / Class in the code of Execute in a procedure: as it was
-                        }
                     }
-                    List<IToken> replacement;
-                    if (isGlobal && (statement.Scope != 0) && executable.Any(t => !(t is AbstractEndOfStatementToken)))
-                    {
-                        // ExecuteGlobal in a procedure: the statements run in the global scope - a generated procedure of the script
-                        string procedureName = GlobalCodeProcedurePrefix + (++_generatedProcedures).ToString(CultureInfo.InvariantCulture);
-                        hoisted.AddRange(Tokenize("Sub " + procedureName, token.LineIndex));
-                        hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
-                        hoisted.AddRange(executable);
-                        if (!(executable.LastOrDefault() is AbstractEndOfStatementToken))
-                            hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
-                        hoisted.AddRange(Tokenize("End Sub", token.LineIndex));
-                        hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
-                        replacement = Tokenize(procedureName, token.LineIndex).ToList();
-                    }
-                    else
-                    {
-                        replacement = executable.SkipWhile(t => t is AbstractEndOfStatementToken).ToList();
-                        if (statement.Scope != 0)
-                        {
-                            // Execute in a procedure: a name that the procedure does not have yet is created as a global variable (not a local one)
-                            // (not a member of an object - o.Name)
-                            replacement = replacement.Select((t, i) => ((t.GetType() == typeof(NameToken)) && !((i > 0) && (replacement[i - 1] is MemberAccessorOrDecimalPointToken)))
-                                ? new ExecuteCodeNameToken((NameToken)t)
-                                : t).ToList();
-                        }
-                        while ((replacement.Count > 0) && (replacement[replacement.Count - 1] is AbstractEndOfStatementToken))
-                            replacement.RemoveAt(replacement.Count - 1);
-                        if (singleLineIf)
-                        {
-                            // only statements on one line (Execute "a = 1 : b = 2") after Then / Else
-                            if (replacement.Any(t => t is EndOfStatementNewLineToken))
-                                continue;
-                            if (replacement.Count == 0)
-                                replacement = Tokenize("Rem", token.LineIndex).ToList();
-                        }
-                    }
-                    if (replacement.Count == 0)
-                        replacement = new List<IToken>(); // Execute "" - nothing
                     return tokens.Take(index).Concat(replacement).Concat(tokens.Skip(end)).ToList();
                 }
                 return tokens;
+            }
+
+            /// <summary>
+            /// C2: Execute name - the variable is assigned one of known constant values (a statement "name = constant" anywhere in the script): Select
+            /// Case on its value at run time, with the code of each known value translated, and the statement as it was for any other value
+            /// </summary>
+            private bool TryTranslateKnownSet(List<IToken> argument, List<IToken> original, BuiltInFunctionToken function, Statement statement, IToken token, FoldContext context, int depth, List<IToken> hoisted, out List<IToken> replacement)
+            {
+                replacement = new List<IToken>();
+                if ((argument.Count != 1) || (argument[0].GetType() != typeof(NameToken)))
+                    return false;
+                string upperName = argument[0].Content.ToUpperInvariant();
+                var values = new List<string>();
+                for (int index = 0; index < context.Statements.Count; index++)
+                {
+                    IToken[] code = context.Statements[index].Tokens.Where(t => !(t is CommentToken)).ToArray();
+                    if ((code.Length < 3) || !(code[0] is NameToken target) || !string.Equals(target.Content, upperName, StringComparison.OrdinalIgnoreCase) || (code[1].Content != "="))
+                        continue;
+                    var valueContext = new FoldContext(context.Statements, index, context.Constants, context.Assignments, context.Uses);
+                    if (TryFold(code.Skip(2).ToList(), valueContext, 0, out string value) && !values.Contains(value, StringComparer.Ordinal))
+                        values.Add(value);
+                }
+                if ((values.Count == 0) || values.Contains(""))
+                    return false; // (Case "" is also Empty - Execute Empty is an error, Type mismatch)
+
+                var cases = new List<IToken>();
+                var caseHoisted = new List<IToken>();
+                foreach (string value in values)
+                {
+                    if (!TryTranslateCode(value, function, statement, token, depth, singleLineIf: false, allowDefinitions: false, caseHoisted, out List<IToken> caseCode))
+                        return false;
+                    cases.AddRange(Tokenize("Case " + ToStringExpression(value), token.LineIndex));
+                    cases.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                    cases.AddRange(caseCode);
+                    if (caseCode.Count > 0)
+                        cases.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                }
+                hoisted.AddRange(caseHoisted);
+                replacement.AddRange(Tokenize("Select Case", token.LineIndex));
+                replacement.AddRange(argument);
+                replacement.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                replacement.AddRange(cases);
+                replacement.AddRange(Tokenize("Case Else", token.LineIndex));
+                replacement.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                replacement.AddRange(original); // code that is not known: when the statement runs (not translated yet)
+                replacement.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                replacement.AddRange(Tokenize("End Select", token.LineIndex));
+                return true;
+            }
+
+            /// <summary>
+            /// The VBScript expression of a string: "..." joined with vbCrLf / vbCr / vbLf (a string literal has no line break)
+            /// </summary>
+            private static string ToStringExpression(string value)
+            {
+                var parts = new List<string>();
+                var text = new System.Text.StringBuilder();
+                for (int index = 0; index < value.Length; index++)
+                {
+                    char c = value[index];
+                    string? lineBreak = null;
+                    if ((c == '\r') && (index + 1 < value.Length) && (value[index + 1] == '\n'))
+                    {
+                        lineBreak = "vbCrLf";
+                        index++;
+                    }
+                    else if (c == '\r')
+                    {
+                        lineBreak = "vbCr";
+                    }
+                    else if (c == '\n')
+                    {
+                        lineBreak = "vbLf";
+                    }
+                    if (lineBreak == null)
+                    {
+                        text.Append(c == '"' ? "\"\"" : c.ToString());
+                        continue;
+                    }
+                    if (text.Length > 0)
+                        parts.Add("\"" + text + "\"");
+                    text.Clear();
+                    parts.Add(lineBreak);
+                }
+                if ((text.Length > 0) || (parts.Count == 0))
+                    parts.Add("\"" + text + "\"");
+                return string.Join(" & ", parts);
+            }
+
+            /// <summary>
+            /// The tokens of the code of Execute / ExecuteGlobal in the place of the statement (definitions of ExecuteGlobal go to hoisted)
+            /// </summary>
+            private bool TryTranslateCode(string code, BuiltInFunctionToken function, Statement statement, IToken token, int depth, bool singleLineIf, bool allowDefinitions, List<IToken> hoisted, out List<IToken> replacement)
+            {
+                replacement = new List<IToken>();
+                IToken[] parsed = ParseCode(code, token.LineIndex, depth);
+                bool isGlobal = IsName(function, "EXECUTEGLOBAL") || (statement.Scope == 0);
+                SplitDefinitions(parsed, out List<IToken> definitions, out List<IToken> executable);
+                if (definitions.Count > 0)
+                {
+                    if (!isGlobal && Split(definitions.ToArray()).All(d => d.Tokens.Count > 0 && (IsKeyword(d.Tokens[0], "DIM") || IsKeyword(d.Tokens[0], "CONST"))))
+                    {
+                        // Dim / Const in the code of Execute in a procedure: a local variable / constant of the procedure
+                        executable = parsed.ToList();
+                    }
+                    else if (isGlobal && allowDefinitions)
+                    {
+                        hoisted.AddRange(definitions);
+                    }
+                    else
+                    {
+                        return false; // a Sub / Function / Class in the code of Execute in a procedure (or of one of known values): as it was
+                    }
+                }
+                if (isGlobal && (statement.Scope != 0) && executable.Any(t => !(t is AbstractEndOfStatementToken)))
+                {
+                    // ExecuteGlobal in a procedure: the statements run in the global scope - a generated procedure of the script
+                    string procedureName = GlobalCodeProcedurePrefix + (++_generatedProcedures).ToString(CultureInfo.InvariantCulture);
+                    hoisted.AddRange(Tokenize("Sub " + procedureName, token.LineIndex));
+                    hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                    hoisted.AddRange(executable);
+                    if (!(executable.LastOrDefault() is AbstractEndOfStatementToken))
+                        hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                    hoisted.AddRange(Tokenize("End Sub", token.LineIndex));
+                    hoisted.Add(new EndOfStatementNewLineToken(token.LineIndex));
+                    replacement = Tokenize(procedureName, token.LineIndex).ToList();
+                    return true;
+                }
+                List<IToken> statements = executable.SkipWhile(t => t is AbstractEndOfStatementToken).ToList();
+                if (statement.Scope != 0)
+                {
+                    // Execute in a procedure: a name that the procedure does not have yet is created as a global variable (not a local one)
+                    // (not a member of an object - o.Name)
+                    statements = statements.Select((t, i) => ((t.GetType() == typeof(NameToken)) && !((i > 0) && (statements[i - 1] is MemberAccessorOrDecimalPointToken)))
+                        ? new ExecuteCodeNameToken((NameToken)t)
+                        : t).ToList();
+                }
+                while ((statements.Count > 0) && (statements[statements.Count - 1] is AbstractEndOfStatementToken))
+                    statements.RemoveAt(statements.Count - 1);
+                if (singleLineIf)
+                {
+                    // only statements on one line (Execute "a = 1 : b = 2") after Then / Else
+                    if (statements.Any(t => t is EndOfStatementNewLineToken))
+                        return false;
+                    if (statements.Count == 0)
+                        statements = Tokenize("Rem", token.LineIndex).ToList();
+                }
+                replacement = statements; // Execute "" - nothing
+                return true;
             }
 
             /// <summary>
