@@ -1,0 +1,30 @@
+CompareMode = 0 (Integer): 0 -> 0 Long
+CompareMode = 1 (Integer): 0 -> 1 Long
+CompareMode = 2 (Integer): 0 -> 2 Long
+CompareMode = 3 (Integer): 0 -> 3 Long
+CompareMode = 4 (Integer): 0 -> 4 Long
+CompareMode = 1024 (Integer): 0 -> 1024 Long
+CompareMode = 1025 (Integer): 0 -> 1025 Long
+CompareMode = 1031 (Integer): 0 -> 1031 Long
+CompareMode = 1033 (Integer): 0 -> 1033 Long
+CompareMode = 1036 (Integer): 0 -> 1036 Long
+CompareMode = 2048 (Integer): 0 -> 2048 Long
+CompareMode = 4096 (Integer): 0 -> 4096 Long
+CompareMode = 1000 (Integer): 5 -> 0 Long
+CompareMode = 32767 (Integer): 5 -> 0 Long
+CompareMode = 99999 (Long): 5 -> 0 Long
+CompareMode = -1 (Integer): 5 -> 0 Long
+CompareMode = 1 (String): 0 -> 1 Long
+CompareMode = 1.6 (Double): 0 -> 2 Long
+CompareMode = True (Boolean): 5 -> 0 Long
+CompareMode =  (Null): 13 -> 0 Long
+CompareMode =  (Empty): 0 -> 0 Long
+CompareMode 0 same keys: ........ Exists("X") after Add "x": False  2
+CompareMode 1 same keys: ====.... Exists("X") after Add "x": True 1 1
+CompareMode 2 same keys: ====.... Exists("X") after Add "x": True 1 1
+CompareMode 3 same keys: ====.... Exists("X") after Add "x": True 1 1
+CompareMode 1031 same keys: ====.... Exists("X") after Add "x": True 1 1
+CompareMode 1033 same keys: ====.... Exists("X") after Add "x": True 1 1
+change when not empty: 5 [Invalid procedure call or argument] 0
+same mode when not empty: 0 0
+after RemoveAll: 0 1033

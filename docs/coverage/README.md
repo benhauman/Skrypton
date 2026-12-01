@@ -19,7 +19,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | ProgID | Members | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
 | [VBScript.RegExp](com/VBScript.RegExp.md) | 15 | 15 | 0 | 0 | 0 | 100% |
-| [Scripting.Dictionary](com/Scripting.Dictionary.md) | 10 | 9 | 1 | 0 | 0 | 95% |
+| [Scripting.Dictionary](com/Scripting.Dictionary.md) | 10 | 10 | 0 | 0 | 0 | 100% |
 | [Msxml2.ServerXMLHTTP](com/Msxml2.ServerXMLHTTP.md) (also Msxml2.XMLHTTP, Microsoft.XMLHTTP) | 20 | 9 | 7 | 4 | 0 | 63% |
 | [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 43 | 15 | 34 | 0 | 55% |
 | [ADODB.Stream](com/ADODB.Stream.md) | 22 | 10 | 3 | 9 | 0 | 52% |
