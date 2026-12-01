@@ -34,6 +34,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object F1_retVal = null;
+            using var procedureFrame = _env.EnterProcedure("a");
             _env.a = _.NEWARRAY(new object[] { (Int16)2 });
             return F1_retVal;
         }
@@ -62,6 +63,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object CF1_retVal = null;
+            using var procedureFrame2 = _env.EnterProcedure("a");
             object b = null; // There is no reference for this to relate to, so it acts as new explicit variable declaration
             _env.a = _.NEWARRAY(new object[] { (Int16)3 });
             b = _.NEWARRAY(new object[] { (Int16)3 });
