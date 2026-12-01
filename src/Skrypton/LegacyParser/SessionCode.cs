@@ -15,6 +15,16 @@ namespace Skrypton.LegacyParser
     {
         internal static IToken[] Definitions(IToken[] tokens) => Select(tokens, definitions: true);
 
+        /// <summary>
+        /// Only the Sub / Function / Class / Property blocks - Execute in a procedure (issue #256): its procedures are global procedures that only
+        /// this call of the procedure has; Dim / Const stay statements (local variables of the call)
+        /// </summary>
+        internal static IToken[] ProcedureBlocks(IToken[] tokens) => Select(tokens, definitions: true, blocksOnly: true);
+
+        internal static IToken[] WithoutProcedureBlocks(IToken[] tokens) => Select(tokens, definitions: false, blocksOnly: true);
+
+        internal static bool HasProcedureBlocks(IToken[] tokens) => ProcedureBlocks(tokens).Any(t => !(t is AbstractEndOfStatementToken) && !(t is CommentToken));
+
         internal static IToken[] Statements(IToken[] tokens) => Select(tokens, definitions: false);
 
         /// <summary>
@@ -22,7 +32,7 @@ namespace Skrypton.LegacyParser
         /// </summary>
         internal static bool HasDefinitions(IToken[] tokens) => Select(tokens, definitions: true).Any(t => !(t is AbstractEndOfStatementToken) && !(t is CommentToken));
 
-        private static IToken[] Select(IToken[] tokens, bool definitions)
+        private static IToken[] Select(IToken[] tokens, bool definitions, bool blocksOnly = false)
         {
             if (tokens == null)
                 throw new ArgumentNullException(nameof(tokens));
@@ -33,7 +43,7 @@ namespace Skrypton.LegacyParser
             {
                 if ((token is AbstractEndOfStatementToken) || (token is CommentToken))
                 {
-                    if (IsDefinition(statement, ref nesting) == definitions)
+                    if (IsDefinition(statement, ref nesting, blocksOnly) == definitions)
                         result.AddRange(statement);
                     result.Add(token); // the line breaks stay (the lines of the code)
                     statement.Clear();
@@ -43,12 +53,12 @@ namespace Skrypton.LegacyParser
                     statement.Add(token);
                 }
             }
-            if (IsDefinition(statement, ref nesting) == definitions)
+            if (IsDefinition(statement, ref nesting, blocksOnly) == definitions)
                 result.AddRange(statement);
             return result.ToArray();
         }
 
-        private static bool IsDefinition(List<IToken> statement, ref int nesting)
+        private static bool IsDefinition(List<IToken> statement, ref int nesting, bool blocksOnly)
         {
             if (statement.Count == 0)
                 return false;
@@ -66,6 +76,8 @@ namespace Skrypton.LegacyParser
             }
             if (nesting > 0)
                 return true;
+            if (blocksOnly)
+                return false;
             return modifierOnly || IsKeyword(statement[0], "DIM") || IsKeyword(statement[0], "CONST") || IsKeyword(statement[0], "OPTION")
                 || ((statement.Count > 1) && (IsKeyword(statement[0], "PUBLIC") || IsKeyword(statement[0], "PRIVATE")) && IsKeyword(statement[1], "CONST"));
         }

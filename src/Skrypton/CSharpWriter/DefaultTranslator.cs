@@ -47,13 +47,13 @@ namespace Skrypton.CSharpWriter
         /// Code of the run time (Execute / ExecuteGlobal / Eval - issue #256): its Dim statements declare variables of the scope that runs it - the names
         /// (declaredNames) are declared there by the caller, they are not variables of the code
         /// </summary>
-        internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames, string? meName, bool statementsOnly = false)
+        internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames, string? meName, Func<IToken[], IToken[]>? codePart = null)
         {
             ILogInformation logger = CommentsLogger(renderCommentsAboutUndeclaredVariables: true, new DelegateWrappingWarningLogger(warning => System.Diagnostics.Trace.WriteLine(warning, "Skrypton")));
             return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors: false),
                 logger,
-                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(statementsOnly ? Skrypton.LegacyParser.SessionCode.Statements(tokens) : tokens, declaredNames, meName),
+                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite((codePart == null) ? tokens : codePart(tokens), declaredNames, meName),
                 isCodeOfTheRunTime: true);
         }
 
@@ -75,6 +75,11 @@ namespace Skrypton.CSharpWriter
         /// Whether the code has definitions (Sub / Function / Class / Dim / Const) - they change the program of a ScriptControl session
         /// </summary>
         internal static bool HasDefinitions(CultureInfo culture, string code) => Skrypton.LegacyParser.SessionCode.HasDefinitions(GetRawTokens(culture, code));
+
+        /// <summary>
+        /// Whether the code has Sub / Function / Class / Property blocks (Execute in a procedure - issue #256)
+        /// </summary>
+        internal static bool HasProcedureBlocks(CultureInfo culture, string code) => Skrypton.LegacyParser.SessionCode.HasProcedureBlocks(GetRawTokens(culture, code));
 
         /// <summary>
         /// The options for a translation to the output type: the executable program checks for an aborted run in every loop iteration and procedure (issue #202)

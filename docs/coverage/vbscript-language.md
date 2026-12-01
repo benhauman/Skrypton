@@ -8,13 +8,13 @@
 
 | Area | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
-| Functions | 89 | 88 | 1 | 0 | 0 | 99% |
-| Statements | 29 | 28 | 1 | 0 | 0 | 98% |
+| Functions | 89 | 89 | 0 | 0 | 0 | 100% |
+| Statements | 29 | 29 | 0 | 0 | 0 | 100% |
 | Objects and collections | 6 | 6 | 0 | 0 | 0 | 100% |
 | Events | 2 | 2 | 0 | 0 | 0 | 100% |
 | Operators | all | all | 0 | 0 | 0 | 100% |
 | Constants | all | all | 0 | 0 | 0 | 100% |
-| **Language** | | | | | | **~99%** |
+| **Language** | | | | | | **100%** |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
 
@@ -33,7 +33,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
-| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script, in a procedure and in a method of a class (the scope of the call, Me) work; not yet: a class with an indexed property (#256) |
+| Eval | Implemented | yes | code known at translation time (translated with the script) and code of the run time (translated, compiled and cached when it runs) - in the code of the script, a procedure and a method of a class (the scope of the call, Me) (#256) |
 | LoadPicture | Implemented | yes | a StdPicture object (TypeName Picture, default property Handle, Type, Width / Height in HIMETRIC, hPal); the file is read through the file system of the host and its header decoded in Skrypton (bitmap, GIF, JPEG, icon / cursor, metafile) - on every platform. Handle identifies the picture, it is not a GDI handle (an ActiveX control cannot draw it). Sizes at 96 dpi; errors 76, 432, 481, 94 as Windows. See also [VBScript in a Nutshell, LoadPicture](https://www.oreilly.com/library/view/vbscript-in-a/1565927206/re128.html) |
 | SetLocale | Implemented | yes | the locale of the run of the script (not of the process): numbers, currency, dates, month / weekday names, CDate / CDbl from now on; LCID, name or number as a string, 0 / no argument: the default of the user; 447 for an LCID that does not exist. Fixed with it: WeekdayName was always English, a number in a string used the invariant separators ("1,5" was 15 in German) |
 
@@ -44,7 +44,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | |
 | Option Explicit | Implemented | yes (the error: CliParityTests.OptionExplicitErrorIsTheOneOfCscript) | an undeclared variable is reported when the script is translated (strict default - decided); Windows VBScript raises error 500 when the line runs. Also a name that only code of the run time declares (ExecuteGlobal "Dim x" : x = 1) is a translation error in Skrypton - Windows VBScript accepts it. Skrypton reports all the undeclared variables at once (line and procedure) after the error of VBScript; fixed with it: an undeclared For Each variable was not reported |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
-| Execute | Partial | yes | as Eval (#256) |
+| Execute | Implemented | yes | as Eval; a Sub / Function that Execute defines in a procedure has the global scope and can only be called in that call of the procedure (MSDN) (#256) |
 | ExecuteGlobal | Implemented | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function / Class that it defines belongs to the script (calls, GetRef, New; a Sub / Function can be redefined, a Class not - 1041 Name redefined, as VBScript) |
 
 ## Objects, collections and events
@@ -62,3 +62,4 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 - A syntax error in code of the run time (Execute / Eval) is error 1002 (Syntax error); Windows VBScript reports the specific error (eg. 1006 Expected ')').
 - `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (#288).
 - `Option Explicit`: an undeclared name is a translation error (decided) - Windows VBScript raises error 500 when the line runs, and accepts a name that code of the run time declares (`ExecuteGlobal "Dim x"` before `x = 1`).
+- A `Class` that `Execute` defines inside a procedure is not supported yet (a Sub / Function is; a Class that `ExecuteGlobal` or `Execute` in the code of the script defines is) (#256).

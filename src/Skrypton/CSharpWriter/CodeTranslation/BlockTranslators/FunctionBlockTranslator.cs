@@ -331,16 +331,15 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
 
         /// <summary>
         /// Whether a class gives the scope of the calls of its methods for code of the run time (issue #256): a method has Execute / Eval with code
-        /// of the run time - the class derives from ScriptClassBase. Not a class with an indexed property (it derives from another class - its code
-        /// of the run time is not implemented yet).
+        /// of the run time - the class derives from ScriptClassBase (a class with an indexed property: TranslatedPropertyIReflectImplementation, which
+        /// derives from it too).
         /// </summary>
         internal static bool HasClassCodeOfTheRunTime(ClassBlock classBlock)
         {
             if (classBlock == null)
                 throw new ArgumentNullException(nameof(classBlock));
             IReadOnlyCollection<ICodeBlock> members = classBlock.Statements.ToArray();
-            return !members.OfType<PropertyBlock>().Any(p => p.IsPublic && p.IsIndexedProperty())
-                && members.OfType<AbstractFunctionBlock>().Any(HasCodeOfTheRunTime);
+            return members.OfType<AbstractFunctionBlock>().Any(HasCodeOfTheRunTime);
         }
 
         /// <summary>
