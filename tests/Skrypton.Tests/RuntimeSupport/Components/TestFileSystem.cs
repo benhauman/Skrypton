@@ -28,6 +28,19 @@ namespace Skrypton.Tests.RuntimeSupport.Components.FileSystemSupport
             return new HostFileSystemDirectoryInfo("tst", "tmp", true);
         }
 
+        private string _currentDirectory = "tst";
+
+        string IHostFileSystemHostService.GetCurrentDirectory() => _currentDirectory;
+
+        void IHostFileSystemHostService.SetCurrentDirectory(string path)
+        {
+            if (!_folders.ContainsKey(path))
+                throw new DirectoryNotFoundException(path);
+            _currentDirectory = path;
+        }
+
+        string IHostFileSystemHostService.GetSpecialFolderPath(Environment.SpecialFolder folder) => "";
+
         void IHostFileSystemHostService.CopyFile(string src, string dst, bool overwrite)
         {
             throw new NotImplementedException();

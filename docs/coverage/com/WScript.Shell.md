@@ -1,14 +1,14 @@
 # WScript.Shell - coverage
 
 **Microsoft documentation:** [WshShell Object](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/aew9yb99(v=vs.84)) ([Windows Script Host Object Model](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/a74hyyw0(v=vs.84)))
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName, ExpandEnvironmentStrings); `ComParity_ExcelApplication.vbs` and `ComParity_WordApplication.vbs` use ExpandEnvironmentStrings (expected output captured with cscript and the real COM component)
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/WScriptShell` (`ScriptonWScriptShell.cs`, `ScriptonWshEnvironment.cs`, `ScriptonWshSpecialFolders.cs`, host service interfaces); Windows host services `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`, `WindowsHostEnvironmentVariablesHostService.cs`, `WindowsHostRegistryHostService.cs`, `WindowsHostEventLogHostService.cs`
+**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName, ExpandEnvironmentStrings); `ComParity_WScriptShellFoldersAndDirectory.vbs` (CurrentDirectory, SpecialFolders); `ComParity_ExcelApplication.vbs` and `ComParity_WordApplication.vbs` use ExpandEnvironmentStrings (expected output captured with cscript and the real COM component)
 
 ## Summary
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 41 | 13 | 4 | 24 | 0 | 36.6% |
+| 41 | 18 | 4 | 19 | 0 | 48.8% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the MSDN pages of WshShell, [WshEnvironment](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/6s7w15a0(v=vs.84)), [WshScriptExec](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/2f38xsxe(v=vs.84)), [WshShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/xk6kst2k(v=vs.84)), [WshUrlShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/265a4017(v=vs.84)) and [WshSpecialFolders](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/9x9e7edx(v=vs.84)).
 
@@ -16,9 +16,9 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| CurrentDirectory | Property | Not implemented | no | |
+| CurrentDirectory | Property | Implemented | yes | Read and write, through IHostFileSystemHostService (GetCurrentDirectory / SetCurrentDirectory); the errors of WSH (0x80070002, 0x80070003, 0x8007007B, 0x8007010B without a description). |
 | Environment | Property | Implemented | no | PROCESS, SYSTEM (default), USER, VOLATILE (issue #107); through IHostEnvironmentVariablesHostService, otherwise the process environment. |
-| SpecialFolders | Property | Not implemented | no | |
+| SpecialFolders | Property | Implemented | yes | The WshSpecialFolders collection; `SpecialFolders(name)` is its Item. Paths through IHostFileSystemHostService.GetSpecialFolderPath. |
 | AppActivate | Method | Partial | no | Only a process id; activating by window title raises NotSupportedException. Wait is ignored. |
 | CreateShortcut | Method | Not implemented | no | |
 | Exec | Method | Partial | no | Runs the command to the end before it returns (Status is always 1); no StdIn. Needs IHostProcessControlHostService. |
@@ -79,12 +79,14 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Item | Property | Not implemented | no | No SpecialFolders property. |
-| Length | Property | Not implemented | no | |
-| Count | Method | Not implemented | no | |
+| Item | Property | Implemented | yes | Default member. By name (AllUsersDesktop .. Templates, also AppData; not case-sensitive; "" for an unknown name - a String, not Empty as VBScript in a Nutshell writes) or by index (18 items in the order of WSH; rounded to even; Null / Empty / Nothing are 0; other indexes error 9). Read-only (438). |
+| Length | Property | Implemented | yes | 18 |
+| Count | Method | Implemented | yes | 18 |
 
 ## Known differences
 
 - Run, Exec, AppActivate and RegRead raise an error if the host has not registered the needed host service (process control, registry); Skrypton.Windows registers them.
 - Exec is synchronous: the script cannot poll `Status = 0` or write to StdIn while the program runs.
 - TypeName of the object is "IWshShell3" as with Windows.
+- CurrentDirectory: a path with 8.3 short names (eg. `C:\Users\LONGNA~1\AppData\Local\Temp`) is read back in its long form (.NET expands it when it changes the directory); WSH keeps the path as it was set. It is the same folder.
+- SpecialFolders("PrintHood"): .NET has no path for it; on Windows it is the default `%APPDATA%\Microsoft\Windows\Printer Shortcuts` (a redirected PrintHood is not seen). On Linux and macOS the folders are those of .NET (Environment.GetFolderPath) and several are "".
