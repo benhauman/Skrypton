@@ -146,25 +146,42 @@ namespace Skrypton.RuntimeSupport.Components
         private IHostFileSystemHostService FileSystem => _runtimeHost.TryGetRuntimeHostService<IHostFileSystemHostService>() ?? DefaultHostFileSystemHostService.Instance;
 
         /// <summary>
-        /// CreateShortcut(PathLink) - a WshShortcut for a ".lnk" or a WshURLShortcut for a ".url" (not case-sensitive; other names are 0x80020009
-        /// "The shortcut pathname must end with .lnk or .url.", as WSH), on the host's IHostShortcutHostService; the file is loaded if it exists
-        /// and written by Save. A relative path is relative to the current directory (CurrentDirectory; FullName is the full path).
+        /// Popup(Text, [SecondsToWait = 0], [Title = "Windows Script Host"], [Type = 0]) - a message box through the host's IHostMessageBoxHostService
+        /// that closes itself after SecondsToWait (0: it waits for the user); returns the button (the values of MsgBox) or -1 if the time ran out
+        /// (verified with cscript)
         /// </summary>
-        [DispId(1002)]
-        [return: MarshalAs(UnmanagedType.IDispatch)]
-        public object CreateShortcut([In, MarshalAs(UnmanagedType.BStr)] string PathLink)
+        [DispId(1001)]
+        public int Popup(
+            [In, MarshalAs(UnmanagedType.BStr)] string Text,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? SecondsToWait,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? Title,
+            [In, MarshalAs(UnmanagedType.Struct), Optional] object? Type)
         {
-            string path = PathLink ?? "";
-            string extension = System.IO.Path.GetExtension(path);
-            bool isLink = extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase);
-            if (!isLink && !extension.Equals(".url", StringComparison.OrdinalIgnoreCase))
-                throw new Skrypton.RuntimeSupport.Exceptions.CustomException(unchecked((int)0x80020009), "WshShell.CreateShortcut", "The shortcut pathname must end with .lnk or .url.");
-            string fullName = System.IO.Path.GetFullPath(System.IO.Path.Combine(FileSystem.GetCurrentDirectory(), path));
-            IHostShortcutHostService shortcuts = _runtimeHost.TryGetRuntimeHostService<IHostShortcutHostService>() ?? throw new InvalidOperationException(
-                $"WshShell.CreateShortcut: shortcuts require the host to register an {nameof(IHostShortcutHostService)}");
-            return isLink
-                ? new ScriptonWshShortcut(fullName, shortcuts.OpenShellLink(fullName))
-                : new ScriptonWshUrlShortcut(fullName, shortcuts.OpenUrlShortcut(fullName));
+            int seconds = (SecondsToWait is System.Reflection.Missing) ? 0 : Convert.ToInt32(SecondsToWait, CultureInfo.InvariantCulture);
+            string title = (Title is System.Reflection.Missing) ? "Windows Script Host" : (Convert.ToString(Title, CultureInfo.CurrentCulture) ?? "");
+            int type = (Type is System.Reflection.Missing) ? 0 : Convert.ToInt32(Type, CultureInfo.InvariantCulture);
+            IHostMessageBoxHostService messageBox = _runtimeHost.TryGetRuntimeHostService<IHostMessageBoxHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.Popup: a message box requires the host to register an {nameof(IHostMessageBoxHostService)}");
+            return (int)messageBox.ShowMessageBox(Text ?? "", (MessageBoxButtons)type, title, seconds);
+        }
+
+        /// <summary>
+        /// SendKeys(String, [Wait = False]) - keystrokes to the active window through the host's IHostSendKeysHostService; a string with an invalid
+        /// syntax ("{BAD}", "{", "(a" ..) is error 5 and nothing is sent, as WSH (verified with cscript)
+        /// </summary>
+        [DispId(3011)]
+        public void SendKeys([In, MarshalAs(UnmanagedType.BStr)] string String, [In, MarshalAs(UnmanagedType.Struct), Optional] object? Wait)
+        {
+            IHostSendKeysHostService sendKeys = _runtimeHost.TryGetRuntimeHostService<IHostSendKeysHostService>() ?? throw new InvalidOperationException(
+                $"WshShell.SendKeys: sending keystrokes requires the host to register an {nameof(IHostSendKeysHostService)}");
+            try
+            {
+                sendKeys.SendKeys(String ?? "", !(Wait is System.Reflection.Missing) && (Wait != null) && ToBool(Wait));
+            }
+            catch (ArgumentException e)
+            {
+                throw new Skrypton.RuntimeSupport.Exceptions.InvalidProcedureCallOrArgumentException($"'WshShell.SendKeys' ({e.Message})", e);
+            }
         }
 
         [DispId(1006)]
