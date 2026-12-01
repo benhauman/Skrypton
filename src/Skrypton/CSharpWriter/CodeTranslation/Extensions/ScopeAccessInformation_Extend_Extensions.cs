@@ -85,7 +85,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
                     blocksF
                         .Where(b => (b is FunctionBlock) || (b is SubBlock))
                         .Cast<AbstractFunctionBlock>()
-                        .Select(b => new ScopedNameToken(b.Name.ContentUpperX(), b.Name.LineIndex, blocksScopeLocation))
+                        .Select(b => new ScopedNameToken(b.Name.ContentUpperX(), b.Name.LineIndex, blocksScopeLocation, isSub: b is SubBlock))
                         .ToArray()
                 ),
                 scopeInformation.Properties.AddRange(
