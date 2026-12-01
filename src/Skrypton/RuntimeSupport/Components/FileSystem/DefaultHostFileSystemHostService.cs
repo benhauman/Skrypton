@@ -132,5 +132,19 @@ namespace Skrypton.RuntimeSupport.Components
                 throw new System.IO.DirectoryNotFoundException(path);
             return new HostFileSystemDirectoryInfo(path, nfo.Name, nfo.Exists);
         }
+
+        public string GetCurrentDirectory() => Directory.GetCurrentDirectory();
+
+        public void SetCurrentDirectory(string path) => Directory.SetCurrentDirectory(path);
+
+        // the folder as the system defines it, also if it has not been created (as WSH)
+        public string GetSpecialFolderPath(Environment.SpecialFolder folder)
+        {
+            string path = Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+            // .NET (not .NET Framework) has no path for PrinterShortcuts; on Windows it is the default of FOLDERID_PrintHood
+            if ((path.Length == 0) && (folder == Environment.SpecialFolder.PrinterShortcuts) && System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
+                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Microsoft", "Windows", "Printer Shortcuts");
+            return path;
+        }
     }
 }

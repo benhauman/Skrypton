@@ -60,6 +60,12 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         public void CopyDirectory(string sourcePath, string newPath, bool overwrite) => throw new NotSupportedException("CopyDirectory");
         public HostFileSystemDirectoryInfo GetSpecialFolderTemp() => ToInfo(new DirectoryInfo(Path.GetTempPath()));
 
+        public string GetCurrentDirectory() => Directory.GetCurrentDirectory();
+
+        public void SetCurrentDirectory(string path) => Directory.SetCurrentDirectory(R(path));
+
+        public string GetSpecialFolderPath(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
         private static HostFileSystemDirectoryInfo ToInfo(DirectoryInfo info) => new HostFileSystemDirectoryInfo(info.FullName, info.Name, info.Exists);
     }
 }
