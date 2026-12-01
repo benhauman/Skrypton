@@ -35,8 +35,8 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         private readonly IRuntimeHost _runtimeHost;
         private readonly IRuntimeLogger _runtimeLogger;
-        private readonly IAccessValuesUsingVBScriptRules _valueRetriever;
-        private readonly CultureInfo _culture;
+        private IAccessValuesUsingVBScriptRules _valueRetriever; // SetLocale: one for the culture of the run
+        private CultureInfo _culture; // SetLocale changes it for the run
         private readonly List<IDisposable> _disposableReferencesToClearAfterTheRequest;
         private readonly Queue<int> _availableErrorTokens;
         private readonly Dictionary<int, ErrorTokenState> _activeErrorTokens;
@@ -2258,7 +2258,7 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             // The first day in January 2017 is Sunday and VBScript treats day 1 as Sunday, so we can just take our 1-7 range and use that as the day number in Jan 2017
             // (then we take the name of the day for the generated date and we're all done)
-            return new DateTime(2017, 1, sundayBasedDay).ToString(booleanAbbreviate ? "ddd" : "dddd", CultureInfo.InvariantCulture);
+            return new DateTime(2017, 1, sundayBasedDay).ToString(booleanAbbreviate ? "ddd" : "dddd", _culture); // the names of the locale (SetLocale)
         }
         public object HOUR(object? value)
         {
@@ -2542,7 +2542,54 @@ namespace Skrypton.RuntimeSupport.Implementations
             MessageBoxResult result = svc.ShowMessageBox(prompt, (MessageBoxButtons)buttons.GetValueOrDefault(0), title ?? "Application");
             return (int)result;
         }
-        public object SETLOCALE(object value) { throw new NotImplementedException(); }
+        /// <summary>
+        /// SetLocale(lcid): the locale of the run of the script (not of the process or of other scripts) - the culture-dependent functions use it from
+        /// now on; it returns the previous LCID (a Long). An LCID, a locale name ("de-de") or a number as a string; 0 or no argument: the default
+        /// locale of the user; Null: Invalid use of Null; an LCID that does not exist: 447 Object doesn't support current locale setting (verified
+        /// with cscript)
+        /// </summary>
+        public object SETLOCALE() => SetLocale(CultureInfo.CurrentCulture);
+
+        public object SETLOCALE(object value)
+        {
+            if (value == DBNull.Value)
+                throw new InvalidUseOfNullException("'SetLocale'");
+            if ((value is string name) && !double.TryParse(name, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+            {
+                CultureInfo? named = null;
+                try
+                {
+                    named = CultureInfo.GetCultureInfo(name);
+                }
+                catch (CultureNotFoundException)
+                {
+                    // a name that does not exist: VBScript sets a custom locale without an error - the locale stays as it is
+                }
+                return (named == null) ? _culture.LCID : SetLocale(named);
+            }
+            int lcid = CLNG(value, "'SetLocale'");
+            if (lcid == 0)
+                return SetLocale(CultureInfo.CurrentCulture);
+            CultureInfo culture;
+            try
+            {
+                culture = CultureInfo.GetCultureInfo(lcid);
+            }
+            catch (CultureNotFoundException)
+            {
+                throw new CustomException(447, "", ""); // Object doesn't support current locale setting
+            }
+            return SetLocale(culture);
+        }
+
+        private int SetLocale(CultureInfo culture)
+        {
+            int previous = _culture.LCID;
+            _culture = culture;
+            if (_valueRetriever is VBScriptEsqueValueRetriever retriever)
+                _valueRetriever = retriever.WithCulture(culture);
+            return previous;
+        }
 
         /// <summary>
         /// This returns the value without any immediate processing, but may keep a reference to it and dispose of it (where applicable) after

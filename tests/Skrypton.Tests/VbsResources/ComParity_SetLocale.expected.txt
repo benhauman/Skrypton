@@ -1,0 +1,8 @@
+1033: 1033 | 1%2C234%2C567.89 | %241%2C234.50 | 1.5 | March | Monday | 1/2/2003 | 1/2/2003 | True | 15
+de-de (old 1033): 1031 | 1.234.567%2C89 | 1.234%2C50%20%u20AC | 1,5 | M%E4rz | Montag | 02.01.2003 | 01.02.2003 | True | 1,5
+fr-FR (old 1031): 1036 | 1%u202F234%u202F567%2C89 | 1%u202F234%2C50%20%u20AC | 1,5 | mars | lundi | 02/01/2003 | 01/02/2003 | True | 1,5
+en-gb (old 1036): 2057 | 1%2C234%2C567.89 | %A31%2C234.50 | 1.5 | March | Monday | 02/01/2003 | 01/02/2003 | True | 15
+string 1031 (old 2057): 1031 | 1.234.567%2C89 | 1.234%2C50%20%u20AC | 1,5 | M%E4rz | Montag | 02.01.2003 | 01.02.2003 | True | 1,5
+invalid LCID: 447 Object doesn't support current locale setting locale=1031
+Null: 94 Invalid use of Null
+TypeName=Long Long
