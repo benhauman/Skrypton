@@ -42,7 +42,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Statement | Status | Parity test | Notes |
 |---|---|---|---|
 | Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | |
-| Option Explicit | Implemented | no | an undeclared variable is reported when the script is translated (strict default); Windows VBScript raises error 500 when the line runs |
+| Option Explicit | Implemented | no | an undeclared variable is reported when the script is translated (strict default - decided); Windows VBScript raises error 500 when the line runs. Also a name that only code of the run time declares (ExecuteGlobal "Dim x" : x = 1) is a translation error in Skrypton - Windows VBScript accepts it |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
 | Execute | Partial | yes | as Eval (#256) |
 | ExecuteGlobal | Partial | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function / Class that code of the run time defines: not yet (#256) |
@@ -61,3 +61,4 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 - A syntax error in code that is known when the script is translated (also of Execute / Eval with a literal) is reported before the script runs - Windows VBScript reports it when the statement runs (strict default, #256).
 - A syntax error in code of the run time (Execute / Eval) is error 1002 (Syntax error); Windows VBScript reports the specific error (eg. 1006 Expected ')').
 - `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (#288).
+- `Option Explicit`: an undeclared name is a translation error (decided) - Windows VBScript raises error 500 when the line runs, and accepts a name that code of the run time declares (`ExecuteGlobal "Dim x"` before `x = 1`).
