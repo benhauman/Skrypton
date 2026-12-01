@@ -1,0 +1,63 @@
+# VBScript language - coverage
+
+**Microsoft documentation:** [VBScript Language Reference](https://learn.microsoft.com/en-us/previous-versions/d1wf56tt(v=vs.85))
+**Implementation:** translator `src/Skrypton/CSharpWriter`, parser `src/Skrypton/LegacyParser`, runtime `src/Skrypton/RuntimeSupport/Implementations/DefaultRuntimeFunctionalityProvider*.cs`
+**Parity tests:** `tests/Skrypton.Tests/VbsResources/ComParity_*.vbs` - the expected output was captured with Windows `cscript.exe`; the test compares line by line.
+
+## Summary
+
+| Area | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
+|---|---|---|---|---|---|---|
+| Functions | 89 | 86 | 1 | 2 | 0 | 97% |
+| Statements | 29 | 27 | 2 | 0 | 0 | 97% |
+| Objects and collections | 6 | 6 | 0 | 0 | 0 | 100% |
+| Events | 2 | 2 | 0 | 0 | 0 | 100% |
+| Operators | all | all | 0 | 0 | 0 | 100% |
+| Constants | all | all | 0 | 0 | 0 | 100% |
+| **Language** | | | | | | **~97%** |
+
+Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
+
+## Functions
+
+| Function | Status | Parity test | Notes |
+|---|---|---|---|
+| Abs, Array, Asc, Atn, Cos, Exp, Fix, Hex, Int, Log, Oct, Rnd, Round, Sgn, Sin, Sqr, Tan | Implemented | yes (Atn, Cos, Sin, Rnd: no) | Rnd: values are random, not compared |
+| CBool, CByte, CCur, CDate, CDbl, CInt, CLng, CSng, CStr | Implemented | yes | |
+| Chr, InStr, InStrRev, Join, LCase, Left, Len, LTrim, Mid, Replace, Right, RTrim, Space, Split, StrComp, String, StrReverse, Trim, UCase, Filter, Escape, Unescape | Implemented | yes (LTrim, RTrim: no) | |
+| Date, DateAdd, DateDiff, DatePart, DateSerial, DateValue, Day, Hour, Minute, Month, MonthName, Now, Second, Time, Timer, TimeSerial, TimeValue, Weekday, WeekdayName, Year | Implemented | yes (Date, Now, Timer: no - the current time) | |
+| FormatCurrency, FormatDateTime, FormatNumber, FormatPercent, GetLocale | Implemented | yes | |
+| IsArray, IsDate, IsEmpty, IsNull, IsNumeric, IsObject, LBound, UBound, TypeName, VarType | Implemented | yes | |
+| CreateObject, GetObject | Implemented | yes | the ProgIDs: see [COM objects](README.md#com-objects) |
+| GetRef | Implemented | yes | #297 |
+| RGB | Implemented | no | |
+| ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
+| InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
+| Eval | Partial | yes | code known at translation time and code of the run time in the code of the script work; code of the run time in a procedure / method of a class: not yet (#256) |
+| LoadPicture | Not implemented | no | NotImplementedException - needs an IPicture implementation |
+| SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
+
+## Statements
+
+| Statement | Status | Parity test | Notes |
+|---|---|---|---|
+| Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | |
+| Option Explicit | Implemented | no | an undeclared variable is reported when the script is translated (strict default); Windows VBScript raises error 500 when the line runs |
+| Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
+| Execute | Partial | yes | as Eval (#256) |
+| ExecuteGlobal | Partial | yes | code of the run time: in the code of the script; Sub / Function / Class defined by code of the run time: not yet (#256) |
+
+## Objects, collections and events
+
+| Member | Status | Parity test | Notes |
+|---|---|---|---|
+| Class object (New, Me, Nothing) | Implemented | yes | |
+| Err object (Number, Description, Source, Raise, Clear, HelpFile, HelpContext) | Implemented | yes | |
+| RegExp, Match, Matches, SubMatches | Implemented | yes | see [VBScript.RegExp](com/VBScript.RegExp.md) |
+| Class_Initialize, Class_Terminate | Implemented | yes | Class_Terminate is deterministic (`IDisposable`) |
+
+## Known differences
+
+- A syntax error in code that is known when the script is translated (also of Execute / Eval with a literal) is reported before the script runs - Windows VBScript reports it when the statement runs (strict default, #256).
+- A syntax error in code of the run time (Execute / Eval) is error 1002 (Syntax error); Windows VBScript reports the specific error (eg. 1006 Expected ')').
+- `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (#288).
