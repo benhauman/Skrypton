@@ -32,7 +32,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             var blocksF = FlattenAllAccessibleBlockLevelCodeBlocks(blocksIn);
             var variables = scopeInformation.Variables.AddRange(
                 blocksF
-                    .OfType<DimStatement>() // This covers DIM, REDIM, PRIVATE and PUBLIC (they may all be considered the same for these purposes)
+                    .OfType<BaseDimStatement>() // DIM, PRIVATE and PUBLIC (DimStatement) and REDIM
+                    // a REDIM of the script declares the variable (ReDim f(2) : f(0) = 1 - issue #231); in a procedure it is the variable of the
+                    // script if there is one, so it does not declare a local variable here
+                    .Where(d => (d is DimStatement) || (blocksScopeLocation == ScopeLocationOptions.OutermostScope))
                     .SelectMany(d => d.Variables.Select(v => new ScopedNameToken(
                         v.Name.ContentUpperX(),
                         v.Name.LineIndex,

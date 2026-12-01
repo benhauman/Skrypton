@@ -847,7 +847,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         inlineCommentIfAny: v.InlineCommentIfAny
                     )
                 })
-                .Where(newVariable => !scopeAccessInformation.IsDeclaredReference(newVariable.SourceName, _nameRewriter))
+                .Where(newVariable => !scopeAccessInformation.IsDeclaredReference(newVariable.SourceName, _nameRewriter) || IsDeclaredOnlyByReDimOfTheScript(newVariable.SourceName, scopeAccessInformation))
                 .Where(newVariable =>
                     (scopeAccessInformation.ScopeDefiningParent == null) ||
                     !scopeAccessInformation.ScopeDefiningParent.Name.Content.Equals(newVariable.SourceName.Content, StringComparison.OrdinalIgnoreCase)
