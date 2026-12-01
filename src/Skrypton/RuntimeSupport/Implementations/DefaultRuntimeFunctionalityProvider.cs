@@ -1206,27 +1206,21 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public object RGB(object red, object green, object blue)
         {
-            short redComponent = red is short redShort ? redShort : Convert.ToInt16(_valueRetriever.NUM(red), CultureInfo.InvariantCulture);
-            short greenComponent = red is short greenShort ? greenShort : Convert.ToInt16(_valueRetriever.NUM(green), CultureInfo.InvariantCulture);
-            short blueComponent = blue is short blueShort ? blueShort : Convert.ToInt16(_valueRetriever.NUM(blue), CultureInfo.InvariantCulture);
-
-            // Validate input ranges
-            if (redComponent < 0 || redComponent > 255)
-            {
-                throw new ArgumentOutOfRangeException(nameof(red), "values must be between 0 and 255.");
-            }
-            if (greenComponent < 0 || greenComponent > 255)
-            {
-                throw new ArgumentOutOfRangeException(nameof(green), "values must be between 0 and 255.");
-            }
-            if (blueComponent < 0 || blueComponent > 255)
-            {
-                throw new ArgumentOutOfRangeException(nameof(blue), "values must be between 0 and 255.");
-            }
-            // packs them as: low byte = red, middle = green, high = blue
-            int result = (redComponent & 0xFF) | ((greenComponent & 0xFF) << 8) | ((blueComponent & 0xFF) << 16);
-            return result;
+            // low byte = red, middle = green, high = blue (a Long) - verified with cscript
+            return RgbComponent(red) | (RgbComponent(green) << 8) | (RgbComponent(blue) << 16);
         }
+        /// <summary>
+        /// A component of RGB: a whole number as CLng (rounded to even; Null: Invalid use of Null, too large: Overflow, not a number: Type mismatch) -
+        /// above 255 it is 255 (as MSDN says), negative (also True) is Invalid procedure call or argument (verified with cscript)
+        /// </summary>
+        private int RgbComponent(object value)
+        {
+            int component = CLNG(value, "'RGB'");
+            if (component < 0)
+                throw new InvalidProcedureCallOrArgumentException("'RGB'");
+            return Math.Min(component, 255);
+        }
+
         public object RIGHT(object value, object maxLength)
         {
             // Validate inputs first

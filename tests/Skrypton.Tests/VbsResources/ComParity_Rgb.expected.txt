@@ -1,0 +1,17 @@
+black: 0 Long &H0
+red: 255 Long &HFF
+green: 65280 Long &HFF00
+blue: 16711680 Long &HFF0000
+white: 16777215 Long &HFFFFFF
+mixed: 5649426 Long &H563412
+above 255: 16777215 Long &HFFFFFF
+fraction 1.5: 514 Long &H202
+fraction 254.6: 255 Long &HFF
+negative: error 5 Invalid procedure call or argument
+string: 1971210 Long &H1E140A
+Empty: 0 Long &H0
+Null: error 94 Invalid use of Null
+Boolean True: error 5 Invalid procedure call or argument
+text: error 13 Type mismatch
+large: error 6 Overflow
+RevRGB(18, 52, 86)=1193046 &H123456
