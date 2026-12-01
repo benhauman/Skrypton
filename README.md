@@ -171,6 +171,10 @@ Skrypton works for the translate-and-run path but is still under active construc
 **Not there yet**
 - No migration cookbook (see `todos.txt` for the running list of edge cases).
 
+**Known differences from Windows VBScript**
+- `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (Type mismatch). A method of a host object receives Nothing as `null`, the same as Empty, so it cannot tell them apart (#288).
+- `Eval`, `Execute` and `ExecuteGlobal` are not implemented yet (#256); `GetRef` is.
+
 ## Syntax reference
 How Skrypton maps the front-end pipeline and the language it accepts.
 
@@ -197,7 +201,7 @@ raw string
 | Statements | `Set` / `Let`, `Call`, `Erase`, `Exit`, `Randomize`, `With`, `Option Explicit` |
 
 ### Built-in functions
-100+ VBScript intrinsics, including type conversion (`CInt`, `CLng`, `CDbl`, `CStr`, `CDate`, `CBool`, `Int`, `Fix`), strings (`Len`, `Mid`, `Left`, `Right`, `InStr`, `Replace`, `Split`, `Join`, `Trim`, `LCase`, `UCase`), math (`Abs`, `Round`, `Sqr`, `Rnd`, `Sgn`), type tests (`IsNull`, `IsEmpty`, `IsNumeric`, `IsObject`, `IsArray`, `TypeName`, `VarType`), arrays (`Array`, `LBound`, `UBound`), date/time (`Now`, `DateAdd`, `DateDiff`, `DatePart`, `FormatDateTime`), and object/eval (`CreateObject`, `GetObject`, `Eval`, `Execute`, `GetRef`).
+100+ VBScript intrinsics, including type conversion (`CInt`, `CLng`, `CDbl`, `CStr`, `CDate`, `CBool`, `Int`, `Fix`), strings (`Len`, `Mid`, `Left`, `Right`, `InStr`, `Replace`, `Split`, `Join`, `Trim`, `LCase`, `UCase`), math (`Abs`, `Round`, `Sqr`, `Rnd`, `Sgn`), type tests (`IsNull`, `IsEmpty`, `IsNumeric`, `IsObject`, `IsArray`, `TypeName`, `VarType`), arrays (`Array`, `LBound`, `UBound`), date/time (`Now`, `DateAdd`, `DateDiff`, `DatePart`, `FormatDateTime`), and objects (`CreateObject`, `GetObject`, `GetRef`) - `Eval`, `Execute` and `ExecuteGlobal` are not implemented yet (#256).
 
 ### Project layout
 ```
