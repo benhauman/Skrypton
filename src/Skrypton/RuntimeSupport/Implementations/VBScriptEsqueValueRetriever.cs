@@ -1276,7 +1276,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             // to access private members - this essentially boils down to "are they the same type?" (we don't need to worry about inheritance and we
             // don't need to worry about protected vs private because this is ONLY for one from-VBScript instance talking to another or itself, and
             // from-VBScript classes aren't generated that use inheritance)
-            return (contextIfAny != null) && (contextIfAny.GetType() == target.GetType());
+            // Only the instance itself, with an unqualified name: other.PrivateMember of another instance of the same class is error 438, as in
+            // VBScript (issue #244)
+            return (contextIfAny != null) && ReferenceEquals(contextIfAny, target);
         }
 
         /// <summary>
