@@ -95,7 +95,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (classProgId.Equals(Components.ScriptonScriptingDictionary.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonScriptingDictionary();
             if (classProgId.Equals("VBScript.RegExp", StringComparison.OrdinalIgnoreCase))
-                return new Components.ScriptonVBScriptRegExp(_culture);
+                return new Components.ScriptonVBScriptRegExp();
             if (Components.ScriptonMsxml2DOMDocument.ProgIds.Contains(classProgId))
                 return new Components.ScriptonMsxml2DOMDocument(_runtimeHost);
             if (Components.ScriptonMsxml2DOMDocument60.ProgIds.Contains(classProgId))
