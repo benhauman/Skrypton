@@ -180,7 +180,23 @@ namespace Skrypton.CSharpWriter
         private static IToken[] GetTokens(CultureInfo culture, string scriptContent)
         {
             // Execute / ExecuteGlobal / Eval with code that is known now (a literal, a constant expression) are translated with the script (issue #256)
-            return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(GetRawTokens(culture, scriptContent), code => GetRawTokens(culture, code));
+            return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(GetRawTokens(culture, scriptContent), code => GetRawTokens(culture, code), code => CanTranslate(culture, code));
+        }
+
+        /// <summary>
+        /// Whether the code translates (a known value of Execute that may never run - issue #256: a syntax error in it is not an error of the script)
+        /// </summary>
+        private static bool CanTranslate(CultureInfo culture, string code)
+        {
+            try
+            {
+                TranslateExecutable(culture, code, Array.Empty<string>(), Array.Empty<ExternalMemberMethodInfo>(), Array.Empty<string>(), undeclaredVariablesAreErrors: false);
+                return true;
+            }
+            catch (Exception e) when (!(e is OutOfMemoryException))
+            {
+                return false;
+            }
         }
 
         private static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)

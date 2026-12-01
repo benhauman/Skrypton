@@ -1582,6 +1582,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             supportFunctionCallContent.Append('.');
             supportFunctionCallContent.Append(function.SupportFunctionName);
             supportFunctionCallContent.Append('(');
+            if (function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.EXECUTEGLOBAL))
+            {
+                // code of the run time (issue #256): the scope that it runs in comes first - ExecuteGlobal: the global scope of the script
+                supportFunctionCallContent.Append(_outerRefName.Name).Append(", ");
+            }
+            else if ((function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.EXECUTE))
+                || (function.SupportFunctionName == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.EVAL)))
+            {
+                // Execute / Eval: the scope where the statement is - the code of the script: its global scope (a procedure: not yet)
+                supportFunctionCallContent.Append((scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope) ? _outerRefName.Name : "null").Append(", ");
+            }
             foreach (var indexedArgumentValue in argumentValues.Select((arg, index) => new { Argument = arg, Index = index }))
             {
                 ParsingExpression? argumentValue = indexedArgumentValue.Argument;

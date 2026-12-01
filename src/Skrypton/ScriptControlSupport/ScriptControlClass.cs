@@ -171,7 +171,7 @@ namespace Skrypton.ScriptControlSupport
 
                 if (doRun)
                 {
-                    GlobalReferencesBase globalRefs = runner.Run(environmentReferences);
+                    using GlobalReferencesBase globalRefs = runner.Run(environmentReferences);
                     testHandler(globalRefs);
                 }
             }
@@ -303,7 +303,7 @@ namespace Skrypton.ScriptControlSupport
                 environmentReferences.InitializeExternalReference(externalReferencesEntry.Key, externalReferencesEntry.Value);
             }
 
-            GlobalReferencesBase globalRefs = runner.Run(environmentReferences);
+            using GlobalReferencesBase globalRefs = runner.Run(environmentReferences);
             // Note: There is no forced GC.Collect / WaitForPendingFinalizers here any more - the compiled program is loaded into the default load
             // context (so it could never be unloaded by a collection) and a blocking full GC per call is expensive on a busy server (see issue #43)
 
@@ -317,6 +317,7 @@ namespace Skrypton.ScriptControlSupport
         {
             DefaultRuntimeSupportClassFactory defaultRuntimeSupportClassFactoryInstance = DefaultRuntimeSupportClassFactory.Create(EngineRuntimeHost, EngineRuntimeLogger, EngineCulture);
             DefaultRuntimeFunctionalityProvider compatLayer = new DefaultRuntimeFunctionalityProvider(EngineRuntimeHost, EngineRuntimeLogger, defaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever, EngineCulture);
+            compatLayer.ScriptChunkRunner = new ScriptChunkRunner(_config, EngineCulture); // code of the run time: Execute / ExecuteGlobal / Eval (issue #256)
             if (_setupDefaultRuntimeFunctionalityProvider != null)
             {
                 _setupDefaultRuntimeFunctionalityProvider.Invoke(compatLayer);

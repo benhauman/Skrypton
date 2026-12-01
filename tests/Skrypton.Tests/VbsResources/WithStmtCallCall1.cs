@@ -34,7 +34,9 @@ namespace TranslatedProgram
             _env = env ?? throw new ArgumentNullException(nameof(env));
             _outer = this;
             parmval = null;
+            RegisterGlobalVariable(nameof(parmval), () => parmval, __value => parmval = __value);
             adoSQLCmdParam = null;
+            RegisterGlobalVariable(nameof(adoSQLCmdParam), () => adoSQLCmdParam, __value => adoSQLCmdParam = __value);
         }
         internal object parmval { get; set; }
         internal object adoSQLCmdParam { get; set; }

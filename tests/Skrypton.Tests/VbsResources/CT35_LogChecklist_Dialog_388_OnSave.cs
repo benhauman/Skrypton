@@ -67,7 +67,9 @@ namespace TranslatedProgram
             _env = env ?? throw new ArgumentNullException(nameof(env));
             _outer = this;
             element = null;
+            RegisterGlobalVariable(nameof(element), () => element, __value => element = __value);
             errMsg = null;
+            RegisterGlobalVariable(nameof(errMsg), () => errMsg, __value => errMsg = __value);
         }
         internal object element { get; set; }
         internal object errMsg { get; set; }
