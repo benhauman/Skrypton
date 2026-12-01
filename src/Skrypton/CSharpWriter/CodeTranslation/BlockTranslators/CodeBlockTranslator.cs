@@ -1176,7 +1176,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string variableAccessTokenName = _nameRewriter.GetMemberAccessTokenName(variableDeclaration.Name);
             return TranslateVariableInitialization(variableDeclaration, variableAccessTokenName, scopeLocation, asUnreferencedVar, indentationDepth);
         }
-        protected static string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
+        protected string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
         {
             if (variableDeclaration == null)
                 throw new ArgumentNullException(nameof(variableDeclaration));
@@ -1215,6 +1215,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                             initText = $"\"{strToken.Content}\"";
                             typeText = "string";
                         }
+                        else if (variableDeclaration.InitializationValue is DateLiteralToken dateToken)
+                        {
+                            // Const D = #1/2/2020# (issue #254): parsed at run time as a date literal in an expression
+                            initText = $"{_supportRefName.Name}.DateLiteralParser.Parse(\"{dateToken.Content}\")";
+                            typeText = "DateTime";
+                        }
+                        else if (variableDeclaration.InitializationValue is BuiltInValueToken builtInToken)
+                        {
+                            // Const B = True / False / Null / Empty / Nothing (issue #254)
+                            (initText, typeText) = ConstantBuiltInValue(builtInToken);
+                        }
                         else
                         {
                             throw new InvalidOperationException($"{rewrittenName} ({variableDeclaration.InitializationValue.GetType().Name}) = {variableDeclaration.InitializationValue.Content}");
@@ -1226,7 +1237,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         typeText = "object";
                     }
 
-                    string constText = variableDeclaration.IsConstant ? "const " : "";
+                    // C# constants are numbers, strings and booleans - a date or Null / Empty / Nothing is a local variable
+                    bool isCSharpConstant = (typeText != "DateTime") && (typeText != "object");
+                    string constText = (variableDeclaration.IsConstant && isCSharpConstant) ? "const " : "";
                     string locText = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? $"{constText}{typeText} " : "";
                     return $"{locText}{rewrittenName} = {initText};{inlineCommentText}";
                 });
@@ -1240,6 +1253,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string left0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
             string right2 = string.Join(", ", variableDeclaration.ConstantDimensionsIfAny.Select(d => d + 1));
             return $"{left0}{rewrittenName} = new object[{right2}];{inlineCommentText}";
+        }
+
+        private static (string InitText, string TypeText) ConstantBuiltInValue(BuiltInValueToken token)
+        {
+            switch (token.Content.ToUpperInvariant())
+            {
+                case "TRUE": return ("true", "bool");
+                case "FALSE": return ("false", "bool");
+                case "NULL": return ("DBNull.Value", "object");
+                case "EMPTY": return ("null", "object");
+                case "NOTHING": return ("VBScriptConstants.Nothing", "object");
+                default: throw new InvalidOperationException($"Unsupported constant value '{token.Content}'");
+            }
         }
 
         private static string RenderBlockCS0219(VariableDeclaration variableDeclaration, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth, Func<string> renderer)
