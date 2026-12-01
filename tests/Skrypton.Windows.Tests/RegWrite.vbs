@@ -1,8 +1,8 @@
 ' WshShell.RegWrite / RegDelete: the test runs this script with cscript and with the command line tool (the same registry, the key
-' HKCU\Software\SkryptonParity that the script creates and removes) and compares the output
+' HKCU\Software\SkryptonParity that the script creates and removes; the test replaces RUNID with a name of the run) and compares the output
 On Error Resume Next
 Set sh = CreateObject("WScript.Shell")
-k = "HKCU\Software\SkryptonParity\"
+k = "HKCU\Software\SkryptonParity_RUNID\"
 Sub Show(label)
   WScript.Echo label & ": " & Err.Number & " " & Hex(Err.Number) & " [" & Err.Description & "] [" & Err.Source & "]" : Err.Clear
 End Sub
@@ -50,10 +50,10 @@ sh.RegWrite k & "sub\deeper\", "default" : Show "write key default"
 ShowValue k & "sub\deeper\"
 sh.RegWrite k & "emptykey\", "" : Show "write key empty"
 ShowValue k & "emptykey\"
-sh.RegWrite "hkcu\Software\SkryptonParity\lc", "x" : Show "write lowercase root"
-sh.RegWrite "HKXX\Software\SkryptonParity\lc", "x" : Show "write bad root"
+sh.RegWrite "hkcu\Software\SkryptonParity_RUNID\lc", "x" : Show "write lowercase root"
+sh.RegWrite "HKXX\Software\SkryptonParity_RUNID\lc", "x" : Show "write bad root"
 sh.RegWrite "HKCU", "x" : Show "write root only"
-sh.RegWrite "HKEY_CURRENT_USER\Software\SkryptonParity\long", "y" : Show "write long root"
+sh.RegWrite "HKEY_CURRENT_USER\Software\SkryptonParity_RUNID\long", "y" : Show "write long root"
 ShowValue k & "long"
 sh.RegDelete k & "s" : Show "delete value"
 ShowValue k & "s"
