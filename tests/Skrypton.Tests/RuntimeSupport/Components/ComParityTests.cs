@@ -241,7 +241,18 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             scriptengine.AddObject("output", output, false);
             if (demo)
                 scriptengine.AddObject("WScript", new DemoWScript(output), false);
-            scriptengine.ExecuteStatement((demo ? "" : "Sub Out(s)\r\n  output.Write \"\" & s\r\nEnd Sub\r\n") + script.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            // the components format with the culture of the thread (eg. ADODB GetString): the thread has the culture of the run, as the command
+            // line tool sets it
+            System.Globalization.CultureInfo threadCulture = System.Globalization.CultureInfo.CurrentCulture;
+            System.Globalization.CultureInfo.CurrentCulture = TestCulture;
+            try
+            {
+                scriptengine.ExecuteStatement((demo ? "" : "Sub Out(s)\r\n  output.Write \"\" & s\r\nEnd Sub\r\n") + script.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = threadCulture;
+            }
 
             string[] expectedLines = expected.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
             string[] actualLines = string.Join("\n", output.Lines).Replace("\r\n", "\n").TrimEnd('\n').Split('\n');

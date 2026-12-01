@@ -123,3 +123,4 @@ The Recordset reads all rows when it is opened and navigates them in memory: it 
 - Save writes the XML of adPersistXML also for adPersistADTG (Skrypton reads it again; Windows ADO expects its binary format then).
 - Filter / Find compare text without case with the culture of the run (.NET); Index / Seek are not supported (3251, as ADO's cursor engine).
 - Events (WillMove, MoveComplete ..) need WScript.CreateObject with a prefix, which Skrypton does not connect yet.
+- GetString / Filter / Sort format and compare text with the culture of the thread (the command line tool sets it to the culture of the run); SetLocale in the script does not change it.
