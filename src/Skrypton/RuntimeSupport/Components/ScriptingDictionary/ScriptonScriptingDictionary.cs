@@ -14,7 +14,7 @@ namespace Skrypton.RuntimeSupport.Components
     /// works without COM (see issue #50). It follows scrrun's semantics:
     /// - keys are variants: numeric keys are compared by value (so 1 and CLng(1) are the same key) but a number and a string are different keys
     ///   (1 and "1"), Empty and object references (compared by reference) are valid keys
-    /// - CompareMode 0 (binary) or 1 (text, case-insensitive) applies to string keys and may only be changed while the dictionary is empty
+    /// - CompareMode 0 (binary), 1 (text), 2 (database), 3 or a locale ID applies to string keys and may only be changed while the dictionary is empty
     /// - Keys / Items / For Each are in insertion order and renaming a key with Key(old) = new keeps its position
     /// - reading a missing key with Item adds it (with the value Empty)
     /// </summary>
@@ -36,12 +36,14 @@ namespace Skrypton.RuntimeSupport.Components
         public ScriptonScriptingDictionary() : base(typeof(ScriptonScriptingDictionary))
         {
             _compareMode = 0;
-            _index = new Dictionary<VariantKey, LinkedListNode<KeyValuePair<object?, object?>>>(new VariantKeyComparer(textCompare: false));
+            _index = new Dictionary<VariantKey, LinkedListNode<KeyValuePair<object?, object?>>>(new VariantKeyComparer(StringComparer.Ordinal));
         }
 
         /// <summary>
-        /// 0 (vbBinaryCompare) or 1 (vbTextCompare). This may only be changed while the dictionary is empty (otherwise error 5, Invalid procedure
-        /// call or argument, is raised, as scrrun does).
+        /// 0 (vbBinaryCompare), 1 (vbTextCompare), 2 (vbDatabaseCompare), 3 or a locale ID (eg. 1031), as scrrun (verified with cscript): binary
+        /// compares the characters; text and a locale ID compare as the locale (the user's for 1 and 3) without case ("ß" is "ss", "æ" is "ae");
+        /// database compares without case character by character ("é" is "É", "ß" is not "ss"); other values (an LCID that does not exist, a
+        /// negative value) are error 5. It may only be changed while the dictionary is empty (otherwise error 5, as scrrun).
         /// </summary>
         [DispId(9)]
         public int CompareMode
@@ -49,14 +51,47 @@ namespace Skrypton.RuntimeSupport.Components
             get => _compareMode;
             set
             {
-                if ((value != 0) && (value != 1))
-                    throw new InvalidProcedureCallOrArgumentException($"CompareMode must be 0 (binary) or 1 (text), not {value}");
+                StringComparer strings = StringComparerOf(value)
+                    ?? throw new InvalidProcedureCallOrArgumentException($"CompareMode must be 0 (binary), 1 (text), 2 (database) or a locale ID, not {value}");
                 if (value == _compareMode)
                     return;
                 if (_entries.Count != 0)
                     throw new InvalidProcedureCallOrArgumentException("CompareMode can not be changed when the dictionary contains items");
                 _compareMode = value;
-                _index = new Dictionary<VariantKey, LinkedListNode<KeyValuePair<object?, object?>>>(new VariantKeyComparer(textCompare: value == 1));
+                _index = new Dictionary<VariantKey, LinkedListNode<KeyValuePair<object?, object?>>>(new VariantKeyComparer(strings));
+            }
+        }
+
+        /// <summary>
+        /// How string keys compare in a CompareMode (null: not a CompareMode)
+        /// </summary>
+        private static StringComparer? StringComparerOf(int compareMode)
+        {
+            const int LocaleUserDefault = 0x400; // LOCALE_USER_DEFAULT
+            const int LocaleSystemDefault = 0x800; // LOCALE_SYSTEM_DEFAULT
+            const int LocaleCustomUnspecified = 0x1000; // LOCALE_CUSTOM_UNSPECIFIED
+            switch (compareMode)
+            {
+                case 0:
+                    return StringComparer.Ordinal;
+                case 2:
+                    return StringComparer.OrdinalIgnoreCase;
+                case 1:
+                case 3:
+                case LocaleUserDefault:
+                case LocaleSystemDefault:
+                case LocaleCustomUnspecified: // the locale of the user (the culture of the run)
+                    return StringComparer.Create(CultureInfo.CurrentCulture, ignoreCase: true);
+            }
+            if ((compareMode < 0) || (compareMode > 0xFFFF))
+                return null;
+            try
+            {
+                return StringComparer.Create(CultureInfo.GetCultureInfo(compareMode), ignoreCase: true);
+            }
+            catch (CultureNotFoundException)
+            {
+                return null;
             }
         }
 
@@ -187,11 +222,11 @@ namespace Skrypton.RuntimeSupport.Components
 
         private sealed class VariantKeyComparer : IEqualityComparer<VariantKey>
         {
-            private readonly bool _textCompare;
+            private readonly StringComparer _strings;
 
-            public VariantKeyComparer(bool textCompare)
+            public VariantKeyComparer(StringComparer strings)
             {
-                _textCompare = textCompare;
+                _strings = strings;
             }
 
             public bool Equals(VariantKey x, VariantKey y)
@@ -201,7 +236,7 @@ namespace Skrypton.RuntimeSupport.Components
                 if ((a == null) || (b == null))
                     return (a == null) && (b == null); // Empty is only equal to Empty
                 if ((a is string sa) && (b is string sb))
-                    return string.Equals(sa, sb, _textCompare ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+                    return _strings.Equals(sa, sb);
                 if (TryGetNumber(a, out double na) && TryGetNumber(b, out double nb))
                     return na.Equals(nb);
                 if ((a is DateTime da) && (b is DateTime db))
@@ -217,7 +252,7 @@ namespace Skrypton.RuntimeSupport.Components
                 if (value == null)
                     return 0;
                 if (value is string s)
-                    return _textCompare ? StringComparer.OrdinalIgnoreCase.GetHashCode(s) : StringComparer.Ordinal.GetHashCode(s);
+                    return _strings.GetHashCode(s);
                 if (TryGetNumber(value, out double number))
                     return number.GetHashCode();
                 if (value is DateTime date)
