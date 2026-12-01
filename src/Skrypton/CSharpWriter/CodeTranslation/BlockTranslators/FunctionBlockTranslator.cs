@@ -58,10 +58,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 )
             );
             CSharpName? errorRegistrationTokenIfAny;
+            TranslatedStatement? errorRegistrationStatementIfAny;
             if (functionBlock.Statements.ToNonNullImmutableList().DoesScopeContainOnErrorResumeNext())
             {
                 errorRegistrationTokenIfAny = _tempNameGenerator(new CSharpName("errOn"), scopeAccessInformation);
-                translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                errorRegistrationStatementIfAny = new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
                     string.Format(CultureInfo.InvariantCulture,
                         "int {0} = {1}.GETERRORTRAPPINGTOKEN();",
                         errorRegistrationTokenIfAny.Name,
@@ -69,26 +70,63 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     ),
                     indentationDepth + 1,
                     functionBlock.Name.LineIndex
-                ));
+                );
             }
             else
             {
                 errorRegistrationTokenIfAny = null;
+                errorRegistrationStatementIfAny = null;
             }
 
-            translationResult = translationResult.Add(
-                Translate(
-                    functionBlock.Statements.ToNonNullImmutableList(),
-                    scopeAccessInformation.Extend(
-                        functionBlock,
-                        returnValueName,
-                        errorRegistrationTokenIfAny,
-                        functionBlock.Statements.ToNonNullImmutableList()
-                    ),
-                    isSingleReturnValueStatementFunction,
-                    indentationDepth + 1
-                )
+            TranslationResult bodyTranslationResult = Translate(
+                functionBlock.Statements.ToNonNullImmutableList(),
+                scopeAccessInformation.Extend(
+                    functionBlock,
+                    returnValueName,
+                    errorRegistrationTokenIfAny,
+                    functionBlock.Statements.ToNonNullImmutableList()
+                ),
+                isSingleReturnValueStatementFunction,
+                indentationDepth + 1
             );
+
+            // An undeclared name in a procedure is the global variable if it exists when the procedure is called, otherwise a local variable of this
+            // call (issue #226) - the environment decides it for each call; the using declaration ends the call (also with an error or a return)
+            // - the names only this procedure uses (undeclared) and the implicit global variables of the script that it uses (not a parameter or a
+            //   variable that the procedure declares - those are its local variables anyway)
+            HashSet<string> implicitGlobals = new HashSet<string>(
+                scopeAccessInformation.ExternalDependencies.OfType<ImplicitGlobalNameToken>().Select(name => name.Content),
+                StringComparer.OrdinalIgnoreCase);
+            HashSet<string> declaredInProcedure = new HashSet<string>(
+                functionBlock.Parameters.Select(p => p.Name.Content)
+                    .Concat(functionBlock.Statements.OfType<DimStatement>().SelectMany(dim => dim.Variables).Select(v => v.Name.Content))
+                    .Concat(new[] { functionBlock.Name.Content }),
+                StringComparer.OrdinalIgnoreCase);
+            IEnumerable<NameToken> implicitGlobalsUsed = new ICodeBlock[] { functionBlock }.EnumerateAllTokens()
+                .OfType<NameToken>()
+                .Concat(functionBlock.GetAllNestedBlocksInScope().OfType<ReDimStatement>().SelectMany(reDim => reDim.Variables).Select(v => v.Name))
+                .Where(name => implicitGlobals.Contains(name.Content) && !declaredInProcedure.Contains(name.Content));
+            string[] undeclaredNames = bodyTranslationResult.UndeclaredVariablesAccessed
+                .Concat(implicitGlobalsUsed)
+                .Select(name => _nameRewriter.GetMemberAccessTokenName(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            if (undeclaredNames.Length > 0)
+            {
+                translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
+                    string.Format(CultureInfo.InvariantCulture,
+                        "using var {0} = {1}.EnterProcedure({2});",
+                        _tempNameGenerator(new CSharpName("procedureFrame"), scopeAccessInformation).Name,
+                        _envRefName.Name,
+                        string.Join(", ", undeclaredNames.Select(name => name.ToLiteral()))
+                    ),
+                    indentationDepth + 1,
+                    functionBlock.Name.LineIndex
+                ));
+            }
+            if (errorRegistrationStatementIfAny != null)
+                translationResult = translationResult.Add(errorRegistrationStatementIfAny);
+            translationResult = translationResult.Add(bodyTranslationResult);
             int lineIndexForClosingScaffolding = translationResult.TranslatedStatements.Last().LineIndexOfStatementStartInSource;
             if (errorRegistrationTokenIfAny != null)
             {

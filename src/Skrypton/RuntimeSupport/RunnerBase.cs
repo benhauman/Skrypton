@@ -61,11 +61,74 @@ namespace Skrypton.RuntimeSupport
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
             _externalReferences[referenceName] = reference ?? throw new ArgumentNullException(nameof(reference)); // Use DBValue.Null for nulls.
             _hostReferences.Add(referenceName); // an object of the host (AddObject) - the script may not replace it
+            _existingGlobals.Add(referenceName); // a procedure uses it, never a local variable (issue #226)
+        }
+
+        // The global variables of the script that exist (issue #226): the objects of the host and every undeclared name that a statement of the
+        // script itself used (read or written) - not one that only a procedure used. An undeclared name in a procedure is the global variable if
+        // it exists when the procedure is called, otherwise a local variable of that call (a frame of the procedure).
+        private readonly HashSet<string> _existingGlobals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Stack<Dictionary<string, object?>> _procedureFrames = new Stack<Dictionary<string, object?>>();
+
+        /// <summary>
+        /// Called when a procedure (Sub, Function, Property, method of a class) starts, with the undeclared names it uses: each name that is not a
+        /// global variable yet is a local variable of this call (issue #226). Disposing the result (a using declaration in the procedure) ends the call,
+        /// also with an error.
+        /// </summary>
+        public IDisposable EnterProcedure(params string[] undeclaredNames)
+        {
+            if (undeclaredNames == null)
+                throw new ArgumentNullException(nameof(undeclaredNames));
+            var locals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (string name in undeclaredNames)
+            {
+                if (!_existingGlobals.Contains(name))
+                    locals[name] = null;
+            }
+            _procedureFrames.Push(locals);
+            return new ProcedureFrame(this);
+        }
+
+        /// <summary>
+        /// Called when a procedure ends (also with an error): its local variables are gone
+        /// </summary>
+        private void ExitProcedure()
+        {
+            if (_procedureFrames.Count > 0)
+                _procedureFrames.Pop();
+        }
+
+        private sealed class ProcedureFrame : IDisposable
+        {
+            private EnvironmentReferencesBase? _environment;
+
+            internal ProcedureFrame(EnvironmentReferencesBase environment) => _environment = environment;
+
+            public void Dispose()
+            {
+                _environment?.ExitProcedure();
+                _environment = null;
+            }
+        }
+
+        private bool TryGetLocals(string referenceName, out Dictionary<string, object?> locals)
+        {
+            if (_procedureFrames.Count == 0)
+            {
+                // a statement of the script: the name is a global variable from now on
+                _existingGlobals.Add(referenceName);
+                locals = null!;
+                return false;
+            }
+            locals = _procedureFrames.Peek();
+            return locals.ContainsKey(referenceName);
         }
 
         protected object? GetExternalReferenceAsObject([CallerMemberName] string referenceName = "")
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
+            if (TryGetLocals(referenceName, out Dictionary<string, object?> locals))
+                return locals[referenceName];
             if (_externalReferences.TryGetValue(referenceName, out object reference))
                 return reference;
             return null;//?!?
@@ -73,6 +136,11 @@ namespace Skrypton.RuntimeSupport
         protected void RestoreExternalReferenceAsObject(object newInstance, [CallerMemberName] string referenceName = "")
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
+            if (TryGetLocals(referenceName, out Dictionary<string, object?> locals))
+            {
+                locals[referenceName] = newInstance;
+                return;
+            }
             object? current = GetExternalReferenceAsObject(referenceName);
             // The objects of the host may not be replaced; the other environment references are the undeclared variables of the script, which
             // are assigned like any variable (issue #86: "s = s & i" in a loop failed with "not same")

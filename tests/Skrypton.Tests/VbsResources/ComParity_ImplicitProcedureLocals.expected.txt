@@ -1,0 +1,18 @@
+UC1b inside [5]
+UC1b outside [] Empty
+UC2 [5]
+UC3 [5]
+UC4 []
+UC4 [9]
+UC5 11
+UC6 []
+UC7 []
+UC8 []
+UC9 True
+UC10 []
+UC11 1
+UC11 1
+UC12 1st []
+UC12 2nd [5]
+UC15 1000 []
+UC16 321 []

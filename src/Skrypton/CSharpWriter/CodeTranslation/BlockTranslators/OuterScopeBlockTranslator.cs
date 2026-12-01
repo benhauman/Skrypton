@@ -205,7 +205,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 TranslateCode4Outermost(programBuilder, annotatedFunctions, scopeAccessInformation, outerExecutableBlocksTranslationResult);
 
                 TranslationResult classBlocksTranslationResult = Translate(TrimTrailingBlankLines(annotatedClasses.SelectMany(c => c.LeadingComments.Cast<ICodeBlock>().Concat([c.CodeBlock])).ToNonNullImmutableList()),
-                    scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed), // See comment above relating to ExternalDependencies for function blocks
+                    scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed.Select(name => (NameToken)new ImplicitGlobalNameToken(name)).ToArray()), // See comment above relating to ExternalDependencies for function blocks
                     1 // indentationDepth
                 );
                 TranslateCode5Program(programBuilder, scopeAccessInformation, outerExecutableBlocksTranslationResult, classBlocksTranslationResult); // Close 'GlobalReferences' class
@@ -225,7 +225,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 TranslateCode4Outermost(outerBuilder, annotatedFunctions, scopeAccessInformation, outerExecutableBlocksTranslationResult);
 
                 TranslationResult classBlocksTranslationResult = Translate(TrimTrailingBlankLines(annotatedClasses.SelectMany(c => c.LeadingComments.Cast<ICodeBlock>().Concat([c.CodeBlock])).ToNonNullImmutableList()),
-                    scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed), // See comment above relating to ExternalDependencies for function blocks
+                    scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed.Select(name => (NameToken)new ImplicitGlobalNameToken(name)).ToArray()), // See comment above relating to ExternalDependencies for function blocks
                     1 // indentationDepth
                 );
                 TranslateCode6Outermost(outerBuilder, classBlocksTranslationResult);
@@ -276,7 +276,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 // to the function block translator. The same must be done for class block translation (see below).
                 //translatedStatements = translatedStatements.Add(new TranslatedStatement(0));
                 outerBuilder.AddRange(Translate(annotatedFunctionBlock.LeadingComments.Cast<ICodeBlock>().Concat([annotatedFunctionBlock.CodeBlock]).ToNonNullImmutableList(),
-                        scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed),
+                        scopeAccessInformation.ExtendExternalDependencies(outerExecutableBlocksTranslationResult.UndeclaredVariablesAccessed.Select(name => (NameToken)new ImplicitGlobalNameToken(name)).ToArray()),
                         2 // indentationDepth
                     ).TranslatedStatements
                 );
