@@ -376,6 +376,8 @@ namespace Skrypton.LegacyParser
                     return false;
                 if ((context.Scope != 0) && context.Uses.ContainsKey((0, upperName)))
                     return false; // the name of a variable of the script
+                if ((context.Scope == 0) && context.Uses.Keys.Any(key => (key.Scope != 0) && (key.Name == upperName)))
+                    return false; // a variable of the script that a procedure may change
                 int usesInStatement = context.Statements[context.StatementIndex].Tokens.OfType<NameToken>().Count(t => string.Equals(t.Content, upperName, StringComparison.OrdinalIgnoreCase));
                 if (context.Uses[(context.Scope, upperName)] != 1 + usesInStatement)
                     return false;
