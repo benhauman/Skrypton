@@ -8,7 +8,7 @@
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 41 | 18 | 4 | 19 | 0 | 48.8% |
+| 41 | 20 | 4 | 17 | 0 | 53.7% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the MSDN pages of WshShell, [WshEnvironment](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/6s7w15a0(v=vs.84)), [WshScriptExec](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/2f38xsxe(v=vs.84)), [WshShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/xk6kst2k(v=vs.84)), [WshUrlShortcut](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/265a4017(v=vs.84)) and [WshSpecialFolders](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/9x9e7edx(v=vs.84)).
 
@@ -29,7 +29,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | RegRead | Method | Implemented | yes | REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_MULTI_SZ, REG_BINARY as WSH; REG_QWORD is a Type mismatch; WSH errors for bad roots and missing keys (issue #122). Needs IHostRegistryHostService. |
 | RegWrite | Method | Implemented | yes | REG_SZ (default), REG_EXPAND_SZ, REG_DWORD, REG_BINARY (case-sensitive; other types error 5) with the conversions of WSH: True is "-1" as a string, REG_DWORD rounds to even (Overflow beyond a Long), REG_BINARY writes the bytes of a Byte, an Integer or a Long; the key and its parents are created; access denied 0x80070005. Needs IHostRegistryHostService (WriteValue). |
 | Run | Method | Implemented | no | WindowStyle and WaitOnReturn; start errors as HRESULT_FROM_WIN32 (issue #165). Needs IHostProcessControlHostService. |
-| SendKeys | Method | Not implemented | no | |
+| SendKeys | Method | Implemented | no | Through IHostSendKeysHostService (Skrypton.Windows: System.Windows.Forms.SendKeys, the syntax of WSH); an invalid syntax is error 5 and nothing is sent. Unit tests (keystrokes would go to the active window); the errors were compared with cscript by hand. |
 
 ## WshEnvironment object
 

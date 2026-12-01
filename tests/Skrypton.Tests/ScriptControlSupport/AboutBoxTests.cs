@@ -22,6 +22,12 @@ namespace Skrypton.Tests.ScriptControlSupport
                 Shown.Add((prompt, v2));
                 return MessageBoxResult.vbOK;
             }
+
+            public MessageBoxResult ShowMessageBox(string prompt, MessageBoxButtons buttons, string title, int secondsToWait)
+            {
+                Shown.Add((prompt, title));
+                return MessageBoxResult.vbOK;
+            }
         }
 
         private static ScriptControlConfiguration Configuration() => new ScriptControlConfiguration(tempEnabled: false, tempDirectoryPath: null, enabledLoadFromDisk: false, translationSuppression: Array.Empty<string>(), noWarn: Array.Empty<string>(), treatWarningsAsErrors: false, undeclaredVariablesAreErrors: false);
