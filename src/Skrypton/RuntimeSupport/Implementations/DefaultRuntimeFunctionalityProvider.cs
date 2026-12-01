@@ -2485,7 +2485,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .FirstOrDefault(m => !m.IsSpecialName && string.Equals(m.Name, translatedName, StringComparison.OrdinalIgnoreCase));
             if (procedure == null)
+            {
+                // a procedure that code of the run time defined (ExecuteGlobal "Sub P ..") - its delegate (#256)
+                if ((scriptProcedures is GlobalReferencesBase script) && (name.Length > 0) && (script.GetVariableValue(name) is Delegate defined))
+                    return defined;
                 throw new InvalidProcedureCallOrArgumentException("'GetRef'");
+            }
 
             // a delegate with the parameters of the procedure (object, or ByRef object) - DynamicInvoke writes ByRef values back into the arguments
             System.Linq.Expressions.ParameterExpression[] parameters = procedure.GetParameters()

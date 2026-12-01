@@ -1,0 +1,9 @@
+Twice=42
+Hello script
+Hello call
+Hello from Execute
+Hello from P
+in P 10
+GetRef=8
+redefined=6
+ByRef x=11 total=15 UsesBase=1004

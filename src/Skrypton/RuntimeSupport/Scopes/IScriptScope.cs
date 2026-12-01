@@ -40,6 +40,12 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// Dim x at script level - ExecuteGlobal "Dim x"
         /// </summary>
         void DeclareGlobalVariable(string variableName);
+
+        /// <summary>
+        /// A Sub / Function that code of the run time defines (ExecuteGlobal "Sub P ..") - a procedure of the script from now on (the delegate of
+        /// the compiled code; a later definition replaces it)
+        /// </summary>
+        void DefineGlobalProcedure(string procedureName, Delegate procedure);
     }
 
     /// <summary>

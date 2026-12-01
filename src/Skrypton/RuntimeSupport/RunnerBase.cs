@@ -90,7 +90,7 @@ namespace Skrypton.RuntimeSupport
             var locals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (string name in undeclaredNames)
             {
-                if (!_existingGlobals.Contains(name))
+                if (!_existingGlobals.Contains(name) && !((_callingScope != null) && _callingScope.HasVariable(name))) // code of the run time: also a global of the scope that runs it (#256)
                     locals[name] = null;
             }
             _procedureFrames.Push(locals);
@@ -179,6 +179,11 @@ namespace Skrypton.RuntimeSupport
         /// The undeclared global variables of the script that have a value (not the objects of the host)
         /// </summary>
         internal IEnumerable<KeyValuePair<string, object>> GetScriptVariables() => _externalReferences.Where(reference => !_hostReferences.Contains(reference.Key)).ToArray();
+
+        /// <summary>
+        /// The names of the variables of the environment that have a value (also the objects of the host)
+        /// </summary>
+        internal IEnumerable<string> GetVariableNames() => _externalReferences.Keys.ToArray();
         protected void RestoreExternalReferenceAsObject(object newInstance, [CallerMemberName] string referenceName = "")
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
@@ -279,11 +284,32 @@ namespace Skrypton.RuntimeSupport
         // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it
         public void SetVariableReference(string variableName, object? obj) => LetVariableValue(variableName, obj);
 
+        /// <summary>
+        /// A procedure that code of the run time defines: a global of the script with the delegate as its value - the calls of the script (to an
+        /// unknown name: the environment), its procedures (an existing global, not a local of their frame) and other code of the run time find it
+        /// </summary>
+        public void DefineGlobalProcedure(string procedureName, Delegate procedure)
+        {
+            ThrowIfDisposed();
+            _environment.DeclareVariable(procedureName);
+            _environment.SetVariable(procedureName, procedure ?? throw new ArgumentNullException(nameof(procedure)));
+        }
+
         public void DeclareGlobalVariable(string variableName)
         {
             ThrowIfDisposed();
             if (!HasVariable(variableName))
                 _environment.DeclareVariable(variableName);
+        }
+
+        /// <summary>
+        /// The names of the global variables of the script (declared, undeclared and the objects of the host) - code of the run time is translated
+        /// with them (its procedures use them, not local variables of the same name)
+        /// </summary>
+        internal string[] GetGlobalNames()
+        {
+            ThrowIfDisposed();
+            return _declaredVariables.Keys.Concat(_environment.GetVariableNames()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         /// <summary>
