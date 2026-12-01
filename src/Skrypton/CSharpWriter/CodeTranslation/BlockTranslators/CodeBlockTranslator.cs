@@ -802,8 +802,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     }
                     else if (_translatorOptions.UsesVBScriptRuleForUndeclaredVariables)
                     {
-                        // VBScript's rule and Option Explicit: VBScript's error "Variable is undefined: 'name'" (issue #86)
-                        throw new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(undeclaredVariable.Content, undeclaredVariable.LineIndex);
+                        // VBScript's rule and Option Explicit: VBScript's error "Variable is undefined: 'name'" (issue #86) - the translation goes on
+                        // and reports all of them at the end (what and where to fix)
+                        string usedIn = scopeAccessInformation.Parent switch
+                        {
+                            OutermostScope _ => "the code of the script",
+                            SubBlock scopeSub => "Sub " + scopeSub.Name.Content,
+                            FunctionBlock scopeFunction => "Function " + scopeFunction.Name.Content,
+                            _ => "a " + scopeName.Replace("Block", "", StringComparison.Ordinal) + " block" + scopeMoreInfo
+                        };
+                        _translatorOptions.UndefinedVariableDetected(undeclaredVariable.Content, undeclaredVariable.LineIndex, usedIn);
                     }
                     else
                     {

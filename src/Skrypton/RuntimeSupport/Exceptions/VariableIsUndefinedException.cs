@@ -21,6 +21,18 @@ namespace Skrypton.RuntimeSupport.Exceptions
             ScriptLine = scriptLine;
         }
 
+        /// <summary>
+        /// All the variables that are not declared (the translation finds all of them) and what to fix - for the user (eg. the command line tool
+        /// writes it after the error, which is the one of VBScript: the first variable)
+        /// </summary>
+        public VariableIsUndefinedException(string variableName, int scriptLine, string details)
+            : this(variableName, scriptLine)
+        {
+            Details = details ?? "";
+        }
+
+        public string Details { get; } = "";
+
         public override int ErrorNumber { get { return 500; } }
 
         public int ScriptLine { get; }
