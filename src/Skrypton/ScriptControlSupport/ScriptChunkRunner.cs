@@ -42,6 +42,19 @@ namespace Skrypton.ScriptControlSupport
         /// </summary>
         internal void Execute(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, SessionOptions? session = null)
         {
+            if ((scope is IProcedureScriptScope procedureScope) && (session == null) && DefaultTranslator.HasProcedureBlocks(_culture, code))
+            {
+                // Execute in a procedure with Sub / Function (MSDN): "the new procedure's scope is global" - but it can only be called in the context of
+                // the procedure: its blocks run against the global scope, each one is a local variable of this call (with its delegate); the other
+                // statements of the code run in the scope of the call
+                Run(compatLayer, procedureScope.GlobalScope, code, evalResult: null, session: null, Skrypton.LegacyParser.SessionCode.ProcedureBlocks, (name, procedure) =>
+                {
+                    procedureScope.DeclareLocalVariable(name);
+                    procedureScope.LetVariableValue(name, procedure);
+                });
+                Run(compatLayer, scope, code, evalResult: null, session: null, Skrypton.LegacyParser.SessionCode.WithoutProcedureBlocks);
+                return;
+            }
             Run(compatLayer, scope, code, evalResult: null, session);
         }
 
@@ -57,7 +70,7 @@ namespace Skrypton.ScriptControlSupport
             return evalResult.Value;
         }
 
-        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session)
+        private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session, Func<Skrypton.LegacyParser.Tokens.IToken[], Skrypton.LegacyParser.Tokens.IToken[]>? codePart = null, Action<string, Delegate>? defineProcedure = null)
         {
             // the script: the global scope itself, or the global scope of the scope of a procedure
             if (!(((scope as IProcedureScriptScope)?.GlobalScope ?? scope) is GlobalReferencesBase script))
@@ -94,7 +107,7 @@ namespace Skrypton.ScriptControlSupport
             var declaredNames = new List<string>();
             try
             {
-                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName, statementsOnly: session?.StatementsOnly ?? false);
+                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName, codePart: codePart ?? ((session?.StatementsOnly ?? false) ? Skrypton.LegacyParser.SessionCode.Statements : null));
             }
             catch (Exception e) when (!(e is SpecificVBScriptException))
             {
@@ -139,8 +152,14 @@ namespace Skrypton.ScriptControlSupport
             // program of the code stays (the delegates and the factories use it); a Sub / Class that Execute defines in a procedure is not one of the
             // script (MSDN) - not yet (#256)
             foreach (string procedureName in definedProcedures)
-                definingScope!.DefineGlobalProcedure(procedureName, (Delegate)compatLayer.GETREF(procedureName, chunkReferences));
-            foreach (Type classType in definedClasses)
+            {
+                var procedure = (Delegate)compatLayer.GETREF(procedureName, chunkReferences);
+                if (defineProcedure != null)
+                    defineProcedure(procedureName, procedure); // Execute in a procedure: only for this call (MSDN)
+                else
+                    definingScope!.DefineGlobalProcedure(procedureName, procedure);
+            }
+            foreach (Type classType in (defineProcedure == null) ? definedClasses : Array.Empty<Type>()) // (a Class that Execute defines in a procedure: not yet)
             {
                 Type type = classType;
                 definingScope!.DefineGlobalClass(type.GetCustomAttribute<SourceClassNameAttribute>(inherit: false)!.Name,

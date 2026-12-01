@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace Skrypton.RuntimeSupport.Compat
 {
     [ComVisible(true)]
-    public class BasicIReflectImplementation : IReflect
+    public class BasicIReflectImplementation : ScriptClassBase, IReflect // ScriptClassBase: code of the run time in a method (#256)
     {
         public virtual FieldInfo GetField(string name, BindingFlags bindingAttr)
         {

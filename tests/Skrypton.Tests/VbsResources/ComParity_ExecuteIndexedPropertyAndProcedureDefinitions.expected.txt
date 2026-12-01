@@ -1,0 +1,6 @@
+a from Execute via Me 3 a
+Eval X=Local
+Proc2 X=Global
+Proc2 X=Global
+global Proc2 X=Global
+after global Execute: 0
