@@ -174,6 +174,8 @@ Skrypton works for the translate-and-run path but is still under active construc
 **Known differences from Windows VBScript**
 - `WScript.Echo Nothing` writes an empty line; Windows Script Host raises error 13 (Type mismatch). A method of a host object receives Nothing as `null`, the same as Empty, so it cannot tell them apart (#288).
 - `Eval`, `Execute` and `ExecuteGlobal` are not implemented yet (#256); `GetRef` is.
+- `ScriptControl` does not keep a session: each `ExecuteStatement` compiles the code of `AddCode` together with the statement and runs it from the start, with new global variables - the code of the script runs again and nothing is kept between calls. MSScriptControl runs the code of `AddCode` once and keeps its global variables for the session (#302). Not supported for now.
+- `ScriptControl.Eval` is not supported (`NotImplementedException`); MSScriptControl evaluates the expression in the global scope of the session (#300).
 
 ## Syntax reference
 How Skrypton maps the front-end pipeline and the language it accepts.
