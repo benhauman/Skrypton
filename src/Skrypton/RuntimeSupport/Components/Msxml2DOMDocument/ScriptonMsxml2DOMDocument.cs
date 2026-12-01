@@ -33,7 +33,7 @@ namespace Skrypton.RuntimeSupport.Components
         public static readonly IReadOnlyCollection<string> ProgIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "Msxml2.DOMDocument", "Msxml2.DOMDocument.3.0", "Msxml2.FreeThreadedDOMDocument", "Msxml2.FreeThreadedDOMDocument.3.0",
-            "Microsoft.XMLDOM", "Microsoft.FreeThreadedXMLDOM", "MSXML.DOMDocument",
+            "Microsoft.XMLDOM", "Microsoft.XMLDOM.1.0", "Microsoft.FreeThreadedXMLDOM", "Microsoft.FreeThreadedXMLDOM.1.0", "MSXML.DOMDocument",
         };
 
         private readonly XmlDocument _xmldoc = new XmlDocument();

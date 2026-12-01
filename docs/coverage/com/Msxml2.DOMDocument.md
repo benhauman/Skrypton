@@ -5,7 +5,7 @@
 **Parity tests:** `ComParity_Msxml2DOMDocument.vbs`, `ComParity_Msxml2DocumentProperties.vbs`, `ComParity_Msxml2BinaryData.vbs`, `ComParity_Msxml2ParseError.vbs`, `ComParity_Msxml2SelectNothing.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (expected output captured with cscript and the real COM component)
 
 ProgIDs:
-- MSXML 3 document (`DOMDocument`, XSLPattern selection): `Msxml2.DOMDocument`, `Msxml2.DOMDocument.3.0`, `Msxml2.FreeThreadedDOMDocument`, `Msxml2.FreeThreadedDOMDocument.3.0`, `Microsoft.XMLDOM`, `Microsoft.FreeThreadedXMLDOM`, `MSXML.DOMDocument`.
+- MSXML 3 document (`DOMDocument`, XSLPattern selection): `Msxml2.DOMDocument`, `Msxml2.DOMDocument.3.0`, `Msxml2.FreeThreadedDOMDocument`, `Msxml2.FreeThreadedDOMDocument.3.0`, `Microsoft.XMLDOM`, `Microsoft.XMLDOM.1.0`, `Microsoft.FreeThreadedXMLDOM`, `Microsoft.FreeThreadedXMLDOM.1.0`, `MSXML.DOMDocument` (ComParity_MicrosoftXMLDOM).
 - MSXML 6 document (`DOMDocument60`, XPath selection, resolveExternals False): `Msxml2.DOMDocument.6.0`, `Msxml2.FreeThreadedDOMDocument.6.0`.
 - `responseXML` of Msxml2.ServerXMLHTTP is the same document class.
 
