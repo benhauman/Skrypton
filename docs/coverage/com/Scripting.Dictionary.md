@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dictionary-object
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/ScriptingDictionary/ScriptonScriptingDictionary.cs`
-**Parity tests:** `ComParity_ScriptingDictionary.vbs`, `ComParity_ScriptingDictionaryCompareMode.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_CallArguments.vbs`, `ComParity_ArrayCopy.vbs`, `ComParity_ForEach.vbs`, `ComParity_FunctionNameMemberAccess.vbs`, `ComParity_Msxml2SelectNothing.vbs` (expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_ScriptingDictionary.vbs`, `ComParity_ScriptingDictionaryCompareMode.vbs`, `ComParity_ScriptingDictionaryKeys.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_CallArguments.vbs`, `ComParity_ArrayCopy.vbs`, `ComParity_ForEach.vbs`, `ComParity_FunctionNameMemberAccess.vbs`, `ComParity_Msxml2SelectNothing.vbs` (expected output captured with cscript and the real COM component)
 
 ## Summary
 
@@ -29,6 +29,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
-- Key comparison: numbers compare by value across subtypes, a number and a string are different keys, objects compare by reference, Nothing keys are equal (parity script). Verified with cscript, not followed yet: scrrun treats Empty, "" and 0 as one key, a Date as its number (CDate("2001-01-01") and 36892), 5.0000001 as 5 and a Single 0.1 as different from a Double 0.1; an array key is error 5 (Skrypton: no error or 13); For Each sees keys removed or added during the loop (Skrypton: a snapshot); HashVal (not documented) is missing.
+- Keys as scrrun compares them (ComParity_ScriptingDictionaryKeys, verified with cscript): Empty is the same key as 0 / False and as "" (0 and "" are different keys); numbers, Booleans (True is -1) and Dates (their number) by value - a Currency rounded to 4 decimals, a Single with a Double as Singles; a number and a string are different keys; Null is only Null; objects by reference; an array is error 5. For Each reaches keys added in the loop and not the ones removed. HashVal (not documented) as scrrun for strings and numbers; an object hashes by its identity (scrrun: by its address, so the values differ). The hash of the .NET dictionary rounds numbers to whole ones: a Currency or a Single equal to a Double across a .5 boundary (eg. CCur(2.5) and 2.49999) may not be found as the same key.
 
 - Text compare (1, 3, a locale ID) uses the culture comparison of .NET (ICU) without case; scrrun uses the one of Windows (NLS). ASCII and accented letters agree; linguistic equivalences differ: scrrun treats "ß" as "ss", "æ" as "ae" and "ı" as "I", .NET (ICU) does not. Database compare (2) is ordinal without case, as scrrun for the cases tested.
+- Calling a member with the wrong number of arguments raises the error of the .NET binding (eg. d.Add "a" is 0x8002000E Parameter count mismatch, scrrun 450), and Count() with parentheses works (scrrun 438).

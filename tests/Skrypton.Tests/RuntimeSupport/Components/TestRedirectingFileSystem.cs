@@ -70,6 +70,12 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 
         public HostFileSystemDriveInfo? GetDrive(string drivePath) => null;
 
+        public string GetShortPath(string path) => path;
+
+        public void SetVolumeName(string drivePath, string volumeName) => throw new UnauthorizedAccessException(drivePath);
+
+        public string GetTypeName(string path, bool isFolder) => isFolder ? "File folder" : "File";
+
         private static HostFileSystemDirectoryInfo ToInfo(DirectoryInfo info) => new HostFileSystemDirectoryInfo(info.FullName, info.Name, info.Exists);
     }
 }

@@ -57,6 +57,21 @@ public interface IHostFileSystemHostService
     /// The drive "X:" or the network share "\\server\share" (FileSystemObject.GetDrive, File.Drive, Folder.Drive) - null if there is none
     /// </summary>
     HostFileSystemDriveInfo? GetDrive(string drivePath);
+
+    /// <summary>
+    /// The short (8.3) form of the path - File.ShortPath / Folder.ShortPath; the path itself where the file system has no short names
+    /// </summary>
+    string GetShortPath(string path);
+
+    /// <summary>
+    /// The type of a file or a folder as the shell names it ("Text Document", "File folder") - File.Type / Folder.Type
+    /// </summary>
+    string GetTypeName(string path, bool isFolder);
+
+    /// <summary>
+    /// Sets the volume name of a drive (Drive.VolumeName = ...); a user that may not raises an UnauthorizedAccessException
+    /// </summary>
+    void SetVolumeName(string drivePath, string volumeName);
 }
 
 /// <summary>
@@ -115,6 +130,15 @@ public sealed class HostFileSystemDirectoryInfo
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Exists = exists;
     }
+
+    /// <summary>
+    /// The times of the folder (Folder.DateCreated, DateLastModified, DateLastAccessed) - DateTime.MinValue if the host service does not provide them
+    /// </summary>
+    public DateTime DateCreated { get; set; }
+
+    public DateTime DateLastModified { get; set; }
+
+    public DateTime DateLastAccessed { get; set; }
 }
 public sealed class HostFileSystemFileInfo
 {

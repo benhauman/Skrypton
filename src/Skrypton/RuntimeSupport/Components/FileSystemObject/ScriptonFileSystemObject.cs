@@ -148,47 +148,184 @@ namespace Skrypton.RuntimeSupport.Components
 
         // --- File and folder operations ---
 
+        // The file operations take wildcards (* and ?) in the last part of the source, as scrrun (verified with cscript): every file / folder that
+        // matches; none is error 53 (File not found) / 76 (Path not found); with wildcards the destination is the folder to copy / move into
+
         public void DeleteFile(string FileSpec, [Optional, DefaultParameterValue(false)] bool Force)
         {
-            if (!_hostFileSystem.FileExists(FileSpec))
-                throw FileNotFound(FileSpec);
-            DeleteFileChecked(_hostFileSystem, FileSpec, Force);
+            foreach (string file in SourceFiles(_hostFileSystem, FileSpec))
+                DeleteFileChecked(_hostFileSystem, file, Force);
         }
 
         public void DeleteFolder(string FolderSpec, [Optional, DefaultParameterValue(false)] bool Force)
         {
-            if (!_hostFileSystem.DirectoryExists(FolderSpec))
-                throw PathNotFound(FolderSpec);
-            DeleteFolderChecked(_hostFileSystem, FolderSpec, Force);
+            foreach (string folder in SourceFolders(_hostFileSystem, FolderSpec))
+                DeleteFolderChecked(_hostFileSystem, folder, Force);
         }
 
         public void CopyFile(string Source, string Destination, [Optional, DefaultParameterValue(true)] bool OverWriteFiles)
         {
-            _hostFileSystem.CopyFile(Source, IsFolderTarget(Destination) ? BuildPath(Destination, GetFileName(Source)) : Destination, OverWriteFiles);
+            bool intoFolder = HasWildcard(Source);
+            foreach (string file in SourceFiles(_hostFileSystem, Source))
+                CopyFileChecked(_hostFileSystem, file, Destination, OverWriteFiles, intoFolder);
         }
 
         public void MoveFile(string Source, string Destination)
         {
-            _hostFileSystem.MoveFile(Source, IsFolderTarget(Destination) ? BuildPath(Destination, GetFileName(Source)) : Destination);
+            bool intoFolder = HasWildcard(Source);
+            foreach (string file in SourceFiles(_hostFileSystem, Source))
+                MoveFileChecked(_hostFileSystem, file, Destination, intoFolder);
         }
 
+        /// <summary>
+        /// CopyFolder(Source, Destination, [OverWriteFiles = True]) - the folder with its files and subfolders (into Destination, or into a folder
+        /// of its name in Destination if that ends with a separator); an existing file and OverWriteFiles False is error 58 (as scrrun)
+        /// </summary>
         public void CopyFolder(string Source, string Destination, [Optional, DefaultParameterValue(true)] bool OverWriteFiles)
         {
-            _hostFileSystem.CopyDirectory(Source, Destination, OverWriteFiles);
+            bool intoFolder = HasWildcard(Source);
+            foreach (string folder in SourceFolders(_hostFileSystem, Source))
+                CopyFolderChecked(_hostFileSystem, folder, FolderTarget(Destination, folder, intoFolder), OverWriteFiles);
         }
 
         public void MoveFolder(string Source, string Destination)
         {
-            _hostFileSystem.MoveDirectory(Source, Destination);
+            bool intoFolder = HasWildcard(Source);
+            foreach (string folder in SourceFolders(_hostFileSystem, Source))
+                MoveFolderChecked(_hostFileSystem, folder, FolderTarget(Destination, folder, intoFolder));
+        }
+
+        internal static bool HasWildcard(string spec) => FileNameOf(spec ?? "").IndexOfAny(Wildcards) >= 0;
+
+        private static readonly char[] Wildcards = { '*', '?' };
+
+        /// <summary>
+        /// The files of a source (one file, or the files that match its wildcards); error 53 if there is none
+        /// </summary>
+        internal static IReadOnlyList<string> SourceFiles(IHostFileSystemHostService fileSystem, string spec)
+        {
+            if (!HasWildcard(spec))
+                return fileSystem.FileExists(spec) ? new[] { spec } : throw FileNotFound(spec);
+            string folder = WildcardFolder(fileSystem, spec);
+            List<string> files = fileSystem.GetFiles(folder).Where(f => Matches(f.Name, FileNameOf(spec))).Select(f => f.Path).ToList();
+            return (files.Count != 0) ? files : throw FileNotFound(spec);
         }
 
         /// <summary>
-        /// As with scrrun, a destination that ends with a path separator (or is an existing folder) is the folder to copy / move the file into
+        /// The folders of a source (one folder, or the folders that match its wildcards); error 76 if there is none
         /// </summary>
-        private bool IsFolderTarget(string destination)
+        internal static IReadOnlyList<string> SourceFolders(IHostFileSystemHostService fileSystem, string spec)
         {
-            return !string.IsNullOrEmpty(destination)
-                && ((destination[destination.Length - 1] == '\\') || (destination[destination.Length - 1] == '/') || _hostFileSystem.DirectoryExists(destination));
+            if (!HasWildcard(spec))
+                return fileSystem.DirectoryExists(spec) ? new[] { spec } : throw PathNotFound(spec);
+            string folder = WildcardFolder(fileSystem, spec);
+            List<string> folders = fileSystem.GetDirectories(folder).Where(f => Matches(f.Name, FileNameOf(spec))).Select(f => f.Path).ToList();
+            return (folders.Count != 0) ? folders : throw PathNotFound(spec);
+        }
+
+        private static string WildcardFolder(IHostFileSystemHostService fileSystem, string spec)
+        {
+            string folder = ParentFolderNameOf(spec);
+            if (folder.Length == 0)
+                folder = ".";
+            return fileSystem.DirectoryExists(folder) ? folder : throw PathNotFound(spec);
+        }
+
+        /// <summary>
+        /// The name matches the pattern of * (any characters) and ? (one character), not case-sensitive
+        /// </summary>
+        private static bool Matches(string name, string pattern)
+        {
+            string regex = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
+            return System.Text.RegularExpressions.Regex.IsMatch(name, regex, System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
+
+        private static bool EndsWithSeparator(string path) => !string.IsNullOrEmpty(path) && ((path[path.Length - 1] == '\\') || (path[path.Length - 1] == '/'));
+
+        /// <summary>
+        /// The file to copy / move a file to: into the destination if it ends with a separator, is an existing folder or the source has wildcards
+        /// </summary>
+        private static string FileTarget(IHostFileSystemHostService fileSystem, string destination, string file, bool intoFolder)
+        {
+            bool isFolder = intoFolder || EndsWithSeparator(destination) || fileSystem.DirectoryExists(destination);
+            return isFolder ? JoinPath(destination, FileNameOf(file)) : destination;
+        }
+
+        /// <summary>
+        /// The folder to copy / move a folder to: into the destination if it ends with a separator or the source has wildcards
+        /// </summary>
+        internal static string FolderTarget(string destination, string folder, bool intoFolder)
+        {
+            return (intoFolder || EndsWithSeparator(destination)) ? JoinPath(destination, FileNameOf(folder)) : destination;
+        }
+
+        internal static string JoinPath(string folder, string name)
+        {
+            if (EndsWithSeparator(folder))
+                return folder + name;
+            char separator = (folder.IndexOf('\\') >= 0) ? '\\' : (folder.IndexOf('/') >= 0) ? '/' : System.IO.Path.DirectorySeparatorChar;
+            return folder + separator + name;
+        }
+
+        /// <summary>
+        /// A TextStream that a script does not close (eg. fso.CreateTextFile(path).Write text) is released by scrrun when its last reference goes;
+        /// in .NET its file stays open until the garbage collector finalizes it - a file or folder that cannot be moved or deleted because of
+        /// that is tried again after the streams that are no longer referenced are finalized
+        /// </summary>
+        private static void ReleasingStreams(Action operation)
+        {
+            try
+            {
+                operation();
+            }
+            catch (Exception e) when ((e is IOException) || (e is UnauthorizedAccessException))
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                operation();
+            }
+        }
+
+        private static CustomException FileAlreadyExists() => new CustomException(58, ErrorSource, "File already exists");
+
+        internal static void CopyFileChecked(IHostFileSystemHostService fileSystem, string file, string destination, bool overwrite, bool intoFolder)
+        {
+            string target = FileTarget(fileSystem, destination, file, intoFolder);
+            if (!overwrite && fileSystem.FileExists(target))
+                throw FileAlreadyExists();
+            fileSystem.CopyFile(file, target, true);
+        }
+
+        internal static string MoveFileChecked(IHostFileSystemHostService fileSystem, string file, string destination, bool intoFolder)
+        {
+            string target = FileTarget(fileSystem, destination, file, intoFolder);
+            if (fileSystem.FileExists(target) || fileSystem.DirectoryExists(target))
+                throw FileAlreadyExists();
+            ReleasingStreams(() => fileSystem.MoveFile(file, target));
+            return target;
+        }
+
+        internal static void CopyFolderChecked(IHostFileSystemHostService fileSystem, string folder, string target, bool overwrite)
+        {
+            if (!fileSystem.DirectoryExists(target))
+                fileSystem.CreateDirectory(target);
+            foreach (HostFileSystemFileInfo file in fileSystem.GetFiles(folder))
+            {
+                string targetFile = JoinPath(target, file.Name);
+                if (!overwrite && fileSystem.FileExists(targetFile))
+                    throw FileAlreadyExists();
+                fileSystem.CopyFile(file.Path, targetFile, true);
+            }
+            foreach (HostFileSystemDirectoryInfo subFolder in fileSystem.GetDirectories(folder))
+                CopyFolderChecked(fileSystem, subFolder.Path, JoinPath(target, subFolder.Name), overwrite);
+        }
+
+        internal static string MoveFolderChecked(IHostFileSystemHostService fileSystem, string folder, string target)
+        {
+            if (fileSystem.FileExists(target) || fileSystem.DirectoryExists(target))
+                throw FileAlreadyExists();
+            ReleasingStreams(() => fileSystem.MoveDirectory(folder, target));
+            return target;
         }
 
         public bool FileExists(string path)
@@ -271,11 +408,20 @@ namespace Skrypton.RuntimeSupport.Components
             return new ScriptonFolder(_hostFileSystem, nfo);
         }
 
-        public IFolder CreateFolder(string path)
+        /// <summary>
+        /// CreateFolder(FolderName) - an existing file or folder is error 58 (File already exists), a parent folder that does not exist error 76
+        /// (Path not found), as scrrun
+        /// </summary>
+        public IFolder CreateFolder(string path) => CreateFolderChecked(_hostFileSystem, path);
+
+        internal static IFolder CreateFolderChecked(IHostFileSystemHostService fileSystem, string path)
         {
-            _ = nameof(ScriptonFolder);
-            HostFileSystemDirectoryInfo nfo = _hostFileSystem.CreateDirectory(path);
-            return new ScriptonFolder(_hostFileSystem, nfo);
+            if (fileSystem.DirectoryExists(path) || fileSystem.FileExists(path))
+                throw FileAlreadyExists();
+            string parent = ParentFolderNameOf(path);
+            if ((parent.Length != 0) && !fileSystem.DirectoryExists(parent))
+                throw PathNotFound(path);
+            return new ScriptonFolder(fileSystem, fileSystem.CreateDirectory(path));
         }
 
         public ITextStream OpenTextFile(string path) => OpenTextFileCore(path, IOMode.ForReading, create: false, format: Tristate.UseDefault); // iomode is optional: ForReading
@@ -310,11 +456,13 @@ namespace Skrypton.RuntimeSupport.Components
         /// CreateTextFile(FileName, [Overwrite = True], [Unicode = False]) - creates the file; an existing file is replaced unless Overwrite is False,
         /// in which case error 58 (File already exists) is raised (verified with Windows scrrun)
         /// </summary>
-        public ITextStream CreateTextFile(string path, bool overwrite = true, bool unicode = false)
+        public ITextStream CreateTextFile(string path, bool overwrite = true, bool unicode = false) => CreateTextFileChecked(_hostFileSystem, path, overwrite, unicode);
+
+        internal static ITextStream CreateTextFileChecked(IHostFileSystemHostService fileSystem, string path, bool overwrite, bool unicode)
         {
-            if (!overwrite && _hostFileSystem.FileExists(path))
-                throw new CustomException(58, ErrorSource, "File already exists");
-            return new ScriptonFileTextStream(path, _hostFileSystem.OpenTextFileWrite(path, createIfNotExists: true, overwriteIfExists: overwrite, append: false), IOMode.ForWriting, unicode);
+            if (!overwrite && fileSystem.FileExists(path))
+                throw FileAlreadyExists();
+            return new ScriptonFileTextStream(path, fileSystem.OpenTextFileWrite(path, createIfNotExists: true, overwriteIfExists: overwrite, append: false), IOMode.ForWriting, unicode);
         }
 
         internal const string ErrorSource = "Microsoft VBScript runtime error";
@@ -363,7 +511,7 @@ namespace Skrypton.RuntimeSupport.Components
                     throw PermissionDenied();
                 fileSystem.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
             }
-            fileSystem.DeleteFile(path);
+            ReleasingStreams(() => fileSystem.DeleteFile(path));
         }
 
         /// <summary>
@@ -378,7 +526,7 @@ namespace Skrypton.RuntimeSupport.Components
                     throw PermissionDenied();
                 ClearReadOnly(fileSystem, path);
             }
-            fileSystem.DeleteDirectory(path, recursive: true);
+            ReleasingStreams(() => fileSystem.DeleteDirectory(path, recursive: true));
         }
 
         private static bool HasReadOnly(IHostFileSystemHostService fileSystem, string folder)
@@ -400,13 +548,19 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(10014)]
         public IFolder GetSpecialFolder([In] object SpecialFolder)
         {
-            SpecialFolderConst specialFolderX = (SpecialFolderConst)Enum.ToObject(typeof(SpecialFolderConst), SpecialFolder);
-            if (specialFolderX == SpecialFolderConst.TemporaryFolder)
+            // WindowsFolder (0), SystemFolder (1), TemporaryFolder (2); other values are error 5 (as scrrun)
+            int folder = Convert.ToInt32(SpecialFolder, System.Globalization.CultureInfo.InvariantCulture);
+            switch (folder)
             {
-                HostFileSystemDirectoryInfo nfo = _hostFileSystem.GetSpecialFolderTemp();
-                return new ScriptonFolder(_hostFileSystem, nfo);
+                case (int)SpecialFolderConst.TemporaryFolder:
+                    return new ScriptonFolder(_hostFileSystem, _hostFileSystem.GetSpecialFolderTemp());
+                case (int)SpecialFolderConst.WindowsFolder:
+                case (int)SpecialFolderConst.SystemFolder:
+                    string path = _hostFileSystem.GetSpecialFolderPath((folder == (int)SpecialFolderConst.WindowsFolder) ? Environment.SpecialFolder.Windows : Environment.SpecialFolder.System);
+                    return GetFolder(path);
+                default:
+                    throw new InvalidProcedureCallOrArgumentException($"'FileSystemObject.GetSpecialFolder' ({SpecialFolder} is not a special folder)");
             }
-            throw new NotSupportedException($"FileSystemObject.GetSpecialFolder({SpecialFolder}): only the TemporaryFolder (2) is supported");
         }
     }
 
@@ -416,9 +570,7 @@ namespace Skrypton.RuntimeSupport.Components
     internal sealed class ScriptonFolder : IFolder
     {
         private readonly IHostFileSystemHostService _hostFileSystem;
-        private readonly HostFileSystemDirectoryInfo _info;
-        [DispId(0)] [IsDefault] public string Path => _info.Path;
-        public string Name => _info.Name;
+        private HostFileSystemDirectoryInfo _info;
 
         public ScriptonFolder(IHostFileSystemHostService hostFileSystemService, HostFileSystemDirectoryInfo info)
         {
@@ -426,16 +578,16 @@ namespace Skrypton.RuntimeSupport.Components
             _info = info ?? throw new ArgumentNullException(nameof(info));
         }
 
-        //public long Size
-        //{
-        //    get
-        //    {
-        //        long sum = 0;
-        //        foreach (var f in Directory.GetFiles(Path, "*", SearchOption.AllDirectories)) // works on Windows, Linux, and macOS when using .NET Standard or modern .NET.
-        //            sum += new FileInfo(f).Length;
-        //        return sum;
-        //    }
-        //}
+        [DispId(0)] [IsDefault] public string Path => _info.Path;
+
+        /// <summary>
+        /// The name; setting it renames the folder (an existing file or folder of the name is error 58, as scrrun)
+        /// </summary>
+        public string Name
+        {
+            get => _info.Name;
+            set => Moved(ScriptonFileSystemObject.MoveFolderChecked(_hostFileSystem, Path, ScriptonFileSystemObject.JoinPath(ScriptonFileSystemObject.ParentFolderNameOf(Path), value ?? "")));
+        }
 
         /// <summary>
         /// The files of the folder - a Files collection (Count, Item(name), For Each), as with scrrun
@@ -443,11 +595,13 @@ namespace Skrypton.RuntimeSupport.Components
         public IReadOnlyCollection<IFile> Files => new ScriptonFiles(_hostFileSystem.GetFiles(Path).Select(nfo => (IFile)new ScriptonFile(_hostFileSystem, nfo)).ToList());
 
         /// <summary>
-        /// The folders of the folder - a Folders collection (Count, Item(name), For Each), as with scrrun
+        /// The folders of the folder - a Folders collection (Count, Item(name), For Each, Add(name)), as with scrrun
         /// </summary>
-        public IReadOnlyCollection<IFolder> SubFolders => new ScriptonFolders(_hostFileSystem.GetDirectories(Path).Select(nfo => (IFolder)new ScriptonFolder(_hostFileSystem, nfo)).ToList());
+        public IReadOnlyCollection<IFolder> SubFolders => new ScriptonFolders(_hostFileSystem, Path, _hostFileSystem.GetDirectories(Path).Select(nfo => (IFolder)new ScriptonFolder(_hostFileSystem, nfo)).ToList());
 
         public void Delete(bool force) => ScriptonFileSystemObject.DeleteFolderChecked(_hostFileSystem, Path, force); // always with what it has; force: also read-only (as scrrun)
+
+        public void Delete() => Delete(false);
 
         /// <summary>
         /// True for the root folder of a drive ("C:\", "\\server\share\", "/")
@@ -459,7 +613,43 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         public object Drive => ScriptonFileSystemObject.DriveOf(_hostFileSystem, ScriptonFileSystemObject.DriveNameOf(Path));
 
-        public void Delete() => Delete(false);
+        /// <summary>
+        /// The folder that has this one; Nothing for a root folder (as scrrun)
+        /// </summary>
+        public object ParentFolder
+        {
+            get
+            {
+                string parent = ScriptonFileSystemObject.ParentFolderNameOf(Path);
+                return IsRootFolder || (parent.Length == 0) ? VBScriptConstants.Nothing : new ScriptonFolder(_hostFileSystem, _hostFileSystem.GetDirectoryInfo(parent));
+            }
+        }
+
+        public DateTime DateCreated => _info.DateCreated;
+
+        public DateTime DateLastModified => _info.DateLastModified;
+
+        public DateTime DateLastAccessed => _info.DateLastAccessed;
+
+        /// <summary>
+        /// The size of the files of the folder and its subfolders - a Long, or a Double for 2 GB and more (as scrrun)
+        /// </summary>
+        public object Size
+        {
+            get
+            {
+                long size = SizeOf(Path);
+                return (size <= int.MaxValue) ? (object)(int)size : (double)size;
+            }
+        }
+
+        private long SizeOf(string folder) => _hostFileSystem.GetFiles(folder).Sum(f => f.Size) + _hostFileSystem.GetDirectories(folder).Sum(d => SizeOf(d.Path));
+
+        public string ShortPath => _hostFileSystem.GetShortPath(Path);
+
+        public string ShortName => ScriptonFileSystemObject.FileNameOf(ShortPath);
+
+        public string Type => _hostFileSystem.GetTypeName(Path, isFolder: true);
 
         public int Attributes
         {
@@ -467,12 +657,28 @@ namespace Skrypton.RuntimeSupport.Components
             set => ScriptonFileSystemObject.SetScriptAttributes(_hostFileSystem, Path, value);
         }
 
-        public void Move(string newPath) => _hostFileSystem.MoveDirectory(Path, newPath);
-
-        public void Copy(string newPath, bool overwrite)
+        /// <summary>
+        /// CreateTextFile(FileName, [Overwrite = True], [Unicode = False]) - a text file in the folder (as FileSystemObject.CreateTextFile)
+        /// </summary>
+        public ITextStream CreateTextFile(string fileName, [Optional, DefaultParameterValue(true)] bool overwrite, [Optional, DefaultParameterValue(false)] bool unicode)
         {
-            _hostFileSystem.CopyDirectory(Path, newPath, overwrite);
+            return ScriptonFileSystemObject.CreateTextFileChecked(_hostFileSystem, ScriptonFileSystemObject.JoinPath(Path, fileName ?? ""), overwrite, unicode);
         }
+
+        /// <summary>
+        /// Move(Destination) - the folder becomes the destination (into it if it ends with a separator); the Folder has the new path then
+        /// </summary>
+        public void Move(string newPath) => Moved(ScriptonFileSystemObject.MoveFolderChecked(_hostFileSystem, Path, ScriptonFileSystemObject.FolderTarget(newPath, Path, intoFolder: false)));
+
+        /// <summary>
+        /// Copy(Destination, [OverWriteFiles = True]) - as FileSystemObject.CopyFolder
+        /// </summary>
+        public void Copy(string newPath, [Optional, DefaultParameterValue(true)] bool overwrite)
+        {
+            ScriptonFileSystemObject.CopyFolderChecked(_hostFileSystem, Path, ScriptonFileSystemObject.FolderTarget(newPath, Path, intoFolder: false), overwrite);
+        }
+
+        private void Moved(string target) => _info = _hostFileSystem.GetDirectoryInfo(target);
     }
 
     [SourceClassName("File")]
@@ -481,9 +687,24 @@ namespace Skrypton.RuntimeSupport.Components
     internal sealed class ScriptonFile : IFile
     {
         private readonly IHostFileSystemHostService _hostFileSystem;
-        private readonly HostFileSystemFileInfo _nfo;
+        private HostFileSystemFileInfo _nfo;
+
+        public ScriptonFile(IHostFileSystemHostService hostFileSystem, HostFileSystemFileInfo nfo)
+        {
+            _hostFileSystem = hostFileSystem ?? throw new ArgumentNullException(nameof(hostFileSystem));
+            _nfo = nfo ?? throw new ArgumentNullException(nameof(nfo));
+        }
+
         [DispId(0)] [IsDefault] public string Path => _nfo.Path;
-        public string Name => _nfo.Name;
+
+        /// <summary>
+        /// The name; setting it renames the file (an existing file or folder of the name is error 58, as scrrun)
+        /// </summary>
+        public string Name
+        {
+            get => _nfo.Name;
+            set => Moved(ScriptonFileSystemObject.MoveFileChecked(_hostFileSystem, Path, ScriptonFileSystemObject.JoinPath(ScriptonFileSystemObject.ParentFolderNameOf(Path), value ?? ""), intoFolder: false));
+        }
 
         /// <summary>
         /// The size in bytes - a Long, or a Double for files of 2 GB and more (as with scrrun)
@@ -496,18 +717,21 @@ namespace Skrypton.RuntimeSupport.Components
 
         public DateTime DateLastAccessed => _nfo.DateLastAccessed;
 
-        public string ParentFolder => ScriptonFileSystemObject.ParentFolderNameOf(_nfo.Path);
+        /// <summary>
+        /// The folder of the file - a Folder object (its default member is the path, as scrrun)
+        /// </summary>
+        public object ParentFolder => new ScriptonFolder(_hostFileSystem, _hostFileSystem.GetDirectoryInfo(ScriptonFileSystemObject.ParentFolderNameOf(_nfo.Path)));
 
         /// <summary>
         /// The Drive of the file (as scrrun)
         /// </summary>
         public object Drive => ScriptonFileSystemObject.DriveOf(_hostFileSystem, ScriptonFileSystemObject.DriveNameOf(_nfo.Path));
 
-        public ScriptonFile(IHostFileSystemHostService hostFileSystem, HostFileSystemFileInfo nfo)
-        {
-            _hostFileSystem = hostFileSystem ?? throw new ArgumentNullException(nameof(hostFileSystem));
-            _nfo = nfo ?? throw new ArgumentNullException(nameof(nfo));
-        }
+        public string ShortPath => _hostFileSystem.GetShortPath(Path);
+
+        public string ShortName => ScriptonFileSystemObject.FileNameOf(ShortPath);
+
+        public string Type => _hostFileSystem.GetTypeName(Path, isFolder: false);
 
         public void Delete(bool force) => ScriptonFileSystemObject.DeleteFileChecked(_hostFileSystem, _nfo.Path, force); // read-only: only with force (as scrrun)
 
@@ -518,15 +742,21 @@ namespace Skrypton.RuntimeSupport.Components
             get => ScriptonFileSystemObject.GetScriptAttributes(_hostFileSystem, _nfo.Path);
             set => ScriptonFileSystemObject.SetScriptAttributes(_hostFileSystem, _nfo.Path, value);
         }
-        public void Move(string newPath)
+
+        /// <summary>
+        /// Move(Destination) - as FileSystemObject.MoveFile; the File has the new path then
+        /// </summary>
+        public void Move(string newPath) => Moved(ScriptonFileSystemObject.MoveFileChecked(_hostFileSystem, Path, newPath, intoFolder: false));
+
+        /// <summary>
+        /// Copy(Destination, [OverWriteFiles = True]) - as FileSystemObject.CopyFile
+        /// </summary>
+        public void Copy(string newPath, [Optional, DefaultParameterValue(true)] bool overwrite)
         {
-            _hostFileSystem.MoveFile(Path, newPath);
+            ScriptonFileSystemObject.CopyFileChecked(_hostFileSystem, Path, newPath, overwrite, intoFolder: false);
         }
 
-        public void Copy(string newPath, bool overwrite)
-        {
-            _hostFileSystem.CopyFile(Path, newPath, overwrite);
-        }
+        private void Moved(string target) => _nfo = _hostFileSystem.GetFileInfo(target);
 
         // the IOMode and Tristate of a script are numbers (as for FileSystemObject.OpenTextFile - issue #163)
         public ITextStream OpenAsTextStream(short mode) => OpenAsTextStream((IOMode)mode, Tristate.UseDefault);
@@ -582,7 +812,8 @@ namespace Skrypton.RuntimeSupport.Components
             _mode = mode;
             _path = path ?? throw new ArgumentNullException(nameof(path));
             _writeStream = writeStream ?? throw new ArgumentNullException(nameof(writeStream));
-            _writer = new System.IO.StreamWriter(_writeStream, unicode ? System.Text.Encoding.Unicode : AnsiEncoding());
+            // written through at once, as scrrun: a stream that the script does not close (or that is only released later) has its text in the file
+            _writer = new System.IO.StreamWriter(_writeStream, unicode ? System.Text.Encoding.Unicode : AnsiEncoding()) { AutoFlush = true };
         }
 
         /// <summary>
@@ -608,25 +839,73 @@ namespace Skrypton.RuntimeSupport.Components
         private System.IO.StreamReader reader => _reader ?? throw new InvalidOperationException($"Reader not set. Path:{_path}");
         private System.IO.StreamWriter writer => _writer ?? throw new InvalidOperationException($"Writer not set. ({_mode}) Path:{_path}");
 
+        private int _line = 1;
+        private int _column = 1;
+
+        /// <summary>
+        /// The line of the position in the stream (1 for the first; a line feed begins the next one), as scrrun
+        /// </summary>
+        public int Line => _line;
+
+        /// <summary>
+        /// The column of the position in the line (1 for the first character), as scrrun
+        /// </summary>
+        public int Column => _column;
+
+        private string Track(string text)
+        {
+            foreach (char c in text ?? "")
+            {
+                if (c == '\n')
+                {
+                    _line++;
+                    _column = 1;
+                }
+                else if (c != '\r')
+                {
+                    _column++;
+                }
+            }
+            return text;
+        }
+
+        private void NextLine()
+        {
+            _line++;
+            _column = 1;
+        }
+
         public string Read(int count)
         {
             char[] buf = new char[count];
             int r = reader.Read(buf, 0, count);
-            return new string(buf, 0, r);
+            return Track(new string(buf, 0, r));
         }
 
-        public string ReadAll() => reader.ReadToEnd();
+        public string ReadAll() => Track(reader.ReadToEnd());
 
-        public string ReadLine() => reader.ReadLine();
+        public string ReadLine()
+        {
+            bool atEnd = reader.EndOfStream;
+            string line = reader.ReadLine();
+            if (!atEnd)
+                NextLine();
+            return line;
+        }
 
-        public void Write(string text) => writer.Write(text);
+        public void Write(string text) => writer.Write(Track(text));
 
-        public void WriteLine(string text = "") => writer.WriteLine(text);
+        public void WriteLine(string text = "")
+        {
+            writer.WriteLine(text);
+            Track(text);
+            NextLine();
+        }
 
         public void WriteBlankLines(int lines)
         {
             for (int i = 0; i < lines; i++)
-                writer.WriteLine();
+                WriteLine();
         }
 
         public void Close() => Dispose();
@@ -815,9 +1094,19 @@ namespace Skrypton.RuntimeSupport.Components
     [DefaultMember("Item")]
     internal sealed class ScriptonFolders : ScriptonFileSystemCollection<IFolder>
     {
-        public ScriptonFolders(List<IFolder> folders) : base(folders, f => f.Name, f => f.Path)
+        private readonly IHostFileSystemHostService _hostFileSystem;
+        private readonly string _parentPath;
+
+        public ScriptonFolders(IHostFileSystemHostService hostFileSystem, string parentPath, List<IFolder> folders) : base(folders, f => f.Name, f => f.Path)
         {
+            _hostFileSystem = hostFileSystem ?? throw new ArgumentNullException(nameof(hostFileSystem));
+            _parentPath = parentPath ?? throw new ArgumentNullException(nameof(parentPath));
         }
+
+        /// <summary>
+        /// Add(FolderName) - creates the folder in the parent folder and returns it; an existing one is error 58 (as scrrun)
+        /// </summary>
+        public IFolder Add(string folderName) => ScriptonFileSystemObject.CreateFolderChecked(_hostFileSystem, ScriptonFileSystemObject.JoinPath(_parentPath, folderName ?? ""));
     }
 
     //[ComImport]

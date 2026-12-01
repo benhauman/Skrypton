@@ -7,13 +7,15 @@ namespace Skrypton.RuntimeSupport.Components
 {
     /// <summary>
     /// The file system of the process (System.IO) - used by the built-in Scripting.FileSystemObject when the host has not registered an
-    /// IHostFileSystemHostService of its own (moved from the test project, where it was WindowsFileSystem; it is not Windows specific)
+    /// IHostFileSystemHostService of its own (moved from the test project, where it was WindowsFileSystem; it is not Windows specific). A host can
+    /// derive from it to complete what .NET does not know of a drive (Skrypton.Windows: WindowsHostFileSystemHostService - the serial number and
+    /// the share of a drive).
     /// </summary>
-    internal sealed class DefaultHostFileSystemHostService : HostFileSystemHostServiceBase, IHostFileSystemHostService
+    public class DefaultHostFileSystemHostService : HostFileSystemHostServiceBase, IHostFileSystemHostService
     {
-        public static readonly DefaultHostFileSystemHostService Instance = new DefaultHostFileSystemHostService();
+        internal static readonly DefaultHostFileSystemHostService Instance = new DefaultHostFileSystemHostService();
 
-        private DefaultHostFileSystemHostService()
+        protected DefaultHostFileSystemHostService()
         {
         }
 
@@ -78,7 +80,7 @@ namespace Skrypton.RuntimeSupport.Components
 
         public IEnumerable<HostFileSystemDirectoryInfo> GetDirectories(string directory)
         {
-            return Directory.GetDirectories(directory).Select(fullName => new HostFileSystemDirectoryInfo(fullName, new DirectoryInfo(fullName).Name, true)).ToArray();
+            return Directory.GetDirectories(directory).Select(fullName => ToDirectoryInfo(fullName, new DirectoryInfo(fullName))).ToArray();
         }
 
         public bool DriveExists(string path)
@@ -97,7 +99,17 @@ namespace Skrypton.RuntimeSupport.Components
             DirectoryInfo nfo = new DirectoryInfo(path);
             if (!nfo.Exists)
                 throw new System.IO.DirectoryNotFoundException(path);
-            return new HostFileSystemDirectoryInfo(path, nfo.Name, nfo.Exists);
+            return ToDirectoryInfo(path, nfo);
+        }
+
+        private static HostFileSystemDirectoryInfo ToDirectoryInfo(string path, DirectoryInfo nfo)
+        {
+            return new HostFileSystemDirectoryInfo(path, nfo.Name, nfo.Exists)
+            {
+                DateCreated = nfo.CreationTime,
+                DateLastModified = nfo.LastWriteTime,
+                DateLastAccessed = nfo.LastAccessTime,
+            };
         }
         private static HostFileSystemFileInfo ToFileInfo(FileInfo info)
         {
@@ -149,7 +161,27 @@ namespace Skrypton.RuntimeSupport.Components
 
         // the drives of System.IO.DriveInfo ("C:\" is the drive "C:"; on Linux and macOS the mount points); .NET has no serial number and no
         // share name of a mapped drive
-        public IReadOnlyList<HostFileSystemDriveInfo> GetDrives() => DriveInfo.GetDrives().Select(ToDriveInfo).ToList();
+        public IReadOnlyList<HostFileSystemDriveInfo> GetDrives() => DriveInfo.GetDrives().Select(d => CompleteDrive(ToDriveInfo(d))).ToList();
+
+        /// <summary>
+        /// Completes what .NET does not know of a drive (SerialNumber, ShareName, the sizes of a network share) - nothing here
+        /// </summary>
+        protected virtual HostFileSystemDriveInfo CompleteDrive(HostFileSystemDriveInfo drive) => drive;
+
+        // the volume label of System.IO.DriveInfo (Windows; other systems: PlatformNotSupportedException)
+        public void SetVolumeName(string drivePath, string volumeName) => new DriveInfo(drivePath + Path.DirectorySeparatorChar).VolumeLabel = volumeName;
+
+        // .NET has no short (8.3) names: the path itself (Skrypton.Windows: GetShortPathNameW)
+        public virtual string GetShortPath(string path) => path;
+
+        // the names that Windows gives a type it does not know ("TXT File"); Skrypton.Windows asks the shell (SHGetFileInfoW)
+        public virtual string GetTypeName(string path, bool isFolder)
+        {
+            if (isFolder)
+                return "File folder";
+            string extension = Path.GetExtension(path ?? "").TrimStart('.');
+            return (extension.Length == 0) ? "File" : extension.ToUpperInvariant() + " File";
+        }
 
         public HostFileSystemDriveInfo? GetDrive(string drivePath)
         {
@@ -158,7 +190,7 @@ namespace Skrypton.RuntimeSupport.Components
             {
                 // a network share: a drive of the type network while the share can be reached; .NET has no sizes for it
                 return Directory.Exists(path + Path.DirectorySeparatorChar)
-                    ? new HostFileSystemDriveInfo(path, 3, isReady: true) { ShareName = path }
+                    ? CompleteDrive(new HostFileSystemDriveInfo(path, 3, isReady: true) { ShareName = path })
                     : null;
             }
             return GetDrives().FirstOrDefault(d => string.Equals(d.Path, path, StringComparison.OrdinalIgnoreCase));

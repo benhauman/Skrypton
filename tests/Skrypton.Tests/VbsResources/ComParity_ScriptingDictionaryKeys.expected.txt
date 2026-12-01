@@ -1,0 +1,61 @@
+empty/0: same
+empty/"": same
+""/0: diff
+empty/null: diff
+null/0: diff
+null/"": diff
+empty/False: same
+0/False: same
+True/-1: same
+True/1: diff
+16777216/16777217: diff
+CLng 16777217/CDbl: same
+1e10/1e10+1: diff
+0.1/0.1+1e-9: diff
+0.1/0.1000001: diff
+0.1/0.10001: diff
+CSng0.1/0.1: same
+5/5.0000001: diff
+5/5.00001: diff
+5/5.0001: diff
+CCur5/5.00001: same
+date/number: same
+datetime/number: same
+datetime/date: diff
+date/string: diff
+1/"1": diff
+nothing/nothing: same
+nothing/empty: diff
+-0/0: same
+byte/int: same
+1e20/1e20+1e5: diff
+HashVal [] String: 0 0
+HashVal [a] String: 97 0
+HashVal [b] String: 98 0
+HashVal [ab] String: 546 0
+HashVal [abc] String: 974 0
+HashVal [A] String: 65 0
+HashVal [0] Integer: 0 0
+HashVal [1] Integer: 161 0
+HashVal [2] Integer: 985 0
+HashVal [255] Integer: 66 0
+HashVal [256] Integer: 748 0
+HashVal [-1] Integer: 930 0
+HashVal [1.5] Double: 573 0
+HashVal [True] Boolean: 930 0
+HashVal [False] Boolean: 0 0
+HashVal [1/1/2001] Date: 576 0
+HashVal [] Empty: 0 0
+HashVal [] Null: 0 0
+HashVal [5] Currency: 814 0
+HashVal [5] Integer: 814 0
+HashVal [10000000000] Double: 0 0
+HashVal [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] String: 1195 0
+text HashVal a/A: 97 97 546 546
+HashVal array: 5
+For Each a
+For Each c
+For Each z
+a,c,z
+Item(array): 5
+Add array: 5

@@ -42,7 +42,25 @@ namespace Skrypton.RuntimeSupport.Components
 
         public string FileSystem => Ready().FileSystem;
 
-        public string VolumeName => Ready().VolumeName;
+        /// <summary>
+        /// The name of the volume; setting it needs the right to (otherwise 70 Permission denied, as scrrun)
+        /// </summary>
+        public string VolumeName
+        {
+            get => Ready().VolumeName;
+            set
+            {
+                try
+                {
+                    _hostFileSystem.SetVolumeName(Ready().Path, value ?? "");
+                }
+                catch (Exception e) when ((e is UnauthorizedAccessException) || (e is System.IO.IOException) || (e is System.Security.SecurityException) || (e is PlatformNotSupportedException))
+                {
+                    throw ScriptonFileSystemObject.PermissionDenied();
+                }
+                _info.VolumeName = value ?? "";
+            }
+        }
 
         public int SerialNumber => Ready().SerialNumber;
 
