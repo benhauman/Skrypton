@@ -1,0 +1,10 @@
+n7:7
+via Me
+Count=7
+Title=box!14global
+Calc=77 False
+newGlobal=42
+x=101
+lv=5
+nested Count=8
+TypeName via Me=Box

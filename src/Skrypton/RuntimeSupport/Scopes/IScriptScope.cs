@@ -55,4 +55,16 @@ namespace Skrypton.RuntimeSupport.Scopes
         /// </summary>
         void DeclareLocalVariable(string variableName);
     }
+
+    /// <summary>
+    /// The scope of one call of a method of a VBScript class: also the members of the instance (Me) - a name resolves to a local variable or parameter,
+    /// a member of the class, a global variable
+    /// </summary>
+    public interface IClassMethodScriptScope : IProcedureScriptScope
+    {
+        /// <summary>
+        /// Me - never null
+        /// </summary>
+        object ClassInstance { get; }
+    }
 }

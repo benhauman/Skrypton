@@ -211,6 +211,11 @@ namespace Skrypton.RuntimeSupport
     public abstract class GlobalReferencesBase : Scopes.IGlobalScriptScope
     {
         private readonly EnvironmentReferencesBase _environment;
+
+        /// <summary>
+        /// The environment of the script (its implicit variables and the frames of the calls - #226)
+        /// </summary>
+        internal EnvironmentReferencesBase Environment => _environment;
         private readonly Dictionary<string, (Func<object?> GetValue, Action<object?> SetValue)> _declaredVariables = new Dictionary<string, (Func<object?>, Action<object?>)>(StringComparer.OrdinalIgnoreCase);
         private bool _disposed;
 
