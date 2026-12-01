@@ -33,7 +33,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
-| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script and in a procedure (the scope of the call) work; in a method of a class: not yet (#256) |
+| Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script, in a procedure and in a method of a class (the scope of the call, Me) work; not yet: a class with an indexed property (#256) |
 | LoadPicture | Implemented | yes | a StdPicture object (TypeName Picture, default property Handle, Type, Width / Height in HIMETRIC, hPal); the file is read through the file system of the host and its header decoded in Skrypton (bitmap, GIF, JPEG, icon / cursor, metafile) - on every platform. Handle identifies the picture, it is not a GDI handle (an ActiveX control cannot draw it). Sizes at 96 dpi; errors 76, 432, 481, 94 as Windows. See also [VBScript in a Nutshell, LoadPicture](https://www.oreilly.com/library/view/vbscript-in-a/1565927206/re128.html) |
 | SetLocale | Implemented | yes | the locale of the run of the script (not of the process): numbers, currency, dates, month / weekday names, CDate / CDbl from now on; LCID, name or number as a string, 0 / no argument: the default of the user; 447 for an LCID that does not exist. Fixed with it: WeekdayName was always English, a number in a string used the invariant separators ("1,5" was 15 in German) |
 
@@ -45,7 +45,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Option Explicit | Implemented | no | an undeclared variable is reported when the script is translated (strict default); Windows VBScript raises error 500 when the line runs |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
 | Execute | Partial | yes | as Eval (#256) |
-| ExecuteGlobal | Partial | yes | code of the run time: in the code of the script; Sub / Function / Class defined by code of the run time: not yet (#256) |
+| ExecuteGlobal | Partial | yes | code of the run time: in the code of the script, a procedure and a method of a class; a Sub / Function / Class that code of the run time defines: not yet (#256) |
 
 ## Objects, collections and events
 

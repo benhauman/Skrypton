@@ -47,13 +47,13 @@ namespace Skrypton.CSharpWriter
         /// Code of the run time (Execute / ExecuteGlobal / Eval - issue #256): its Dim statements declare variables of the scope that runs it - the names
         /// (declaredNames) are declared there by the caller, they are not variables of the code
         /// </summary>
-        internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames)
+        internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames, string? meName)
         {
             ILogInformation logger = CommentsLogger(renderCommentsAboutUndeclaredVariables: true, new DelegateWrappingWarningLogger(warning => System.Diagnostics.Trace.WriteLine(warning, "Skrypton")));
             return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors: false),
                 logger,
-                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(tokens, declaredNames));
+                tokenTransform: tokens => Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite(tokens, declaredNames, meName));
         }
 
         /// <summary>

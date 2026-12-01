@@ -182,6 +182,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 inheritanceChainIfAny = " : " + typeof(TranslatedPropertyIReflectImplementation).FullName; // fully qualified: the program has no using for the namespace (issue #248)
             }
+            else if (FunctionBlockTranslator.HasClassCodeOfTheRunTime(classBlock))
+            {
+                // code of the run time (Execute / Eval - issue #256) in a method: the class gives the scope of the call (its members by name)
+                inheritanceChainIfAny = " : " + typeof(ScriptClassBase).FullName;
+            }
             else
             {
                 inheritanceChainIfAny = "";
@@ -338,6 +343,18 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     )
                 )
             );
+            if (FunctionBlockTranslator.HasClassCodeOfTheRunTime(classBlock))
+            {
+                // the members of the class by name for code of the run time in its methods (nameof: the compiler checks the name)
+                classHeaderStatements.AddRange(
+                    explicitVariableDeclarationsFromWithinClass
+                        .Select(v => _nameRewriter.GetMemberAccessTokenName(v.Name))
+                        .Distinct(StringComparer.Ordinal)
+                        .Select(name => new TranslatedStatement(TranslatedStatementKind.RawText,
+                            string.Format(CultureInfo.InvariantCulture, "RegisterClassMember(nameof({0}), () => {0}, __value => {0} = __value);", name),
+                            indentationDepth + 2,
+                            classBlock.Name.LineIndex)));
+            }
             classHeaderStatements.AddRange(classInitializeCallStatements);
             classHeaderStatements.Add(
                 new TranslatedStatement(TranslatedStatementKind.CurlyBraceClose, "}", indentationDepth + 1, classBlock.Name.LineIndex)

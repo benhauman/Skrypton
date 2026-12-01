@@ -35,12 +35,14 @@ namespace Skrypton.RuntimeSupport.Scopes
         private readonly Dictionary<string, ScriptLocalVariable> _locals = new Dictionary<string, ScriptLocalVariable>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, object?> _declaredByCode = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, object?>? _frame;
+        private readonly ScriptClassBase? _classInstance; // a method of a class: its members (Me)
         private bool _disposed;
 
-        internal ProcedureScriptScope(GlobalReferencesBase globalScope, EnvironmentReferencesBase environment, IEnumerable<ScriptLocalVariable> locals)
+        internal ProcedureScriptScope(GlobalReferencesBase globalScope, EnvironmentReferencesBase environment, IEnumerable<ScriptLocalVariable> locals, ScriptClassBase? classInstance = null)
         {
             _globalScope = globalScope ?? throw new ArgumentNullException(nameof(globalScope));
             _frame = (environment ?? throw new ArgumentNullException(nameof(environment))).CurrentProcedureFrame;
+            _classInstance = classInstance;
             foreach (ScriptLocalVariable local in locals ?? throw new ArgumentNullException(nameof(locals)))
                 _locals[local.Name] = local;
         }
@@ -58,7 +60,7 @@ namespace Skrypton.RuntimeSupport.Scopes
         {
             ThrowIfDisposed();
             string name = DefaultRuntimeSupportClassFactory.RewriteName(variableName);
-            return _locals.ContainsKey(name) || _declaredByCode.ContainsKey(name) || ((_frame != null) && _frame.ContainsKey(name)) || _globalScope.HasVariable(variableName);
+            return _locals.ContainsKey(name) || _declaredByCode.ContainsKey(name) || ((_frame != null) && _frame.ContainsKey(name)) || ((_classInstance != null) && _classInstance.HasMember(name)) || _globalScope.HasVariable(variableName);
         }
 
         public object? GetVariableValue(string variableName)
@@ -71,6 +73,8 @@ namespace Skrypton.RuntimeSupport.Scopes
                 return declared;
             if ((_frame != null) && _frame.TryGetValue(name, out object? frameValue))
                 return frameValue;
+            if ((_classInstance != null) && _classInstance.TryGetMember(name, out object? memberValue))
+                return memberValue; // a member of the class (Me)
             return _globalScope.GetVariableValue(variableName);
         }
 
@@ -84,8 +88,8 @@ namespace Skrypton.RuntimeSupport.Scopes
                 _declaredByCode[name] = value;
             else if ((_frame != null) && _frame.ContainsKey(name))
                 _frame[name] = value;
-            else
-                _globalScope.LetVariableValue(variableName, value); // a name that the procedure does not have: a global variable (as VBScript)
+            else if ((_classInstance == null) || !_classInstance.TrySetMember(name, value))
+                _globalScope.LetVariableValue(variableName, value); // a name that the procedure (or its class) does not have: a global variable (as VBScript)
         }
 
         // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it

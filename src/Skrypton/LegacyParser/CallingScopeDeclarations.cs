@@ -10,11 +10,11 @@ namespace Skrypton.LegacyParser
     /// Code of the run time (Execute / ExecuteGlobal - issue #256): a Dim of the code (not in a Sub / Function / Class of it) declares a variable of
     /// the scope that runs the code - a local variable of the procedure, or a global variable - not a variable of the code. The Dim statements are
     /// removed (the names are returned, the caller declares them in the scope); an array with dimensions becomes ReDim (it creates the array in the
-    /// variable of the scope).
+    /// variable of the scope). In a method of a class, Me is the name of the instance that the caller gives (meName).
     /// </summary>
     internal static class CallingScopeDeclarations
     {
-        internal static IToken[] Rewrite(IToken[] tokens, ICollection<string> declaredNames)
+        internal static IToken[] Rewrite(IToken[] tokens, ICollection<string> declaredNames, string? meName = null)
         {
             if (tokens == null)
                 throw new ArgumentNullException(nameof(tokens));
@@ -23,7 +23,7 @@ namespace Skrypton.LegacyParser
             var result = new List<IToken>();
             var statement = new List<IToken>();
             int nesting = 0;
-            foreach (IToken token in tokens)
+            foreach (IToken token in (meName == null) ? tokens : tokens.Select(t => IsKeyword(t, "ME") ? new NameToken(meName, t.LineIndex) : t))
             {
                 if ((token is AbstractEndOfStatementToken) || (token is CommentToken))
                 {

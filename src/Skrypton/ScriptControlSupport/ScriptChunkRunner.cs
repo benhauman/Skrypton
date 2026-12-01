@@ -21,6 +21,7 @@ namespace Skrypton.ScriptControlSupport
     {
         private const string ScriptObjectName = "SkryptonCallingScript";
         private const string EvalResultObjectName = "SkryptonEval";
+        private const string MeObjectName = "SkryptonMe"; // Me in the code of a method of a class
 
         private static readonly char[] StatementSeparators = { (char)13, (char)10 }; // a line break: more than one expression
 
@@ -59,10 +60,21 @@ namespace Skrypton.ScriptControlSupport
         {
             // the script: the global scope itself, or the global scope of the scope of a procedure
             if (!(((scope as IProcedureScriptScope)?.GlobalScope ?? scope) is GlobalReferencesBase script))
-                throw new NotImplementedException("Dynamic script execution in this scope. Code:" + code); // a method of a class: not yet (issue #256)
+                throw new NotImplementedException("Dynamic script execution in this scope. Code:" + code);
+            // a method of a class: Me is the instance, and its methods come before the procedures of the script (as VBScript)
+            ScriptClassBase? classInstance = (scope as IClassMethodScriptScope)?.ClassInstance as ScriptClassBase;
 
             var externalDependencies = new List<string> { ScriptObjectName };
-            var externalMemberMethods = script.GetProcedureNames().Select(name => new ExternalMemberMethodInfo(ScriptObjectName, name)).ToList();
+            var externalMemberMethods = new List<ExternalMemberMethodInfo>();
+            string[] classMethodNames = (classInstance == null) ? Array.Empty<string>() : classInstance.GetMethodNames();
+            if (classInstance != null)
+            {
+                externalDependencies.Add(MeObjectName);
+                externalMemberMethods.AddRange(classMethodNames.Select(name => new ExternalMemberMethodInfo(MeObjectName, name)));
+            }
+            externalMemberMethods.AddRange(script.GetProcedureNames()
+                .Where(name => !classMethodNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+                .Select(name => new ExternalMemberMethodInfo(ScriptObjectName, name)));
             if (evalResult != null)
             {
                 externalDependencies.Add(EvalResultObjectName);
@@ -73,7 +85,7 @@ namespace Skrypton.ScriptControlSupport
             var declaredNames = new List<string>();
             try
             {
-                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames);
+                csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName);
             }
             catch (Exception e) when (!(e is SpecificVBScriptException))
             {
@@ -90,6 +102,8 @@ namespace Skrypton.ScriptControlSupport
             RunnerBase runner = RunnerBase.CreateRunnerInstanceForType(programAssembly.GetType("TranslatedProgram.Runner", true)!, compatLayer);
             EnvironmentReferencesBase environmentReferences = runner.CreateEnvironmentReferencesInstance();
             environmentReferences.InitializeExternalReference(ScriptObjectName, script);
+            if (classInstance != null)
+                environmentReferences.InitializeExternalReference(MeObjectName, classInstance);
             if (evalResult != null)
                 environmentReferences.InitializeExternalReference(EvalResultObjectName, evalResult);
             environmentReferences.SetCallingScope(scope);

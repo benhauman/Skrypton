@@ -52,9 +52,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             // code of the run time (Execute / Eval - issue #256) in a procedure of the script: its scope (see AddProcedureScope) - a ByRef parameter
             // gets another C# name, the local variable of its name is copied in and out
             bool hasCodeOfTheRunTime = HasCodeOfTheRunTime(functionBlock);
-            bool isProcedureOfTheScript = scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope;
+            // a procedure of the script, or a method of a class that gives the scope of its calls (see HasClassCodeOfTheRunTime)
+            bool hasScopeOfTheCall = (scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.OutermostScope)
+                || ((scopeAccessInformation.ScopeDefiningParent is ClassBlock classBlock) && HasClassCodeOfTheRunTime(classBlock));
+            bool isMethodOfClass = scopeAccessInformation.ScopeDefiningParent is ClassBlock;
             var byRefParameterNames = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (hasCodeOfTheRunTime && isProcedureOfTheScript)
+            if (hasCodeOfTheRunTime && hasScopeOfTheCall)
             {
                 foreach (AbstractFunctionBlock.Parameter parameter in functionBlock.Parameters.Where(p => p.ByRef))
                 {
@@ -148,7 +151,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     functionBlock.Name.LineIndex
                 ));
             }
-            else if ((undeclaredNames.Length > 0) || (hasCodeOfTheRunTime && isProcedureOfTheScript))
+            else if ((undeclaredNames.Length > 0) || (hasCodeOfTheRunTime && hasScopeOfTheCall))
             {
                 // (a procedure with code of the run time always has its frame: its scope reads the local variables of this call from it)
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
@@ -164,7 +167,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
             if (errorRegistrationStatementIfAny != null)
                 translationResult = translationResult.Add(errorRegistrationStatementIfAny);
-            if (hasCodeOfTheRunTime && isProcedureOfTheScript)
+            if (hasCodeOfTheRunTime && hasScopeOfTheCall)
             {
                 // code of the run time (Execute / Eval - issue #256): the scope of this call - created after the local variables, disposed when the
                 // call ends (using); a ByRef parameter is copied into a local variable of its name (a lambda of the scope cannot capture a ref
@@ -182,7 +185,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         .Add(new TranslatedStatement(TranslatedStatementKind.RawText, "try", indentationDepth + 1, functionBlock.Name.LineIndex))
                         .Add(new TranslatedStatement(TranslatedStatementKind.CurlyBraceOpen, "{", indentationDepth + 1, functionBlock.Name.LineIndex));
                 }
-                bodyTranslationResult = AddProcedureScope(bodyTranslationResult, functionBlock, returnValueName, isSingleReturnValueStatementFunction, indentationDepth + 1);
+                bodyTranslationResult = AddProcedureScope(bodyTranslationResult, functionBlock, returnValueName, isSingleReturnValueStatementFunction, isMethodOfClass, indentationDepth + 1);
             }
             else if (hasCodeOfTheRunTime)
             {
@@ -327,10 +330,24 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         }
 
         /// <summary>
+        /// Whether a class gives the scope of the calls of its methods for code of the run time (issue #256): a method has Execute / Eval with code
+        /// of the run time - the class derives from ScriptClassBase. Not a class with an indexed property (it derives from another class - its code
+        /// of the run time is not implemented yet).
+        /// </summary>
+        internal static bool HasClassCodeOfTheRunTime(ClassBlock classBlock)
+        {
+            if (classBlock == null)
+                throw new ArgumentNullException(nameof(classBlock));
+            IReadOnlyCollection<ICodeBlock> members = classBlock.Statements.ToArray();
+            return !members.OfType<PropertyBlock>().Any(p => p.IsPublic && p.IsIndexedProperty())
+                && members.OfType<AbstractFunctionBlock>().Any(HasCodeOfTheRunTime);
+        }
+
+        /// <summary>
         /// The scope of the call (issue #256): "using var _scope = CreateProcedureScope(Local(nameof(x), () => x, __value => x = __value), ...);"
         /// after the declarations of the local variables of the body - with the parameters, the local variables and the return value
         /// </summary>
-        private TranslationResult AddProcedureScope(TranslationResult body, AbstractFunctionBlock functionBlock, CSharpName? returnValueName, bool isSingleReturnValueStatementFunction, int indentationDepth)
+        private TranslationResult AddProcedureScope(TranslationResult body, AbstractFunctionBlock functionBlock, CSharpName? returnValueName, bool isSingleReturnValueStatementFunction, bool isMethodOfClass, int indentationDepth)
         {
             // the declarations of the local variables come first ("object x = null;" - also the undeclared ones)
             int declarationCount = body.TranslatedStatements.TakeWhile(statement =>
@@ -347,7 +364,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     _nameRewriter.GetMemberAccessTokenName(functionBlock.Name).ToLiteral(), returnValueName.Name));
             }
             var scopeStatement = new TranslatedStatement(TranslatedStatementKind.VariableDeclarationStatement,
-                string.Format(CultureInfo.InvariantCulture, "using var {0} = CreateProcedureScope({1});", ProcedureScopeName, string.Join(", ", locals)),
+                isMethodOfClass
+                    ? string.Format(CultureInfo.InvariantCulture, "using var {0} = CreateClassMethodScope({1}{2});", ProcedureScopeName, _outerRefName.Name, string.Concat(locals.Select(local => ", " + local)))
+                    : string.Format(CultureInfo.InvariantCulture, "using var {0} = CreateProcedureScope({1});", ProcedureScopeName, string.Join(", ", locals)),
                 indentationDepth,
                 functionBlock.Name.LineIndex);
             return new TranslationResult(
