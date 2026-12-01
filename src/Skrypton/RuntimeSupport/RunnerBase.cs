@@ -74,11 +74,13 @@ namespace Skrypton.RuntimeSupport
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
             object? current = GetExternalReferenceAsObject(referenceName);
-            // The objects of the host may not be replaced; the other environment references are the undeclared variables of the script, which
-            // are assigned like any variable (issue #86: "s = s & i" in a loop failed with "not same")
-            if (current != null && newInstance != null && current != newInstance && _hostReferences.Contains(referenceName))
+            // The objects of the host are not replaced: an assignment to one is applied to its default property (issue #299, as MSScriptControl);
+            // the other environment references are the undeclared variables of the script, which are assigned like any variable (issue #86: "s = s
+            // & i" in a loop failed with "not same")
+            if ((current != null) && _hostReferences.Contains(referenceName))
             {
-                throw new InvalidOperationException($"The script may not replace the host object '{referenceName}'");
+                if (!ReferenceEquals(current, newInstance))
+                    HostObjectAssignment.AssignToDefaultProperty(current, newInstance);
             }
             else
             {
