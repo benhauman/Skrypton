@@ -33,6 +33,7 @@ namespace Skrypton.RuntimeSupport
         private const string TWO_SEGMENT_TIME = "(" + ONE_OR_MORE_DIGITS + ")" + SOME_WHITESPACE_OR_NOTHING + TIME_DELIMITER + SOME_WHITESPACE_OR_NOTHING + "(" + ONE_OR_MORE_DIGITS + ")";
         private const string THREE_SEGMENT_TIME = TWO_SEGMENT_TIME + SOME_WHITESPACE_OR_NOTHING + TIME_DELIMITER + SOME_WHITESPACE_OR_NOTHING + "(" + ONE_OR_MORE_DIGITS + ")";
 
+        private static readonly Regex _dottedTime = new Regex(@"(?<![\d.])\d+\.\d+(?:\.\d+)?(?![\d.])", RegexOptions.Compiled);
         private static readonly Regex _endOfStringThreeSegmentTimeComponent = new Regex(THREE_SEGMENT_TIME + "$", RegexOptions.Compiled);
         private static readonly Regex _endOfStringTwoSegmentTimeComponent = new Regex(TWO_SEGMENT_TIME + "$", RegexOptions.Compiled);
         private static readonly Regex _endOfStringSingleSegmentTimeComponent = new Regex("(" + ONE_OR_MORE_DIGITS + ")$", RegexOptions.Compiled);
@@ -261,6 +262,8 @@ namespace Skrypton.RuntimeSupport
         /// </summary>
         public DateTime Parse(string? value, CultureInfo culture)
         {
+            if (culture == null)
+                throw new ArgumentNullException(nameof(culture));
             if (value != null)
                 return CDateNew(_monthNameTranslator, value, _defaultYearRetriever(), culture);
             if (string.IsNullOrWhiteSpace(value))
@@ -279,6 +282,10 @@ namespace Skrypton.RuntimeSupport
         {
             if (string.IsNullOrWhiteSpace(input))
                 throw new ArgumentException("Invalid input", nameof(input));
+
+            // "1.5" is the time 1:05, "1.2.3" 1:02:03 - the dot is a time separator where it is not the date separator (issue #240)
+            if (culture.DateTimeFormat.DateSeparator != ".")
+                input = _dottedTime.Replace(input, match => match.Value.Replace('.', ':'));
 
             if (VbDateParser.TryParseVbDate(monthNameTranslator, culture, input, defaultYear, out var dtParts))
             {
@@ -462,7 +469,7 @@ namespace Skrypton.RuntimeSupport
                 }
 
                 var tokens = input
-                    .Replace('-', ' ')
+                    .Replace('-', ' ').Replace('/', ' ').Replace(',', ' ') // "2/30" as "2-30" (issue #240)
                     .Split([' '], StringSplitOptions.RemoveEmptyEntries)
                     .ToList();
 
@@ -483,13 +490,14 @@ namespace Skrypton.RuntimeSupport
                     }
                     nums.Add(n);
                 }
-                bool useISOymd = input.IndexOf('-', StringComparison.Ordinal) > 0; // // This uses hyphens, which VBScript treats as an ISO‑like format
-                bool useFormatDayMonth = !useISOymd && DetermineUseFormatDayMonth(culture);
+                // The order of the regional settings first (en-US: month, day, year), then the other orders which give a valid date ("13-2-2020" is
+                // 2/13/2020, "20-2-3" 2/3/2020) - the same for "/", "-" and " " (issue #240: "1-2-2020" was 2/1/0001)
+                bool useFormatDayMonth = DetermineUseFormatDayMonth(culture);
                 result = null;
                 return nums.Count switch
                 {
-                    2 => TryParse2Part(culture, input, useFormatDayMonth, nums, defaultYear, out result),
-                    3 => TryParse3Part(culture, input, useFormatDayMonth, useISOymd, nums, defaultYear, out result),
+                    2 => TryParse2Part(culture, useFormatDayMonth, nums, defaultYear, out result),
+                    3 => TryParse3Part(culture, useFormatDayMonth, nums, out result),
                     _ => false
                 };
             }
@@ -524,161 +532,42 @@ namespace Skrypton.RuntimeSupport
                 }
             }
 
-            private static bool TryParse2Part(CultureInfo culture, string input, bool useFormatDayMonth, List<int> p, int defaultYear, out DateTimeParts result)
+            /// <summary>
+            /// Two numbers: month and day (as the regional settings, in the current year), day and month, month and year, year and month - the first
+            /// order which gives a valid date ("2/30" is 2/1/2030, "2/29" in a year which is not a leap year 2/1/2029, "2020-2" 2/1/2020)
+            /// </summary>
+            private static bool TryParse2Part(CultureInfo culture, bool useFormatDayMonth, List<int> p, int defaultYear, out DateTimeParts? result)
             {
-                //result = null;
-
                 int a = p[0], b = p[1];
-
-                // Year = 0 → 2000
-                if (a == 0) a = 2000; //?day
-                if (b == 0) b = 2000; //?month
-
-                // If one part is a valid year (>= 100), treat as year-month
-                if (a >= 100)
-                {
-                    result = new DateTimeParts(a, b, 1);
-                    return true;
-                }
-                if (b >= 100)
-                {
-                    result = new DateTimeParts(b, a, 1);
-                    return true;
-                }
-
-                // Otherwise: Day/Month or Month/Day
-                int year = defaultYear;
-
-                if (a > 12)
-                {
-                    result = new DateTimeParts(year, b, a);
-                }
-                else
-                {
-                    if (b <= 12 && useFormatDayMonth)
-                    {
-                        result = new DateTimeParts(year, b, a);
-                    }
-                    else
-                    {
-                        result = new DateTimeParts(year, a, b);
-                    }
-                }
-
-                return true;
+                return useFormatDayMonth
+                    ? TryDate(defaultYear, b, a, out result) || TryDate(defaultYear, a, b, out result) || TryDate(ToYear(culture, b), a, 1, out result) || TryDate(ToYear(culture, a), b, 1, out result)
+                    : TryDate(defaultYear, a, b, out result) || TryDate(defaultYear, b, a, out result) || TryDate(ToYear(culture, b), a, 1, out result) || TryDate(ToYear(culture, a), b, 1, out result);
             }
 
-            private static bool TryParse3Part(CultureInfo culture, string input, bool useFormatDayMonth, bool useISOymd, List<int> p, int defaultYear, out DateTimeParts result)
+            /// <summary>
+            /// Three numbers: the order of the regional settings (month day year or day month year), year month day, the other one of month day year
+            /// and day month year - the first order which gives a valid date ("2020-02-30" is not a date)
+            /// </summary>
+            private static bool TryParse3Part(CultureInfo culture, bool useFormatDayMonth, List<int> p, out DateTimeParts? result)
             {
-                //result = default;
-
                 int p1 = p[0], p2 = p[1], p3 = p[2];
+                int year = ToYear(culture, p3);
+                bool localeOrder = useFormatDayMonth ? TryDate(year, p2, p1, out result) : TryDate(year, p1, p2, out result);
+                return localeOrder
+                    || TryDate(ToYear(culture, p1), p2, p3, out result)
+                    || (useFormatDayMonth ? TryDate(year, p1, p2, out result) : TryDate(year, p2, p1, out result));
+            }
 
-                if (p1 == 0 || p1 > 31 || useISOymd)
-                {
-                    // VBScript’s date parser uses these heuristics:
-                    // - If the first number is > 31, treat it as a year.
-                    // - If the first number is 0, treat it as a year.
-                    // - Year 0 is mapped to 1900 (VBScript’s base date system).
-                    // - Remaining numbers become month and day in order.
-                    //    + Locale does not matter here because the parser has already decided the structure:
-                    int yearx = p1 == 0 ? 1900 : p1;
-                    return MakeDate(culture, input, yearx, p2, p3, out result);
-                }
+            /// <summary>
+            /// A year of one or two digits is in the two-digit year window of the system (eg. 1950-2049)
+            /// </summary>
+            private static int ToYear(CultureInfo culture, int year) => (year < 100) ? culture.Calendar.ToFourDigitYear(year) : year;
 
-                int pmax = Math.Max(Math.Max(p1, p2), p3);
-                if (pmax == 0)
-                {
-                    // all are zero => 2000-01-01
-                    pmax = 2000;
-                }
-                // 4-digit year detection
-                if (pmax >= 1000)
-                {
-                    int month;
-                    int day;
-                    if (pmax == p3) // year at the end
-                    {
-                        // 1, 2
-                        if (useFormatDayMonth && p2 <= 12)
-                        {
-                            month = p2;
-                            day = p1;
-                        }
-                        else
-                        {
-                            if (p1 <= 12) //?!?!?
-                            {
-                                month = p1;
-                                day = p2;
-                            }
-                            else
-                            {
-                                month = p2;
-                                day = p1;
-                            }
-                        }
-
-                    }
-                    else if (pmax == p1) // year at the beginning
-                    {
-                        // 2, 3
-                        if (useFormatDayMonth)
-                        {
-                            month = p3;
-                            day = p2;
-                        }
-                        else
-                        {
-                            month = p2;
-                            day = p3;
-                        }
-
-                    }
-                    else
-                    {
-                        // year in the middle
-                        if (useFormatDayMonth)
-                        {
-                            month = p3;
-                            day = p1;
-                        }
-                        else
-                        {
-                            month = p1;
-                            day = p3;
-                        }
-                    }
-                    // Year = 0 → 2000
-                    //if (p1 == 0) p1 = 2000;
-                    //if (p2 == 0) p2 = 2000;
-                    //if (p3 == 0) p3 = 2000;
-
-                    //return MakeDate(pmax, p2, p3, out result);
-                    return MakeDate(culture, input, pmax, month, day, out result);
-                }
-
-                // Year = 0 → 2000
-                if (p1 == 0) p1 = 2000;
-                if (p2 == 0) p2 = 2000;
-                if (p3 == 0) p3 = 2000;
-
-                if (p3 >= 1000)
-                    return MakeDate(culture, input, p3, p1, p2, out result);
-
-                // 2-digit year sliding window
-                int year = p3 <= 29 ? 2000 + p3 : 1900 + p3;
-
-                // Month/day disambiguation
-                if (p1 > 12)
-                {
-                    return MakeDate(culture, input, year, p2, p1, out result);
-                }
-                if (p2 <= 12 && useFormatDayMonth)
-                {
-                    return MakeDate(culture, input, year, p2, p1, out result);
-                }
-                return MakeDate(culture, input, year, p1, p2, out result);
+            private static bool TryDate(int year, int month, int day, out DateTimeParts? result)
+            {
+                bool valid = (year >= 100) && (year <= 9999) && (month >= 1) && (month <= 12) && (day >= 1) && (day <= DateTime.DaysInMonth(year, month));
+                result = valid ? new DateTimeParts(year, month, day) : null;
+                return valid;
             }
 
             private static bool TryParseWithMonthName(DateMonthNameTranslator monthNameTranslator,
@@ -721,35 +610,18 @@ namespace Skrypton.RuntimeSupport
                     int a = nums[0], b = nums[1];
 
                     if (a >= 1000)
-                        return MakeDate(culture, input, a, month, b, out result);
+                        return TryDate(a, month, b, out result);
 
                     if (b >= 1000)
-                        return MakeDate(culture, input, b, month, a, out result);
+                        return TryDate(b, month, a, out result);
 
                     int year = b <= 29 ? 2000 + b : 1900 + b;
-                    return MakeDate(culture, input, year, month, a, out result);
+                    return TryDate(year, month, a, out result);
                 }
                 result = null;
                 return false;
             }
 
-            private static bool MakeDate(CultureInfo culture, string input, int year, int month, int day, out DateTimeParts result)
-            {
-                month = month <= 0 ? 1 : month; // VBScript: invalid month → month = 1
-                // VBScript: invalid day → day = 1
-                try
-                {
-                    if (day < 1 || day > DateTime.DaysInMonth(year, month))
-                        day = 1;
-                }
-                catch (ArgumentOutOfRangeException ex)
-                {
-                    throw new ArgumentException($"Input:'{input}', culture:{culture.Name}", ex);
-                }
-
-                result = new DateTimeParts(year, month, day);
-                return true;
-            }
             [DebuggerDisplay("y:{Year}, m:{Month}, d:{Day}")]
             internal sealed class DateTimeParts(int year, int month, int day)
             {

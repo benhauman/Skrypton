@@ -38,6 +38,8 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding
             var combinedTokenContent = string.Join("", Tokens.Select(t => t.Content));
             if (combinedTokenContent.StartsWith("--", StringComparison.Ordinal))
                 combinedTokenContent = combinedTokenContent.Substring(2); // the negation of a negative literal (-&H8000 is 32768 - issue #169)
+            else if ((Tokens.Skip(1).Any()) && (combinedTokenContent == "-2147483648"))
+                combinedTokenContent += ".0"; // VBScript negates the literal 2147483648, a Double (&H80000000 is the Long -2147483648) - issue #241
             if (double.TryParse(combinedTokenContent, out value))
                 return new NumericValueToken(combinedTokenContent.ToUpperX(), Tokens.First().LineIndex);
             return null;

@@ -15,6 +15,7 @@ namespace Skrypton.Tests.RuntimeSupport
         {
             public List<object> Values { get; } = new List<object>();
             public void Report(object value) => Values.Add(value);
+            public TimeSpan Span => TimeSpan.Zero; // a value which VBScript can not compare
         }
 
         [TestMethod]
@@ -22,10 +23,10 @@ namespace Skrypton.Tests.RuntimeSupport
         {
             IScriptControl scriptengine = CreateScriptControlClass(CreateRuntimeHost(CreateTestHostServices()), CreateScriptControlConfiguration(false, [], []));
             scriptengine.AddObject("collector", new ValueCollector(), false);
-            var exception = Assert.Throws<NotSupportedException>(() => scriptengine.ExecuteStatement("Dim i, d : i = \"xx\" : d = Now()\r\ncollector.Report DateDiff(i, d, d)\r\n"));
+            var exception = Assert.Throws<NotSupportedException>(() => scriptengine.ExecuteStatement("Dim s : s = collector.Span\r\ncollector.Report (s = s)\r\n"));
 
-            StringAssert.Contains(exception.Message, "DateDiff: unsupported interval 'xx'");
-            StringAssert.Matches(exception.Message, new System.Text.RegularExpressions.Regex(@"\[DefaultRuntimeFunctionalityProvider\.cs:\d+ DATEDIFF\]$"));
+            StringAssert.Contains(exception.Message, "Don't know how to compare values of type");
+            StringAssert.Matches(exception.Message, new System.Text.RegularExpressions.Regex(@"\[DefaultRuntimeFunctionalityProvider\.cs:\d+ EQ_Internal\]$"));
         }
     }
 }
