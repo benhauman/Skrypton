@@ -54,7 +54,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// Exec(Command) - runs the command line application and returns a WshScriptExec with its exit code and output (the application has finished
         /// when this returns, so Status is 1)
         /// </summary>
-        [DispId(1009)]
+        [DispId(3012)]
         [return: MarshalAs(UnmanagedType.IDispatch)]
         public object Exec([In, MarshalAs(UnmanagedType.BStr)] string Command)
         {
@@ -86,13 +86,64 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// AppActivate(App) - App is a process id (activating by window title is not supported)
         /// </summary>
-        [DispId(1012)]
+        [DispId(3010)]
         public bool AppActivate([MarshalAs(UnmanagedType.Struct)] object App, [MarshalAs(UnmanagedType.Struct), Optional, DefaultParameterValue(null)] object? Wait)
         {
             if ((App is string title) && !int.TryParse(title, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
                 throw new NotSupportedException($"WshShell.AppActivate: activating a window by its title ('{title}') is not supported, pass a process id");
             return ProcessControl("AppActivate").ProcessActivate(Convert.ToInt32(App, CultureInfo.InvariantCulture));
         }
+
+        /// <summary>
+        /// CurrentDirectory - the current directory, through the host's IHostFileSystemHostService (the process's current directory if the host has
+        /// none). A relative path is relative to the current one. The errors are those of the system without a description, as WSH (verified with
+        /// cscript): a directory that does not exist 0x80070002 (ERROR_FILE_NOT_FOUND) if its parent exists, otherwise 0x80070003
+        /// (ERROR_PATH_NOT_FOUND); an empty or invalid name 0x8007007B (ERROR_INVALID_NAME); a file 0x8007010B (ERROR_DIRECTORY).
+        /// </summary>
+        [DispId(3013)]
+        public string CurrentDirectory
+        {
+            get => FileSystem.GetCurrentDirectory();
+            set
+            {
+                IHostFileSystemHostService fileSystem = FileSystem;
+                string path = value ?? "";
+                int error;
+                try
+                {
+                    fileSystem.SetCurrentDirectory(path);
+                    return;
+                }
+                catch (System.IO.DirectoryNotFoundException)
+                {
+                    string? parent = (path.Length == 0) ? null : System.IO.Path.GetDirectoryName(path.TrimEnd('\\', '/'));
+                    bool parentExists = (parent != null) && fileSystem.DirectoryExists((parent.Length == 0) ? "." : parent);
+                    error = parentExists ? unchecked((int)0x80070002) : unchecked((int)0x80070003);
+                }
+                catch (ArgumentException)
+                {
+                    error = unchecked((int)0x8007007B);
+                }
+                catch (System.IO.IOException e) when ((e.HResult & unchecked((int)0xFFFF0000)) == unchecked((int)0x80070000))
+                {
+                    error = e.HResult; // a Win32 error (eg. ERROR_DIRECTORY for a file)
+                }
+                throw Skrypton.RuntimeSupport.Exceptions.CustomException.AsGiven(error, "", "");
+            }
+        }
+
+        /// <summary>
+        /// SpecialFolders - the WshSpecialFolders collection (see ScriptonWshSpecialFolders); SpecialFolders(name) is its Item (as VBScript applies the
+        /// arguments of a property without parameters to the default member of its value)
+        /// </summary>
+        [DispId(100)]
+        public object SpecialFolders([In, MarshalAs(UnmanagedType.Struct), Optional] object? Index)
+        {
+            var folders = new ScriptonWshSpecialFolders(FileSystem);
+            return (Index is System.Reflection.Missing) ? folders : (object)folders.Item(Index!); // Empty (null) is the index 0
+        }
+
+        private IHostFileSystemHostService FileSystem => _runtimeHost.TryGetRuntimeHostService<IHostFileSystemHostService>() ?? DefaultHostFileSystemHostService.Instance;
 
         [DispId(1006)]
         public string ExpandEnvironmentStrings([In, MarshalAs(UnmanagedType.BStr)] string Src)

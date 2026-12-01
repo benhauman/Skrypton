@@ -25,6 +25,55 @@ namespace Skrypton.RuntimeSupport.Components
 
         private readonly IRuntimeHost _runtimeHost;
 
+        private const int WbemInvalidNamespace = unchecked((int)0x8004100E); // WBEM_E_INVALID_NAMESPACE
+        private const int RpcServerUnavailable = unchecked((int)0x800706BA); // HRESULT_FROM_WIN32(RPC_S_SERVER_UNAVAILABLE)
+        private static readonly char[] PathSeparators = { (char)92, (char)47 }; // backslash and slash
+
+        /// <summary>
+        /// GetObject("winmgmts:[{security}!][\\server\]namespace") - the server and the namespace of the moniker (as ConnectServer)
+        /// </summary>
+        internal object BindToPath(string path)
+        {
+            string rest = path ?? "";
+            if (rest.StartsWith("{", StringComparison.Ordinal))
+            {
+                int end = rest.IndexOf('}');
+                rest = (end < 0) ? "" : rest.Substring(end + 1);
+            }
+            rest = rest.TrimStart('!');
+            int classPart = rest.IndexOf(':'); // root\cimv2:Win32_Process - the class is not used
+            if (classPart >= 0)
+                rest = rest.Substring(0, classPart);
+            string server = "";
+            if (rest.StartsWith(@"\\", StringComparison.Ordinal) || rest.StartsWith("//", StringComparison.Ordinal))
+            {
+                rest = rest.Substring(2);
+                int separator = rest.IndexOfAny(PathSeparators);
+                server = (separator < 0) ? rest : rest.Substring(0, separator);
+                rest = (separator < 0) ? "" : rest.Substring(separator + 1);
+            }
+            // GetObject reports the errors of WMI differently than ConnectServer (verified with cscript): an unknown server is 462 The remote server
+            // machine does not exist or is unavailable, an unknown namespace is WBEM_E_INVALID_NAMESPACE without a source and a description
+            if (!IsLocalServer(server))
+                throw new Exceptions.CustomException(462, "", "");
+            if (!IsSupportedNamespace(rest))
+                throw Exceptions.CustomException.AsGiven(WbemInvalidNamespace, "", "");
+            return new ScriptonSWbemServices(_runtimeHost);
+        }
+
+        private static bool IsLocalServer(string? server)
+        {
+            string name = (server ?? "").Trim();
+            return (name.Length == 0) || (name == ".") || name.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                || name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsSupportedNamespace(string? wmiNamespace)
+        {
+            string name = (wmiNamespace ?? "").Trim().TrimStart(PathSeparators).Replace((char)47, (char)92);
+            return (name.Length == 0) || name.Equals(@"root\cimv2", StringComparison.OrdinalIgnoreCase);
+        }
+
         public ScriptonSWbemLocator(IRuntimeHost runtimeHost) : base(typeof(ScriptonSWbemLocator))
         {
             _runtimeHost = runtimeHost ?? throw new ArgumentNullException(nameof(runtimeHost));
@@ -44,12 +93,12 @@ namespace Skrypton.RuntimeSupport.Components
             [Optional, DefaultParameterValue(0)] int iSecurityFlags,
             [Optional, DefaultParameterValue(null)] object? objWbemNamedValueSet)
         {
-            string server = (strServer ?? "").Trim();
-            if ((server.Length != 0) && (server != ".") && !server.Equals("localhost", StringComparison.OrdinalIgnoreCase))
-                throw new NotSupportedException($"SWbemLocator.ConnectServer: only the local computer is supported, not '{server}'");
-            string wmiNamespace = (strNamespace ?? "").Trim();
-            if ((wmiNamespace.Length != 0) && !wmiNamespace.Equals(@"root\cimv2", StringComparison.OrdinalIgnoreCase))
-                throw new NotSupportedException($"SWbemLocator.ConnectServer: only the root\\cimv2 namespace is supported, not '{wmiNamespace}'");
+            // the local computer: "", ".", "localhost" or its name; another computer is not supported - the error of WMI for a server that does not
+            // exist (RPC_S_SERVER_UNAVAILABLE); a namespace other than root\cimv2: WBEM_E_INVALID_NAMESPACE (both verified with cscript)
+            if (!IsLocalServer(strServer))
+                throw Exceptions.CustomException.AsGiven(RpcServerUnavailable, "SWbemLocator", "The RPC server is unavailable. ");
+            if (!IsSupportedNamespace(strNamespace))
+                throw Exceptions.CustomException.AsGiven(WbemInvalidNamespace, "SWbemLocator", "Invalid namespace ");
             return new ScriptonSWbemServices(_runtimeHost);
         }
 

@@ -1,0 +1,15 @@
+Folder.Delete False non-empty: 0 exists=False
+Folder.Delete (no arg): 0 exists=False
+read-only file, Force False: 70 Permission denied exists=True
+read-only file, Force True: 0 exists=False
+DeleteFolder False non-empty: 0 exists=False
+DeleteFolder read-only, no Force: 70 Permission denied exists=True
+DeleteFolder read-only, Force: 0 exists=False
+DeleteFile read-only: 70 Permission denied exists=True
+DeleteFile read-only Force: 0 exists=False
+File.Delete read-only: 70 Permission denied exists=True
+File.Delete read-only Force: 0 exists=False
+read-only before: 0
+read-only after: 1
+read-only cleared: 0
+folder: True

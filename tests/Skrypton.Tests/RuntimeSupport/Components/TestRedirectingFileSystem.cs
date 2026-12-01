@@ -27,6 +27,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         public bool DirectoryExists(string path) => Directory.Exists(R(path));
         public StreamReader OpenTextFileRead(string path) => new StreamReader(new FileStream(R(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
 
+        public FileAttributes GetAttributes(string path) => File.GetAttributes(R(path));
+
+        public void SetAttributes(string path, FileAttributes attributes) => File.SetAttributes(R(path), attributes);
+
         public Stream OpenTextFileWrite(string path, bool createIfNotExists, bool overwriteIfExists, bool append)
         {
             string target = R(path);
@@ -55,6 +59,12 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 
         public void CopyDirectory(string sourcePath, string newPath, bool overwrite) => throw new NotSupportedException("CopyDirectory");
         public HostFileSystemDirectoryInfo GetSpecialFolderTemp() => ToInfo(new DirectoryInfo(Path.GetTempPath()));
+
+        public string GetCurrentDirectory() => Directory.GetCurrentDirectory();
+
+        public void SetCurrentDirectory(string path) => Directory.SetCurrentDirectory(R(path));
+
+        public string GetSpecialFolderPath(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
         private static HostFileSystemDirectoryInfo ToInfo(DirectoryInfo info) => new HostFileSystemDirectoryInfo(info.FullName, info.Name, info.Exists);
     }
