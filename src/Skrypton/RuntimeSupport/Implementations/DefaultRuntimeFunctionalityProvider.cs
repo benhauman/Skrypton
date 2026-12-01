@@ -698,7 +698,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             return _valueRetriever.DATE(value, exceptionMessageForInvalidContent);
         }
         public Int16 CINT(object value) { return CINT(value, "'CInt'"); }
-        private Int16 CINT(object value, string exceptionMessageForInvalidContent) { return GetAsNumber<Int16>(value, exceptionMessageForInvalidContent, Convert.ToInt16); }
+        private Int16 CINT(object value, string exceptionMessageForInvalidContent)
+        {
+            // a hex / octal string of 16 bits is an Integer in two's complement: CInt("&HFFFF") is -1 (issue #241)
+            if ((_valueRetriever.VAL(value) is string text) && VBScriptEsqueValueRetriever.TryParseHexOrOctalString(text, out double number) && (number > Int16.MaxValue) && (number <= UInt16.MaxValue))
+                return unchecked((Int16)(UInt16)number);
+            return GetAsNumber<Int16>(value, exceptionMessageForInvalidContent, Convert.ToInt16);
+        }
         public int CLNG(object? value) { return CLNG(value, "'CLng'"); }
         public int CLNG(object? value, string exceptionMessageForInvalidContent) { return GetAsNumber<int>(value, exceptionMessageForInvalidContent, Convert.ToInt32); }
         public float CSNG(object? value) { return CSNG(value, "'CSng'"); }
@@ -1620,6 +1626,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                                  // double.TryParse seems to match VBScript's pretty well (see the test cases for more details) with one exception; VBScript will tolerate whitespace between
                                  // a negative sign and the start of the content, so we need to do consider replacements (any "-" followed by whitespace should become just "-")
                 double numericValue;
+                if (VBScriptEsqueValueRetriever.TryParseHexOrOctalString(valueVal.ToString(), out numericValue))
+                    return true; // "&H10" is numeric (issue #241)
                 return double.TryParse(SpaceFollowingMinusSignRemover.Replace(valueVal.ToString(), "-"), out numericValue);
             }
 #pragma warning disable CA1031 // Do not catch general exception types
@@ -2091,21 +2099,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             value = _valueRetriever.VAL(value, "'Day'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Day'")).Day;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Day'")).Day; // an Integer (issue #241)
         }
         public object MONTH(object? value)
         {
             value = _valueRetriever.VAL(value, "'Month'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Month'")).Month;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Month'")).Month; // an Integer (issue #241)
         }
         public object YEAR(object? value)
         {
             value = _valueRetriever.VAL(value, "'Year'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Year'")).Year;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Year'")).Year; // an Integer (issue #241)
         }
         public object WEEKDAY(object value)
         {
@@ -2125,7 +2133,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (vbsFirstDayOfWeek == VBScriptConstants.vbUseSystemDayOfWeek)
                 vbsFirstDayOfWeek = (int)_culture.DateTimeFormat.FirstDayOfWeek + 1;
 
-            return (((int)date.DayOfWeek + (8 - vbsFirstDayOfWeek)) % 7) + 1;
+            return (Int16)((((int)date.DayOfWeek + (8 - vbsFirstDayOfWeek)) % 7) + 1); // an Integer (issue #241)
         }
         public object WEEKDAYNAME(object value) { return WEEKDAYNAME(value, abbreviate: false); }
         public object WEEKDAYNAME(object value, object abbreviate) { return WEEKDAYNAME(value, abbreviate, firstDayOfWeek: VBScriptConstants.vbSunday); }
@@ -2150,21 +2158,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             value = _valueRetriever.VAL(value, "'Hour'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Hour'")).Hour;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Hour'")).Hour; // an Integer (issue #241)
         }
         public object MINUTE(object? value)
         {
             value = _valueRetriever.VAL(value, "'Minute'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Minute'")).Minute;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Minute'")).Minute; // an Integer (issue #241)
         }
         public object SECOND(object? value)
         {
             value = _valueRetriever.VAL(value, "'Second'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Second'")).Second;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Second'")).Second; // an Integer (issue #241)
         }
         private static DateTime ToClosestSecond(DateTime value)
         {
