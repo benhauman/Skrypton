@@ -10,8 +10,8 @@ Keep the pages up to date with each change of a component or of the language (sa
 
 | Area | Members | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
-| [VBScript language](vbscript-language.md) (functions, statements, objects) | 126 | 122 | 3 | 1 | 0 | ~98% |
-| [MSScriptControl.ScriptControl](scriptcontrol.md) | 19 | 6 | 6 | 6 | 1 | 50% |
+| [VBScript language](vbscript-language.md) (functions, statements, objects) | 126 | 121 | 3 | 2 | 0 | ~97% |
+| [MSScriptControl.ScriptControl](scriptcontrol.md) | 19 | 7 | 6 | 6 | 0 | 53% |
 | [WScript](com/WScript.md) (Windows Script Host object) | 33 | 13 | 7 | 13 | 0 | 50% |
 
 ## COM objects

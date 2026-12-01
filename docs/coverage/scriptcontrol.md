@@ -8,7 +8,7 @@
 
 | Members | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 19 | 6 | 6 | 6 | 1 | 50% |
+| 19 | 7 | 6 | 6 | 0 | 53% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the `ScriptControl` interface of the type library (properties, methods, events).
 
@@ -22,7 +22,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Run | Method | Implemented | yes | arguments ByRef (written back) |
 | Eval | Method | Not implemented | no | NotImplementedException (#300) - planned with the session (#256 C3 step 4) |
 | Reset | Method | Not implemented | no | NotImplementedException - planned with the session (#302) |
-| _AboutBox | Method | Not applicable | no | dialog of the ActiveX control |
+| _AboutBox | Method | Implemented | yes | the name and version of the control through the message box of the host (as MsgBox); a host without user interface shows nothing |
 | Error | Property | Implemented | yes | Number, Description, Source, Line, Column, Text, Clear |
 | Procedures | Property | Implemented | yes | parsed once per script version |
 | Language | Property | Partial | no | VBScript only (JScript is not supported); the value is stored |
