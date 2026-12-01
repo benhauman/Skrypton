@@ -266,6 +266,10 @@ namespace Skrypton.RuntimeSupport
         object EVAL(object value);
         object EXECUTE(object value);
         object EXECUTEGLOBAL(object value);
+        // code of the run time (issue #256): the scope that the code runs in comes first - the translation passes it
+        object EVAL(Scopes.IScriptScope? callingScope, object value);
+        object EXECUTE(Scopes.IScriptScope? callingScope, object value);
+        object EXECUTEGLOBAL(Scopes.IGlobalScriptScope globalScope, object value);
         // - Misc
         object GETLOCALE();
         object GETREF(object value);

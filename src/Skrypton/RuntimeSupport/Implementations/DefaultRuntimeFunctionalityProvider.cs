@@ -2438,18 +2438,39 @@ namespace Skrypton.RuntimeSupport.Implementations
         // The code that is known when the script is translated is translated with the script (issue #256); code of the run time is not implemented
         // yet. Execute / ExecuteGlobal of a value that is not a string (Empty, Null, a number) is a Type mismatch, Execute "" does nothing; Eval(Empty)
         // is Empty (as Windows VBScript)
-        public object EVAL(object value) => (value == null) ? null! : throw new NotImplementedException("Dynamic script evaluation. Code:" + value);
-        public object EXECUTE(object value) => ExecuteCode(value, "Execute");
-        public object EXECUTEGLOBAL(object value) => ExecuteCode(value, "ExecuteGlobal");
+        public object EVAL(object value) => EVAL(null, value);
+        public object EXECUTE(object value) => EXECUTE(null, value);
+        public object EXECUTEGLOBAL(object value) => ExecuteCode(null, value, "ExecuteGlobal")!;
 
-        private static object ExecuteCode(object value, string statementName)
+        public object EVAL(Scopes.IScriptScope? callingScope, object value)
+        {
+            if (value == null)
+                return null!;
+            if ((callingScope == null) || (ScriptChunkRunner == null))
+                throw new NotImplementedException("Dynamic script evaluation. Code:" + value);
+            return ScriptChunkRunner.Evaluate(this, callingScope, (value as string) ?? CSTR(value))!;
+        }
+
+        public object EXECUTE(Scopes.IScriptScope? callingScope, object value) => ExecuteCode(callingScope, value, "Execute")!;
+
+        public object EXECUTEGLOBAL(Scopes.IGlobalScriptScope globalScope, object value) => ExecuteCode(globalScope, value, "ExecuteGlobal")!;
+
+        private object? ExecuteCode(Scopes.IScriptScope? scope, object value, string statementName)
         {
             if (!(value is string code))
                 throw new TypeMismatchException("'" + statementName + "'");
             if (string.IsNullOrWhiteSpace(code))
-                return null!;
-            throw new NotImplementedException("Dynamic script execution. Code:" + code); // "script in script"
+                return null;
+            if ((scope == null) || (ScriptChunkRunner == null))
+                throw new NotImplementedException("Dynamic script execution. Code:" + code); // "script in script" (in a procedure: not yet - issue #256)
+            ScriptChunkRunner.Execute(this, scope, code);
+            return null;
         }
+
+        /// <summary>
+        /// Translates, compiles and runs code of the run time (issue #256) - the engine (ScriptControl) sets it
+        /// </summary>
+        internal ScriptControlSupport.ScriptChunkRunner? ScriptChunkRunner { get; set; }
         // - Misc
         public object GETREF(object value) => throw new InvalidProcedureCallOrArgumentException("'GetRef' (the procedures of the script are not known)");
 

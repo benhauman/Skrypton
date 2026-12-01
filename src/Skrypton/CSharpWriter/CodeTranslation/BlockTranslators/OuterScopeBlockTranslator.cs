@@ -202,7 +202,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 CSharpProgramCodeBuilder programBuilder = new CSharpProgramCodeBuilder();
                 TranslateCode1Program(programBuilder, dateLiteralsToValidateAtRuntime);
                 TranslateCode2Outermost(programBuilder, scopeAccessInformation, outerExecutableBlocksTranslationResult);
-                TranslateCode3Program(programBuilder, explicitVariableDeclarationsFromWithOuterScope);
+                TranslateCode3Program(programBuilder, explicitVariableDeclarationsFromWithOuterScope, HasCodeOfTheRunTime(blocks));
                 TranslateCode4Outermost(programBuilder, annotatedFunctions, scopeAccessInformation, outerExecutableBlocksTranslationResult);
 
                 TranslationResult classBlocksTranslationResult = Translate(TrimTrailingBlankLines(annotatedClasses.SelectMany(c => c.LeadingComments.Cast<ICodeBlock>().Concat([c.CodeBlock])).ToNonNullImmutableList()),
@@ -320,7 +320,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
-        private void TranslateCode3Program(CSharpProgramCodeBuilder programBuilder, NonNullImmutableList<VariableDeclaration> explicitVariableDeclarationsFromWithOuterScope)
+        /// <summary>
+        /// Whether the script has Execute / ExecuteGlobal / Eval with code of the run time (the code that is known when the script is translated is
+        /// translated with it - issue #256)
+        /// </summary>
+        private static bool HasCodeOfTheRunTime(NonNullImmutableList<ICodeBlock> blocks)
+        {
+            return blocks.EnumerateAllTokens().OfType<BuiltInFunctionToken>().Any(token =>
+                string.Equals(token.Content, "EXECUTE", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(token.Content, "EXECUTEGLOBAL", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(token.Content, "EVAL", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void TranslateCode3Program(CSharpProgramCodeBuilder programBuilder, NonNullImmutableList<VariableDeclaration> explicitVariableDeclarationsFromWithOuterScope, bool hasCodeOfTheRunTime)
         {
             // Close the main "TranslatedProgram" function and then write out the runtime-date-literal-validation logic and the global references class (when a complete executable
             // is not required, none of this is of much benefit and detracts from the core of what's being translated - most tests will specify WithoutScaffolding rather than
@@ -362,6 +374,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     );
                     variableInitializationStatements.Add(variableAccessTokenName, variableInitializationStatement);
                     ctorBuilder.AddStatementX(variableInitializationStatement);
+                    if (hasCodeOfTheRunTime)
+                    {
+                        // code of the run time (Execute / ExecuteGlobal / Eval - issue #256) reaches the variable by its name (nameof: the name of the
+                        // property - the compiler checks it)
+                        ctorBuilder.AddStatementRawText(string.Format(CultureInfo.InvariantCulture, "RegisterGlobalVariable(nameof({0}), () => {0}, __value => {0} = __value);", variableAccessTokenName), 0);
+                    }
                 }
                 else
                 {

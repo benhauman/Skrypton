@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -144,8 +145,30 @@ namespace Skrypton.RuntimeSupport
                 return locals[referenceName];
             if (_externalReferences.TryGetValue(referenceName, out object reference))
                 return reference;
+            if (_callingScope != null)
+                return _callingScope.GetVariableValue(referenceName); // code of the run time: a name of the scope that runs it (issue #256)
             return null;//?!?
         }
+
+        // Code of the run time (Execute / ExecuteGlobal / Eval - issue #256): the names that are not its own are the names of the scope that runs it
+        private Scopes.IScriptScope? _callingScope;
+
+        internal void SetCallingScope(Scopes.IScriptScope callingScope) => _callingScope = callingScope ?? throw new ArgumentNullException(nameof(callingScope));
+
+        /// <summary>
+        /// A variable of the script by its VBScript name (the global scope of the script - issue #256)
+        /// </summary>
+        internal object? GetVariable(string variableName) => GetExternalReferenceAsObject(DefaultRuntimeSupportClassFactory.RewriteName(variableName));
+
+        internal void SetVariable(string variableName, object? value) => RestoreExternalReferenceAsObject(value!, DefaultRuntimeSupportClassFactory.RewriteName(variableName));
+
+        internal bool HasVariable(string variableName)
+        {
+            string referenceName = DefaultRuntimeSupportClassFactory.RewriteName(variableName);
+            return _externalReferences.ContainsKey(referenceName) || _existingGlobals.Contains(referenceName);
+        }
+
+        internal void DeclareVariable(string variableName) => _existingGlobals.Add(DefaultRuntimeSupportClassFactory.RewriteName(variableName));
         protected void RestoreExternalReferenceAsObject(object newInstance, [CallerMemberName] string referenceName = "")
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));
@@ -163,6 +186,10 @@ namespace Skrypton.RuntimeSupport
                 if (!ReferenceEquals(current, newInstance))
                     HostObjectAssignment.AssignToDefaultProperty(current, newInstance);
             }
+            else if ((_callingScope != null) && !_externalReferences.ContainsKey(referenceName))
+            {
+                _callingScope.LetVariableValue(referenceName, newInstance); // code of the run time: a variable of the scope that runs it (issue #256)
+            }
             else
             {
                 if (newInstance == null)
@@ -172,11 +199,95 @@ namespace Skrypton.RuntimeSupport
             }
         }
     }
-    public abstract class GlobalReferencesBase
+    /// <summary>
+    /// The global references of the script (its procedures, the variables that it declares at script level) - the global scope that code of the
+    /// run time runs in (Execute / ExecuteGlobal / Eval - issue #256). The run of the script disposes it.
+    /// </summary>
+    public abstract class GlobalReferencesBase : Scopes.IGlobalScriptScope
     {
+        private readonly EnvironmentReferencesBase _environment;
+        private readonly Dictionary<string, (Func<object?> GetValue, Action<object?> SetValue)> _declaredVariables = new Dictionary<string, (Func<object?>, Action<object?>)>(StringComparer.OrdinalIgnoreCase);
+        private bool _disposed;
+
         protected GlobalReferencesBase(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, EnvironmentReferencesBase env)
         {
+            _environment = env ?? throw new ArgumentNullException(nameof(env));
+        }
 
+        /// <summary>
+        /// A variable that the script declares at script level (Dim) - the translation registers it (nameof) when the script has code of the run time
+        /// </summary>
+        protected void RegisterGlobalVariable(string variableName, Func<object?> getValue, Action<object?> setValue)
+        {
+            if (string.IsNullOrEmpty(variableName)) throw new ArgumentException("Value cannot be null or empty.", nameof(variableName));
+            _declaredVariables[variableName] = (getValue ?? throw new ArgumentNullException(nameof(getValue)), setValue ?? throw new ArgumentNullException(nameof(setValue)));
+        }
+
+        public bool HasVariable(string variableName)
+        {
+            ThrowIfDisposed();
+            return _declaredVariables.ContainsKey(DefaultRuntimeSupportClassFactory.RewriteName(variableName)) || _environment.HasVariable(variableName);
+        }
+
+        public object? GetVariableValue(string variableName)
+        {
+            ThrowIfDisposed();
+            if (_declaredVariables.TryGetValue(DefaultRuntimeSupportClassFactory.RewriteName(variableName), out var declared))
+                return declared.GetValue();
+            return _environment.GetVariable(variableName);
+        }
+
+        public void LetVariableValue(string variableName, object? value)
+        {
+            ThrowIfDisposed();
+            if (_declaredVariables.TryGetValue(DefaultRuntimeSupportClassFactory.RewriteName(variableName), out var declared))
+                declared.SetValue(value);
+            else
+                _environment.SetVariable(variableName, value);
+        }
+
+        // the value is assigned by the code that runs (Let / Set rules of the statement) - the variable stores it
+        public void SetVariableReference(string variableName, object? obj) => LetVariableValue(variableName, obj);
+
+        public void DeclareGlobalVariable(string variableName)
+        {
+            ThrowIfDisposed();
+            if (!HasVariable(variableName))
+                _environment.DeclareVariable(variableName);
+        }
+
+        /// <summary>
+        /// The names of the procedures of the script (Sub / Function) - the public methods of the translated script
+        /// </summary>
+        internal string[] GetProcedureNames()
+        {
+            ThrowIfDisposed();
+            return GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(method => !method.IsSpecialName)
+                .Select(method => method.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(GetType().Name, "The run of the script has ended");
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_disposed)
+                return;
+            if (disposing)
+                _declaredVariables.Clear();
+            _disposed = true;
         }
 
         //internal bool MembersCollected { get; set; }

@@ -49,23 +49,13 @@ namespace Skrypton.Tests.ScriptControlSupport
         public void ValueThatIsNotKnownIsCodeOfTheRunTime()
         {
             var collector = new Collector();
-            Exception? error = null;
-            try
-            {
-                CreateScriptControl(collector).ExecuteStatement(
-                    "code = \"v = 11\"\r\n" +
-                    "code = code & \" + 1\"\r\n" +
-                    "Execute code\r\n" +
-                    "collector.Report v\r\n");
-            }
-            catch (Exception e)
-            {
-                error = e;
-            }
-            // "v = 11 + 1" is built when the script runs: not translated yet (#256)
-            Assert.IsNotNull(error);
-            StringAssert.Contains(error.Message, "v = 11 + 1");
-            Assert.IsEmpty(collector.Lines);
+            CreateScriptControl(collector).ExecuteStatement(
+                "code = \"v = 11\"\r\n" +
+                "code = code & \" + 1\"\r\n" +
+                "Execute code\r\n" +
+                "collector.Report v\r\n");
+            // "v = 11 + 1" is built when the script runs: translated and compiled then (C3)
+            CollectionAssert.AreEqual(new[] { "12" }, collector.Lines);
         }
 
         private IScriptControl CreateScriptControl(Collector collector)

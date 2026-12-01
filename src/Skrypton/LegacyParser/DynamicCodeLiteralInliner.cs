@@ -23,7 +23,7 @@ namespace Skrypton.LegacyParser
 
         private const int MaximumDepth = 8; // Execute "Execute ""x = 1"""
 
-        internal static IToken[] Inline(IToken[] tokens, Func<string, IToken[]> tokenize)
+        internal static IToken[] Inline(IToken[] tokens, Func<string, IToken[]> tokenize, Func<string, bool> isValidCode)
         {
             if (tokens == null)
                 throw new ArgumentNullException(nameof(tokens));
@@ -31,7 +31,7 @@ namespace Skrypton.LegacyParser
                 throw new ArgumentNullException(nameof(tokenize));
             if (!tokens.OfType<BuiltInFunctionToken>().Any(IsDynamicCodeFunction))
                 return tokens;
-            var inliner = new Inliner(tokenize);
+            var inliner = new Inliner(tokenize, isValidCode ?? throw new ArgumentNullException(nameof(isValidCode)));
             return inliner.Run(tokens, depth: 0);
         }
 
@@ -72,9 +72,14 @@ namespace Skrypton.LegacyParser
         private sealed class Inliner
         {
             private readonly Func<string, IToken[]> _tokenize;
+            private readonly Func<string, bool> _isValidCode;
             private int _generatedProcedures;
 
-            public Inliner(Func<string, IToken[]> tokenize) => _tokenize = tokenize;
+            public Inliner(Func<string, IToken[]> tokenize, Func<string, bool> isValidCode)
+            {
+                _tokenize = tokenize;
+                _isValidCode = isValidCode;
+            }
 
             public IToken[] Run(IToken[] tokens, int depth)
             {
@@ -496,7 +501,8 @@ namespace Skrypton.LegacyParser
                 var caseHoisted = new List<IToken>();
                 foreach (string value in values)
                 {
-                    if (!TryTranslateCode(value, function, statement, token, depth, singleLineIf: false, allowDefinitions: false, caseHoisted, out List<IToken> caseCode))
+                    if (!IsValidCode(value)
+                        || !TryTranslateCode(value, function, statement, token, depth, singleLineIf: false, allowDefinitions: false, caseHoisted, out List<IToken> caseCode))
                         return false;
                     cases.AddRange(Tokenize("Case " + ToStringExpression(value), token.LineIndex));
                     cases.Add(new EndOfStatementNewLineToken(token.LineIndex));
@@ -516,6 +522,12 @@ namespace Skrypton.LegacyParser
                 replacement.AddRange(Tokenize("End Select", token.LineIndex));
                 return true;
             }
+
+            /// <summary>
+            /// Whether the code of a known value (C2) can be parsed: the value may never run, so a syntax error in it is not an error of the script -
+            /// the statement stays code of the run time (an error when it runs with that value)
+            /// </summary>
+            private bool IsValidCode(string code) => _isValidCode(code);
 
             /// <summary>
             /// The VBScript expression of a string: "..." joined with vbCrLf / vbCr / vbLf (a string literal has no line break)
