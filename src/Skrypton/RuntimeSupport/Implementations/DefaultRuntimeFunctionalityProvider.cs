@@ -1612,7 +1612,6 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
 #pragma warning restore CA1031 // Do not catch general exception types
         }
-        private static Regex SpaceFollowingMinusSignRemover = new Regex(@"-\s+", RegexOptions.Compiled);
         public bool ISNUMERIC(object value)
         {
             // Use the same basic approach as for ISEMPTY..
@@ -1625,10 +1624,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return true; // Empty is identified as numeric in VBScript
                                  // double.TryParse seems to match VBScript's pretty well (see the test cases for more details) with one exception; VBScript will tolerate whitespace between
                                  // a negative sign and the start of the content, so we need to do consider replacements (any "-" followed by whitespace should become just "-")
-                double numericValue;
-                if (VBScriptEsqueValueRetriever.TryParseHexOrOctalString(valueVal.ToString(), out numericValue))
-                    return true; // "&H10" is numeric (issue #241)
-                return double.TryParse(SpaceFollowingMinusSignRemover.Replace(valueVal.ToString(), "-"), out numericValue);
+                if (valueVal is bool)
+                    return true; // True is -1 (issue #240)
+                if (valueVal is DateTime)
+                    return false;
+                // "&H10", "$1,000.50", "(1)", "1d2" are numeric, "1e400" is not (issues #240, #241)
+                return VBScriptEsqueValueRetriever.TryParseNumberString(valueVal.ToString(), _culture, out double _);
             }
 #pragma warning disable CA1031 // Do not catch general exception types
             catch (Exception e)

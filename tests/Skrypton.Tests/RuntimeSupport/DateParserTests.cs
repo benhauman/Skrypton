@@ -53,8 +53,8 @@ namespace Skrypton.Tests.RuntimeSupport
                 yield return new object[] { "(n).Day, Month and Year \"17 2 9\"", "17 2 9", 2015, new DateTime(2009, 2, 17) };
                 yield return new object[] { "(o).Month, Day and Year \"2 17 9\"", "2 17 9", 2015, new DateTime(2009, 2, 17) };
                 yield return new object[] { "(p).Year, Month and Day \"2009-7-6\"", "2009-7-6", 2015, new DateTime(2009, 7, 6) };
-                yield return new object[] { "(q).Year, Month and Day (zero is only valid as a year, will be treated as 2000) \"0 1 1\"", "0 1 1", 2015, new DateTime(1900, 1, 1) }; // lubo:old expected: (2000, 1,1)
-                yield return new object[] { "(r).Day, Month and Year (30 is interpreted 1930) \"5 10 30\"", "5 10 30", 2015, new DateTime(1930, 10, 5) };
+                yield return new object[] { "(q).Year, Month and Day (zero is only valid as a year, will be treated as 2000) \"0 1 1\"", "0 1 1", 2015, new DateTime(2000, 1, 1) }; // as cscript (issue #240)
+                yield return new object[] { "(r).Day, Month and Year (30 is in the two-digit year window of the system, 1950-2049: 2030 - as cscript, issue #240) \"5 10 30\"", "5 10 30", 2015, new DateTime(2030, 10, 5) };
                 yield return new object[] { "(s).Day, Month and Year (29 is interpreted 2029) \"5 10 29\"", "5 10 29", 2015, new DateTime(2029, 10, 5) };
 
                 yield return new object[] { "(.A.).Day and month name \"11 May\" (default year 2015)", "11 May", 2015, new DateTime(2015, 5, 11) };
@@ -119,9 +119,9 @@ namespace Skrypton.Tests.RuntimeSupport
                 yield return new object[] { "Month, Day and Year \"1 2 9\"", "1 2 9", 2015, new DateTime(2009, 1, 2) };
                 yield return new object[] { "Month, Day and Year \"6 7 9\"", "6 7 9", 2015, new DateTime(2009, 6, 7) };
                 yield return new object[] { "Year, Month and Day \"2009-7-6\"", "2009-7-6", 2015, new DateTime(2009, 7, 6) };
-                yield return new object[] { "Day, Month and Year (17 can't be a month since it's greater than 12) \"17 2 9\"", "17 2 9", 2015, new DateTime(2009, 2, 17) };
+                yield return new object[] { "Year, Month and Day (17 can't be a month, year month day is tried before day month year - as cscript, issue #240) \"17 2 9\"", "17 2 9", 2015, new DateTime(2017, 2, 9) };
                 yield return new object[] { "Month, Day and Year \"2 17 9\"", "2 17 9", 2015, new DateTime(2009, 2, 17) };
-                yield return new object[] { "Month, Day and Year (30 is interpreted 1930) \"5 10 30\"", "5 10 30", 2015, new DateTime(1930, 5, 10) };
+                yield return new object[] { "Month, Day and Year (30 is in the two-digit year window of the system, 1950-2049: 2030 - as cscript, issue #240) \"5 10 30\"", "5 10 30", 2015, new DateTime(2030, 5, 10) };
                 yield return new object[] { "Month, Day and Year (29 is interpreted 2029) \"5 10 29\"", "5 10 29", 2015, new DateTime(2029, 5, 10) };
             }
         }
