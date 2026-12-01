@@ -195,6 +195,8 @@ namespace Skrypton.RuntimeSupport
         object SPACE(object value);
         object[] SPLIT(object value);
         object[] SPLIT(object value, object delimiter);
+        object[] SPLIT(object value, object delimiter, object count);
+        object[] SPLIT(object value, object delimiter, object count, object compare);
         object STRCOMP(object string1, object string2);
         object STRCOMP(object string1, object string2, object compare);
         object STRREVERSE(object value);
@@ -218,6 +220,8 @@ namespace Skrypton.RuntimeSupport
 #pragma warning disable CA1716 // Identifiers should not match keywords
         void ERASE(object target, Action<object> targetSetter);
         void ERASE(object target, params object[] arguments);
+        void ERASEFIXED(object target);
+        void ASSIGNARRAYVARIABLE(object value, string name);
 #pragma warning restore CA1716 // Identifiers should not match keywords
         string JOIN(object value);
         string JOIN(object value, object delimiter);
@@ -233,6 +237,8 @@ namespace Skrypton.RuntimeSupport
         DateTime TIME();
         object DATEADD(object interval, object number, object value);
         object DATEDIFF(object interval, object date1, object date2);
+        object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek);
+        object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek, object firstWeekOfYear);
         object DATEPART(object interval, object valueDate);
         object DATEPART(object interval, object valueDate, object firstDayOfWeek);
         object DATEPART(object interval, object valueDate, object firstDayOfWeek, object firstWeekOfYear);
@@ -263,6 +269,7 @@ namespace Skrypton.RuntimeSupport
         // - Misc
         object GETLOCALE();
         object GETREF(object value);
+        object GETREF(object value, object scriptProcedures);
         object INPUTBOX(object prompt, object? title = null, object? defaultValue = null);
         object LOADPICTURE(object value);
         object MSGBOX(object value);

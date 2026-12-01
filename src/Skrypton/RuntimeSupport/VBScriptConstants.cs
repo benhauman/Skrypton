@@ -23,6 +23,12 @@ namespace Skrypton.RuntimeSupport
         /// </summary>
         public static object Nothing { get { return new ScriptDispatchWrapper(null); } }
 
+        /// <summary>
+        /// The value of a dynamic array that has no elements allocated (Dim c(), or after Erase): an array (TypeName "Variant()", IsArray True) whose
+        /// UBound and LBound are error 9 - unlike Array() (UBound -1). It is this one instance (issue #232).
+        /// </summary>
+        public static object UnallocatedArray { get; } = Array.CreateInstance(typeof(object), 0);
+
         // VarType Constants (http://www.csidata.com/custserv/onlinehelp/vbsdocs/vbs57.htm)
         public static short vbEmpty { get { return 0; } }
         public static short vbNull { get { return 1; } }

@@ -42,7 +42,7 @@ namespace TranslatedProgram
                     break;
                 }
                 _outer.element = enumerationContent.Current;
-                if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm0argp(this, _.NnO(_env.dict, null), _.ARGS.Ref(_outer.element, v => { _outer.element = v; }))), "")))
+                if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm0argp(this, _env.dict, _.ARGS.Ref(_outer.element, v => { _outer.element = v; }))), "")))
                 {
                     _env.match = _.OBJ(_.CALLm1argp(this, _.NnO(_env.objRegEx, null), "execute", _.ARGS.RefIfArray(_env.dict, _.ARGS.Ref(_outer.element, v2 => { _outer.element = v2; }))));
                     if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(_env.match, null), "Count")), (Int16)0)))

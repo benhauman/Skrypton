@@ -95,7 +95,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (classProgId.Equals(Components.ScriptonScriptingDictionary.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonScriptingDictionary();
             if (classProgId.Equals("VBScript.RegExp", StringComparison.OrdinalIgnoreCase))
-                return new Components.ScriptonVBScriptRegExp(_culture);
+                return new Components.ScriptonVBScriptRegExp();
             if (Components.ScriptonMsxml2DOMDocument.ProgIds.Contains(classProgId))
                 return new Components.ScriptonMsxml2DOMDocument(_runtimeHost);
             if (Components.ScriptonMsxml2DOMDocument60.ProgIds.Contains(classProgId))
@@ -698,7 +698,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             return _valueRetriever.DATE(value, exceptionMessageForInvalidContent);
         }
         public Int16 CINT(object value) { return CINT(value, "'CInt'"); }
-        private Int16 CINT(object value, string exceptionMessageForInvalidContent) { return GetAsNumber<Int16>(value, exceptionMessageForInvalidContent, Convert.ToInt16); }
+        private Int16 CINT(object value, string exceptionMessageForInvalidContent)
+        {
+            // a hex / octal string of 16 bits is an Integer in two's complement: CInt("&HFFFF") is -1 (issue #241)
+            if ((_valueRetriever.VAL(value) is string text) && VBScriptEsqueValueRetriever.TryParseHexOrOctalString(text, out double number) && (number > Int16.MaxValue) && (number <= UInt16.MaxValue))
+                return unchecked((Int16)(UInt16)number);
+            return GetAsNumber<Int16>(value, exceptionMessageForInvalidContent, Convert.ToInt16);
+        }
         public int CLNG(object? value) { return CLNG(value, "'CLng'"); }
         public int CLNG(object? value, string exceptionMessageForInvalidContent) { return GetAsNumber<int>(value, exceptionMessageForInvalidContent, Convert.ToInt32); }
         public float CSNG(object? value) { return CSNG(value, "'CSng'"); }
@@ -938,7 +944,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // - Negative values => InvalidProcedureCallOrArgumentException (though zero is, of course, an acceptable input)
             double numericValue = CDBL_Precise(value, "'Sqr'");
             if (numericValue < 0)
-                throw new InvalidProcedureCallOrArgumentException($"numericValue must be positive. value:{value}");
+                throw new InvalidProcedureCallOrArgumentException($"'Sqr' (numericValue must be positive. value:{value})");
             return Math.Sqrt(numericValue);
         }
         /// <summary>
@@ -1316,7 +1322,31 @@ namespace Skrypton.RuntimeSupport.Implementations
             return new string(' ', numberOfSpacesNumber);
         }
         public object[] SPLIT(object value) { return SPLIT(value, " "); }
-        public object[] SPLIT(object? value, object? delimiter)
+        public object[] SPLIT(object? value, object? delimiter) { return SPLIT(value, delimiter, -1, VBScriptConstants.vbBinaryCompare); }
+        public object[] SPLIT(object? value, object? delimiter, object? count) { return SPLIT(value, delimiter, count, VBScriptConstants.vbBinaryCompare); }
+
+        /// <summary>
+        /// Split(expression, delimiter, count, compare): count -1 is all substrings, otherwise at most count (the last one has the rest), compare
+        /// vbBinaryCompare (0) or vbTextCompare (1); another count or compare is error 5, Null error 94 (issue #284)
+        /// </summary>
+        public object[] SPLIT(object? value, object? delimiter, object? count, object? compare)
+        {
+            int countValue = CLNG(NotNull(count, "'Split'"), "'Split'");
+            int compareValue = CLNG(NotNull(compare, "'Split'"), "'Split'");
+            if ((countValue < -1) || ((compareValue != VBScriptConstants.vbBinaryCompare) && (compareValue != VBScriptConstants.vbTextCompare)))
+                throw new InvalidProcedureCallOrArgumentException("'Split'");
+            return SPLITCore(value, delimiter, countValue, compareValue == VBScriptConstants.vbTextCompare);
+        }
+
+        private object NotNull(object? value, string function)
+        {
+            object? argument = _valueRetriever.VAL(value, function);
+            if (argument == DBNull.Value)
+                throw new InvalidUseOfNullException(function);
+            return argument!;
+        }
+
+        private object[] SPLITCore(object? value, object? delimiter, int count, bool textCompare)
         {
             // Basic input validation
             delimiter = _valueRetriever.VAL(delimiter, "'Split'");
@@ -1333,7 +1363,22 @@ namespace Skrypton.RuntimeSupport.Implementations
             string delimiterString = _valueRetriever.STR(delimiter, "'Split'");
             if (string.IsNullOrEmpty(valueString))
                 return [];
-            return valueString.Split(new[] { delimiterString }, StringSplitOptions.None).Cast<object>().ToArray();
+            if ((count == 0) || (delimiterString.Length == 0))
+                return (count == 0) ? [] : [valueString];
+            var parts = new List<object>();
+            int start = 0;
+            while ((count == -1) || (parts.Count < count - 1))
+            {
+                int index = textCompare
+                    ? _culture.CompareInfo.IndexOf(valueString, delimiterString, start, CompareOptions.IgnoreCase)
+                    : valueString.IndexOf(delimiterString, start, StringComparison.Ordinal);
+                if (index < 0)
+                    break;
+                parts.Add(valueString.Substring(start, index - start));
+                start = index + delimiterString.Length;
+            }
+            parts.Add(valueString.Substring(start));
+            return parts.ToArray();
         }
         public object STRCOMP(object string1, object string2) { return STRCOMP(string1, string2, 0); }
         public object STRCOMP(object string1, object string2, object compare) { return ToVBScriptNullable<Int16>(STRCOMP_Internal(string1, string2, compare)); }
@@ -1606,7 +1651,6 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
 #pragma warning restore CA1031 // Do not catch general exception types
         }
-        private static Regex SpaceFollowingMinusSignRemover = new Regex(@"-\s+", RegexOptions.Compiled);
         public bool ISNUMERIC(object value)
         {
             // Use the same basic approach as for ISEMPTY..
@@ -1619,8 +1663,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return true; // Empty is identified as numeric in VBScript
                                  // double.TryParse seems to match VBScript's pretty well (see the test cases for more details) with one exception; VBScript will tolerate whitespace between
                                  // a negative sign and the start of the content, so we need to do consider replacements (any "-" followed by whitespace should become just "-")
-                double numericValue;
-                return double.TryParse(SpaceFollowingMinusSignRemover.Replace(valueVal.ToString(), "-"), out numericValue);
+                if (valueVal is bool)
+                    return true; // True is -1 (issue #240)
+                if (valueVal is DateTime)
+                    return false;
+                // "&H10", "$1,000.50", "(1)", "1d2" are numeric, "1e400" is not (issues #240, #241)
+                return VBScriptEsqueValueRetriever.TryParseNumberString(valueVal.ToString(), _culture, out double _);
             }
 #pragma warning disable CA1031 // Do not catch general exception types
             catch (Exception e)
@@ -1644,6 +1692,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return "Nothing";
             if (value is System.Reflection.Missing)
                 return "Error"; // an omitted argument (VT_ERROR - issue #154)
+            if (value is Delegate)
+                return "Object"; // GetRef (issue #256)
 
             Type type = value.GetType();
             if (type.IsArray && (type.GetElementType() == typeof(Object)))
@@ -1711,6 +1761,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return (short)MyVarEnum.VT_EMPTY; // VarType(Empty) is 0 (an Integer), not the enum name
             if (value is System.Reflection.Missing)
                 return (short)MyVarEnum.VT_ERROR; // an omitted argument (issue #154)
+            if (value is Delegate)
+                return (short)MyVarEnum.VT_DISPATCH; // GetRef: vbObject (issue #256)
             MyVarEnum variantType = IDispatchAccess.GetVariantType(value!);
             if ((variantType == MyVarEnum.VT_DISPATCH) && !((value is ScriptDispatchWrapper wrapper) && (wrapper.WrappedObject == null)))
             {
@@ -1763,7 +1815,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             //   code to call "_.ERASE(ref outer.names)", which would be invalid C# code since "ref" cannot be used with property accessors
             if ((target == null) || !target.GetType().IsArray)
                 throw new TypeMismatchException("'Erase'");
-            targetSetter(Array.Empty<object>());
+            targetSetter(VBScriptConstants.UnallocatedArray); // a dynamic array without elements: UBound is error 9 (issue #232)
+        }
+        /// <summary>
+        /// Erase of a fixed-size array (Dim a(2)): its elements are Empty, its size stays (issue #232)
+        /// </summary>
+        /// <summary>
+        /// An assignment to a variable declared as an array (Dim a(2), Dim c()): the value is evaluated, then it is a Type mismatch (issue #232)
+        /// </summary>
+        public void ASSIGNARRAYVARIABLE(object value, string name) => throw new TypeMismatchException($"an array variable can not be assigned: {name} = {TYPENAME(value)}", null);
+
+        public void ERASEFIXED(object target)
+        {
+            if (!(target is Array array))
+                throw new TypeMismatchException("'Erase'");
+            Array.Clear(array, 0, array.Length);
         }
         public void ERASE(object target, params object[] arguments)
         {
@@ -1794,7 +1860,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // The element in the target array must also so be an array since that is what's effectively getting erased
                 throw new TypeMismatchException("'Erase'");
             }
-            targetArray.SetValue(Array.Empty<object>(), numericArguments);
+            targetArray.SetValue(VBScriptConstants.UnallocatedArray, numericArguments);
         }
         public string JOIN(object value) { return JOIN(value, " "); }
         public string JOIN(object? value, object? delimiter)
@@ -1838,6 +1904,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             Array? array = _valueRetriever.VAL(value, "'LBound'") as Array;
             if (array == null)
                 throw new TypeMismatchException("'LBound'");
+            if (ReferenceEquals(array, VBScriptConstants.UnallocatedArray))
+                throw new SubscriptOutOfRangeException("'LBound'"); // Dim c() without ReDim, or after Erase (issue #232)
             if ((dimensionInt < 1) || (dimensionInt > array.Rank))
                 throw new SubscriptOutOfRangeException("'LBound'");
             return array.GetLowerBound(dimensionInt - 1); // Note: VBScript uses one-based a dimension value here while C# is zero-based, hence the -1
@@ -1850,6 +1918,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             Array? array = _valueRetriever.VAL(value, "'UBound'") as Array;
             if (array == null)
                 throw new TypeMismatchException("'UBound'");
+            if (ReferenceEquals(array, VBScriptConstants.UnallocatedArray))
+                throw new SubscriptOutOfRangeException("'UBound'"); // Dim c() without ReDim, or after Erase (issue #232)
             if ((dimensionInt < 1) || (dimensionInt > array.Rank))
                 throw new SubscriptOutOfRangeException("'UBound'");
             return array.GetUpperBound(dimensionInt - 1); // Note: VBScript uses one-based a dimension value here while C# is zero-based, hence the -1
@@ -1938,39 +2008,90 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidProcedureCallOrArgumentException("'DateAdd'");
             return dateValue;
         }
-        public object DATEDIFF(object interval, object date1, object date2) // TODO: Need to support optional firstDayOrWeek and firstWeekOfYear arguments
-        {
-            // TODO: Need to confirm that arguments are evaluated in the correct order (if date1 and date2 are invalid, which is reported?)
-            // TODO: Document that it returns VBScript "Long" (aka .NET Int32)
-            string i = CSTR(interval, "'DateDiff'");
-            DateTime d1 = CDATECore(date1, "'DateDiff'");
-            DateTime d2 = CDATECore(date2, "'DateDiff'");
+        public object DATEDIFF(object interval, object date1, object date2) => DATEDIFF(interval, date1, date2, VBScriptConstants.vbSunday, 1);
 
-            TimeSpan difference = d2.Subtract(d1);
-            switch (i)
+        public object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek) => DATEDIFF(interval, date1, date2, firstDayOfWeek, 1);
+
+        /// <summary>
+        /// DateDiff(interval, date1, date2, [firstdayofweek], [firstweekofyear]) - the number of interval boundaries between the dates (issues #253, #255):
+        /// yyyy, q, m by the calendar, y and d days, w whole weeks, ww the first days of the week, h, n, s; a Long (a Double beyond its range),
+        /// Null if a date is Null; another interval or firstdayofweek is error 5
+        /// </summary>
+        public object DATEDIFF(object interval, object date1, object date2, object firstDayOfWeek, object firstWeekOfYear)
+        {
+            object? intervalValue = _valueRetriever.VAL(interval, "'DateDiff'");
+            if (intervalValue == DBNull.Value)
+                throw new InvalidUseOfNullException("'DateDiff'");
+            string intervalText = _valueRetriever.STR(intervalValue, "'DateDiff'").ToUpperInvariant();
+            object? value1 = _valueRetriever.VAL(date1, "'DateDiff'");
+            object? value2 = _valueRetriever.VAL(date2, "'DateDiff'");
+            int firstDay = FirstDayOfWeek(firstDayOfWeek, "'DateDiff'");
+            object? weekOfYear = _valueRetriever.VAL(firstWeekOfYear, "'DateDiff'");
+            if (weekOfYear == DBNull.Value)
+                throw new InvalidUseOfNullException("'DateDiff'");
+            if ((value1 == DBNull.Value) || (value2 == DBNull.Value))
+                return DBNull.Value;
+            DateTime d1 = CDATECore(value1, "'DateDiff'");
+            DateTime d2 = CDATECore(value2, "'DateDiff'");
+
+            long days = (long)(d2.Date - d1.Date).TotalDays;
+            long difference;
+            switch (intervalText)
             {
+                case "YYYY":
+                    difference = d2.Year - d1.Year;
+                    break;
+                case "Q":
+                    difference = ((d2.Year * 4L) + ((d2.Month - 1) / 3)) - ((d1.Year * 4L) + ((d1.Month - 1) / 3));
+                    break;
+                case "M":
+                    difference = ((d2.Year * 12L) + d2.Month) - ((d1.Year * 12L) + d1.Month);
+                    break;
+                case "Y":
+                case "D":
+                    difference = days;
+                    break;
+                case "W":
+                    difference = days / 7; // whole weeks (towards zero)
+                    break;
+                case "WW":
+                    difference = (StartOfWeek(d2, firstDay) - StartOfWeek(d1, firstDay)).Days / 7;
+                    break;
+                case "H":
+                    difference = (days * 24) + (d2.Hour - d1.Hour);
+                    break;
+                case "N":
+                    difference = (((days * 24) + (d2.Hour - d1.Hour)) * 60) + (d2.Minute - d1.Minute);
+                    break;
+                case "S":
+                    difference = (((((days * 24) + (d2.Hour - d1.Hour)) * 60) + (d2.Minute - d1.Minute)) * 60) + (d2.Second - d1.Second);
+                    break;
                 default:
-                    throw NotSupportedExceptionFactory.Create($"DateDiff: unsupported interval '{interval}' (date1: {date1}, date2: {date2})"); // This will be a different exception type once all VBScript-support interval strings are supported
-                case "n": // minutes (Ignores seconds => Truncates both dates down to the minute)
-                    DateTime dtx1 = new DateTime(d1.Year, d1.Month, d1.Day, d1.Hour, d1.Minute, 0); // Truncate to minute precision
-                    DateTime dtx2 = new DateTime(d2.Year, d2.Month, d2.Day, d2.Hour, d2.Minute, 0); // Truncate to minute precision
-                    return (int)(dtx2 - dtx1).TotalMinutes;
-                case "d":
-                    /*
-    VBScript: DateDiff("d", "2024-01-01 12:00", "2024-01-02 11:00") == 0
-    Your current code → 1 (because of Ceiling)
-                    BUT!!!
-                    VBScript DateDiff("d", ...) counts day boundaries crossed, not elapsed 24-hour periods. => "d" should always be based on .Date, not TotalDays. (but wrong in other cases)
-                     */
-                    //return (int)(d2 - d1).TotalDays; //return (int)Math.Ceiling(difference.TotalDays);
-                    return (int)Math.Ceiling(difference.TotalDays);
-                case "m": // months
-                    int yearDifference = d2.Year - d1.Year;
-                    int monthDifference = d2.Month - d1.Month;
-                    return (yearDifference * 12) + monthDifference;
-                case "s":
-                    return (int)(d2 - d1).TotalSeconds;
+                    throw new InvalidProcedureCallOrArgumentException($"'DateDiff' (interval '{intervalText}')");
             }
+            return ((difference >= int.MinValue) && (difference <= int.MaxValue)) ? (object)(int)difference : (double)difference;
+        }
+
+        private static DateTime StartOfWeek(DateTime date, int firstDayOfWeek)
+        {
+            int dayOfWeek = (int)date.DayOfWeek + 1; // 1 is Sunday, as VBScript
+            return date.Date.AddDays(-((dayOfWeek - firstDayOfWeek + 7) % 7));
+        }
+
+        /// <summary>
+        /// The firstdayofweek argument: 1 (vbSunday) - 7 (vbSaturday), 0 the first day of the week of the system; another value is error 5, Null error 94
+        /// </summary>
+        private int FirstDayOfWeek(object firstDayOfWeek, string function)
+        {
+            object? value = _valueRetriever.VAL(firstDayOfWeek, function);
+            if (value == DBNull.Value)
+                throw new InvalidUseOfNullException(function);
+            int day = CLNG(value, function);
+            if (day == VBScriptConstants.vbUseSystemDayOfWeek)
+                day = (int)_culture.DateTimeFormat.FirstDayOfWeek + 1;
+            if ((day < 1) || (day > 7))
+                throw new InvalidProcedureCallOrArgumentException(function);
+            return day;
         }
         public object DATESERIAL(object year, object month, object day)
         {
@@ -2091,21 +2212,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             value = _valueRetriever.VAL(value, "'Day'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Day'")).Day;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Day'")).Day; // an Integer (issue #241)
         }
         public object MONTH(object? value)
         {
             value = _valueRetriever.VAL(value, "'Month'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Month'")).Month;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Month'")).Month; // an Integer (issue #241)
         }
         public object YEAR(object? value)
         {
             value = _valueRetriever.VAL(value, "'Year'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Year'")).Year;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Year'")).Year; // an Integer (issue #241)
         }
         public object WEEKDAY(object value)
         {
@@ -2125,7 +2246,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (vbsFirstDayOfWeek == VBScriptConstants.vbUseSystemDayOfWeek)
                 vbsFirstDayOfWeek = (int)_culture.DateTimeFormat.FirstDayOfWeek + 1;
 
-            return (((int)date.DayOfWeek + (8 - vbsFirstDayOfWeek)) % 7) + 1;
+            return (Int16)((((int)date.DayOfWeek + (8 - vbsFirstDayOfWeek)) % 7) + 1); // an Integer (issue #241)
         }
         public object WEEKDAYNAME(object value) { return WEEKDAYNAME(value, abbreviate: false); }
         public object WEEKDAYNAME(object value, object abbreviate) { return WEEKDAYNAME(value, abbreviate, firstDayOfWeek: VBScriptConstants.vbSunday); }
@@ -2135,36 +2256,36 @@ namespace Skrypton.RuntimeSupport.Implementations
             if ((numericValue < 1) || (numericValue > 7))
                 throw new InvalidProcedureCallOrArgumentException($"numericValue not in supported range. numericValue:{numericValue}");
 
-            bool booleanAbbreviate = CBOOL(abbreviate, "'WeekdayName'"); // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
+            bool booleanAbbreviate = !(abbreviate is System.Reflection.Missing) && CBOOL(abbreviate, "'WeekdayName'"); // omitted: False (issue #284) // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
 
-            int numericFirstDayOfWeek = CLNG(firstDayOfWeek, "'WeekdayName'");
-            if (numericFirstDayOfWeek != VBScriptConstants.vbSunday)
-                throw NotSupportedExceptionFactory.Create($"WeekdayName: only firstDayOfWeek vbSunday (1) is supported, not {numericFirstDayOfWeek} (weekday: {numericValue})"); // TODO: Deal with firstDayOfWeek properly (and ensure evaluate arguments in correct order)
+            // the day numbers count from firstdayofweek: WeekdayName(1, False, vbMonday) is "Monday" (issue #255)
+            int numericFirstDayOfWeek = FirstDayOfWeek(firstDayOfWeek, "'WeekdayName'");
+            int sundayBasedDay = ((numericValue + numericFirstDayOfWeek - 2) % 7) + 1;
 
             // The first day in January 2017 is Sunday and VBScript treats day 1 as Sunday, so we can just take our 1-7 range and use that as the day number in Jan 2017
             // (then we take the name of the day for the generated date and we're all done)
-            return new DateTime(2017, 1, numericValue).ToString(booleanAbbreviate ? "ddd" : "dddd", CultureInfo.InvariantCulture);
+            return new DateTime(2017, 1, sundayBasedDay).ToString(booleanAbbreviate ? "ddd" : "dddd", CultureInfo.InvariantCulture);
         }
         public object HOUR(object? value)
         {
             value = _valueRetriever.VAL(value, "'Hour'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Hour'")).Hour;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Hour'")).Hour; // an Integer (issue #241)
         }
         public object MINUTE(object? value)
         {
             value = _valueRetriever.VAL(value, "'Minute'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Minute'")).Minute;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Minute'")).Minute; // an Integer (issue #241)
         }
         public object SECOND(object? value)
         {
             value = _valueRetriever.VAL(value, "'Second'");
             if (value == DBNull.Value)
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
-            return ToClosestSecond(CDATECore(value, "'Second'")).Second;
+            return (Int16)ToClosestSecond(CDATECore(value, "'Second'")).Second; // an Integer (issue #241)
         }
         private static DateTime ToClosestSecond(DateTime value)
         {
@@ -2318,7 +2439,34 @@ namespace Skrypton.RuntimeSupport.Implementations
         public object EXECUTE(object value) { throw new NotImplementedException("Dynamic script execution. Code:" + value); } // "script in script"
         public object EXECUTEGLOBAL(object value) { throw new NotImplementedException(); }
         // - Misc
-        public object GETREF(object value) { throw new NotImplementedException(); }
+        public object GETREF(object value) => throw new InvalidProcedureCallOrArgumentException("'GetRef' (the procedures of the script are not known)");
+
+        /// <summary>
+        /// GetRef("Name"): a reference to a Function or Sub of the script (the translation passes the object of the script as scriptProcedures) - a
+        /// delegate that the script calls as f(args), also with ByRef arguments; another name is error 5, Null error 13 (issue #256)
+        /// </summary>
+        public object GETREF(object value, object scriptProcedures)
+        {
+            if (scriptProcedures == null)
+                throw new ArgumentNullException(nameof(scriptProcedures));
+            object? nameValue = _valueRetriever.VAL(value, "'GetRef'");
+            if (nameValue == DBNull.Value)
+                throw new TypeMismatchException("'GetRef'");
+            string name = _valueRetriever.STR(nameValue, "'GetRef'");
+            string translatedName = ((name.Length > 0) && (_valueRetriever is VBScriptEsqueValueRetriever retriever)) ? retriever.RewriteName(name) : name; // "Add" is the C# method "rewritten_Add"
+            MethodInfo? procedure = scriptProcedures.GetType()
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .FirstOrDefault(m => !m.IsSpecialName && string.Equals(m.Name, translatedName, StringComparison.OrdinalIgnoreCase));
+            if (procedure == null)
+                throw new InvalidProcedureCallOrArgumentException("'GetRef'");
+
+            // a delegate with the parameters of the procedure (object, or ByRef object) - DynamicInvoke writes ByRef values back into the arguments
+            System.Linq.Expressions.ParameterExpression[] parameters = procedure.GetParameters()
+                .Select(p => System.Linq.Expressions.Expression.Parameter(p.ParameterType, p.Name))
+                .ToArray();
+            System.Linq.Expressions.Expression call = System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(scriptProcedures), procedure, parameters);
+            return System.Linq.Expressions.Expression.Lambda(call, parameters).Compile();
+        }
         public object INPUTBOX(object prompt, object? title = null, object? defaultValue = null)
         {
             // If the user clicks OK or presses ENTER, the InputBox function returns whatever is in the text box.
@@ -2588,12 +2736,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 numericNumber = CLNG(number);
             }
+            catch (VBScriptOverflowException)
+            {
+                throw; // Err.Raise 4294967295 is an Overflow (issue #257)
+            }
             catch (Exception e)
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            if (numericNumber == 0)
-                throw new InvalidProcedureCallOrArgumentException("Err.Raise");
+            if ((numericNumber == 0) || (numericNumber > 65535))
+                throw new InvalidProcedureCallOrArgumentException("Err.Raise"); // also a number above 65535 (Err.Raise 65536 is error 5 - issue #257)
             string sourceString, descriptionString;
             try
             {
@@ -2605,7 +2757,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
-            throw new CustomException(numericNumber, sourceString, descriptionString);
+            // a negative number (an HRESULT, vbObjectError + n) has no description of VBScript: Err.Raise -1 has the description "" (issue #257)
+            throw (numericNumber < 0) ? CustomException.AsGiven(numericNumber, sourceString, descriptionString) : new CustomException(numericNumber, sourceString, descriptionString);
         }
 
         public void SETERROR(Exception e)
@@ -2785,6 +2938,10 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // "abc" is not a number: the error names the function (CInt("abc") is "Type mismatch: 'CInt'", as with VBScript)
                 throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
             }
+            catch (InvalidUseOfNullException e) when (optionalExceptionMessageForInvalidContent != null)
+            {
+                throw new InvalidUseOfNullException(optionalExceptionMessageForInvalidContent, e); // "Invalid use of Null: 'CInt'" (issue #258)
+            }
             if (value is DateTime)
                 value = DateToDouble((DateTime)value);
             if (value is T)
@@ -2795,7 +2952,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             catch (OverflowException e)
             {
-                throw new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
+                // "Overflow: 'CInt'", as with VBScript (issue #258)
+                throw (optionalExceptionMessageForInvalidContent != null) ? new VBScriptOverflowException(optionalExceptionMessageForInvalidContent, e) : new VBScriptOverflowException(Convert.ToDouble(value, CultureInfo.InvariantCulture), e);
             }
             catch (Exception e)
             {

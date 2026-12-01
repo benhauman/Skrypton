@@ -106,7 +106,14 @@ namespace Skrypton.Tests.Application
             Console.WriteLine($"{_traceName}GetItemCount(flags:{flags}, assocdef:{assocdef})");
             return 0;
         }
-        public object[] GetItems(int flags, int nfirst, int nlast, object assocdef)
+        // flags as a Variant: the script passes the String "&H00000" (issue #241), a COM object with a type library has it coerced (VariantChangeType gives 0)
+        public object[] GetItems(object flags, int nfirst, int nlast, object assocdef)
+        {
+            int numericFlags = (flags is string text) && text.StartsWith("&H", StringComparison.OrdinalIgnoreCase) ? Convert.ToInt32(text.Substring(2), 16) : Convert.ToInt32(flags, CultureInfo.InvariantCulture);
+            return GetItemsCore(numericFlags, nfirst, nlast, assocdef);
+        }
+
+        private object[] GetItemsCore(int flags, int nfirst, int nlast, object assocdef)
         {
             Console.WriteLine($"{_traceName}GetItems(flags:{flags}, nfirst:{nfirst}, nlast:{nlast}, assocdef:{assocdef})");
             if (nfirst == -1 || nlast == -1)

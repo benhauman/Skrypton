@@ -26,6 +26,13 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if ((tokens.Count < 3) || !(tokens[0] is NameToken) || !(tokens[1] is OperatorToken) || (tokens[1].Content != "="))
                     throw new ArgumentException("Invalid input - encountered invalid CONST statement");
 
+                // a literal in brackets: Const C = (5) (issue #254)
+                while ((tokens.Count >= 5) && (tokens[2] is OpenBrace) && (tokens[4] is CloseBrace))
+                {
+                    tokens.RemoveAt(4);
+                    tokens.RemoveAt(2);
+                }
+
                 // Note: The ConstValueInitialisation constructor will throw an exception if tokens[2] is not an acceptable value (it must
                 // be a literal or one of a set of acceptable built-in values, such as Empty, Null or Nothing)
                 values.Add(new ConstStatement.ConstValueInitialisation(

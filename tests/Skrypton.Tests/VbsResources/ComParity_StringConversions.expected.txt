@@ -1,0 +1,147 @@
+CDate(2020-02-30) -> ERR 13
+CDate(2020-02-29) -> Date [2/29/2020]
+CDate(2021-02-29) -> ERR 13
+CDate(2/30/2020) -> ERR 13
+CDate(2/29/2021) -> ERR 13
+CDate(13/1/2020) -> Date [1/13/2020]
+CDate(1/32/2020) -> ERR 13
+CDate(30/2/2020) -> ERR 13
+CDate(2020/2/30) -> ERR 13
+CDate(1.2.2020) -> ERR 13
+CDate(1.2) -> Date [1:02:00 AM]
+CDate(1-2-2020) -> Date [1/2/2020]
+CDate(2020.1.2) -> ERR 13
+CDate(Feb 30, 2020) -> ERR 13
+CDate(30 Feb 2020) -> ERR 13
+CDate(2/30) -> Date [2/1/2030]
+CDate(1/2/3) -> Date [1/2/2003]
+CDate(31/12/2020) -> Date [12/31/2020]
+CDate(12/31/2020 25:00) -> ERR 13
+CDate(24:00) -> ERR 13
+CDate(23:60) -> ERR 13
+CDate(2/29/2020 10:00) -> Date [2/29/2020 10:00:00 AM]
+CDate(2020-2-3) -> Date [2/3/2020]
+CDate(20-2-3) -> Date [2/3/2020]
+CDate(3-Feb-2020) -> Date [2/3/2020]
+CDate(2020-02-30 10:00) -> ERR 13
+CDate(4/31/2020) -> ERR 13
+CDate(31/4/2020) -> ERR 13
+CDate(0/1/2020) -> ERR 13
+CDate(1/0/2020) -> ERR 13
+CDate(1-2-3) -> Date [1/2/2003]
+CDate(20-2-3) -> Date [2/3/2020]
+CDate(12-2-3) -> Date [12/2/2003]
+CDate(13-2-3) -> Date [2/3/2013]
+CDate(32-2-3) -> Date [2/3/2032]
+CDate(2-13-20) -> Date [2/13/2020]
+CDate(1-2-20) -> Date [1/2/2020]
+CDate(1-2-99) -> Date [1/2/1999]
+CDate(1-2-100) -> Date [1/2/100]
+CDate(13-2-2020) -> Date [2/13/2020]
+CDate(2020-13-1) -> ERR 13
+CDate(99-1-2) -> Date [1/2/1999]
+CDate(0-1-2) -> Date [1/2/2000]
+CDate(2-30) -> Date [2/1/2030]
+CDate(2020-2) -> Date [2/1/2020]
+CDate(2-2020) -> Date [2/1/2020]
+CDate(1 2 2020) -> Date [1/2/2020]
+CDate(1 2 3) -> Date [1/2/2003]
+CDate(20 2 3) -> Date [2/3/2020]
+CDate(2020-2-30) -> ERR 13
+CDate(2020/2/31) -> ERR 13
+CDate(Feb 31 2020) -> ERR 13
+CDate(1.2.3) -> Date [1:02:03 AM]
+CDate(1.2.2020 10:00) -> ERR 13
+CDate(2/32) -> Date [2/1/2032]
+CDate(13/32) -> ERR 13
+CDate(45000) -> Date [3/15/2023]
+CDate(1.5) -> Date [1:05:00 AM]
+CDate(-1) -> Date [12/29/1899]
+CDate(0) -> Date [12:00:00 AM]
+CDate(1e2) -> Date [4/9/1900]
+CDate($5) -> Date [1/4/1900]
+CDate(1.2.3 PM) -> Date [1:02:03 PM]
+CDate(13.2) -> Date [1:02:00 PM]
+CDate(1.60) -> Date [12/31/1899 2:24:00 PM]
+CDate(25.1) -> Date [1/24/1900 2:24:00 AM]
+CDate(1.2.2020) -> ERR 13
+CDate(10:00) -> Date [10:00:00 AM]
+CDate(1/2/2020 1.2.3) -> Date [1/2/2020 1:02:03 AM]
+FalseTrueTrue
+CDate(True) -> Date [12/29/1899]
+CDate(False) -> Date [12:00:00 AM]
+IsDate(2020-02-30) -> Boolean [False]
+IsDate(2020-02-29) -> Boolean [True]
+CDate(2020-02-30) -> ERR 13
+CDate(1.2.2020) -> ERR 13
+IsDate(1.2.2020) -> Boolean [False]
+IsNumeric(True) -> Boolean [True]
+IsNumeric(False) -> Boolean [True]
+IsNumeric($1) -> Boolean [True]
+IsNumeric(1d2) -> Boolean [True]
+IsNumeric(1D-2) -> Boolean [True]
+IsNumeric(1e2) -> Boolean [True]
+IsNumeric(1,000) -> Boolean [True]
+IsNumeric($1,000.50) -> Boolean [True]
+IsNumeric((1)) -> Boolean [True]
+IsNumeric(1-) -> Boolean [True]
+IsNumeric(empty str) -> Boolean [False]
+IsNumeric(space) -> Boolean [False]
+IsNumeric(Null) -> Boolean [False]
+CDbl(1d2) -> Double [100]
+CInt($12) -> Integer [12]
+CDbl($1,000.50) -> Double [1000.5]
+CDbl((5)) -> Double [-5]
+CDbl(5-) -> Double [-5]
+CLng(&O17) -> Long [15]
+CInt(empty) -> ERR 13
+CBool(empty) -> ERR 13
+CBool(True) -> Boolean [True]
+CBool(yes) -> ERR 13
+CBool(1) -> Boolean [True]
+CBool(0.0) -> Boolean [False]
+CDbl(NaN) -> ERR 13
+CDbl(Infinity) -> ERR 13
+CByte(255.5) -> ERR 6
+CByte(-0.6) -> ERR 6
+CByte(-0.5) -> Byte [0]
+CByte(256 str) -> ERR 6
+CInt(32767.5) -> ERR 6
+CLng( 12 ) -> Long [12]
+$5 + 1 -> Double [6]
+1d2 * 1 -> Double [100]
+CDbl(1.5e3) -> Double [1500]
+CDbl(.5) -> Double [0.5]
+CDbl(5.) -> Double [5]
+CDbl(+5) -> Double [5]
+CDbl(- 5) -> Double [-5]
+CDbl(1 000) -> ERR 13
+1e400 + 0 -> ERR 6
+IsNumeric(1e400) -> Boolean [False]
+1,2,3 + 0 -> Double [123]
+1,,2 + 0 -> Double [12]
+-(1) + 0 -> ERR 13
+(-1) + 0 -> ERR 13
+-1- + 0 -> ERR 13
+1$ + 0 -> Double [1]
+$-1 + 0 -> Double [-1]
+-$1 + 0 -> Double [-1]
+1 $ + 0 -> Double [1]
+1e + 0 -> ERR 13
+1d + 0 -> ERR 13
+True + 0 -> ERR 13
+empty + 0 -> ERR 13
+empty = 0 -> ERR 13
+empty < 1 -> ERR 13
+spaces + 0 -> ERR 13
+CLng(empty) -> ERR 13
+CDbl(empty) -> ERR 13
+Abs(empty) -> ERR 13
+1.5 + 0 -> Double [1.5]
+&H10 + 1 str -> String [&H101]
+-empty -> ERR 13
+Int(empty) -> ERR 13
+5 * empty -> ERR 13
+CDate(empty) -> ERR 13
+CDate(True) -> Date [12/29/1899]
+CDate(1) -> Date [12/31/1899]

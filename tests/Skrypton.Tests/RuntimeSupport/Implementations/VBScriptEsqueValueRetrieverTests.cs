@@ -110,8 +110,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             // Execute twice to ensure that the TryVAL caching does not affect the result
             var dictionary = TestBuiltInComponents.Create();//lubo: Type.GetTypeFromProgID("Scripting.Dictionary"));
-            myAssert.Throws<ObjectDoesNotSupportPropertyOrMemberException>(() => DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever.VAL(dictionary));
-            myAssert.Throws<ObjectDoesNotSupportPropertyOrMemberException>(() => DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever.VAL(dictionary));
+            // the default member Item needs an argument: error 450 (y = dict without Set is "Wrong number of arguments or invalid property assignment" in cscript - issue #257)
+            Assert.AreEqual(450, Assert.ThrowsExactly<CustomException>(() => DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever.VAL(dictionary)).ErrorNumber);
+            Assert.AreEqual(450, Assert.ThrowsExactly<CustomException>(() => DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever.VAL(dictionary)).ErrorNumber);
         }
 
         /// <summary>
@@ -474,9 +475,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             var parameterLessDelegate = (Func<object>)(() => "delegate result");
             var _ = DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever;
-            myAssert.Throws<TargetParameterCountException>(
+            // error 450 "Wrong number of arguments or invalid property assignment", as VBScript for a GetRef reference (issue #256)
+            Assert.AreEqual(450, Assert.ThrowsExactly<CustomException>(
                 () => _.CALL(context: null, target: parameterLessDelegate, members: [], argumentProvider: _.ARGS.Val(1).GetArgs())
-            );
+            ).ErrorNumber);
         }
 
         /// <summary>

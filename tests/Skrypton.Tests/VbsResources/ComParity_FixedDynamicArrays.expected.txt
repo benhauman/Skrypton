@@ -1,0 +1,24 @@
+2 True
+redim fixed 10
+redim preserve fixed 10
+ubound c() 9
+lbound c() 9
+assign fixed 13
+Variant() 1
+assign array to fixed 13
+assign dynamic 13 Variant()
+redim dynamic 0 3
+erase dynamic 0
+ubound erased 9
+Variant() True Variant()
+foreach c() 0
+2 True
+Empty
+set dyn 13
+dyn = empty 13
+redim plain 0 4
+erase plain array 0 Variant()
+erase plain scalar 13
+local erase 2 True
+class erase 2
+1, 10

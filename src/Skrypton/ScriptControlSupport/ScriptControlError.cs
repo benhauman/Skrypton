@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Skrypton.RuntimeSupport;
 
 namespace Skrypton.ScriptControlSupport
@@ -53,7 +54,9 @@ namespace Skrypton.ScriptControlSupport
             // runtime errors: number and source as Windows VBScript reports them (Err.Raise keeps its own source, issue #85)
             Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo? runtimeError = isCompilationError ? null : Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error);
             Number = (specificError != null) ? specificError.ErrorNumber : (isCompilationError ? 1002 : runtimeError!.Number); // 1002: Syntax error
-            Source = isCompilationError ? CompilationErrorSource : ((runtimeError!.Source.Length > 0) ? runtimeError.Source : RuntimeErrorSource);
+            // Err.Raise vbObjectError + 5 has no source (cscript reports "(null)" - issue #258)
+            bool sourceAsGiven = (error is Skrypton.RuntimeSupport.Exceptions.CustomException custom) && custom.IsAsGiven;
+            Source = isCompilationError ? CompilationErrorSource : (((runtimeError!.Source.Length > 0) || sourceAsGiven) ? runtimeError.Source : RuntimeErrorSource);
             Description = GetDescription(error);
             HelpFile = null;
             HelpContext = 0;
@@ -68,6 +71,13 @@ namespace Skrypton.ScriptControlSupport
             }
             // the column of the statement on the line (0-based, as MSScriptControl's Error.Column - issue #87)
             Column = (Line > 0) ? ScriptStatementColumns.Find(GetSourceLine(scriptContent, Line), GetSourceLine(csCode, csLine), (error as Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException)?.HostTarget) : 0;
+            if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
+            {
+                // "Name redefined" is reported at the name (Dim y, x: the column of x - issue #268)
+                Match name = Regex.Match(GetSourceLine(scriptContent, Line), @"(?<![\w])" + Regex.Escape(redefined.Name.Content) + @"(?![\w])", RegexOptions.IgnoreCase);
+                if (name.Success)
+                    Column = name.Index;
+            }
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
         }
 
@@ -82,6 +92,8 @@ namespace Skrypton.ScriptControlSupport
         {
             // Err.Raise and .NET exceptions: as the Err object has them; VBScript errors: with what VBScript names when it reports them to the host
             // ("Object required: 'name'", not in Err.Description - issue #84)
+            if (!(error is SpecificVBScriptException) && (error.Data[Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.MemberNameDataKey] is string memberName))
+                return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description + ": '" + memberName + "'"; // issue #258
             if ((error is Skrypton.RuntimeSupport.Exceptions.CustomException) || !(error is SpecificVBScriptException))
                 return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description;
             if (((SpecificVBScriptException)error).HostTarget != null)

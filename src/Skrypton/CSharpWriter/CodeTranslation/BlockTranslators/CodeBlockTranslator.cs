@@ -2,6 +2,7 @@
 using Skrypton.CSharpWriter.CodeTranslation.StatementTranslation;
 using Skrypton.CSharpWriter.Lists;
 using Skrypton.CSharpWriter.Logging;
+using Skrypton.LegacyParser;
 using Skrypton.LegacyParser.CodeBlocks;
 using Skrypton.LegacyParser.CodeBlocks.Basic;
 using Skrypton.LegacyParser.Tokens.Basic;
@@ -218,7 +219,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => constStatement.Values.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = constStatement.Values.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
             // its current scope. Note that this won't result in it being inserted before the explicit variable declarations, which is good. To illustrate:
@@ -317,7 +322,23 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 previouslyDeclaredVariable => explicitVariableDeclarationBlock.Variables.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
             );
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
-                throw new NameRedefinedException(firstVariableAlreadyDeclaredInTheCurrentScopeIfAny);
+            {
+                // the error is at the declaration which redefines the name (issue #268)
+                NameToken redefinition = explicitVariableDeclarationBlock.Variables.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+            }
+
+            // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288)
+            NameToken[] procedureAndClassNames = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .Select(b => (b as AbstractFunctionBlock)?.Name ?? (b as ClassBlock)?.Name)
+                .Where(name => name != null)
+                .Select(name => name!)
+                .ToArray();
+            NameToken? procedureOrClassRedefinition = explicitVariableDeclarationBlock.Variables
+                .Select(v => v.Name)
+                .FirstOrDefault(variableName => procedureAndClassNames.Any(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase))); // not the name rewriter: it records the casing of what it compares
+            if (procedureOrClassRedefinition != null)
+                throw CompilationErrorLine.WithLine(new NameRedefinedException(procedureOrClassRedefinition), procedureOrClassRedefinition.LineIndex);
 
             return translationResult.AddExplicitVariableDeclarations(
                 explicitVariableDeclarationBlock.Variables.Cast<ConstantNonNegativeArrayDimensionDimVariable>().Select(v => new VariableDeclaration(
@@ -792,19 +813,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
-        /// <summary>
-        /// A ReDim of the script declares its variable (issue #231): it is in the variables of the scope, but it needs a declaration (a member of the
-        /// script) unless a Dim declares it
-        /// </summary>
-        private static bool IsDeclaredOnlyByReDimOfTheScript(NameToken name, ScopeAccessInformation scopeAccessInformation)
-        {
-            if (scopeAccessInformation.ScopeDefiningParent.Scope != ScopeLocationOptions.OutermostScope)
-                return false;
-            return !scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .OfType<DimStatement>()
-                .SelectMany(dim => dim.Variables)
-                .Any(v => string.Equals(v.Name.Content, name.Content, StringComparison.OrdinalIgnoreCase));
-        }
+        private const string FixedSizeArrayReDim = "ReDim of a fixed-size array";
 
         private TranslationResult? TryToTranslateReDim(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
@@ -904,6 +913,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     {
                         isKnownIllegalAssignment = "The left-hand side of an assignment must be a variable, property or indexer and not <constant>";
                     }
+                    else if (scopeAccessInformation.IsFixedSizeArray(variable.Name))
+                    {
+                        // ReDim of a fixed-size array (Dim a(2)) is error 10 "This array is fixed or temporarily locked" after the arguments are evaluated
+                        // (issue #232)
+                        isKnownIllegalAssignment = FixedSizeArrayReDim;
+                    }
                     else
                     {
                         isKnownIllegalAssignment = null;
@@ -976,6 +991,15 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 }
                 if (isKnownIllegalAssignment != null)
                 {
+                    if (isKnownIllegalAssignment == FixedSizeArrayReDim)
+                    {
+                        // trappable with On Error Resume Next, as the other errors of the statement
+                        string raise = $"{_supportRefName.Name}.RAISEERROR(10);";
+                        if (mayRequireErrorWrapping)
+                            raise = GetHandleErrorContent(scopeAccessInformation.ErrorRegistrationTokenIfAny!) + " " + raise + " });";
+                        translatedReDimStatements = translatedReDimStatements.Add(new TranslatedStatement(TranslatedStatementKind.RawText, raise, indentationDepth, variable.Name.LineIndex));
+                        continue;
+                    }
                     string exceptionText = ("'" + variable.Name.Content + "'" + " : " + isKnownIllegalAssignment).ToLiteral();
                     translatedReDimStatements = translatedReDimStatements.Add(
                         new TranslatedStatement(TranslatedStatementKind.RawText, $"_.RAISEERROR(new {typeof(IllegalAssignmentException).FullName}({exceptionText}));",
@@ -1190,7 +1214,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             string variableAccessTokenName = _nameRewriter.GetMemberAccessTokenName(variableDeclaration.Name);
             return TranslateVariableInitialization(variableDeclaration, variableAccessTokenName, scopeLocation, asUnreferencedVar, indentationDepth);
         }
-        protected static string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
+        protected string TranslateVariableInitialization(VariableDeclaration variableDeclaration, string variableAccessTokenName, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth)
         {
             if (variableDeclaration == null)
                 throw new ArgumentNullException(nameof(variableDeclaration));
@@ -1229,6 +1253,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                             initText = $"\"{strToken.Content}\"";
                             typeText = "string";
                         }
+                        else if (variableDeclaration.InitializationValue is DateLiteralToken dateToken)
+                        {
+                            // Const D = #1/2/2020# (issue #254): parsed at run time as a date literal in an expression
+                            initText = $"{_supportRefName.Name}.DateLiteralParser.Parse(\"{dateToken.Content}\")";
+                            typeText = "DateTime";
+                        }
+                        else if (variableDeclaration.InitializationValue is BuiltInValueToken builtInToken)
+                        {
+                            // Const B = True / False / Null / Empty / Nothing (issue #254)
+                            (initText, typeText) = ConstantBuiltInValue(builtInToken);
+                        }
                         else
                         {
                             throw new InvalidOperationException($"{rewrittenName} ({variableDeclaration.InitializationValue.GetType().Name}) = {variableDeclaration.InitializationValue.Content}");
@@ -1240,7 +1275,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         typeText = "object";
                     }
 
-                    string constText = variableDeclaration.IsConstant ? "const " : "";
+                    // C# constants are numbers, strings and booleans - a date or Null / Empty / Nothing is a local variable
+                    bool isCSharpConstant = (typeText != "DateTime") && (typeText != "object");
+                    string constText = (variableDeclaration.IsConstant && isCSharpConstant) ? "const " : "";
                     string locText = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? $"{constText}{typeText} " : "";
                     return $"{locText}{rewrittenName} = {initText};{inlineCommentText}";
                 });
@@ -1248,12 +1285,25 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             else if (!variableDeclaration.ConstantDimensionsIfAny.Any())
             {
                 string xleft0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
-                return $"{xleft0}{rewrittenName} = Array.Empty<object>();{inlineCommentText}";
+                return $"{xleft0}{rewrittenName} = VBScriptConstants.UnallocatedArray;{inlineCommentText}"; // Dim c(): no elements, UBound is error 9 (issue #232)
             }
 
             string left0 = (scopeLocation == ScopeLocationOptions.WithinFunctionOrPropertyOrWith) ? "object " : "";
             string right2 = string.Join(", ", variableDeclaration.ConstantDimensionsIfAny.Select(d => d + 1));
             return $"{left0}{rewrittenName} = new object[{right2}];{inlineCommentText}";
+        }
+
+        private static (string InitText, string TypeText) ConstantBuiltInValue(BuiltInValueToken token)
+        {
+            switch (token.Content.ToUpperInvariant())
+            {
+                case "TRUE": return ("true", "bool");
+                case "FALSE": return ("false", "bool");
+                case "NULL": return ("DBNull.Value", "object");
+                case "EMPTY": return ("null", "object");
+                case "NOTHING": return ("VBScriptConstants.Nothing", "object");
+                default: throw new InvalidOperationException($"Unsupported constant value '{token.Content}'");
+            }
         }
 
         private static string RenderBlockCS0219(VariableDeclaration variableDeclaration, ScopeLocationOptions scopeLocation, bool asUnreferencedVar, int indentationDepth, Func<string> renderer)
@@ -1388,7 +1438,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
         }
 
-        private string GetHandleErrorContent(CSharpName errorRegistrationToken)
+        protected string GetHandleErrorContent(CSharpName errorRegistrationToken)
         {
             if (errorRegistrationToken == null)
                 throw new ArgumentNullException(nameof(errorRegistrationToken));

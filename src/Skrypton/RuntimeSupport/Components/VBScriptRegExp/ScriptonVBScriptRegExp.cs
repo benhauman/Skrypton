@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Skrypton.RuntimeSupport.Attributes;
+using Skrypton.RuntimeSupport.Exceptions;
 using System.Text.RegularExpressions;
 using System.Globalization;
 using System.Security.Authentication;
@@ -28,11 +29,6 @@ namespace Skrypton.RuntimeSupport.Components
         private bool _multiline;   // VBScript uses MultiLine flag
         private int _compare;          // 0 = Binary; 1 = Text (culture-aware)
 
-        private readonly CultureInfo _culture;
-        internal ScriptonVBScriptRegExp(CultureInfo culture)
-        {
-            _culture = culture;
-        }
 
         // =============================
         //      Properties
@@ -73,18 +69,19 @@ namespace Skrypton.RuntimeSupport.Components
         // =============================
         private Regex BuildRegex()
         {
-            var opts = RegexOptions.None;
-
+            // The pattern as VBScript reads it (JScript regular expressions: ASCII \d \w \s, $ and ^ with CR / LF, the errors 5017 - 5021) - issue #245
+            var opts = RegexOptions.CultureInvariant;
             if (_ignoreCase)
                 opts |= RegexOptions.IgnoreCase;
-            if (_multiline)
-                opts |= RegexOptions.Multiline;
-
-            // VBScript Compare: 0=Binary,1=Text
-            if (_compare == 1)
-                opts |= RegexOptions.CultureInvariant;
-
-            return new Regex(_pattern, opts);
+            string pattern = VBScriptRegexPattern.ToDotNetPattern(_pattern, _multiline);
+            try
+            {
+                return new Regex(pattern, opts);
+            }
+            catch (ArgumentException e)
+            {
+                throw new CustomException(5017, VBScriptErrorInfo.RuntimeErrorSource, VBScriptErrorInfo.StandardDescription(5017) + ": " + e.Message);
+            }
         }
 
         // =============================
@@ -92,22 +89,7 @@ namespace Skrypton.RuntimeSupport.Components
         // =============================
         public bool Test(string input)
         {
-            if (input == null)
-                input = "";
-
-            // .NET regex does not perform culture‑aware case folding.
-            // Because of that, "straße" ⇄ "STRASSE" is not considered equal by Regex IgnoreCase.
-            if (_compare == 0) // not culture invariant (0:binary compare / literal) ? (1:culture specific)
-            {
-                int cmp = _ignoreCase
-                    ? string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreCase)
-                    : string.Compare(Pattern, input, _culture, CompareOptions.IgnoreNonSpace);
-                if (cmp == 0)
-                    return true;
-            }
-
-
-            return BuildRegex().IsMatch(input);
+            return BuildRegex().IsMatch(input ?? "");
         }
 
         // =============================
@@ -136,10 +118,9 @@ namespace Skrypton.RuntimeSupport.Components
 
             var regex = BuildRegex();
 
-            if (_global)
-                return regex.Replace(input, replacement);
-            else
-                return regex.Replace(input, replacement, 1);
+            // $0 is the text "$0", $& the match (issue #245)
+            replacement = VBScriptRegexPattern.ToDotNetReplacement(replacement, VBScriptRegexPattern.CountCapturingGroups(_pattern));
+            return regex.Replace(input, replacement, _global ? -1 : 1);
         }
     }
     [SourceClassName("IMatch2")]
@@ -174,7 +155,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         [DispId(0)]
         [IsDefault]
-        public IMatch this[int index] => new MyMatch(_matches[index]);
+        public IMatch this[int index] => ((index >= 0) && (index < _matches.Count)) ? new MyMatch(_matches[index]) : throw new InvalidProcedureCallOrArgumentException("Item"); // error 5 (issue #245)
 
         public System.Collections.IEnumerator GetEnumerator()
         {
