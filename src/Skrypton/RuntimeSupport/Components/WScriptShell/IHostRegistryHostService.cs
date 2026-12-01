@@ -12,6 +12,30 @@ namespace Skrypton.RuntimeSupport.Components
         /// for the default value of the key
         /// </summary>
         HostRegistryValue? ReadValue(string root, string subKey, string valueName, out bool keyExists);
+
+        /// <summary>
+        /// Writes a value (WshShell.RegWrite), the key and its parents are created; False if access is denied. The value is an Sz / ExpandSz (a
+        /// string), a DWord (an int) or a Binary (a byte[]).
+        /// </summary>
+        bool WriteValue(string root, string subKey, string valueName, HostRegistryValue value);
+
+        /// <summary>
+        /// Deletes a value of a key (WshShell.RegDelete of a name that does not end with "\")
+        /// </summary>
+        HostRegistryDeleteResult DeleteValue(string root, string subKey, string valueName);
+
+        /// <summary>
+        /// Deletes a key (WshShell.RegDelete of a name that ends with "\"); a key that has subkeys is not deleted (AccessDenied, as WSH)
+        /// </summary>
+        HostRegistryDeleteResult DeleteKey(string root, string subKey);
+    }
+
+    public enum HostRegistryDeleteResult
+    {
+        Deleted,
+        ValueNotFound,
+        KeyNotFound,
+        AccessDenied,
     }
 
     public enum HostRegistryValueKind
