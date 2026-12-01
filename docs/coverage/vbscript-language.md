@@ -8,13 +8,13 @@
 
 | Area | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
-| Functions | 89 | 87 | 1 | 1 | 0 | 98% |
+| Functions | 89 | 88 | 1 | 0 | 0 | 99% |
 | Statements | 29 | 27 | 2 | 0 | 0 | 97% |
 | Objects and collections | 6 | 6 | 0 | 0 | 0 | 100% |
 | Events | 2 | 2 | 0 | 0 | 0 | 100% |
 | Operators | all | all | 0 | 0 | 0 | 100% |
 | Constants | all | all | 0 | 0 | 0 | 100% |
-| **Language** | | | | | | **~98%** |
+| **Language** | | | | | | **~99%** |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
 
@@ -35,7 +35,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |
 | Eval | Partial | yes | code known at translation time, and code of the run time in the code of the script and in a procedure (the scope of the call) work; in a method of a class: not yet (#256) |
 | LoadPicture | Implemented | yes | a StdPicture object (TypeName Picture, default property Handle, Type, Width / Height in HIMETRIC, hPal); the file is read through the file system of the host and its header decoded in Skrypton (bitmap, GIF, JPEG, icon / cursor, metafile) - on every platform. Handle identifies the picture, it is not a GDI handle (an ActiveX control cannot draw it). Sizes at 96 dpi; errors 76, 432, 481, 94 as Windows. See also [VBScript in a Nutshell, LoadPicture](https://www.oreilly.com/library/view/vbscript-in-a/1565927206/re128.html) |
-| SetLocale | Not implemented | no | NotImplementedException - the culture of the run time cannot be changed yet |
+| SetLocale | Implemented | yes | the locale of the run of the script (not of the process): numbers, currency, dates, month / weekday names, CDate / CDbl from now on; LCID, name or number as a string, 0 / no argument: the default of the user; 447 for an LCID that does not exist. Fixed with it: WeekdayName was always English, a number in a string used the invariant separators ("1,5" was 15 in German) |
 
 ## Statements
 

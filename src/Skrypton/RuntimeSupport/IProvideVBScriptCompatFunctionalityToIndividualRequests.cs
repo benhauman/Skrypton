@@ -283,6 +283,7 @@ namespace Skrypton.RuntimeSupport
         int SCRIPTENGINEBUILDVERSION();
         int SCRIPTENGINEMAJORVERSION();
         int SCRIPTENGINEMINORVERSION();
+        object SETLOCALE();
         object SETLOCALE(object value);
 
         object NEWREGEXP(); // TODO

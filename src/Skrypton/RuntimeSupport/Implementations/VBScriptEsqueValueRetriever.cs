@@ -49,6 +49,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             _duckTypeEnumeratorBuilderCache = new ConcurrentDictionary<Type, Func<object, IEnumerator>>();
         }
 
+        /// <summary>
+        /// The same rules for another culture (SetLocale - the run of a script gets its own)
+        /// </summary>
+        internal VBScriptEsqueValueRetriever WithCulture(CultureInfo culture) => new VBScriptEsqueValueRetriever(_nameRewriter, _absentDefaultMemberOnComObjectCacheOptions, culture);
+
         public enum AbsentDefaultMemberOnComObjectCacheOptions
         {
             CacheByTypeDescriptorClassName,
@@ -599,7 +604,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 if (TryParseHexOrOctalString(value.ToString(), out double hexOrOctalValue))
                     return hexOrOctalValue;
                 string sValX = SpaceFollowingMinusSignRemover.Replace(value.ToString(), "-");
-                if (TryParseToSmallestNumericType(sValX, CultureInfo.InvariantCulture, out object ? numResult) && numResult != null)
+                if (TryParseToSmallestNumericType(sValX, _culture, out object ? numResult) && numResult != null) // the separators of the locale (de: "1,5" is 1.5)
                 {
                     return numResult;
                 }
