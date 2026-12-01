@@ -22,17 +22,17 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [Scripting.Dictionary](com/Scripting.Dictionary.md) | 10 | 10 | 0 | 0 | 0 | 100% |
 | [Msxml2.ServerXMLHTTP](com/Msxml2.ServerXMLHTTP.md) (also Msxml2.XMLHTTP, Microsoft.XMLHTTP) | 20 | 9 | 7 | 4 | 0 | 63% |
 | [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 92 | 0 | 0 | 0 | 100% |
-| [ADODB.Stream](com/ADODB.Stream.md) | 22 | 10 | 3 | 9 | 0 | 52% |
+| [ADODB.Stream](com/ADODB.Stream.md) | 22 | 22 | 0 | 0 | 0 | 100% |
 | [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 8 | 7 | 7 | 0 | 52% |
-| [ADODB.Command](com/ADODB.Command.md) | 30 | 14 | 2 | 14 | 0 | 50% |
+| [ADODB.Command](com/ADODB.Command.md) | 30 | 30 | 0 | 0 | 0 | 100% |
 | [Msxml2.DOMDocument](com/Msxml2.DOMDocument.md) | 100 | 33 | 17 | 50 | 0 | 42% |
 | [WScript.Shell](com/WScript.Shell.md) | 41 | 36 | 4 | 1 | 0 | 93% |
 | [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 3 | 26 | 18 | 0 | 34% |
 | [MAPI.Session](com/MAPI.Session.md) (member list partly unverified) | 39 | 9 | 6 | 24 | 0 | 31% |
 | [CDO.Message](com/CDO.Message.md) | 60 | 15 | 3 | 41 | 1 | 28% |
-| [ADODB.Connection](com/ADODB.Connection.md) | 30 | 6 | 4 | 20 | 0 | 27% |
+| [ADODB.Connection](com/ADODB.Connection.md) | 30 | 21 | 0 | 9 | 0 | 70% |
 | [CDO.Configuration](com/CDO.Configuration.md) | 26 | 5 | 0 | 20 | 1 | 20% |
-| [ADODB.Recordset](com/ADODB.Recordset.md) | 87 | 13 | 3 | 68 | 3 | 17% |
+| [ADODB.Recordset](com/ADODB.Recordset.md) | 87 | 76 | 0 | 11 | 0 | 87% |
 | [Outlook.Application](com/Outlook.Application.md) | 676 | 85 | 8 | 583 | 0 | 13% |
 | [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 1 | 5 | 45 | 0 | 7% |
 | [Excel.Application](com/Excel.Application.md) | 890 | 53 | 11 | 826 | 0 | 7% |

@@ -1,8 +1,8 @@
 # ADODB.Command - coverage
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/command-object-properties-methods-and-events (Parameters: https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/parameters-collection-ado, Parameter: https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/parameter-object)
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBCommand`, `ScriptonADODBParameters`, `ScriptonADODBParameter`)
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName and VarType only; expected output captured with cscript and the real COM component). No parity test for the members: a parity test would need a database.
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBCommand`, `ScriptonADODBParameters`, `ScriptonADODBParameter`), `ScriptonADODBShared.cs`
+**Parity tests:** `ComParity_ADODBRecordset.vbs` (a disconnected recordset: AddNew / Update / CancelUpdate / Delete, Move, bookmarks, Sort, Filter, Find, GetRows, GetString, pages, Clone, the errors), `ComParity_ADODBSaveOpen.vbs` (Save / Open of a file or a Stream), `ComParity_ADODBStreamCommandConnection.vbs` (Stream, Command and Connection without a database) (expected output captured with cscript), `tests/Skrypton.Windows.Tests/Adodb.vbs` (live with cscript: the OLE DB providers of the machine), `ScriptonADODBWriteBackTests` (the write-back to a database: unit tests on the test database), `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs`
 
 ## Summary
 
@@ -16,48 +16,48 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| ActiveConnection | Property | Implemented | no | Set to a Connection shares it; a connection string (or a Connection without Set, issue #177) opens a new connection. |
-| CommandStream | Property | Not implemented | no | |
-| CommandText | Property | Implemented | no | |
+| ActiveConnection | Property | Implemented | yes | A Connection or a connection string (issue #177); Nothing until set. |
+| CommandStream | Property | Implemented | no | A Stream with the command text (instead of CommandText). |
+| CommandText | Property | Implemented | no |  |
 | CommandTimeout | Property | Implemented | no | Default 30. |
-| CommandType | Property | Partial | no | Only adCmdStoredProc (4) changes behaviour; every other value is run as text (adCmdTable is not turned into SELECT * FROM). |
-| Dialect | Property | Not implemented | no | |
-| Name | Property | Not implemented | no | |
-| NamedParameters | Property | Not implemented | no | |
-| Parameters | Collection | Implemented | no | Default member: `cmd(0)`, `cmd("name")`. |
-| Prepared | Property | Not implemented | no | |
-| Properties | Collection | Not implemented | no | |
-| State | Property | Not implemented | no | |
-| Cancel | Method | Not implemented | no | |
+| CommandType | Property | Implemented | yes | adCmdText, adCmdTable (SELECT * FROM), adCmdStoredProc, adCmdUnknown (default); other values 3001. |
+| Dialect | Property | Implemented | yes | Kept (DBGUID_DEFAULT). |
+| Name | Property | Implemented | yes |  |
+| NamedParameters | Property | Implemented | yes | Kept. |
+| Parameters | Collection | Implemented | yes | Default member. |
+| Prepared | Property | Implemented | yes | Kept (the provider prepares as it does). |
+| Properties | Collection | Implemented | yes | Command Time Out, Preserve on Abort. |
+| State | Property | Implemented | yes | 0, 4 (adStateExecuting) while Execute runs. |
+| Cancel | Method | Implemented | yes | Cancels the command that runs. |
 | CreateParameter | Method | Implemented | no | Name, Type, Direction, Size, Value. |
-| Execute | Method | Partial | no | Returns a static read-only Recordset, sets RecordsAffected, takes a Parameters array (input values in order), copies output/return values back. Of Options only adCmdStoredProc is used; adExecuteNoRecords and async options are ignored. |
+| Execute | Method | Implemented | no | Returns a Recordset; Parameters (an array of input values), RecordsAffected, output / return values; without an open connection 3709. |
 
 ## Parameters collection
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Count | Property | Implemented | no | |
-| Item | Property | Implemented | no | Default member. By 0-based index or name (case-insensitive). For Each works. |
-| Append | Method | Implemented | no | Only Parameter objects from CreateParameter. |
-| Delete | Method | Implemented | no | |
-| Refresh | Method | Not implemented | no | No provider parameter discovery. |
+| Count | Property | Implemented | no |  |
+| Item | Property | Implemented | no | Default member; by name or index; unknown 3265. |
+| Append | Method | Implemented | no | A Parameter of CreateParameter; another object 3001. |
+| Delete | Method | Implemented | no |  |
+| Refresh | Method | Implemented | yes | The parameters that were appended (the provider is not asked). |
 
 ## Parameter object
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Attributes | Property | Not implemented | no | |
+| Attributes | Property | Implemented | yes | adParamSigned, adParamNullable, adParamLong. |
 | Direction | Property | Implemented | no | 1 input (default), 2 output, 3 input/output, 4 return value. |
-| Name | Property | Implemented | no | |
-| NumericScale | Property | Not implemented | no | |
-| Precision | Property | Not implemented | no | |
-| Properties | Collection | Not implemented | no | |
-| Size | Property | Implemented | no | |
+| Name | Property | Implemented | no |  |
+| NumericScale | Property | Implemented | yes | A Byte; passed to the provider. |
+| Precision | Property | Implemented | yes | A Byte; passed to the provider. |
+| Properties | Collection | Implemented | yes | None (as most providers). |
+| Size | Property | Implemented | no |  |
 | Type | Property | Implemented | no | DataTypeEnum mapped to DbType (integers, floats, currency, decimal, boolean, GUID, dates, strings, binary); unmapped values are left to the provider. |
-| Value | Property | Implemented | no | Default member. Empty/Nothing is sent as NULL. |
-| AppendChunk | Method | Not implemented | no | |
+| Value | Property | Implemented | no | Default member. |
+| AppendChunk | Method | Implemented | yes | A long parameter (adParamLong); another one 3219. |
 
 ## Known differences
 
-- Errors are .NET exceptions with Skrypton messages, not the ADO error numbers.
-- A placeholder `?` in CommandText is passed to the provider as is; parameter binding depends on the host provider (OLE DB on Windows).
+- Parameters.Refresh does not ask the provider for the parameters of a stored procedure.
+- Prepared, NamedParameters and Dialect are kept; the provider prepares as it does.

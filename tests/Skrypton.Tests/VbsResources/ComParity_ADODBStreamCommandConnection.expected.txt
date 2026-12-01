@@ -1,0 +1,40 @@
+new Stream: State 0 Type 2 Mode 0 LineSeparator -1 Charset Unicode
+Size closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Stream]
+open State 1 Mode 0
+Size 36 Position 36
+ReadText -2 [line1] Position 16
+after SkipLine [end] EOS True
+ReadText 3 [lin]
+LineSeparator 10: 0 0 [] []
+LineSeparator -1
+SetEOS Size 2
+Type to binary at position 2: 3219 C93 [Operation is not allowed in this context.] [ADODB.Stream]
+Type to binary at 0: 0 0 [] []
+Read Byte() 2
+CopyTo: 0 0 [] []
+copied 2 src pos 2
+copied 1 more 3
+Flush: 0 0 [] []
+Cancel: 0 0 [] []
+Stat: 438 1B6 [Object doesn't support this property or method] [Microsoft VBScript runtime error]
+utf-8 size 7
+Charset change not at 0: 3219 C93 [Operation is not allowed in this context.] [ADODB.Stream]
+charset now iso-8859-1 text [7]
+bad charset: 3219 C93 [Operation is not allowed in this context.] [ADODB.Stream]
+Mode while open: 3705 E79 [Operation is not allowed when the object is open.] [ADODB.Stream]
+Mode 1
+Close closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Stream]
+Command: State 0 Name [] Prepared False NamedParameters False CommandType 8 Dialect {C8B521FB-5CF3-11CE-ADE5-00AA0044773D} CommandStream Nothing Properties Properties TypeName(ActiveConnection) Nothing
+CommandType 99: 3001 BB9 [Arguments are of the wrong type, are out of acceptable range, or are in conflict with one another.] [ADODB.Command]
+Execute without connection: 3709 E7D [The connection cannot be used to perform this operation. It is either closed or invalid in this context.] [ADODB.Command]
+Cancel: 0 0 [] []
+Parameters.Refresh: 0 0 [] []
+Parameter: Attributes 0 NumericScale 0 Precision 0 Properties Properties
+Parameter.AppendChunk on int: 3219 C93 [Operation is not allowed in this context.] [ADODB.Parameter]
+AppendChunk long binary: 0 0 [] []
+Execute closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Connection]
+BeginTrans closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Connection]
+Cancel closed: 0 0 [] []
+OpenSchema closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Connection]
+Close closed: 3704 E78 [Operation is not allowed when the object is closed.] [ADODB.Connection]
+set: 3 MSDASQL 256 3

@@ -1,8 +1,8 @@
 # ADODB.Recordset - coverage
 
 **Microsoft documentation:** https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/recordset-object-properties-methods-and-events (Fields: https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/fields-collection-ado, Field: https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/field-object)
-**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODB.cs` (`ScriptonADODBRecordset`, `ScriptonADODBFields`, `ScriptonADODBField`)
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (TypeName and VarType only; expected output captured with cscript and the real COM component). No parity test for the members: a parity test would need a database.
+**Implementation:** `src/Skrypton/RuntimeSupport/Components/ADODB/ScriptonADODBRecordset.cs` (`ScriptonADODBRecordset`, `ScriptonADODBFields`, `ScriptonADODBField`, the criteria of Filter / Find, the XML of Save), `ScriptonADODBShared.cs` (the errors of ADO, Properties)
+**Parity tests:** `ComParity_ADODBRecordset.vbs` (a disconnected recordset: AddNew / Update / CancelUpdate / Delete, Move, bookmarks, Sort, Filter, Find, GetRows, GetString, pages, Clone, the errors), `ComParity_ADODBSaveOpen.vbs` (Save / Open of a file or a Stream), `ComParity_ADODBStreamCommandConnection.vbs` (Stream, Command and Connection without a database) (expected output captured with cscript), `tests/Skrypton.Windows.Tests/Adodb.vbs` (live with cscript: the OLE DB providers of the machine), `ScriptonADODBWriteBackTests` (the write-back to a database: unit tests on the test database), `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs`
 
 ## Summary
 
@@ -18,60 +18,60 @@ The Recordset reads all rows when it is opened and navigates them in memory: it 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| AbsolutePage | Property | Not implemented | no | |
-| AbsolutePosition | Property | Partial | no | Read-only (1-based). At EOF it gives RecordCount + 1, not adPosEOF (-3). Cannot be set. |
-| ActiveCommand | Property | Not implemented | no | |
-| ActiveConnection | Property | Not implemented | no | Only as the argument of Open. |
-| BOF | Property | Implemented | no | Error when the recordset is closed. |
-| EOF | Property | Implemented | no | Error when the recordset is closed. |
-| Bookmark | Property | Not implemented | no | |
-| CacheSize | Property | Not implemented | no | |
-| CursorLocation | Property | Not implemented | no | |
-| CursorType | Property | Not implemented | no | Open ignores the CursorType argument. |
-| DataMember | Property | Not applicable | no | Data binding of VB/data consumers; not usable from VBScript. |
-| DataSource | Property | Not applicable | no | Needs a data-binding (IDataSource) object; not usable from VBScript. |
-| EditMode | Property | Not implemented | no | |
-| Fields | Collection | Implemented | no | Default member: `rs("name")`, `rs(0)`, `rs.Fields("name")`. |
-| Filter | Property | Not implemented | no | |
-| Index | Property | Not implemented | no | |
-| LockType | Property | Not implemented | no | Open ignores the LockType argument; always read-only. |
-| MarshalOptions | Property | Not implemented | no | |
-| MaxRecords | Property | Not implemented | no | |
-| PageCount | Property | Not implemented | no | |
-| PageSize | Property | Not implemented | no | |
-| Properties | Collection | Not implemented | no | |
-| RecordCount | Property | Implemented | no | Real count (static cursor), never -1. |
-| Sort | Property | Not implemented | no | |
-| Source | Property | Not implemented | no | |
-| State | Property | Implemented | no | 0 or 1. |
-| Status | Property | Not implemented | no | |
-| StayInSync | Property | Not implemented | no | |
-| AddNew | Method | Not implemented | no | Recordset is read-only. |
-| Cancel | Method | Not implemented | no | |
-| CancelBatch | Method | Not implemented | no | |
-| CancelUpdate | Method | Not implemented | no | |
-| Clone | Method | Not implemented | no | |
-| Close | Method | Implemented | no | Error when already closed. |
-| CompareBookmarks | Method | Not implemented | no | |
-| Delete | Method | Not implemented | no | |
-| Find | Method | Not implemented | no | |
-| GetRows | Method | Not implemented | no | |
-| GetString | Method | Not implemented | no | |
-| Move | Method | Not implemented | no | |
-| MoveFirst | Method | Implemented | no | |
-| MoveLast | Method | Implemented | no | |
-| MoveNext | Method | Implemented | no | Error at EOF. |
-| MovePrevious | Method | Implemented | no | Error at BOF. |
-| NextRecordset | Method | Not implemented | no | Only the first result set is read. |
-| Open | Method | Partial | no | Source must be an SQL text (not a Command object or table name); ActiveConnection a Connection or a connection string. CursorType and LockType ignored; of Options only adCmdStoredProc (4) is used. |
-| Requery | Method | Not implemented | no | |
-| Resync | Method | Not implemented | no | |
-| Save | Method | Not implemented | no | |
-| Seek | Method | Not implemented | no | |
-| Supports | Method | Not implemented | no | |
-| Update | Method | Not implemented | no | Recordset is read-only. |
-| UpdateBatch | Method | Not implemented | no | |
-| EndOfRecordset | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix); Skrypton does not connect COM events yet. |
+| AbsolutePage | Property | Implemented | yes | With PageSize; -1 / -2 / -3 without a current record (as ADO). |
+| AbsolutePosition | Property | Implemented | yes | 1-based, -1 / -2 (BOF) / -3 (EOF); setting it beyond the last record is EOF, 0 is error 3001. |
+| ActiveCommand | Property | Implemented | no | The Command that Open used; Nothing otherwise. |
+| ActiveConnection | Property | Implemented | yes | The Connection of a recordset of a database; Nothing for a disconnected one. |
+| BOF | Property | Implemented | yes | Error when the recordset is closed. |
+| EOF | Property | Implemented | yes | Error when the recordset is closed. |
+| Bookmark | Property | Implemented | yes | A Double; without a current record 3021, an unknown one 3001. |
+| CacheSize | Property | Implemented | yes | Kept (all rows are in memory). |
+| CursorLocation | Property | Implemented | yes | Kept; a disconnected recordset is adUseClient (3). Only while closed (3705). |
+| CursorType | Property | Implemented | yes | Kept (the rows are in memory: a static client cursor). Only while closed. |
+| DataMember | Property | Implemented | yes | Kept (data binding of controls). |
+| DataSource | Property | Implemented | yes | Kept (data binding of controls). |
+| EditMode | Property | Implemented | yes | 0 / 1 / 2 / 4; with adLockBatchOptimistic the pending state of a record; without a current record 3021. |
+| Fields | Collection | Implemented | yes | Default member (rs("name")). |
+| Filter | Property | Implemented | yes | Criteria (= <> < > <= >= LIKE with * or %, AND / OR, parentheses, 'text', #date#, NULL) or 0 / 1 (adFilterPendingRecords); invalid criteria 3001. |
+| Index | Property | Implemented | yes | As ADO's cursor engine: setting it is 3251 (no index). |
+| LockType | Property | Implemented | yes | adLockReadOnly (1) by default: a recordset of a database is not updatable then (3251). Only while closed. |
+| MarshalOptions | Property | Implemented | yes | Kept (no marshaling). |
+| MaxRecords | Property | Implemented | no | The number of rows that Open reads (0: all). |
+| PageCount | Property | Implemented | yes | With PageSize. |
+| PageSize | Property | Implemented | yes | Default 10. |
+| Properties | Collection | Implemented | yes | Unique Table, Update Criteria, Batch Size, Bookmarkable (none while closed). |
+| RecordCount | Property | Implemented | yes | The records of the filter. |
+| Sort | Property | Implemented | yes | "Field [ASC|DESC], .." (Null first). |
+| Source | Property | Implemented | no | The SQL, the file of Open. |
+| State | Property | Implemented | yes | 0 / 1. |
+| Status | Property | Implemented | yes | RecordStatusEnum of the current record (adRecNew, adRecModified, adRecDBDeleted ..); without one 3021. |
+| StayInSync | Property | Implemented | yes | Kept (no chapters). |
+| AddNew | Method | Implemented | yes | The new record is in the recordset at once (its fields Empty); FieldList / Values add it at once. |
+| Cancel | Method | Implemented | yes | The rows are read at Open: nothing runs. |
+| CancelBatch | Method | Implemented | no | Undoes the pending changes of adLockBatchOptimistic. |
+| CancelUpdate | Method | Implemented | yes | Undoes the edit; a record that is added (also a pending new record of a batch) is removed; without a current record 3021. |
+| Clone | Method | Implemented | yes | The same rows, a position of its own. |
+| Close | Method | Implemented | yes | A closed recordset is 3704. |
+| CompareBookmarks | Method | Implemented | yes | 0 / 1 / 2 (4 not comparable); Empty is 3421. |
+| Delete | Method | Implemented | yes | The record is no longer counted; its values are an error (0x80040E23) until the next move. |
+| Find | Method | Implemented | yes | One criterion (as Filter), SkipRows, adSearchForward / adSearchBackward, Start; none: EOF / BOF. |
+| GetRows | Method | Implemented | yes | A two-dimensional array (field, record); Rows, Start, Fields. |
+| GetString | Method | Implemented | yes | adClipString with the delimiters and NullExpr (True is "-1", as ADO). |
+| Move | Method | Implemented | yes | From the current record or a bookmark; beyond the records: EOF / BOF. |
+| MoveFirst | Method | Implemented | yes |  |
+| MoveLast | Method | Implemented | yes |  |
+| MoveNext | Method | Implemented | yes | At EOF 3021; after Delete the record after the deleted one. |
+| MovePrevious | Method | Implemented | yes | At BOF 3021. |
+| NextRecordset | Method | Implemented | yes | The next result of the query (Nothing after the last); a recordset without a query 3251. |
+| Open | Method | Implemented | yes | SQL with a Connection or a connection string, a Command, a file that Save wrote (adCmdFile) or a Stream, or nothing (the fields of Fields.Append: a disconnected recordset). |
+| Requery | Method | Implemented | no | Runs the query again; a recordset without a query 3219. |
+| Resync | Method | Implemented | yes | Requery for a recordset with key columns; otherwise 0x80004005 (as ADO's cursor engine without a key). |
+| Save | Method | Implemented | yes | adPersistXML (adPersistADTG is written as XML too) to a file or a Stream; an existing file 58. |
+| Seek | Method | Implemented | yes | As ADO's cursor engine: 3251 (no index). |
+| Supports | Method | Implemented | yes | All but adIndex / adSeek; updating not for a read-only recordset of a database. |
+| Update | Method | Implemented | yes | Saves the record (a field without a value is Null if it may be Null); a recordset of a database writes it to its base table (INSERT / UPDATE with the key or all original values; at UpdateBatch with adLockBatchOptimistic). |
+| UpdateBatch | Method | Implemented | no | Writes the pending changes (INSERT / UPDATE / DELETE). |
+| EndOfRecordset | Event | Not implemented | no | Events need an event sink (WScript.CreateObject with a prefix), which Skrypton does not connect yet. |
 | FetchComplete | Event | Not implemented | no | See EndOfRecordset. |
 | FetchProgress | Event | Not implemented | no | See EndOfRecordset. |
 | WillChangeField | Event | Not implemented | no | See EndOfRecordset. |
@@ -87,37 +87,40 @@ The Recordset reads all rows when it is opened and navigates them in memory: it 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Count | Property | Implemented | no | |
-| Item | Property | Implemented | no | Default member. By name (case-insensitive) or 0-based index. For Each works. |
-| Append | Method | Not implemented | no | |
-| CancelUpdate | Method | Not implemented | no | |
-| Delete | Method | Not implemented | no | |
-| Refresh | Method | Not implemented | no | |
-| Resync | Method | Not implemented | no | |
-| Update | Method | Not implemented | no | |
+| Count | Property | Implemented | yes |  |
+| Item | Property | Implemented | yes | Default member; by name or index; unknown 3265. |
+| Append | Method | Implemented | yes | Name, Type, DefinedSize, Attrib before Open; when open 3219, an unknown type or name 3001. |
+| CancelUpdate | Method | Implemented | yes | As Recordset.CancelUpdate. |
+| Delete | Method | Implemented | yes | Before Open; unknown 3265. |
+| Refresh | Method | Implemented | yes | The fields of the recordset. |
+| Resync | Method | Implemented | yes | As Recordset.Resync. |
+| Update | Method | Implemented | yes | As Recordset.Update. |
 
 ## Field object
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| ActualSize | Property | Not implemented | no | |
-| Attributes | Property | Not implemented | no | |
-| DataFormat | Property | Not applicable | no | Needs a StdDataFormat object (VB data binding). |
-| DefinedSize | Property | Not implemented | no | |
-| Name | Property | Implemented | no | |
-| NumericScale | Property | Not implemented | no | |
-| OriginalValue | Property | Not implemented | no | |
-| Precision | Property | Not implemented | no | |
-| Properties | Collection | Not implemented | no | |
-| Status | Property | Not implemented | no | |
-| Type | Property | Not implemented | no | |
-| UnderlyingValue | Property | Not implemented | no | |
-| Value | Property | Partial | no | Default member, read-only (database NULL is Null). Cannot be assigned. Error at BOF/EOF. |
-| AppendChunk | Method | Not implemented | no | |
-| GetChunk | Method | Not implemented | no | |
+| ActualSize | Property | Implemented | yes | The length of a text or binary value, the size of a fixed type; 0 for Null. |
+| Attributes | Property | Implemented | yes | As appended, with adFldUpdatable and adFldFixed (for the fixed types), as ADO. |
+| DataFormat | Property | Implemented | yes | Kept (Nothing; data binding of controls). |
+| DefinedSize | Property | Implemented | yes | As appended; the size of a fixed type. |
+| Name | Property | Implemented | yes |  |
+| NumericScale | Property | Implemented | yes |  |
+| OriginalValue | Property | Implemented | no | The value as it was read (before the changes). |
+| Precision | Property | Implemented | yes |  |
+| Properties | Collection | Implemented | yes | BASECOLUMNNAME, KEYCOLUMN, ISAUTOINCREMENT. |
+| Status | Property | Implemented | yes | adFieldOK, adFieldPendingChange, adFieldPendingInsert. |
+| Type | Property | Implemented | yes | DataTypeEnum as appended or of the database column. |
+| UnderlyingValue | Property | Implemented | no | As OriginalValue (the rows are not read again). |
+| Value | Property | Implemented | yes | Default member; read and write (converted to the type: a value that cannot be converted 0x80040E21); a database NULL is Null, a field of a new record without a value Empty. |
+| AppendChunk | Method | Implemented | no | Long fields (adFldLong); another field 3219. |
+| GetChunk | Method | Implemented | no | Long fields (adFldLong); another field 3219. |
 
 ## Known differences
 
-- Errors are .NET exceptions with Skrypton messages, not the ADO error numbers (3021, 3265, 3704, ...).
-- A missing field name raises an error that lists the existing fields (ADO: 3265 "Item cannot be found").
-- `Set rs = CreateObject("ADODB.Recordset")` then Open works; a Recordset from Connection.Execute of a statement without rows is closed, as with ADO.
+- All rows are in memory (a static client cursor, whatever CursorType and CursorLocation say); a recordset of a database reads its rows at Open.
+- The write-back of a recordset of a database (Update, Delete, UpdateBatch) builds INSERT / UPDATE / DELETE for its base table (BaseTableName of the provider, or the table after FROM); a row is found by its key columns, or by all its original values. Joins and computed columns are not written back.
+- Save writes the XML of adPersistXML also for adPersistADTG (Skrypton reads it again; Windows ADO expects its binary format then).
+- Filter / Find compare text without case with the culture of the run (.NET); Index / Seek are not supported (3251, as ADO's cursor engine).
+- Events (WillMove, MoveComplete ..) need WScript.CreateObject with a prefix, which Skrypton does not connect yet.
+- GetString / Filter / Sort format and compare text with the culture of the thread (the command line tool sets it to the culture of the run); SetLocale in the script does not change it.
