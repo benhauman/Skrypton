@@ -42,6 +42,12 @@ namespace Skrypton.CSharpWriter
 
         public bool EmitsExecutionChecks { get; }
 
+        private readonly List<(string VariableName, int LineIndex, string UsedIn)> _undefinedVariables = new List<(string, int, string)>();
+
+        public void UndefinedVariableDetected(string variableName, int lineIndex, string usedIn) => _undefinedVariables.Add((variableName, lineIndex, usedIn));
+
+        public IReadOnlyList<(string VariableName, int LineIndex, string UsedIn)> UndefinedVariables => _undefinedVariables;
+
         public void UndeclaredNamedReferenceDetected(string errorKey, string referenceName, int lineIndex)
         {
             if (string.IsNullOrEmpty(referenceName)) throw new ArgumentException("Value cannot be null or empty.", nameof(referenceName));

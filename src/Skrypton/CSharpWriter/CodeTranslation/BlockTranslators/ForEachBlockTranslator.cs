@@ -85,6 +85,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
             if (!scopeAccessInformation.IsDeclaredReference(forEachBlock.LoopVar, _nameRewriter))
             {
+                // an undeclared loop variable - with VBScript's rule and Option Explicit "Variable is undefined" (as cscript); Skrypton's own rule
+                // (every undeclared variable is an error) accepts it, as before
+                if (_translatorOptions.UsesVBScriptRuleForUndeclaredVariables)
+                    LogUndeclaredVariables(new[] { forEachBlock.LoopVar }, forEachBlock, scopeAccessInformation);
                 translationResult = translationResult.AddUndeclaredVariables(new[] { forEachBlock.LoopVar });
             }
 

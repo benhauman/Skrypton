@@ -76,6 +76,16 @@ namespace Skrypton.Windows
                     string errorSource = (error.Source.Length == 0) ? "(null)" : error.Source;
                     string description = ((error.Description.Length == 0) && (error.Number < 0)) ? new System.ComponentModel.Win32Exception(error.Number).Message + " " : error.Description;
                     _standardError.WriteLine($"{scriptFullName}({error.Line}, {error.Column + 1}) {errorSource}: {description}");
+                    // the first line is the error of cscript; then what and where to fix, if Skrypton knows more (eg. all the variables that
+                    // Option Explicit does not accept - the translation finds all of them)
+                    for (Exception? inner = e; inner != null; inner = inner.InnerException)
+                    {
+                        if ((inner is VariableIsUndefinedException undefined) && (undefined.Details.Length > 0))
+                        {
+                            _standardError.WriteLine(undefined.Details);
+                            break;
+                        }
+                    }
                 }
                 else
                     _standardError.WriteLine($"{scriptFullName}(0, 1) {e.GetType().Name}: {e.Message}");

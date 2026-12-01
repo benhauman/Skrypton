@@ -1,4 +1,6 @@
-﻿namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
+﻿using System.Collections.Generic;
+
+namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
 {
     internal interface ITranslatorOptions
     {
@@ -15,6 +17,17 @@
         /// VBScript's error 500 "Variable is undefined"
         /// </summary>
         bool UsesVBScriptRuleForUndeclaredVariables { get; }
+
+        /// <summary>
+        /// An undeclared variable with Option Explicit: the translation goes on and reports all of them at the end - the first one as VBScript
+        /// ("Variable is undefined"), then all of them with their line and where (what to fix)
+        /// </summary>
+        void UndefinedVariableDetected(string variableName, int lineIndex, string usedIn);
+
+        /// <summary>
+        /// The undeclared variables with Option Explicit (UndefinedVariableDetected), in the order of the translation
+        /// </summary>
+        IReadOnlyList<(string VariableName, int LineIndex, string UsedIn)> UndefinedVariables { get; }
 
         /// <summary>
         /// The translated code checks at the start of every loop iteration and procedure whether the run is to be aborted (time limit, cancellation -
