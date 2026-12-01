@@ -2403,8 +2403,11 @@ namespace Skrypton.RuntimeSupport.Implementations
                 //throw new InvalidOperationException($"Unsupported moniker name: '{tokens[0]}'");
             }
 
-            string optionalMonikerValues = valueText.Substring(tokens.Length + 1);
-            IMyMoniker moniker = (IMyMoniker)CREATEOBJECTCore(progid, optionalMonikerValues);
+            string optionalMonikerValues = valueText.Substring(tokens[0].Length + 1); // after "name:"
+            object monikerObject = CREATEOBJECTCore(progid, optionalMonikerValues);
+            if (monikerObject is Components.ScriptonSWbemLocator locator)
+                return locator.BindToPath(optionalMonikerValues); // winmgmts: - the server and the namespace of the moniker
+            IMyMoniker moniker = (IMyMoniker)monikerObject;
             Guid riid = Guid.Empty;
             object bindedInstance = moniker.BindToObject(null, null, ref riid);
             return bindedInstance;

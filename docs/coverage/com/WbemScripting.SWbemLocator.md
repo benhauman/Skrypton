@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** [SWbemLocator](https://learn.microsoft.com/en-us/windows/win32/wmisdk/swbemlocator), [SWbemServices](https://learn.microsoft.com/en-us/windows/win32/wmisdk/swbemservices), [SWbemObjectSet](https://learn.microsoft.com/en-us/windows/win32/wmisdk/swbemobjectset), [SWbemObject](https://learn.microsoft.com/en-us/windows/win32/wmisdk/swbemobject)
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/WbemScripting` (`ScriptonSWbem.cs`, `ScriptonWin32TimeZone.cs`); the `winmgmts:` moniker in `GETOBJECT` of `src/Skrypton/RuntimeSupport/Implementations/DefaultRuntimeFunctionalityProvider.cs`; processes through `IHostProcessControlHostService` (Windows host: `src/Skrypton.Windows/WindowsHostProcessControlHostService.cs`)
-**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (GetObject("winmgmts:"), InstancesOf("Win32_Process"), Count, For Each, Name, ProcessId; expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (GetObject("winmgmts:"), InstancesOf("Win32_Process"), Count, For Each, Name, ProcessId), `ComParity_WmiMonikerServerNamespace.vbs` (the server and the namespace of the moniker and of ConnectServer, their errors); expected output captured with cscript and the real COM component
 
 ProgID: `WbemScripting.SWbemLocator` (TypeName `SWbemLocator`). `GetObject("winmgmts:...")` returns the services object (TypeName `SWbemServicesEx`). Only the WMI classes `Win32_Process` (Name, Caption, ProcessId, Handle) and `Win32_TimeZone` (Bias, Caption, Description, StandardName/Daylight* fields) are supported; other classes raise NotSupportedException.
 
@@ -18,13 +18,13 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| GetObject("winmgmts:...") | Method | Partial | yes | Always binds to the local root\cimv2 services; security settings, server and namespace in the path are ignored (a remote server is not reached); an object path ("winmgmts:...:Win32_Process...") still returns the services object |
+| GetObject("winmgmts:...") | Method | Partial | yes | Binds to the local root\cimv2 services (`\\.`, `\\localhost`, `\\` + the computer name or no server; see [Constructing a Moniker String](https://learn.microsoft.com/en-us/windows/win32/wmisdk/constructing-a-moniker-string)); the security settings (`{...}!`) are ignored. As Windows: another server raises 462 The remote server machine does not exist or is unavailable (a remote server is not reached), another namespace raises 0x8004100E (WBEM_E_INVALID_NAMESPACE) without a description; an object path ("winmgmts:...:Win32_Process...") still returns the services object |
 
 ## SWbemLocator object
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| ConnectServer | Method | Partial | no | Local computer ("", ".", "localhost") and root\cimv2 only; user, password, locale, authority, flags ignored |
+| ConnectServer | Method | Partial | yes | Local computer ("", ".", "localhost", the computer name) and root\cimv2 only; user, password, locale, authority, flags ignored. As Windows: another server raises 0x800706BA The RPC server is unavailable (a remote server is not reached), another namespace raises 0x8004100E Invalid namespace (source SWbemLocator) |
 | Security_ | Property | Not implemented | no | |
 
 ## SWbemServices object
