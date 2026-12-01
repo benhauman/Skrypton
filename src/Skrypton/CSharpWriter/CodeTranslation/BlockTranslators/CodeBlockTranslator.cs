@@ -813,6 +813,20 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
+        /// <summary>
+        /// A ReDim of the script declares its variable (issue #231): it is in the variables of the scope, but it needs a declaration (a member of the
+        /// script) unless a Dim declares it
+        /// </summary>
+        private static bool IsDeclaredOnlyByReDimOfTheScript(NameToken name, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (scopeAccessInformation.ScopeDefiningParent.Scope != ScopeLocationOptions.OutermostScope)
+                return false;
+            return !scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .OfType<DimStatement>()
+                .SelectMany(dim => dim.Variables)
+                .Any(v => string.Equals(v.Name.Content, name.Content, StringComparison.OrdinalIgnoreCase));
+        }
+
         private const string FixedSizeArrayReDim = "ReDim of a fixed-size array";
 
         private TranslationResult? TryToTranslateReDim(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
