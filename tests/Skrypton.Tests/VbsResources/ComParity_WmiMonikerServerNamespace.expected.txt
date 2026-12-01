@@ -1,0 +1,10 @@
+dot: 0 SWbemServicesEx
+localhost: 0 SWbemServicesEx
+namespace only: 0 SWbemServicesEx
+unknown server: 462 1CE [The remote server machine does not exist or is unavailable]
+unknown namespace: -2147217394 8004100E []
+impersonate: 0 SWbemServicesEx
+bare: 0 SWbemServicesEx
+ConnectServer unknown server: -2147023174 800706BA [The RPC server is unavailable. ] [SWbemLocator]
+ConnectServer unknown namespace: -2147217394 8004100E [Invalid namespace ] [SWbemLocator]
+ConnectServer localhost: 0 SWbemServicesEx
