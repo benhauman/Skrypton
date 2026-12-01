@@ -47,6 +47,61 @@ public interface IHostFileSystemHostService
     System.IO.FileAttributes GetAttributes(string path);
 
     void SetAttributes(string path, System.IO.FileAttributes attributes);
+
+    /// <summary>
+    /// The drives of the system (FileSystemObject.Drives)
+    /// </summary>
+    IReadOnlyList<HostFileSystemDriveInfo> GetDrives();
+
+    /// <summary>
+    /// The drive "X:" or the network share "\\server\share" (FileSystemObject.GetDrive, File.Drive, Folder.Drive) - null if there is none
+    /// </summary>
+    HostFileSystemDriveInfo? GetDrive(string drivePath);
+}
+
+/// <summary>
+/// A drive as the scripting runtime's Drive object shows it
+/// </summary>
+public sealed class HostFileSystemDriveInfo
+{
+    public HostFileSystemDriveInfo(string path, int driveType, bool isReady)
+    {
+        Path = path ?? throw new ArgumentNullException(nameof(path));
+        DriveType = driveType;
+        IsReady = isReady;
+    }
+
+    /// <summary>
+    /// "C:" or "\\server\share"
+    /// </summary>
+    public string Path { get; }
+
+    /// <summary>
+    /// The DriveTypeConst of the scripting runtime: 0 unknown, 1 removable, 2 fixed, 3 network, 4 CD-ROM, 5 RAM disk
+    /// </summary>
+    public int DriveType { get; }
+
+    public bool IsReady { get; }
+
+    public string FileSystem { get; set; } = "";
+
+    public string VolumeName { get; set; } = "";
+
+    /// <summary>
+    /// The serial number of the volume (0 if the host does not know it)
+    /// </summary>
+    public int SerialNumber { get; set; }
+
+    /// <summary>
+    /// The network share of the drive ("" for a local drive)
+    /// </summary>
+    public string ShareName { get; set; } = "";
+
+    public long TotalSize { get; set; }
+
+    public long FreeSpace { get; set; }
+
+    public long AvailableSpace { get; set; }
 }
 public sealed class HostFileSystemDirectoryInfo
 {

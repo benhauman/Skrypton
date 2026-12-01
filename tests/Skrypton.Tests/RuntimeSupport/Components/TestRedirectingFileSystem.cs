@@ -66,6 +66,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 
         public string GetSpecialFolderPath(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
+        public IReadOnlyList<HostFileSystemDriveInfo> GetDrives() => Array.Empty<HostFileSystemDriveInfo>();
+
+        public HostFileSystemDriveInfo? GetDrive(string drivePath) => null;
+
         private static HostFileSystemDirectoryInfo ToInfo(DirectoryInfo info) => new HostFileSystemDirectoryInfo(info.FullName, info.Name, info.Exists);
     }
 }

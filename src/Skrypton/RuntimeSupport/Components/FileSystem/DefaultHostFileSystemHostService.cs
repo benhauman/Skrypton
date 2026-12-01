@@ -146,5 +146,48 @@ namespace Skrypton.RuntimeSupport.Components
                 path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Microsoft", "Windows", "Printer Shortcuts");
             return path;
         }
+
+        // the drives of System.IO.DriveInfo ("C:\" is the drive "C:"; on Linux and macOS the mount points); .NET has no serial number and no
+        // share name of a mapped drive
+        public IReadOnlyList<HostFileSystemDriveInfo> GetDrives() => DriveInfo.GetDrives().Select(ToDriveInfo).ToList();
+
+        public HostFileSystemDriveInfo? GetDrive(string drivePath)
+        {
+            string path = drivePath ?? "";
+            if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
+            {
+                // a network share: a drive of the type network while the share can be reached; .NET has no sizes for it
+                return Directory.Exists(path + Path.DirectorySeparatorChar)
+                    ? new HostFileSystemDriveInfo(path, 3, isReady: true) { ShareName = path }
+                    : null;
+            }
+            return GetDrives().FirstOrDefault(d => string.Equals(d.Path, path, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static HostFileSystemDriveInfo ToDriveInfo(DriveInfo drive)
+        {
+            string path = drive.Name.TrimEnd('\\', '/');
+            if (path.Length == 0)
+                path = drive.Name; // "/"
+            int driveType = drive.DriveType switch
+            {
+                DriveType.Removable => 1,
+                DriveType.Fixed => 2,
+                DriveType.Network => 3,
+                DriveType.CDRom => 4,
+                DriveType.Ram => 5,
+                _ => 0,
+            };
+            var info = new HostFileSystemDriveInfo(path, driveType, drive.IsReady);
+            if (drive.IsReady)
+            {
+                info.FileSystem = drive.DriveFormat;
+                info.VolumeName = drive.VolumeLabel;
+                info.TotalSize = drive.TotalSize;
+                info.FreeSpace = drive.TotalFreeSpace;
+                info.AvailableSpace = drive.AvailableFreeSpace;
+            }
+            return info;
+        }
     }
 }
