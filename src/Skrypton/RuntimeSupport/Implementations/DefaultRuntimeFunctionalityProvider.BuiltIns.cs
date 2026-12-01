@@ -337,15 +337,16 @@ namespace Skrypton.RuntimeSupport.Implementations
                 number *= 100;
 
             NumberFormatInfo format = _culture.NumberFormat;
-            int digits = CLNG(numDigitsAfterDecimal, function);
+            // an omitted argument is the default: FormatNumber(x, 2, , True) (issue #284)
+            int digits = (numDigitsAfterDecimal is System.Reflection.Missing) ? -1 : CLNG(numDigitsAfterDecimal, function);
             // the regional setting: the currency digits of the culture; for numbers 2, the Windows setting of (nearly) every locale - .NET's
             // NumberDecimalDigits comes from ICU, which has 3 (eg. for en-US)
             if (digits < 0)
                 digits = (kind == NumberKind.Currency) ? format.CurrencyDecimalDigits : 2;
             bool leadingDigit = Tristate(includeLeadingDigit, function, true);
             bool group = Tristate(groupDigits, function, true);
-            double rounded = Math.Round(Math.Abs(number), Math.Min(digits, 15), MidpointRounding.AwayFromZero);
-            bool negative = (number < 0) && (rounded != 0);
+            double rounded = RoundForFormat(Math.Abs(number), digits, kind);
+            bool negative = number < 0; // FormatNumber(-0.4, 0) is "-0" (issue #241)
 
             if (kind == NumberKind.Currency)
             {
@@ -374,6 +375,17 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
         /// <summary>
+        /// Rounds half away from zero on the value with 15 significant digits, as VBScript: FormatNumber(1.005, 2) is "1.01" (the Double is
+        /// 1.00499999999999989...) - issue #241; a percent is rounded on the Double (FormatPercent(0.010005, 2) is "1.00%")
+        /// </summary>
+        private static double RoundForFormat(double value, int digits, NumberKind kind)
+        {
+            if ((kind != NumberKind.Percent) && (value < 7.9E+27))
+                return (double)Math.Round(Convert.ToDecimal(value, CultureInfo.InvariantCulture), Math.Min(digits, 15), MidpointRounding.AwayFromZero);
+            return Math.Round(value, Math.Min(digits, 15), MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>
         /// "0.50" -> ".50" (IncludeLeadingDigit False), also inside a currency amount ("$0.50" -> "$.50")
         /// </summary>
         private static string RemoveLeadingZero(string text, string decimalSeparator)
@@ -385,6 +397,8 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         private bool Tristate(object value, string function, bool regionalSetting)
         {
+            if (value is System.Reflection.Missing)
+                return regionalSetting; // an omitted argument (issue #284)
             int tristate = CLNG(value, function);
             return (tristate == VbUseDefault) ? regionalSetting : (tristate != 0);
         }

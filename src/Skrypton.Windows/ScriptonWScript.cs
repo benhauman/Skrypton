@@ -22,8 +22,9 @@ namespace Skrypton.Windows
     {
         private readonly Func<string, object> _createObject;
         private readonly Func<string, string, object> _getObject;
+        private readonly Func<object?, object?> _toEchoValue;
 
-        public ScriptonWScript(string scriptFullName, IReadOnlyList<string> arguments, TextWriter standardOutput, TextWriter standardError, TextReader standardInput, Func<string, object> createObject, Func<string, string, object> getObject)
+        public ScriptonWScript(string scriptFullName, IReadOnlyList<string> arguments, TextWriter standardOutput, TextWriter standardError, TextReader standardInput, Func<string, object> createObject, Func<string, string, object> getObject, Func<object?, object?> toEchoValue)
         {
             ScriptFullName = scriptFullName ?? throw new ArgumentNullException(nameof(scriptFullName));
             Arguments = new ScriptonWScriptArguments(arguments ?? throw new ArgumentNullException(nameof(arguments)));
@@ -32,6 +33,7 @@ namespace Skrypton.Windows
             StdIn = new ScriptonWScriptTextStream(null, standardInput ?? throw new ArgumentNullException(nameof(standardInput)));
             _createObject = createObject ?? throw new ArgumentNullException(nameof(createObject));
             _getObject = getObject ?? throw new ArgumentNullException(nameof(getObject));
+            _toEchoValue = toEchoValue ?? throw new ArgumentNullException(nameof(toEchoValue));
         }
 
         public string Name => "Windows Script Host";
@@ -71,7 +73,7 @@ namespace Skrypton.Windows
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g) => EchoValues(a, b, c, d, e, f, g);
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g, object? h) => EchoValues(a, b, c, d, e, f, g, h);
 
-        private void EchoValues(params object?[] values) => StdOut.WriteLine(string.Join(" ", values.Select(ToEchoText)));
+        private void EchoValues(params object?[] values) => StdOut.WriteLine(string.Join(" ", values.Select(value => ToEchoText(_toEchoValue(value)))));
 
         /// <summary>
         /// A value as WScript.Echo writes it: as StdOut.Write, but a Boolean is -1 / 0 and Null is "null" (as with Windows Script Host - issue #119),

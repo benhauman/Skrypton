@@ -112,6 +112,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         internal object VALCore(object? o, string? exceptionMessageForInvalidContent, bool throwOnNothing)
         {
+            if (o is Missing)
+                throw new TypeMismatchException(exceptionMessageForInvalidContent ?? "''"); // an omitted argument (VT_ERROR) as a value: InStr(, "abc", "b") is a Type mismatch (issue #284)
             bool parameterLessDefaultMemberWasAvailable;
             if (TryVAL(o, out parameterLessDefaultMemberWasAvailable, out o))
                 return o!;
@@ -321,13 +323,13 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return ((DateTime)ov) != VBScriptConstants.ZeroDate;
             string? valueString = ov.ToString();
             if (valueString.Length == 0)
-                return false; // VBScript converts an empty string ("") to a number before converting it to Boolean. "" → numeric 0 => false
+                throw new TypeMismatchException(optionalExceptionMessageForInvalidContent ?? "''"); // CBool(""), If "" Then: a Type mismatch (issue #240)
             if (valueString.Equals("true", StringComparison.OrdinalIgnoreCase))
                 return true;
             if (valueString.Equals("false", StringComparison.OrdinalIgnoreCase))
                 return false;
             double valueNumber;
-            if (!double.TryParse(valueString, out valueNumber))
+            if (!TryParseNumberString(valueString, _culture, out valueNumber)) // also CBool("$1"), CBool("&H10") (issue #240)
                 throw new TypeMismatchException((optionalExceptionMessageForInvalidContent ?? "") + $" v:{ov}");
             return valueNumber != 0;
         }
@@ -492,13 +494,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (ov is DateTime valDateTime)
                 return valDateTime;
 
+            // a string is a date or time first ("1.5" is 1:05 AM), a number otherwise ("45000", "1.60", "$5") - issue #240
+            if (ov is string valString)
+                return StringToDate(valString, optionalExceptionMessageForInvalidContent);
+
             double? numericValue;
             try
             {
-
-                if (ov is string valString && double.TryParse(valString, NumberStyles.Any, _culture, out double doubleValue))
+                if (ov is bool boolValue)
                 {
-                    numericValue = doubleValue;
+                    numericValue = boolValue ? -1 : 0; // CDate(True) is 12/29/1899 (issue #240)
                 }
                 else
                 {
@@ -515,6 +520,31 @@ namespace Skrypton.RuntimeSupport.Implementations
                 if (numericValue != null)
                     return DateParser.ForCulture(_culture).Parse(numericValue.Value);
                 return DateParser.ForCulture(_culture).Parse(ov.ToString(), _culture);
+            }
+            catch (OverflowException e)
+            {
+                throw new VBScriptOverflowException(optionalExceptionMessageForInvalidContent, e);
+            }
+            catch (Exception e)
+            {
+                throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
+            }
+        }
+
+        private DateTime StringToDate(string value, string? optionalExceptionMessageForInvalidContent)
+        {
+            DateParser parser = DateParser.ForCulture(_culture);
+            double numericValue = 0;
+            try
+            {
+                try
+                {
+                    return parser.Parse(value, _culture);
+                }
+                catch (Exception e) when (!(e is OverflowException) && TryParseNumberString(value, _culture, out numericValue))
+                {
+                    return parser.Parse(numericValue);
+                }
             }
             catch (OverflowException e)
             {
@@ -552,12 +582,20 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // Convert.ToDouble seems to match VBScript's string-to-number behaviour pretty well (see the test cases for more details) with one exception;
                 // VBScript will tolerate whitespace between a negative sign and the start of the content, so we need to do consider replacements (any "-"
                 // followed by whitespace should become just "-")
+                // "&H10" and "&O17" (also "&17") are hex / octal numbers, as Double (issue #241)
+                if (TryParseHexOrOctalString(value.ToString(), out double hexOrOctalValue))
+                    return hexOrOctalValue;
                 string sValX = SpaceFollowingMinusSignRemover.Replace(value.ToString(), "-");
                 if (TryParseToSmallestNumericType(sValX, CultureInfo.InvariantCulture, out object ? numResult) && numResult != null)
                 {
                     return numResult;
                 }
-                return Convert.ToDouble(sValX, CultureInfo.InvariantCulture);
+                // also "$1,000.50", "(5)", "5-", "1d2" (issue #240); "" and "1e400" are not a number
+                if (TryParseNumberString(value.ToString(), _culture, out double numberValue))
+                    return numberValue;
+                if (TryParseNumberString(value.ToString(), _culture, out double _, allowInfinity: true))
+                    throw new VBScriptOverflowException("'" + value + "'");
+                throw new TypeMismatchException("'" + value + "'");
             }
 
             // These are the types that map directly onto VBScript types, we can return these unaltered
@@ -583,16 +621,88 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         private static Regex SpaceFollowingMinusSignRemover = new Regex(@"-\s+", RegexOptions.Compiled);
 
+        private const string HexDigits = "0123456789ABCDEF";
+
+        private static readonly Regex DoubleExponentD = new Regex(@"(?<=[0-9.])[dD](?=[+-]?[0-9])", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Parses a string as VBScript does (the regional settings): surrounding whitespace, a leading or trailing sign (also with spaces after a leading
+        /// minus), parentheses for a negative number, the currency symbol, thousands separators, an exponent with E or D ("1d2" is 100), hex / octal
+        /// ("&amp;H1F"). "", "NaN" and "Infinity" are not a number, a value beyond the range of a Double neither - unless allowInfinity (issue #240).
+        /// </summary>
+        internal static bool TryParseNumberString(string? value, CultureInfo culture, out double result, bool allowInfinity = false)
+        {
+            if (culture == null)
+                throw new ArgumentNullException(nameof(culture));
+
+            if (TryParseHexOrOctalString(value, out result))
+                return true;
+            string content = SpaceFollowingMinusSignRemover.Replace((value ?? string.Empty).Trim(), "-");
+            content = DoubleExponentD.Replace(content, "E");
+            if ((content.Length == 0) || !content.Any(char.IsDigit))
+                return false;
+            try
+            {
+                result = double.Parse(content, NumberStyles.Any, culture);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+            catch (OverflowException)
+            {
+                result = double.PositiveInfinity; // .NET Framework: "1e400" overflows (.NET gives infinity)
+            }
+            if (double.IsNaN(result))
+                return false;
+            return allowInfinity || !double.IsInfinity(result);
+        }
+
+        /// <summary>
+        /// Parses a string with VBScript hex ("&amp;H1F") or octal ("&amp;O17" or "&amp;17") content, case-insensitive and with surrounding whitespace. A
+        /// value of up to 32 bits is a Long in two's complement ("&amp;HFFFFFFFF" is -1, "&amp;HFFFF" is 65535), a longer value is taken as it is (issue #241).
+        /// </summary>
+        internal static bool TryParseHexOrOctalString(string? value, out double result)
+        {
+            result = 0;
+            string content = (value ?? string.Empty).Trim();
+            if ((content.Length < 2) || (content[0] != '&'))
+                return false;
+
+            int numberBase = 8;
+            int start = 1;
+            if ((content[1] == 'H') || (content[1] == 'h'))
+            {
+                numberBase = 16;
+                start = 2;
+            }
+            else if ((content[1] == 'O') || (content[1] == 'o'))
+            {
+                start = 2;
+            }
+
+            if (content.Length == start)
+                return false;
+
+            ulong number = 0;
+            for (int index = start; index < content.Length; index++)
+            {
+                int digit = HexDigits.IndexOf(char.ToUpperInvariant(content[index]));
+                if ((digit < 0) || (digit >= numberBase))
+                    return false;
+                if (number > (ulong.MaxValue - (ulong)digit) / (ulong)numberBase)
+                    return false;
+                number = (number * (ulong)numberBase) + (ulong)digit;
+            }
+
+            result = (number <= uint.MaxValue) ? unchecked((int)(uint)number) : number;
+            return true;
+        }
+
         private  static bool TryParseToSmallestNumericType(string input, CultureInfo culture, out object? result)
         {
             result = null;
 
-            // 0. Check integer types safely
-            if (bool.TryParse(input, out bool b))
-            {
-                result = b;
-                return true;
-            }
             // 1. Check integer types safely
             if (short.TryParse(input, NumberStyles.Integer, culture, out short s))
             {
@@ -620,7 +730,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
 
             // 3. Double (least precise, last fallback)
-            if (double.TryParse(input, out double dbl))
+            if (double.TryParse(input, out double dbl) && !double.IsNaN(dbl) && !double.IsInfinity(dbl)) // "NaN" is not a number (issue #240)
             {
                 // Ensure double parsed the value with no information loss
                 // Convert back and compare
@@ -654,7 +764,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // “Empty: Variant is uninitialized. Value is 0 for numeric variables or a zero-length string ("") for string variables.”
             if ((value is string valueString) && valueString.Length == 0)
             {
-                return (int)0;
+                throw new TypeMismatchException("''"); // "" is not a number: "" + 1, CLng("") are a Type mismatch (issue #240)
             }
             //            if ((value is string valueString) && string.IsNullOrEmpty(valueString))
             //                throw new TypeMismatchException($"null/empty string");
@@ -749,6 +859,17 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return dateComponent + " " + timeComponent;
 #pragma warning restore CA1820 // Test for empty strings using string length
             return dateComponent + timeComponent;
+        }
+
+        /// <summary>
+        /// The conversion of an argument to the type of a parameter: a string for a numeric parameter is converted with the rules of VBScript ("&H10",
+        /// "1e3"), as COM converts it - the string literal "&H00000" stays a string in the script (issue #241)
+        /// </summary>
+        private object ChangeTypeForParameter(object value, Type type)
+        {
+            if ((value is string) && (type.IsPrimitive || (type == typeof(decimal))) && (type != typeof(bool)) && (type != typeof(char)))
+                value = NUM(value);
+            return Convert.ChangeType(value, type, CultureInfo.InvariantCulture)!;
         }
 
         private static List<object?> EnumerateFirstIndexFastest(Array array)
@@ -1159,7 +1280,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             // to access private members - this essentially boils down to "are they the same type?" (we don't need to worry about inheritance and we
             // don't need to worry about protected vs private because this is ONLY for one from-VBScript instance talking to another or itself, and
             // from-VBScript classes aren't generated that use inheritance)
-            return (contextIfAny != null) && (contextIfAny.GetType() == target.GetType());
+            // Only the instance itself, with an unqualified name: other.PrivateMember of another instance of the same class is error 438, as in
+            // VBScript (issue #244)
+            return (contextIfAny != null) && ReferenceEquals(contextIfAny, target);
         }
 
         /// <summary>
@@ -1645,7 +1768,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             else
             {
                 var argParameters = methodParameters.Select((p, index) => new { Parameter = p, Index = index });
-                MethodInfo? changeTypeMethod = typeof(Convert).GetMethod("ChangeType", new[] { typeof(object), typeof(Type) });
+                MethodInfo? changeTypeMethod = typeof(VBScriptEsqueValueRetriever).GetMethod(nameof(ChangeTypeForParameter), BindingFlags.NonPublic | BindingFlags.Instance);
                 argExpressions = argParameters
                     .Select(a =>
                     {
@@ -1695,6 +1818,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                                 Expression.Default(a.Parameter.ParameterType),
                                 Expression.Convert(
                                     Expression.Call(
+                                        Expression.Constant(this),
                                         changeTypeMethod,
                                         argumentParameterInArray,
                                         Expression.Constant(a.Parameter.ParameterType)
@@ -1722,6 +1846,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                                     Expression.Default(a.Parameter.Type),
                                     Expression.Convert(
                                         Expression.Call(
+                                            Expression.Constant(this),
                                             changeTypeMethod,
                                             argumentParameterInArray,
                                             Expression.Constant(a.Parameter.Type)

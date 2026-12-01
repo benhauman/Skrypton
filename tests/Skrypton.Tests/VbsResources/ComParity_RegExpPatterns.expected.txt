@@ -1,0 +1,97 @@
+^\d$ False
+^\w$ False
+^\s$ False
+^\W$ True
+^\D$ True
+^\S$ True
+^[\d]$ False
+^\b True
+b -> [a[$0]c]
+b -> [a[b]c]
+(b) -> [a[b]c]
+(b) -> [a[$2]c]
+b -> [a[$]c]
+b -> [a[a|c]c]
+(?:b) -> [axc]
+b -> [a$c]
+a$ True
+a$ True
+a$ True
+^b True
+$ -> [a!<CR>!<LF>b!]
+a$ False
+a$ False
+[ ERR 5019
+( ERR 5020
+a{2,1} ERR 5017
+(?<n>a) ERR 5017
+(?=a)a True
+(?<=a)b ERR 5017
+\p{L} False
+a++ ERR 5018
+\Z False
+\A False
+\cA True
+\x41 True
+A True
+\101 True
+[[:alpha:]] False
+. False
+. True
+a\zb False
+(a)\12 False
+(a)\12 True
+\11 True
+\011 True
+\400 True
+\8 True
+(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10 True
+[\x41-\x43] True
+[a-] True
+[-a] True
+[\w-z] True
+a{1,} True
+x{2}? True
+Execute(0) ERR 5
+Item(0) ERR 5
+2 [] Empty
+[ ERR 5019
+) ERR 5017
+*a ERR 5018
+a** ERR 5018
+a*? True
+a{2,1} ERR 5017
+a{2 True
+a{,2} True
+{2} ERR 5018
+[b-a] ERR 5021
+[a-\d] ERR 5021
+\ ERR 5017
+a|* ERR 5018
+(?<n>a) ERR 5017
+(?#c) ERR 5017
+(?i)a ERR 5017
+(?>a) ERR 5017
+(?=a)* True
+a{1}{2} False
+^* ERR 5018
+$+ ERR 5018
+\b+ ERR 5018
+x{65536} False
+] True
+} True
+\cA True
+\c1 False
+\x4 True
+\u41 True
+A True
+(a)\1 True
+\1(a) False
+(a)\2 True
+[\b] True
+\B True
+[^] ERR 5019
+[] ERR 5019
+a{0} True
+\/ True
+\- True

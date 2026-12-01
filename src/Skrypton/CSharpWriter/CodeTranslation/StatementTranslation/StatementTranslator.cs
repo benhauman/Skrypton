@@ -988,6 +988,22 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
         }
         private static bool IsParams(ParameterInfo p) => p.GetCustomAttribute<ParamArrayAttribute>() != null;
 
+        /// <summary>
+        /// A value (Nothing, Null, Empty, True, ..) as the target of a member access, for the error at run time (Nothing.Foo is error 424 - issue #254)
+        /// </summary>
+        private static string BuiltInValueAsTarget(BuiltInValueToken token)
+        {
+            switch (token.Content.ToUpperInvariant())
+            {
+                case "NOTHING": return "VBScriptConstants.Nothing";
+                case "NULL": return "DBNull.Value";
+                case "EMPTY": return "null";
+                case "TRUE": return "true";
+                case "FALSE": return "false";
+                default: return "VBScriptConstants." + typeof(VBScriptConstants).GetProperty(token.Content, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Static)?.Name;
+            }
+        }
+
         private TranslatedStatementContentDetailsWithContentType TranslateCallExpressionSegment(
             AtomToken target,
             IEnumerable<IToken> targetMemberAccessTokens,
@@ -1059,7 +1075,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             // to guess whether it's a function or what variables were accessed since this has already been done. (It's still important to check for
             // undeclared variables referenced in the arguments but that is all handled later on). The same applies if the target is known to be
             // a built-in function (such as CDate).
-            string targetName = _nameRewriter.GetMemberAccessTokenName(target);
+            // a value as the target: Nothing.Foo is error 424 at run time, as with VBScript (issue #254)
+            string targetName = (target is BuiltInValueToken valueTarget) ? BuiltInValueAsTarget(valueTarget) : _nameRewriter.GetMemberAccessTokenName(target);
             DeclaredReferenceDetails? targetReferenceDetailsIfAvailable;
             CSharpName? nameOfTargetContainerIfRequired;
             if (targetIsKnownToBeBuiltInFunction || (indexInCallSet > 0))
@@ -1369,10 +1386,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             int argumentsCountRendered = 0;
             if (knownFn == null)
             {
-                // A call of the target itself (f(1), no member) of an Empty target is a Type mismatch (UnknownFn(1) is error 13, as with VBScript), not
-                // "Object required" which NnO raises - the runtime CALL reports it (issue #257)
-                string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName);
-                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}(this, {renderedTarget}");// Pass "this" as the "context" argument
+                // Me.Member goes through the object (IDispatch in VBScript): a Private member is not found (error 438), only an unqualified name
+                // reaches it - so there is no "context" for Me (issue #244)
+                string callContext = (target is TargetCurrentClassToken) ? "null" : "this";
+                callExpressionContent.Append($@"{_supportRefName.Name}.{callName}({callContext}, {RenderNnO(targetAccessorName)}"); // Pass "this" as the "context" argument
                 argumentsCountRendered = 2; // (this, target
 
 

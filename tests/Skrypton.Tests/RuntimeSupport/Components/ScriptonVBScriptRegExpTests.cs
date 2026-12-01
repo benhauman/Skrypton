@@ -143,10 +143,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             Assert.IsTrue(re.Test("straße"));
             Assert.IsFalse(re.Test("STRASSE"));
 
-            // Text compare: culture-invariant + case-insensitive-ish behavior
+            // IgnoreCase compares character by character: "ß" is not "SS" (cscript: False - issue #245)
             re.IgnoreCase = true;
-            //re.Compare = 1;
-            Assert.IsTrue(re.Test("STRASSE"));
+            Assert.IsFalse(re.Test("STRASSE"));
         }
 
         // -------------------------------------------------------------

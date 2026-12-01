@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Skrypton.RuntimeSupport;
+using Skrypton.RuntimeSupport.Exceptions;
 using Skrypton.RuntimeSupport.Implementations;
 using Skrypton.ScriptControlSupport;
 
@@ -22,6 +23,7 @@ namespace Skrypton.Windows
         private readonly TextWriter _standardError;
         private readonly TextReader _standardInput;
         private readonly CultureInfo _culture;
+        private DefaultRuntimeFunctionalityProvider? _echoValues;
 
         public ScriptonScriptRunner(IRuntimeHost runtimeHost, TextWriter standardOutput, TextWriter standardError, TextReader standardInput, CultureInfo culture)
         {
@@ -53,7 +55,7 @@ namespace Skrypton.Windows
         {
             var logger = new RuntimeLogger();
             IScriptControl control = CreateScriptControl(logger);
-            var wscript = new ScriptonWScript(scriptFullName, arguments ?? Array.Empty<string>(), _standardOutput, _standardError, _standardInput, CreateObject, GetObject);
+            var wscript = new ScriptonWScript(scriptFullName, arguments ?? Array.Empty<string>(), _standardOutput, _standardError, _standardInput, CreateObject, GetObject, ToEchoValue);
             control.AddObject("WScript", wscript, false);
             try
             {
@@ -110,6 +112,24 @@ namespace Skrypton.Windows
             control.AllowUI = true;
             control.Timeout = -1;
             return control;
+        }
+
+        /// <summary>
+        /// A WScript.Echo argument as a value: an object is its default property, an array or an object without one is a Type mismatch (issue #244)
+        /// </summary>
+        private object? ToEchoValue(object? value)
+        {
+            _echoValues ??= CompatLayer();
+            try
+            {
+                if (!(value is Array) && _echoValues.TryVAL(value, out bool _, out object? asValueType) && !(asValueType is Array))
+                    return asValueType;
+            }
+            catch (ObjectDoesNotSupportPropertyOrMemberException e)
+            {
+                throw new TypeMismatchException("'WScript.Echo'", e);
+            }
+            throw new TypeMismatchException("'WScript.Echo'");
         }
 
         private object CreateObject(string progId) => CompatLayer().CREATEOBJECT(progId);

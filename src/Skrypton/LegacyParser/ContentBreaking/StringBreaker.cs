@@ -207,15 +207,8 @@ namespace Skrypton.LegacyParser.ContentBreaking
                             else
                             {
                                 // Non-escaped quote: string end
-                                if (tokenContent.StartsWith("&H", StringComparison.OrdinalIgnoreCase) && AtomToken.TryHEX(tokenContent, lineIndexForStartOfContent, out IToken ? hexToken) && hexToken != null)
-                                {
-                                    //IToken newTkn = AtomToken.GetNewToken(tokenContent.ToUpperX(), false, lineIndexForStartOfContent);
-                                    tokens.Add(hexToken);
-                                }
-                                else
-                                {
-                                    tokens.Add(new StringToken(tokenContent, lineIndexForStartOfContent));
-                                }
+                                // a string literal is a String, also "&H10" (it was taken as the number 16 - issue #241)
+                                tokens.Add(new StringToken(tokenContent, lineIndexForStartOfContent));
                                 tokenContent = "";
                                 lineIndexForStartOfContent = lineIndex;
                                 index = indexString;
