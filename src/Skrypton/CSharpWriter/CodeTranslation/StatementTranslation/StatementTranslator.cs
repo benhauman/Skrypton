@@ -135,7 +135,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
 
             if (segments.Length == 1)
             {
-                TranslatedStatementContentDetailsWithContentType result = TranslateNonOperatorSegment(segments[0], scopeAccessInformation);
+                // a statement that is a call (returnRequirements None) calls a Sub; anywhere else the call is a value (see IsSubUsedAsValue)
+                IExpressionSegment? enclosingStatementCall = _statementCall;
+                if (returnRequirements == ExpressionReturnTypeOptions.None)
+                    _statementCall = segments[0];
+                TranslatedStatementContentDetailsWithContentType result;
+                try
+                {
+                    result = TranslateNonOperatorSegment(segments[0], scopeAccessInformation);
+                }
+                finally
+                {
+                    _statementCall = enclosingStatementCall;
+                }
                 return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.ReturnType,
                     ApplyReturnTypeGuarantee(
                         result.TranslatedContent,
@@ -653,6 +665,14 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             if (scopeAccessInformation == null)
             {
                 throw new ArgumentNullException(nameof(scopeAccessInformation));
+            }
+
+            if (IsSubUsedAsValue(callExpressionSegment, scopeAccessInformation))
+            {
+                // a Sub of the script used as a value (x = S(1), If S(1), an argument, an operand) is error 13 before it runs, as VBScript
+                string name = callExpressionSegment.MemberAccessTokens.First().Content;
+                return TranslateRuntimeErrorExpressionSegment(new RuntimeErrorExpressionSegment(
+                    name, ((IExpressionSegment)callExpressionSegment).AllTokens, typeof(TypeMismatchException), "'" + name + "'"));
             }
 
             // We may have to monkey about with the data here - if there are references to the return value of the current function (if we're in one) then these
@@ -2146,6 +2166,26 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 ExpressionReturnTypeOptions.Reference,
                 new NonNullImmutableList<NameToken>()
             );
+        }
+
+        /// <summary>
+        /// The call segment that is the statement itself ("S 1", "S(1)", "Call S(1)") while it is translated
+        /// </summary>
+        private IExpressionSegment? _statementCall;
+
+        /// <summary>
+        /// A call of a Sub of the script by its name (not a method of a class, not a variable that hides it) that is not the statement itself
+        /// </summary>
+        private bool IsSubUsedAsValue(CallExpressionSegment segment, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (ReferenceEquals(segment, _statementCall) || (segment.MemberAccessTokens.Count != 1))
+                return false;
+            if (!(segment.MemberAccessTokens.First() is AtomToken target))
+                return false;
+            if (!(scopeAccessInformation.TryToGetDeclaredReferenceDetails(target, _nameRewriter) is DeclaredReferenceDetails declared) || (declared.ReferenceType != ReferenceTypeOptions.Function))
+                return false;
+            return scopeAccessInformation.Functions.Any(f => f.IsSub && (f.ScopeLocation == ScopeLocationOptions.OutermostScope) && string.Equals(f.Content, target.Content, StringComparison.OrdinalIgnoreCase))
+                && !scopeAccessInformation.Functions.Any(f => !f.IsSub && string.Equals(f.Content, target.Content, StringComparison.OrdinalIgnoreCase));
         }
 
         private static string GetSupportFunctionName(OperatorToken operatorToken)

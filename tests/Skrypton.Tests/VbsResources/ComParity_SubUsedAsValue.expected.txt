@@ -1,0 +1,19 @@
+x = Foo(1): 13 [Type mismatch]
+  then
+If Foo(2): 13 [Type mismatch]
+Echo Foo(3): 13 [Type mismatch]
+y = Bar: 13 [Type mismatch]
+z = Bar(): 13 [Type mismatch]
+  Foo ran 4
+Foo 4: 0 []
+  Foo ran 5
+Foo(5): 0 []
+  Foo ran 6
+Call Foo(6): 0 []
+  M ran 7
+w = o.M(7): 0 []
+  M ran 8
+o.M 8: 0 []
+1 + Foo(9): 13 [Type mismatch]
+  Foo ran 10
+u = r(10): 0 []
