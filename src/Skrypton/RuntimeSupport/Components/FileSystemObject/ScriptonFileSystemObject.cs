@@ -3,6 +3,7 @@
 // The members are bound by name from scripts and the names / values mirror the scrrun.dll type library
 #pragma warning disable CA1859, CA1008, CA1027, CA1711
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -129,14 +130,14 @@ namespace Skrypton.RuntimeSupport.Components
         {
             if (!_hostFileSystem.FileExists(FileSpec))
                 throw FileNotFound(FileSpec);
-            _hostFileSystem.DeleteFile(FileSpec);
+            DeleteFileChecked(_hostFileSystem, FileSpec, Force);
         }
 
         public void DeleteFolder(string FolderSpec, [Optional, DefaultParameterValue(false)] bool Force)
         {
             if (!_hostFileSystem.DirectoryExists(FolderSpec))
                 throw PathNotFound(FolderSpec);
-            _hostFileSystem.DeleteDirectory(FolderSpec, recursive: true);
+            DeleteFolderChecked(_hostFileSystem, FolderSpec, Force);
         }
 
         public void CopyFile(string Source, string Destination, [Optional, DefaultParameterValue(true)] bool OverWriteFiles)
@@ -269,6 +270,74 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         internal static CustomException PathNotFound(string path) => new CustomException(76, ErrorSource, "Path not found"); // Err.Description has no path (as scrrun)
 
+        /// <summary>
+        /// Error 70, Permission denied (a read-only file / folder deleted without Force - as scrrun)
+        /// </summary>
+        internal static CustomException PermissionDenied() => new CustomException(70, ErrorSource, "Permission denied");
+
+        // the attributes that the scripting runtime has (Normal 0, ReadOnly 1, Hidden 2, System 4, Volume 8, Directory 16, Archive 32, Alias 1024,
+        // Compressed 2048) - and the ones that can be set
+        private const FileAttributes ScriptAttributes = FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System | FileAttributes.Directory | FileAttributes.Archive | FileAttributes.ReparsePoint | FileAttributes.Compressed;
+        private const FileAttributes SettableAttributes = FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System | FileAttributes.Archive;
+
+        /// <summary>
+        /// File.Attributes / Folder.Attributes - the values of the scripting runtime (.NET Normal, 128, is 0)
+        /// </summary>
+        internal static int GetScriptAttributes(IHostFileSystemHostService fileSystem, string path) => (int)(fileSystem.GetAttributes(path) & ScriptAttributes);
+
+        internal static void SetScriptAttributes(IHostFileSystemHostService fileSystem, string path, int value)
+        {
+            FileAttributes current = fileSystem.GetAttributes(path);
+            FileAttributes attributes = (current & ~SettableAttributes & ~FileAttributes.Normal) | ((FileAttributes)value & SettableAttributes);
+            fileSystem.SetAttributes(path, (attributes == 0) ? FileAttributes.Normal : attributes);
+        }
+
+        /// <summary>
+        /// DeleteFile / File.Delete: a read-only file is Permission denied without Force; with Force it is deleted (as scrrun)
+        /// </summary>
+        internal static void DeleteFileChecked(IHostFileSystemHostService fileSystem, string path, bool force)
+        {
+            FileAttributes attributes = fileSystem.GetAttributes(path);
+            if ((attributes & FileAttributes.ReadOnly) != 0)
+            {
+                if (!force)
+                    throw PermissionDenied();
+                fileSystem.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+            }
+            fileSystem.DeleteFile(path);
+        }
+
+        /// <summary>
+        /// DeleteFolder / Folder.Delete: the folder with all it has (also when Force is False); a read-only file or folder in it is Permission denied
+        /// without Force - nothing is deleted then; with Force they are deleted (as scrrun)
+        /// </summary>
+        internal static void DeleteFolderChecked(IHostFileSystemHostService fileSystem, string path, bool force)
+        {
+            if (HasReadOnly(fileSystem, path))
+            {
+                if (!force)
+                    throw PermissionDenied();
+                ClearReadOnly(fileSystem, path);
+            }
+            fileSystem.DeleteDirectory(path, recursive: true);
+        }
+
+        private static bool HasReadOnly(IHostFileSystemHostService fileSystem, string folder)
+        {
+            return ((fileSystem.GetAttributes(folder) & FileAttributes.ReadOnly) != 0)
+                || fileSystem.GetFiles(folder).Any(file => (fileSystem.GetAttributes(file.Path) & FileAttributes.ReadOnly) != 0)
+                || fileSystem.GetDirectories(folder).Any(subFolder => HasReadOnly(fileSystem, subFolder.Path));
+        }
+
+        private static void ClearReadOnly(IHostFileSystemHostService fileSystem, string folder)
+        {
+            foreach (HostFileSystemFileInfo file in fileSystem.GetFiles(folder))
+                fileSystem.SetAttributes(file.Path, fileSystem.GetAttributes(file.Path) & ~FileAttributes.ReadOnly);
+            foreach (HostFileSystemDirectoryInfo subFolder in fileSystem.GetDirectories(folder))
+                ClearReadOnly(fileSystem, subFolder.Path);
+            fileSystem.SetAttributes(folder, fileSystem.GetAttributes(folder) & ~FileAttributes.ReadOnly);
+        }
+
         [DispId(10014)]
         public IFolder GetSpecialFolder([In] object SpecialFolder)
         {
@@ -319,7 +388,15 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         public IReadOnlyCollection<IFolder> SubFolders => new ScriptonFolders(_hostFileSystem.GetDirectories(Path).Select(nfo => (IFolder)new ScriptonFolder(_hostFileSystem, nfo)).ToList());
 
-        public void Delete(bool force) => _hostFileSystem.DeleteDirectory(Path, force);
+        public void Delete(bool force) => ScriptonFileSystemObject.DeleteFolderChecked(_hostFileSystem, Path, force); // always with what it has; force: also read-only (as scrrun)
+
+        public void Delete() => Delete(false);
+
+        public int Attributes
+        {
+            get => ScriptonFileSystemObject.GetScriptAttributes(_hostFileSystem, Path);
+            set => ScriptonFileSystemObject.SetScriptAttributes(_hostFileSystem, Path, value);
+        }
 
         public void Move(string newPath) => _hostFileSystem.MoveDirectory(Path, newPath);
 
@@ -358,13 +435,14 @@ namespace Skrypton.RuntimeSupport.Components
             _nfo = nfo ?? throw new ArgumentNullException(nameof(nfo));
         }
 
-        public void Delete(bool force)
+        public void Delete(bool force) => ScriptonFileSystemObject.DeleteFileChecked(_hostFileSystem, _nfo.Path, force); // read-only: only with force (as scrrun)
+
+        public void Delete() => Delete(false);
+
+        public int Attributes
         {
-            _hostFileSystem.DeleteFile(_nfo.Path);
-        }
-        public void Delete()
-        {
-            _hostFileSystem.DeleteFile(_nfo.Path);
+            get => ScriptonFileSystemObject.GetScriptAttributes(_hostFileSystem, _nfo.Path);
+            set => ScriptonFileSystemObject.SetScriptAttributes(_hostFileSystem, _nfo.Path, value);
         }
         public void Move(string newPath)
         {
@@ -596,12 +674,17 @@ namespace Skrypton.RuntimeSupport.Components
     {
         string Path { get; }
         string Name { get; }
+        /// <summary>
+        /// The attributes (Normal 0, ReadOnly 1, Hidden 2, System 4, Directory 16, Archive 32 ..) - ReadOnly, Hidden, System and Archive can be set
+        /// </summary>
+        int Attributes { get; set; }
         //long Size { get; }
 
         IReadOnlyCollection<IFile> Files { get; }
         IReadOnlyCollection<IFolder> SubFolders { get; }
 
         void Delete(bool force);
+        void Delete();
         void Move(string newPath);
         void Copy(string newPath, bool overwrite);
     }
@@ -670,6 +753,10 @@ namespace Skrypton.RuntimeSupport.Components
     {
         string Path { get; }
         string Name { get; }
+        /// <summary>
+        /// The attributes (Normal 0, ReadOnly 1, Hidden 2, System 4, Directory 16, Archive 32 ..) - ReadOnly, Hidden, System and Archive can be set
+        /// </summary>
+        int Attributes { get; set; }
         //long Size { get; }
         //string Type { get; }
 

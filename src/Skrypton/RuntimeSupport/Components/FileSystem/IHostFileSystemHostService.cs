@@ -24,6 +24,14 @@ public interface IHostFileSystemHostService
     HostFileSystemFileInfo GetFileInfo(string path);
     void CopyDirectory(string sourcePath, string newPath, bool overwrite);
     HostFileSystemDirectoryInfo GetSpecialFolderTemp();
+
+    /// <summary>
+    /// The attributes of a file or a folder (ReadOnly, Hidden, System, Directory, Archive ..) - File.Attributes / Folder.Attributes, and Force of
+    /// DeleteFile / DeleteFolder (a read-only one is Permission denied without Force)
+    /// </summary>
+    System.IO.FileAttributes GetAttributes(string path);
+
+    void SetAttributes(string path, System.IO.FileAttributes attributes);
 }
 public sealed class HostFileSystemDirectoryInfo
 {
