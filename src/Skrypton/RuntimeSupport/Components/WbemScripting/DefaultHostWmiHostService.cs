@@ -48,8 +48,16 @@ namespace Skrypton.RuntimeSupport.Components
             return Instances(className).FirstOrDefault(i => string.Equals(WmiPath.Normalize(i.RelPath), relative, StringComparison.OrdinalIgnoreCase)) ?? throw NotFound();
         }
 
+        private static readonly Regex Association = new Regex(@"^\s*(?<kind>ASSOCIATORS|REFERENCES)\s+OF\s*\{(?<path>[^}]*)\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
         public IReadOnlyList<HostWmiObject> ExecQuery(HostWmiScope scope, string query)
         {
+            // ASSOCIATORS OF {path} / REFERENCES OF {path} (AssociatorsOf / ReferencesTo with a filter - issue #395): the emulation has no associations
+            Match association = Association.Match(query ?? "");
+            if (association.Success)
+                return association.Groups["kind"].Value.Equals("ASSOCIATORS", StringComparison.OrdinalIgnoreCase)
+                    ? AssociatorsOf(scope, association.Groups["path"].Value)
+                    : ReferencesTo(scope, association.Groups["path"].Value);
             Match match = Select.Match(query ?? "");
             if (!match.Success)
                 throw new HostWmiException(unchecked((int)0x80041017), "Invalid query ");
