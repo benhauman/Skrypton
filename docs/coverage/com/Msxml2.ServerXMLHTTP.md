@@ -36,7 +36,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | setProxy | Method | Implemented | yes | 0 the proxy of the system, 1 none, 2 the proxy server with the bypass list; the loopback is never sent through the proxy; another setting 0x80070057. |
 | setProxyCredentials | Method | Implemented | yes | The credentials for the proxy; before open 0x80072F44. |
 | setRequestHeader | Method | Implemented | yes | Before open 0xC00C023E, after send 0xC00C0240. |
-| setTimeouts | Method | Implemented | yes | Less than -1 is 0x80070057; the request takes at most connect + send + receive (0 / -1 infinite) - not each phase on its own. |
+| setTimeouts | Method | Implemented | yes | Less than -1 is 0x80070057; the request takes at most connect + send + receive (0 / -1 infinite) - not each phase on its own. The timeout itself is compared in the live test of WinHttpRequest (cscript's ServerXMLHTTP did not time out on the CI agent). |
 | waitForResponse | Method | Implemented | yes | Timeout in seconds; False if an asynchronous request has not completed in time; its error (eg. 0x80072EFD) is raised here; True for a completed request; before open 0xC00C023E, before send 0x80072F45. |
 
 ## Known differences

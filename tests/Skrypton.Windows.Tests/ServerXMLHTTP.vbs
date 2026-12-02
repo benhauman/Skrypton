@@ -54,7 +54,6 @@ h.setProxy 5 : Show "setProxy 5"
 h.setProxyCredentials "u", "p" : Show "setProxyCredentials"
 h.setProxy 1 : Show "setProxy 1"
 h.setTimeouts 1000, 1000, 1000, 1000 : Show "setTimeouts"
-h.open "GET", base & "/slow", False : h.send : Show "send slow"
 h.setTimeouts 0, 60000, 30000, 30000
 h.open "GET", "http://127.0.0.1:1/x", False : h.send : Show "send refused"
 h.open "GET", "nonsense", False : Show "open nonsense"
