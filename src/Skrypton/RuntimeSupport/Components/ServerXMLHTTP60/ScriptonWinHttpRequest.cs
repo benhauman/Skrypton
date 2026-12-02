@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading.Tasks;
 using Skrypton.RuntimeSupport.Attributes;
 using Skrypton.RuntimeSupport.Exceptions;
@@ -178,6 +176,12 @@ namespace Skrypton.RuntimeSupport.Components
             _timeouts = timeouts;
         }
 
+        /// <summary>
+        /// Send() - for .NET callers (InvokeMember without arguments)
+        /// </summary>
+        [DispId(0x0000000C)]
+        public void Send() => Send(null);
+
         [DispId(0x0000000C)]
         public void Send([Optional] object? Body)
         {
@@ -258,7 +262,7 @@ namespace Skrypton.RuntimeSupport.Components
         public string StatusText => Response.StatusText;
 
         [DispId(0x00000009)]
-        public string ResponseText => GetEncoding(Response).GetString(Response.Body);
+        public string ResponseText => HttpRequestSupport.Text(Response);
 
         [DispId(0x0000000A)]
         public byte[] ResponseBody => Response.Body;
@@ -273,25 +277,14 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(0x00000001)]
         public string GetResponseHeader(string Header)
         {
-            HostHttpResponse response = Response;
-            List<string> values = response.Headers.Where(h => string.Equals(h.Key, Header, StringComparison.OrdinalIgnoreCase)).Select(h => h.Value).ToList();
-            if (values.Count == 0)
-                throw Error(0x80072F76, "The requested header was not found");
-            return string.Join(", ", values);
+            return HttpRequestSupport.Header(Response, Header) ?? throw Error(0x80072F76, "The requested header was not found");
         }
 
         /// <summary>
         /// The response headers "Name: value" sorted by name, each line ending with CR LF, and an empty line, as Windows
         /// </summary>
         [DispId(0x00000002)]
-        public string GetAllResponseHeaders()
-        {
-            HostHttpResponse response = Response;
-            var text = new StringBuilder();
-            foreach (KeyValuePair<string, string> header in response.Headers.OrderBy(h => h.Key, StringComparer.OrdinalIgnoreCase))
-                text.Append(header.Key).Append(": ").Append(header.Value).Append("\r\n");
-            return text.Append("\r\n").ToString();
-        }
+        public string GetAllResponseHeaders() => HttpRequestSupport.AllHeaders(Response);
 
         /// <summary>
         /// Option(n) - WinHttpRequestOption 0 - 19 with the defaults of Windows: 0 the User-Agent, 1 the URL (after redirects; read only), 4
@@ -362,9 +355,7 @@ namespace Skrypton.RuntimeSupport.Components
 
         private HostHttpRequest CreateRequest(byte[]? body)
         {
-            int[] phases = { _timeouts[1], _timeouts[2], _timeouts[3] };
-            TimeSpan? timeout = phases.Any(t => t <= 0) ? (TimeSpan?)System.Threading.Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(phases.Sum(t => (long)t));
-            return new HostHttpRequest(_method!, _url!, _user, _password, _requestHeaders.ToList(), body, timeout)
+            return new HostHttpRequest(_method!, _url!, _user, _password, _requestHeaders.ToList(), body, HttpRequestSupport.TimeoutOf(_timeouts))
             {
                 FollowRedirects = Convert.ToBoolean(_options[OptionEnableRedirects], CultureInfo.InvariantCulture),
                 ProxySetting = _proxySetting,
@@ -385,7 +376,7 @@ namespace Skrypton.RuntimeSupport.Components
                 if (_pending != null)
                 {
                     if (!_pending.IsCompleted)
-                        throw Error(0x8000000A, "The data necessary to complete this operation is not yet available.");
+                        throw Error(HttpRequestSupport.NotYetAvailable, "The data necessary to complete this operation is not yet available.");
                     CompletePending();
                 }
                 return _response ?? throw Error(0x80072F45, "This method cannot be called until the Send method has been called");
@@ -426,26 +417,8 @@ namespace Skrypton.RuntimeSupport.Components
         /// The WinHTTP error of a failed request: the server cannot be reached 0x80072EFD, its name cannot be resolved 0x80072EE7, the time is
         /// over 0x80072EE2; null for another exception
         /// </summary>
-        private CustomException? ToWinHttpError(Exception e)
-        {
-            for (Exception? inner = e; inner != null; inner = inner.InnerException)
-            {
-                if (inner is SocketException socket)
-                {
-                    return ((socket.SocketErrorCode == SocketError.HostNotFound) || (socket.SocketErrorCode == SocketError.NoData) || (socket.SocketErrorCode == SocketError.TryAgain))
-                        ? Error(0x80072EE7, "The server name or address could not be resolved")
-                        : Error(0x80072EFD, "A connection with the server could not be established");
-                }
-                if (inner is OperationCanceledException)
-                    return Error(0x80072EE2, "The operation timed out");
-                // .NET Framework: a WebException without a SocketException
-                if ((inner is System.Net.WebException web) && (web.Status == System.Net.WebExceptionStatus.NameResolutionFailure))
-                    return Error(0x80072EE7, "The server name or address could not be resolved");
-                if ((inner is System.Net.WebException timeout) && (timeout.Status == System.Net.WebExceptionStatus.Timeout))
-                    return Error(0x80072EE2, "The operation timed out");
-            }
-            return (e is System.Net.Http.HttpRequestException) ? Error(0x80072EFD, "A connection with the server could not be established") : null;
-        }
+        private CustomException? ToWinHttpError(Exception e) =>
+            (HttpRequestSupport.ToWinHttpError(e) is (uint Number, string Message) error) ? Error(error.Number, error.Message) : null;
 
         private void Reset()
         {
@@ -472,25 +445,6 @@ namespace Skrypton.RuntimeSupport.Components
         /// </summary>
         private CustomException Error(uint number, string message) =>
             _everOpened ? CustomException.AsGiven(unchecked((int)number), ErrorSource, message + "\r\n") : CustomException.AsGiven(unchecked((int)number), "", "");
-
-        private static Encoding GetEncoding(HostHttpResponse response)
-        {
-            string contentType = response.Headers.FirstOrDefault(h => string.Equals(h.Key, "Content-Type", StringComparison.OrdinalIgnoreCase)).Value ?? "";
-            int charsetIndex = contentType.IndexOf("charset=", StringComparison.OrdinalIgnoreCase);
-            if (charsetIndex >= 0)
-            {
-                string charset = contentType.Substring(charsetIndex + "charset=".Length).Split(';')[0].Trim().Trim('"');
-                try
-                {
-                    return Encoding.GetEncoding(charset);
-                }
-                catch (ArgumentException)
-                {
-                    // an unknown charset: UTF-8
-                }
-            }
-            return Encoding.UTF8;
-        }
 
         private static object? Unwrap(object? value) => (value is ScriptDispatchWrapper wrapper) ? wrapper.WrappedObject : value;
 

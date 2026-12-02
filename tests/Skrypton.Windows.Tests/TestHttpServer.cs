@@ -14,7 +14,7 @@ namespace Skrypton.Windows.Tests
     /// <summary>
     /// A small HTTP/1.1 server on the loopback for the live parity tests of the HTTP components (cscript and the command line tool send the same
     /// requests to it): /text, /notfound, /redirect (to /text), /slow (answers after 4 seconds), /echo (the method, the request headers sorted by
-    /// name without Host / Connection / Content-Length, the body), /auth (401 without Basic credentials, else the Authorization header),
+    /// name without Host / Connection / Content-Length / Accept-Language, the body), /auth (401 without Basic credentials, else the Authorization header),
     /// /binary (the bytes 0 1 2 255)
     /// </summary>
     internal sealed class TestHttpServer : IDisposable
@@ -98,7 +98,8 @@ namespace Skrypton.Windows.Tests
                     else if (path.StartsWith("/echo", StringComparison.Ordinal))
                     {
                         IEnumerable<string> sent = headers
-                            .Where(h => !h.StartsWith("Host:", StringComparison.OrdinalIgnoreCase) && !h.StartsWith("Connection:", StringComparison.OrdinalIgnoreCase) && !h.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+                            .Where(h => !h.StartsWith("Host:", StringComparison.OrdinalIgnoreCase) && !h.StartsWith("Connection:", StringComparison.OrdinalIgnoreCase) && !h.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)
+                                && !h.StartsWith("Accept-Language:", StringComparison.OrdinalIgnoreCase)) // MSXML sends the languages of the user (eg. "en-DE")
                             .OrderBy(h => h, StringComparer.OrdinalIgnoreCase);
                         content = Encoding.UTF8.GetBytes(requestLine[0] + "|" + string.Join(";", sent) + "|" + new string(body));
                     }
