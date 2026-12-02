@@ -8,7 +8,7 @@
 
 | Members | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 19 | 10 | 5 | 4 | 0 | 66% |
+| 19 | 16 | 1 | 2 | 0 | 87% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all members of the `ScriptControl` interface of the type library (properties, methods, events).
 
@@ -26,17 +26,20 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Error | Property | Implemented | yes | Number, Description, Source, Line, Column, Text, Clear |
 | Procedures | Property | Implemented | yes | parsed once per script version |
 | Language | Property | Partial | no | VBScript only (JScript is not supported); the value is stored |
-| State | Property | Partial | no | get: yes; set (Initialized / Connected): NotImplementedException |
-| Timeout | Property | Partial | no | the value is stored, a running script is not stopped after the time |
-| AllowUI | Property | Partial | no | the value is stored, MsgBox / InputBox do not check it |
-| UseSafeSubset | Property | Partial | no | get: yes; set: NotImplementedException |
+| State | Property | Implemented | yes | Initialized / Connected (the code and the variables stay, as MSScriptControl - Reset discards them); another value: ArgumentOutOfRangeException "The value is not a valid state." (MSScriptControl: error 380) |
+| Timeout | Property | Implemented | yes | milliseconds; ExecuteStatement / Eval / Run / AddCode (session) abort after the time - also in On Error Resume Next - with ScriptAbortedException, Error 0x80004005 "The script was aborted because execution exceeded the specified timeout period." (source ScriptControl), the events Error and Timeout; -1 (NoTimeout) or 0: no limit; below -1: ArgumentOutOfRangeException "The timeout value must be greater than or equal to 0." (MSScriptControl: error 380) |
+| AllowUI | Property | Implemented | yes | True by default (as MSScriptControl); False: MsgBox and InputBox are error 70 Permission denied ("Permission denied: 'MsgBox'" for the host) |
+| UseSafeSubset | Property | Implemented | yes | False by default (as MSScriptControl); True: CreateObject creates only the built-in objects that Windows marks safe for scripting (Scripting.Dictionary, VBScript.RegExp, the DOMDocuments, Msxml2.XMLHTTP / Microsoft.XMLHTTP, ADODB.Connection / Recordset, Shell.Application, htmlfile, WbemScripting.SWbemDateTime) and the objects of the host's own factories - others 429; GetObject 429 ('GetObject'); a change once code was added or run (until Reset): InvalidOperationException "Cannot set safety options for engine." (MSScriptControl: 0x80004005) |
 | SitehWnd | Property | Implemented | no | stored (no window) |
 | Modules | Property | Not implemented | no | NotImplementedException |
 | CodeObject | Property | Not implemented | no | NotImplementedException - the global scope of the session could give it |
-| Error | Event | Not implemented | no | |
-| Timeout | Event | Not implemented | no | |
+| Error | Event | Implemented | yes | ScriptControlClass.Error (EventHandler): an error reached the host (Error describes it), before the call throws it; not for an error that On Error Resume Next trapped |
+| Timeout | Event | Implemented | yes | ScriptControlClass.Timeout (EventHandler): the time limit aborted the script - after the Error event, as MSScriptControl |
 
 ## Known differences
 
 - The session of MSScriptControl (#302) is opt-in: ScriptControlConfiguration keepSession: true. Without it (default) Skrypton runs the code of AddCode again for each ExecuteStatement, with new global variables (a host that reuses one control for many requests gets no state from the previous one).
 - Eval (#300) needs the session (keepSession: true).
+- Timeout is -1 (no limit) by default - MSScriptControl has 10000 ms and then asks the user (AllowUI) whether to continue; Skrypton does not stop a script of a host that did not set a limit, and does not ask: the script is aborted after the time.
+- The Error and Timeout events are .NET events of ScriptControlClass (not of the IScriptControl interface, whose Error is the property).
+- UseSafeSubset knows the built-in objects (the list above); the objects of COM activation of the host (IHostComActivationHostService) are not created in the safe subset.

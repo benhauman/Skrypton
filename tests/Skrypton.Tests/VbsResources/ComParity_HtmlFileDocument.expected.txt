@@ -1,0 +1,43 @@
+[]|Unknown Protocol|windows-1252|windows-1252|[]|Inherit|True
+[]|[]|This type of document does not have a security certificate.|uninitialized|[]|[]|about:blank
+#000000|#000000|#000000|#000000|#000000
+Null|Null|Null|Null|Null
+domain 80004005 [Unspecified error.]
+fileSize 80004005 [Unspecified error.]
+fileCreatedDate 80004005 [Unspecified error.]
+fileModifiedDate 80004005 [Unspecified error.]
+Nothing|Nothing|DispHTMLElementCollection|0|0|0|0|0
+DispHTMLElementCollection|DispHTMLElementCollection|DispHTMLElementCollection|DispHTMLElementCollection|Nothing|DispHTMLElementCollection|0
+DispHTMLStyleSheetsCollection|0|HTMLWindow2|True|IHTMLSelectionObject|None
+DispHTMLLocation|about:blank|about:blank|about:|blank|[]
+write 80040100 [This command is not supported.]
+writeln 80040100 [This command is not supported.]
+open 80040100 [This command is not supported.]
+close 0 []
+clear 0 []
+title set 80004005 [Unspecified error.]
+False|False|True|False
+False|False|False|False|[]
+queryCommandEnabled Nonsense 80040100 [This command is not supported.]
+queryCommandValue Nonsense 80040100 [This command is not supported.]
+queryCommandText Nonsense 80040100 [This command is not supported.]
+Nothing
+createStyleSheet 80004005 [Unspecified error.]
+HTMLDivElement|HTMLSpanElement|HTMLPhraseElement|HTMLTable|HTMLGenericElement|HTMLAnchorElement|HTMLParaElement
+DIV|a<b & c|a&lt;b &amp; c|q|c|\n<DIV id=q class=c>a&lt;b &amp; c</DIV>
+#123456|#ff0000|#0000ff|#0000ff|#0a0b0c
+On
+designMode x 80070057
+[]
+String|x
+True|[]|0|[]|auto|[]|Empty
+HTMLWindow2|True|True|True|HTMLDocument|DispHTMLLocation|Nothing
+[]|[]|n
+Long|1
+clearTimeout 0 []
+2
+clearInterval 0 []
+navigate 80040100 [This command is not supported.]
+item 80020003 [Member not found.]
+window methods 0 []
+[]|[]
