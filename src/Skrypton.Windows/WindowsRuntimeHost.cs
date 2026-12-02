@@ -26,8 +26,11 @@ namespace Skrypton.Windows
         /// </summary>
         public static WindowsRuntimeHost CreateDefault()
         {
+            var processControl = new WindowsHostProcessControlHostService();
             return new WindowsRuntimeHost()
-                .Register<IHostProcessControlHostService>(new WindowsHostProcessControlHostService())
+                .Register<IHostProcessControlHostService>(processControl)
+                .Register<IHostProcessExecHostService>(processControl)
+                .Register<IHostWindowActivationHostService>(processControl)
                 .Register<IHostClipboardHostService>(new WindowsHostClipboardHostService())
                 .Register<IHostMessageBoxHostService>(new WindowsHostMessageBoxHostService())
                 .Register<IHostInputBoxHostService>(new WindowsHostInputBoxHostService())
