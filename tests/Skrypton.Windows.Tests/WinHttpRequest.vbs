@@ -68,7 +68,7 @@ x = w.Status : Show "Status while pending"
 w.Abort : Show "Abort"
 x = w.Status : Show "Status after Abort"
 w.Open "GET", "http://127.0.0.1:1/x", True : w.Send : Show "async refused Send"
-r = w.WaitForResponse(5) : Show "WaitForResponse refused"
+r = w.WaitForResponse : Show "WaitForResponse refused" ' no timeout: how long a refused connection takes depends on the machine
 w.Open "GET", base & "/text", False : w.Send
 WScript.Echo "WaitForResponse sync " & w.WaitForResponse & " " & w.WaitForResponse(0)
 ' the options and the arguments
