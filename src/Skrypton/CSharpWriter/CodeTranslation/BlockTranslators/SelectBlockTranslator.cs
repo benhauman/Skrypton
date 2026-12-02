@@ -440,7 +440,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             // will need a default parameterless method or property, but that will be called when each comparison is made (this is important; the default member will not be called once and
             // its value stashed, it will be called for EACH comparison - so the NameToken is not wrapped in a VAL call at this point, the must-be-value-type logic will be handled in the EQ
             // implementation in the compat library since EQ only deals with value types, the IS operator deals with object types).
-            if (Is<NameToken>(targetCodeExpression))
+            // (not a ByRef argument when error-trapping may be enabled: the comparisons are in lambdas, where C# does not accept a ref parameter - it is
+            // copied as for any other expression, issue #382)
+            if (Is<NameToken>(targetCodeExpression) && !IsByRefArgumentInLambdas(targetCodeExpression, scopeAccessInformation))
             {
                 NameToken targetNameToken = (NameToken)targetCodeExpression.Tokens.Single();
                 if (!scopeAccessInformation.IsDeclaredReference(targetNameToken, _nameRewriter))
@@ -633,6 +635,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 extendedTranslationResult: translationResult,
                 extendedScopeAccessInformation: scopeAccessInformation
             );
+        }
+
+        private bool IsByRefArgumentInLambdas(CodeExpression targetCodeExpression, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (scopeAccessInformation.ErrorRegistrationTokenIfAny == null)
+                return false;
+            return new FuncByRefArgumentMapper(_nameRewriter, _tempNameGenerator, _logger).GetByRefArgumentsThatNeedRewriting(
+                targetCodeExpression.ToStageTwoParserExpression(scopeAccessInformation, ExpressionReturnTypeOptions.NotSpecified, _logger.Warning),
+                scopeAccessInformation,
+                new NonNullImmutableList<FuncByRefMapping>()
+            ).Any();
         }
 
         private TranslatedStatementContentDetails GetComparison(
