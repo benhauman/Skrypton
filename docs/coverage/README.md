@@ -11,7 +11,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | Area | Members | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|---|
 | [VBScript language](vbscript-language.md) (functions, statements, objects) | 126 | 126 | 0 | 0 | 0 | 100% |
-| [MSScriptControl.ScriptControl](scriptcontrol.md) | 19 | 10 | 5 | 4 | 0 | 66% |
+| [MSScriptControl.ScriptControl](scriptcontrol.md) | 19 | 16 | 1 | 2 | 0 | 87% |
 | [WScript](com/WScript.md) (Windows Script Host object) | 33 | 30 | 3 | 0 | 0 | 95% |
 
 ## COM objects
@@ -27,7 +27,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [ADODB.Command](com/ADODB.Command.md) | 30 | 30 | 0 | 0 | 0 | 100% |
 | [Msxml2.DOMDocument](com/Msxml2.DOMDocument.md) (also `Microsoft.XMLDOM`) | 100 | 86 | 14 | 0 | 0 | 93% |
 | [WScript.Shell](com/WScript.Shell.md) | 41 | 36 | 4 | 1 | 0 | 93% |
-| [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 3 | 26 | 18 | 0 | 34% |
+| [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 15 | 32 | 0 | 0 | 66% |
 | [MAPI.Session](com/MAPI.Session.md) (member list partly unverified) | 39 | 9 | 6 | 24 | 0 | 31% |
 | [CDO.Message](com/CDO.Message.md) | 60 | 56 | 2 | 0 | 2 | 98% |
 | [ADODB.Connection](com/ADODB.Connection.md) | 30 | 30 | 0 | 0 | 0 | 100% |
@@ -37,8 +37,8 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 49 | 2 | 0 | 0 | 98% |
 | [Excel.Application](com/Excel.Application.md) | 890 | 53 | 11 | 826 | 0 | 7% |
 | [Scriptlet.TypeLib](com/Scriptlet.TypeLib.md) | 9 | 9 | 0 | 0 | 0 | 100% |
-| [htmlfile](com/htmlfile.md) | 120 | 6 | 0 | 114 | 0 | 5% |
+| [htmlfile](com/htmlfile.md) | 120 | 103 | 17 | 0 | 0 | 93% |
 | [Word.Application](com/Word.Application.md) | 903 | 38 | 5 | 860 | 0 | 5% |
 | [Shell.Application](com/Shell.Application.md) | 69 | 66 | 0 | 0 | 3 | 100% |
 
-The Office applications (Word, Excel, Outlook), htmlfile and WMI have very large object models: their pages count every documented member of the objects that scripts use, so the percentages are low although the common script paths (open / read / write / save a document, send a mail, query a WMI class) work. The pages list which members those are.
+The Office applications (Word, Excel, Outlook) have very large object models: their pages count every documented member of the objects that scripts use, so the percentages are low although the common script paths (open / read / write / save a document, send a mail, query a WMI class) work. The pages list which members those are.

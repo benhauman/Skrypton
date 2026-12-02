@@ -17,12 +17,13 @@ namespace Skrypton.ScriptControlSupport
 {
     public sealed class ScriptControlClass : IScriptControl, IDisposable
     {
-        private int _timeout = -1; // -1 means no timeout (infinite execution time)
-        private bool _allowUI;// Disable UI by default for security reasons (MessageBox, InputBox, etc.)
+        private int _timeout = -1; // -1 means no timeout (infinite execution time) - MSScriptControl has 10000, Skrypton does not stop a host's script that it did not limit
+        private bool _allowUI = true; // as MSScriptControl: MsgBox / InputBox through the host services; False: error 70 Permission denied
         private string _language = "";// ('VBScript') No scripting language is selected by default. It must be set explicitly, otherwise script execution will fail
         private ScriptControlStates _state = ScriptControlStates.Initialized;
         private int _sitehWnd; // required (Must be a valid HWND (window handle)) if allowUI is true otherwise ignored. No host window is associated by default => 0
-        private bool _useSafeSubset = true; // 'true': Script runs in safe modeUse safe subset of the scripting language (if supported). 'false': Use full language features. Safe subset is used by default. Potentially dangerous objects and operations are blocked
+        private bool _useSafeSubset; // as MSScriptControl: False; True - CreateObject only of the objects that are safe for scripting, no GetObject
+        private bool _engineStarted; // code was added or run since the creation / Reset: UseSafeSubset cannot be changed (as MSScriptControl)
 
         //private Error _error; // Default value: null (or Nothing in VBScript) — no error has occurred yet.
         //#pragma warning disable CS0414 // The field is assigned but its value is never used
@@ -45,14 +46,42 @@ namespace Skrypton.ScriptControlSupport
         {
             get => _state;
 
-            // Starting or stopping the script engine manually
-            // Setting State = ScriptControlStates.Initialized can reset the engine, clearing global variables and functions.
-            set => throw new NotImplementedException();
+            // Initialized / Connected; the code and the variables stay (as MSScriptControl - Reset discards them); another value: "The value is
+            // not a valid state." (error 380 of MSScriptControl)
+            set => _state = ((value == ScriptControlStates.Initialized) || (value == ScriptControlStates.Connected))
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(value), value, "The value is not a valid state.");
         }
         int IScriptControl.SitehWnd { get => _sitehWnd; set => _sitehWnd = value; }
-        int IScriptControl.Timeout { get => _timeout; set => _timeout = value; }
+
+        /// <summary>
+        /// The time limit of ExecuteStatement / Eval / Run / AddCode in milliseconds: then the script is aborted (ScriptAbortedException, Error
+        /// 0x80004005 "The script was aborted because execution exceeded the specified timeout period.", events Error and Timeout); -1
+        /// (NoTimeout) or 0: no limit; below -1: "The timeout value must be greater than or equal to 0." (error 380 of MSScriptControl)
+        /// </summary>
+        int IScriptControl.Timeout
+        {
+            get => _timeout;
+            set => _timeout = (value >= ScriptControlConstants.NoTimeout) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "The timeout value must be greater than or equal to 0.");
+        }
+
         bool IScriptControl.AllowUI { get => _allowUI; set => _allowUI = value; }
-        bool IScriptControl.UseSafeSubset { get => _useSafeSubset; set => throw new NotImplementedException(); }
+
+        /// <summary>
+        /// The safe subset: CreateObject creates only the objects that are safe for scripting (Scripting.Dictionary, VBScript.RegExp, the
+        /// DOMDocuments, XMLHTTP, ...; others are error 429), GetObject is error 429; it cannot be changed once code was added or run (until
+        /// Reset): InvalidOperationException "Cannot set safety options for engine." (MSScriptControl: 0x80004005)
+        /// </summary>
+        bool IScriptControl.UseSafeSubset
+        {
+            get => _useSafeSubset;
+            set
+            {
+                if ((value != _useSafeSubset) && _engineStarted)
+                    throw new InvalidOperationException("Cannot set safety options for engine.");
+                _useSafeSubset = value;
+            }
+        }
 
         // The list of all script modules loaded into the control
         // When you use AddCode(...), the code is added to the default module automatically.
@@ -152,14 +181,17 @@ namespace Skrypton.ScriptControlSupport
         {
             _session?.Dispose();
             _session = null;
+            _sessionCompatLayer = null;
             _code.Clear();
             _error.Clear();
+            _engineStarted = false;
         }
 
         private readonly StringBuilder _code = new StringBuilder();
         void IScriptControl.AddCode(string code)
         {
             if (string.IsNullOrEmpty(code)) throw new ArgumentException("Value cannot be null or empty.", nameof(code));
+            _engineStarted = true;
             _code.Append(code);
             if (_config.KeepSession)
             {
@@ -167,6 +199,56 @@ namespace Skrypton.ScriptControlSupport
                 _code.Append(NewLineNormalized);
                 RunInSession(session => session.Add(code), code);
             }
+        }
+
+        /// <summary>
+        /// The Error event of MSScriptControl: an error of the script reached the host (Error describes it) - before ExecuteStatement / Eval / Run
+        /// / AddCode throws it
+        /// </summary>
+        public event EventHandler? Error;
+
+        /// <summary>
+        /// The Timeout event of MSScriptControl: the script was aborted after Timeout milliseconds (after the Error event)
+        /// </summary>
+        public event EventHandler? Timeout;
+
+        private CancellationToken _abortToken;
+        private DefaultRuntimeFunctionalityProvider? _sessionCompatLayer;
+
+        /// <summary>
+        /// Runs the script code with the time limit of Timeout: the translated code checks the abort token at every loop iteration and procedure
+        /// entry (issue #202)
+        /// </summary>
+        private T WithTimeLimit<T>(Func<T> run)
+        {
+            _engineStarted = true;
+            using var limit = new CancellationTokenSource();
+            if (_timeout > 0)
+                limit.CancelAfter(_timeout);
+            _abortToken = limit.Token;
+            if (_sessionCompatLayer != null)
+                _sessionCompatLayer.AbortToken = limit.Token;
+            try
+            {
+                return run();
+            }
+            finally
+            {
+                _abortToken = CancellationToken.None;
+                if (_sessionCompatLayer != null)
+                    _sessionCompatLayer.AbortToken = CancellationToken.None;
+            }
+        }
+
+        /// <summary>
+        /// The error reached the host: Error describes it (set by the caller), the events Error and - if the time limit aborted the script -
+        /// Timeout, as MSScriptControl
+        /// </summary>
+        private void OnError(Exception e)
+        {
+            Error?.Invoke(this, EventArgs.Empty);
+            if (Skrypton.RuntimeSupport.ScriptAbortedException.Find(e)?.TimedOut == true)
+                Timeout?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>
@@ -183,10 +265,14 @@ namespace Skrypton.ScriptControlSupport
         // The session of KeepSession (issue #302) - one compat layer for the whole session (Err, the objects of the script)
         private ScriptControlSession? _session;
 
-        private object? RunInSession(Func<ScriptControlSession, object?> work, string code)
+        private object? RunInSession(Func<ScriptControlSession, object?> work, string code) => WithTimeLimit(() =>
         {
             _error.Clear();
-            _session ??= new ScriptControlSession(_config, EngineCulture, CreateCompatLayer(), _addedObjects, _addedObjectMembers);
+            if (_session == null)
+            {
+                _sessionCompatLayer = CreateCompatLayer();
+                _session = new ScriptControlSession(_config, EngineCulture, _sessionCompatLayer, _addedObjects, _addedObjectMembers);
+            }
             try
             {
                 return work(_session);
@@ -194,9 +280,10 @@ namespace Skrypton.ScriptControlSupport
             catch (Exception e)
             {
                 _error.SetFrom(e, _session.ProgramAssembly, null, code, _session.ProgramCode);
+                OnError(e);
                 throw;
             }
-        }
+        });
 
         private void RunInSession(Action<ScriptControlSession> work, string code) => RunInSession(session => { work(session); return null; }, code);
 
@@ -207,6 +294,7 @@ namespace Skrypton.ScriptControlSupport
         {
             _session?.Dispose();
             _session = null;
+            _sessionCompatLayer = null;
         }
 
         public void TestTranslatedStatement(string programName, string csCode, string[] nowarn, bool doRun, Action<GlobalReferencesBase> testHandler)
@@ -265,16 +353,21 @@ namespace Skrypton.ScriptControlSupport
             LastCompiledScriptKey = null;
             LastCompiledScriptReused = false;
             Assembly? programAssembly = null;
-            try
+            WithTimeLimit(() =>
             {
-                if (!TryExecuteProcedureOfCompiledScript(statement, out programAssembly))
-                    ExecuteStatementCore(statement, out programAssembly);
-            }
-            catch (Exception e)
-            {
-                _error.SetFrom(e, programAssembly, _lastSourceLineMap, _lastScriptContent, _lastCsCode);
-                throw;
-            }
+                try
+                {
+                    if (!TryExecuteProcedureOfCompiledScript(statement, out programAssembly))
+                        ExecuteStatementCore(statement, out programAssembly);
+                }
+                catch (Exception e)
+                {
+                    _error.SetFrom(e, programAssembly, _lastSourceLineMap, _lastScriptContent, _lastCsCode);
+                    OnError(e);
+                    throw;
+                }
+                return true;
+            });
         }
 
         /// <summary>
@@ -384,6 +477,9 @@ namespace Skrypton.ScriptControlSupport
             DefaultRuntimeSupportClassFactory defaultRuntimeSupportClassFactoryInstance = DefaultRuntimeSupportClassFactory.Create(EngineRuntimeHost, EngineRuntimeLogger, EngineCulture);
             DefaultRuntimeFunctionalityProvider compatLayer = new DefaultRuntimeFunctionalityProvider(EngineRuntimeHost, EngineRuntimeLogger, defaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever, EngineCulture);
             compatLayer.ScriptChunkRunner = new ScriptChunkRunner(_config, EngineCulture); // code of the run time: Execute / ExecuteGlobal / Eval (issue #256)
+            compatLayer.AbortToken = _abortToken; // Timeout
+            compatLayer.AllowsUI = () => _allowUI;
+            compatLayer.SafeSubset = () => _useSafeSubset;
             if (_setupDefaultRuntimeFunctionalityProvider != null)
             {
                 _setupDefaultRuntimeFunctionalityProvider.Invoke(compatLayer);
@@ -412,20 +508,24 @@ namespace Skrypton.ScriptControlSupport
             LastCompiledScriptKey = null;
             LastCompiledScriptReused = false;
             Assembly? programAssembly = null;
-            try
+            return WithTimeLimit(() =>
             {
-                CompiledScript script = GetCompiledScript(out bool reused);
-                if (!script.Procedures.Any(p => p.Name.Equals(procedureName, StringComparison.OrdinalIgnoreCase)))
-                    throw new ArgumentException($"The script has no Sub or Function '{procedureName}'", nameof(procedureName));
-                programAssembly = UseCompiledScript(script, reused);
-                using CompiledScriptRun run = script.Run(CreateCompatLayer(), _addedObjects);
-                return run.Call(procedureName, arguments)!;
-            }
-            catch (Exception e)
-            {
-                _error.SetFrom(e, programAssembly, _lastSourceLineMap, _lastScriptContent, _lastCsCode);
-                throw;
-            }
+                try
+                {
+                    CompiledScript script = GetCompiledScript(out bool reused);
+                    if (!script.Procedures.Any(p => p.Name.Equals(procedureName, StringComparison.OrdinalIgnoreCase)))
+                        throw new ArgumentException($"The script has no Sub or Function '{procedureName}'", nameof(procedureName));
+                    programAssembly = UseCompiledScript(script, reused);
+                    using CompiledScriptRun run = script.Run(CreateCompatLayer(), _addedObjects);
+                    return run.Call(procedureName, arguments)!;
+                }
+                catch (Exception e)
+                {
+                    _error.SetFrom(e, programAssembly, _lastSourceLineMap, _lastScriptContent, _lastCsCode);
+                    OnError(e);
+                    throw;
+                }
+            });
         }
 
         public static object RunProcedure(GlobalReferencesBase globalRefs, string procedureName, object[] parameters)

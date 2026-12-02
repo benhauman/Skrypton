@@ -327,7 +327,7 @@ namespace Skrypton.Tests
             ScriptControlClass scriptengineClass = new ScriptControlClass(runtimeHost, RuntimeLogger, TestCulture, controlConfig);
             IScriptControl scriptengine = scriptengineClass;
             scriptengine.Language = "VBScript";
-            scriptengine.AllowUI = false;
+            scriptengine.AllowUI = true; // as MSScriptControl (False: MsgBox / InputBox are error 70 Permission denied)
             scriptengine.Timeout = -1;//MSScriptControl::NoTimeout;
             return scriptengineClass;
         }

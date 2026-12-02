@@ -74,7 +74,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 // statement is encountered (in which case we will pass a null conditionStatement to the DoBlock). It's not valid for it
                 // to have both a pre- and post-condition, so if a pre-condition has already been extracted, don't try to extract a
                 // post-condition.
-                var postConditionStartToken = getToken(tokens, 0, new List<Type> { typeof(AtomToken), typeof(AbstractEndOfStatementToken) });
+                // "Loop" can be the last token of the code (ExecuteStatement "Do ... Loop" without a line break after it)
+                var postConditionStartToken = (tokens.Count == 0) ? null : getToken(tokens, 0, new List<Type> { typeof(AtomToken), typeof(AbstractEndOfStatementToken) });
                 if (postConditionStartToken is AtomToken)
                 {
                     var doWhile = (postConditionStartToken.Content.Equals("WHILE", StringComparison.OrdinalIgnoreCase));

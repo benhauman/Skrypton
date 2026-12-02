@@ -286,7 +286,9 @@ namespace Skrypton.RuntimeSupport
         /// onreadystatechange) gets the procedure itself, any other target its value (the procedure is called), as VBScript
         /// </summary>
         object LETREF(object procedure);
-        object INPUTBOX(object prompt, object? title = null, object? defaultValue = null);
+        object INPUTBOX(object prompt);
+        object INPUTBOX(object prompt, object title);
+        object INPUTBOX(object prompt, object title, object defaultValue);
         object LOADPICTURE(object value);
         object MSGBOX(object value);
         object MSGBOX(object value, object buttons);

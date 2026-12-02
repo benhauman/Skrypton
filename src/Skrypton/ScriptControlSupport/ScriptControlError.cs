@@ -57,6 +57,8 @@ namespace Skrypton.ScriptControlSupport
             // Err.Raise vbObjectError + 5 has no source (cscript reports "(null)" - issue #258)
             bool sourceAsGiven = (error is Skrypton.RuntimeSupport.Exceptions.CustomException custom) && custom.IsAsGiven;
             Source = isCompilationError ? CompilationErrorSource : (((runtimeError!.Source.Length > 0) || sourceAsGiven) ? runtimeError.Source : RuntimeErrorSource);
+            if (error is Skrypton.RuntimeSupport.ScriptAbortedException)
+                Source = "ScriptControl"; // the time limit (Timeout) - an error of the control, not of VBScript
             Description = GetDescription(error);
             HelpFile = null;
             HelpContext = 0;
