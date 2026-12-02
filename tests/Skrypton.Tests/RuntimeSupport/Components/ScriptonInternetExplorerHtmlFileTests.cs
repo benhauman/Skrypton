@@ -31,6 +31,8 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                         s.RegisterHostService<IHostProcessControlHostService>(() => processControl);
                     if (clipboard != null)
                         s.RegisterHostService<IHostClipboardHostService>(() => clipboard);
+                    s.RegisterHostService<Skrypton.RuntimeSupport.Implementations.IHostMessageBoxHostService>(() => new TestMessageBoxHostService());
+                    s.RegisterHostService<Skrypton.RuntimeSupport.Implementations.IHostInputBoxHostService>(() => new TestInputBoxHostService());
                 })),
                 CreateScriptControlConfiguration(false, [], [])
             );
@@ -136,6 +138,26 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                 "collector.Report cd.getData(\"Text\")\r\n",
                 clipboard: clipboard);
             CollectionAssert.AreEqual(new object?[] { true, "hello", "" }, values.ToArray());
+        }
+
+        [TestMethod]
+        public void TheDialogsOfTheWindowGoThroughTheHostAndLastModifiedIsTheCreation()
+        {
+            var values = Execute(
+                "Dim h : Set h = CreateObject(\"htmlfile\")\r\n" +
+                "Dim w : Set w = h.parentWindow\r\n" +
+                "w.alert \"message\"\r\n" +
+                "collector.Report w.confirm(\"sure?\")\r\n" +
+                "collector.Report w.prompt(\"name?\", \"default\")\r\n" +
+                "collector.Report TypeName(w.open(\"about:blank\")) & \"|\" & TypeName(w.showModalDialog(\"about:blank\"))\r\n" +
+                "w.close : collector.Report w.closed\r\n" +
+                "collector.Report h.lastModified\r\n");
+            Assert.AreEqual(true, values[0], "OK of the test host");
+            Assert.AreEqual("default", values[1], "the test host returns the default text");
+            Assert.AreEqual("Nothing|Empty", values[2]);
+            Assert.AreEqual(true, values[3]);
+            DateTime lastModified = DateTime.ParseExact((string)values[4]!, "MM/dd/yyyy HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+            Assert.IsTrue(Math.Abs((DateTime.Now - lastModified).TotalMinutes) < 5);
         }
 
         [TestMethod]
