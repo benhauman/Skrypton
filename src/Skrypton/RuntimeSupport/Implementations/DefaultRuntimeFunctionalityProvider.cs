@@ -127,7 +127,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (classProgId.Equals(Components.ScriptonADODBStream.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonADODBStream(_runtimeHost);
             if (classProgId.Equals("Scriptlet.TypeLib", StringComparison.OrdinalIgnoreCase))
-                return new Components.ScriptonScriptletTypeLib();
+                return new Components.ScriptonScriptletTypeLib(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonInternetExplorerApplication.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonInternetExplorerApplication(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonHtmlFile.ProgId, StringComparison.OrdinalIgnoreCase))
