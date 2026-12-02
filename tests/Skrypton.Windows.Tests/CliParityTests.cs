@@ -97,6 +97,9 @@ namespace Skrypton.Windows.Tests
         /// RUNID is a name of this run: Skrypton.Windows.Tests and Skrypton.Windows.NetFx.Tests run at the same time, so a script must not use
         /// the same folder or registry key in both; the arguments are given to the script in both
         /// </summary>
+        // the longest that a live script may run (the slowest, of WMI and HTTP, take less than 20 s)
+        private const int ScriptTimeoutSeconds = 120;
+
         private static void AssertSameOutputAsCscriptForThisRun(string scriptName, params string[] arguments)
         {
             string text = File.ReadAllText(Path.Combine(CliRunner.RepositoryRoot, "tests", "Skrypton.Windows.Tests", scriptName));
@@ -105,7 +108,9 @@ namespace Skrypton.Windows.Tests
             File.WriteAllText(script, text.Replace("RUNID", runId));
             try
             {
-                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + script + "\"" + string.Concat(arguments.Select(a => " \"" + a + "\"")))
+                // a script that does not end (eg. a loop of the error of a machine without a domain) must not block the test run: cscript ends it
+                // after its time (//T), the command line tool is given up after the same time
+                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo //T:" + ScriptTimeoutSeconds + " \"" + script + "\"" + string.Concat(arguments.Select(a => " \"" + a + "\"")))
                 {
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
@@ -115,11 +120,19 @@ namespace Skrypton.Windows.Tests
                 string expected;
                 using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!)
                 {
+                    var standardError = process.StandardError.ReadToEndAsync();
                     expected = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-                    Assert.AreEqual(0, process.ExitCode, "cscript: " + expected + process.StandardError.ReadToEnd());
+                    if (!process.WaitForExit((ScriptTimeoutSeconds + 30) * 1000))
+                    {
+                        process.Kill();
+                        Assert.Fail($"cscript did not end within {ScriptTimeoutSeconds} s: {expected}");
+                    }
+                    Assert.AreEqual(0, process.ExitCode, "cscript: " + expected + standardError.Result);
                 }
-                AssertSameOutput(Path.GetFileNameWithoutExtension(scriptName), expected, CliRunner.Run(new[] { script }.Concat(arguments)));
+                var run = System.Threading.Tasks.Task.Run(() => CliRunner.Run(new[] { script }.Concat(arguments)));
+                if (!run.Wait(TimeSpan.FromSeconds(ScriptTimeoutSeconds + 30)))
+                    Assert.Fail($"The command line tool did not end within {ScriptTimeoutSeconds} s");
+                AssertSameOutput(Path.GetFileNameWithoutExtension(scriptName), expected, run.Result);
             }
             finally
             {
