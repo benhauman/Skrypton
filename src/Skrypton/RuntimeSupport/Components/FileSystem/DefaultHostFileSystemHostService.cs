@@ -84,11 +84,11 @@ namespace Skrypton.RuntimeSupport.Components
         public void CopyFile(string src, string dst, bool overwrite) =>
             File.Copy(src, dst, overwrite);
 
-        public IEnumerable<HostFileSystemFileInfo> GetFiles(string directory) => Directory.GetFiles(directory).Select(x => new FileInfo(x)).Select(ToFileInfo).ToArray();
+        public IEnumerable<HostFileSystemFileInfo> GetFiles(string directory) => new DirectoryInfo(directory).EnumerateFiles().Select(ToFileInfo).ToArray(); // the data of the listing: no call per file (Files.Count of a folder of many files - CI time)
 
         public IEnumerable<HostFileSystemDirectoryInfo> GetDirectories(string directory)
         {
-            return Directory.GetDirectories(directory).Select(fullName => ToDirectoryInfo(fullName, new DirectoryInfo(fullName))).ToArray();
+            return new DirectoryInfo(directory).EnumerateDirectories().Select(info => ToDirectoryInfo(info.FullName, info)).ToArray(); // the data of the listing
         }
 
         public bool DriveExists(string path)

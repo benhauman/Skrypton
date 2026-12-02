@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings of the code coverage that CI collects (dotnet test with the collector "XPlat Code Coverage"): SingleHit records whether a line ran, not how
+     often - the coverage is the same, the tests run a third faster with it (the translator and the runtime are called millions of times) -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <SingleHit>true</SingleHit>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

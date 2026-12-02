@@ -5,6 +5,8 @@
     with Skrypton.Windows.NetFx.Tests (.NET Framework).
   -->
   <PropertyGroup>
+    <!-- the settings of the code coverage of CI (SingleHit) -->
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)..\coverage.runsettings</RunSettingsFilePath>
     <TargetFramework>net10.0-windows</TargetFramework>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>latest</LangVersion>
