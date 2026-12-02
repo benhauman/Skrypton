@@ -40,5 +40,6 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [htmlfile](com/htmlfile.md) | 120 | 109 | 11 | 0 | 0 | 95% |
 | [Word.Application](com/Word.Application.md) | 903 | 38 | 5 | 860 | 0 | 5% |
 | [Shell.Application](com/Shell.Application.md) | 69 | 66 | 0 | 0 | 3 | 100% |
+| [LDAP://RootDSE](com/LDAP.RootDSE.md) (ADSI, `GetObject("LDAP://..")`, `GetObject("LDAP:").OpenDSObject`) | 14 | 14 | 0 | 0 | 0 | 100% |
 
 The Office applications (Word, Excel, Outlook) have very large object models: their pages count every documented member of the objects that scripts use, so the percentages are low although the common script paths (open / read / write / save a document, send a mail, query a WMI class) work. The pages list which members those are.

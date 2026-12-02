@@ -45,6 +45,7 @@ namespace Skrypton.Windows
                 .Register<IHostShellHostService>(new WindowsHostShellHostService())
                 .Register<IHostScriptletTypeLibHostService>(new WindowsHostScriptletTypeLibHostService())
                 .Register<IHostWmiHostService>(new WindowsHostWmiHostService())
+                .Register<IHostDirectoryHostService>(new WindowsHostDirectoryHostService())
                 .Register<Skrypton.ScriptControlSupport.IHostCodeLoadContextHostService>(new WindowsHostCodeLoadContextHostService());
         }
 
