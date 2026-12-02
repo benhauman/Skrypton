@@ -374,6 +374,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 body.UndeclaredVariablesAccessed);
         }
 
+        /// <summary>
+        /// A Property Set of a class whose property of the same name also has a Property Let (Set o.P = obj and o.P = value - issue #386)
+        /// </summary>
+        private static bool IsPropertySetBesideLet(AbstractFunctionBlock functionBlock, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (!(functionBlock is PropertyBlock property) || (property.PropType != PropertyBlock.PropertyType.Set) || !(scopeAccessInformation.ScopeDefiningParent is ClassBlock classBlock))
+                return false;
+            return classBlock.Statements.OfType<PropertyBlock>().Any(p => (p.PropType == PropertyBlock.PropertyType.Let) && p.Name.Content.Equals(property.Name.Content, StringComparison.OrdinalIgnoreCase));
+        }
+
         private TranslatedStatement[] TranslateFunctionHeader(AbstractFunctionBlock functionBlock, ScopeAccessInformation scopeAccessInformation, CSharpName? returnValueNameIfAny, Dictionary<string, string> byRefParameterNames, int indentationDepth)
         {
             if (functionBlock == null)
@@ -391,6 +401,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             content.Append(functionBlock.HasReturnValue ? "object" : "void");  // #pragma warning disable CS0219
             content.Append(' ');
             content.Append(_nameRewriter.GetMemberAccessTokenName(functionBlock.Name));
+            bool isPropertySetBesideLet = IsPropertySetBesideLet(functionBlock, scopeAccessInformation);
+            if (isPropertySetBesideLet)
+                content.Append(Skrypton.RuntimeSupport.Attributes.TranslatedPropertyAttribute.PropertySetSuffix); // C# has one method of a name and signature (issue #386)
             content.Append('(');
             int numberOfParameters = functionBlock.Parameters.Count();
             for (int index = 0; index < numberOfParameters; index++)
@@ -421,8 +434,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 translatedStatements.Add(
                     new TranslatedStatement(TranslatedStatementKind.RawText,
                         string.Format(CultureInfo.InvariantCulture,
-                            "[Skrypton.RuntimeSupport.Attributes.TranslatedProperty({0})]", // fully qualified: the program has no using for the namespace
-                            property.Name.Content.ToLiteral()
+                            "[Skrypton.RuntimeSupport.Attributes.TranslatedProperty({0}{1})]", // fully qualified: the program has no using for the namespace
+                            property.Name.Content.ToLiteral(),
+                            isPropertySetBesideLet ? ", IsPropertySet = true" : ""
                         ),
                         indentationDepth,
                         functionBlock.Name.LineIndex
