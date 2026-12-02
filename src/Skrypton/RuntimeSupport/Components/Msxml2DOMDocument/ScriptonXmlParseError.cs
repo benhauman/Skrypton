@@ -103,6 +103,54 @@ namespace Skrypton.RuntimeSupport.Components
             }
         }
 
+        /// <summary>
+        /// A validation error of a load (MsxmlValidation) at its line and position, with the text of the line (srcText) and the offset (filepos)
+        /// </summary>
+        internal static ScriptonXmlParseError ForValidation(MsxmlValidation.Failure failure, string text, string url) =>
+            Located(failure.Code, failure.Reason, text, failure.Line, failure.LinePos, url);
+
+        /// <summary>
+        /// An error at an offset of the text (eg. "DTD is prohibited." at the name of the DOCTYPE)
+        /// </summary>
+        internal static ScriptonXmlParseError AtOffset(int errorCode, string reason, string text, int offset, string url)
+        {
+            string before = (text ?? "").Substring(0, Math.Min(Math.Max(0, offset), (text ?? "").Length));
+            string[] lines = Regex.Split(before, "\r\n|\n|\r");
+            return Located(errorCode, reason, text ?? "", lines.Length, lines[lines.Length - 1].Length + 1, url);
+        }
+
+        /// <summary>
+        /// The result of validate: the error without a position, errorCode 0 if the document is valid (TypeName IXMLDOMParseError2 for MSXML 6)
+        /// </summary>
+        internal static ScriptonXmlParseError Validated(bool msxml6, ScriptonXmlParseError? failure)
+        {
+            int code = failure?.errorCode ?? 0;
+            string reason = failure?.reason ?? "";
+            return msxml6 ? new ScriptonXmlParseError2(code, reason) : new ScriptonXmlParseError(code, reason, "", 0, 0, 0, "");
+        }
+
+        /// <summary>
+        /// A source that could not be read (no position)
+        /// </summary>
+        internal static ScriptonXmlParseError Missing(int errorCode, string reason, string url) => new ScriptonXmlParseError(errorCode, reason, "", 0, 0, 0, url);
+
+        private static ScriptonXmlParseError Located(int errorCode, string reason, string text, int line, int linepos, string url)
+        {
+            string srcText = MsxmlValidation.LineOf(text, line);
+            int filepos = 0;
+            if (line >= 1)
+            {
+                int lineStart = 0;
+                for (int current = 1; (current < line) && (lineStart < text.Length); current++)
+                {
+                    Match lineBreak = Regex.Match(text.Substring(lineStart), "\r\n|\n|\r");
+                    lineStart = lineBreak.Success ? (lineStart + lineBreak.Index + lineBreak.Length) : text.Length;
+                }
+                filepos = lineStart + Math.Max(0, linepos - 1);
+            }
+            return new ScriptonXmlParseError(errorCode, reason, srcText, line, linepos, filepos, url);
+        }
+
         private static ScriptonXmlParseError AtEnd(uint errorCode, string reason, string url) => new ScriptonXmlParseError(unchecked((int)errorCode), reason + "\r\n", "", 0, 0, 0, url);
 
         private static ScriptonXmlParseError At(XmlException error, uint errorCode, string reason, string source, string url, bool afterTheTag = false)

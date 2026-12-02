@@ -32,12 +32,12 @@ namespace Skrypton.RuntimeSupport.Components
         internal override bool IsMsxml6 => true;
 
         /// <summary>
-        /// Validates a node against the DTD / schemas (MSXML 6 only): Skrypton has none - the error of MSXML for a node without a definition
+        /// Validates a node against the DTD / schemas (MSXML 6 only): as validate - the document of the node is validated (not only the node)
         /// </summary>
         public ScriptonXmlParseError validateNode(object node)
         {
             _ = MyXMLDOMNodeBase.NodeOf(node) ?? throw new ArgumentNullException(nameof(node));
-            return ScriptonXmlParseError.NoDefinition(IsMsxml6);
+            return validate();
         }
     }
 }

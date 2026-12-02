@@ -1,0 +1,92 @@
+== MSXML 3.0
+ProhibitDTD False validateOnParse True
+dtd load False
+  -1072898028 6/8/87 [<r><b/></r>] Element content is invalid according to the DTD/Schema.\nExpecting: a.\n
+  emptied [] Nothing
+<r><a id='i'>t</a></r> | 0 | 
+<r></r> | -1072898031 | Element cannot be empty according to the DTD/Schema.\n
+<r><a id='i'>t</a><a id='j'/></r> | -1072898028 | Element content is invalid according to the DTD/Schema.\nExpecting: b.\n
+<r><a>t</a></r> | -1072898016 | Required attribute 'id' is missing.\n
+<r><a id='i' z='1'>t</a></r> | -1072898027 | The attribute 'z' on this element is not defined in the DTD/Schema.\n
+<r><a id='i' k='q'>t</a></r> | -1072898025 | Attribute 'k' has an invalid value according to the DTD/Schema.\n
+<r><a id='i'>t</a><b>x</b></r> | -1072898024 | Text is not allowed in this context according to DTD/Schema.\n
+<r><a id='i'>t</a><c/></r> | -1072898028 | Element content is invalid according to the DTD/Schema.\nExpecting: b.\n
+<r><a id='i'>t</a>text</r> | -1072898024 | Text is not allowed in this context according to DTD/Schema.\nExpecting: b.\n
+<r><a id='1'>t</a></r> | -1072896764 | A name was started with an invalid character.\n
+<r><a/></r> | -1072898030 | Element content is incomplete according to the DTD/Schema.\n
+<r><a/><d/></r> | -1072898028 | Element content is invalid according to the DTD/Schema.\nExpecting: b, c.\n
+<q/> | -1072898029 | The name of the top most element must match the name of the DOCTYPE declaration.\n
+no element declarations | -1072898035 | The element 'r' is used but not declared in the DTD/Schema.\n
+not validated True
+validate IXMLDOMParseError -1072898031 Element cannot be empty according to the DTD/Schema.\n
+validate valid 0 []
+xml <!DOCTYPE r [<!ELEMENT r (a, b?)><!ELEMENT a (#PCDATA)><!ELEMENT b EMPTY><!ATTLIST a id ID #REQUIRED k (x|y) 'x'>]>\n<r><a id="i">t</a></r>\n
+cache add 80004005 Incorrect definition for the root element in schema.\n | IXMLDOMSchemaCollection 0
+async=False load True [rs1 rs2 rs3 rs4 ] 4
+  missing False -2146697210 The system cannot locate the object specified.\n [rs1 rs2 rs4 ]
+  missing folder False -2147024893 [rs1 rs2 rs4 ]
+  invalid False [rs1 rs2 rs3 rs4 ]
+  loadXML True [rs1 rs2 rs3 rs4 ]
+async=True load True [rs1 rs2 rs3 da3 rs4 ] 4
+  missing False -2146697211 The system cannot locate the resource specified.\n [rs1 rs2 rs4 ]
+  missing folder False -2146697211 [rs1 rs2 rs4 ]
+  invalid False [rs1 rs2 rs3 rs4 ]
+  loadXML True [rs1 rs2 rs3 rs4 ]
+save to document 0 <?xml version="1.0"?>\n<r><a>1</a></r>\n
+save to stream 0 40
+  <?xml version="1.0"?>\n<r><a>1</a></r>\n
+== MSXML 6.0
+ProhibitDTD True validateOnParse True
+dtd load False
+  -1072896636 2/11/32 [<!DOCTYPE r [] DTD is prohibited.\n
+  emptied [] Nothing
+<r><a id='i'>t</a></r> | 0 | 
+<r></r> | -1072898031 | Element 'r' cannot be empty according to the DTD/Schema.\n
+<r><a id='i'>t</a><a id='j'/></r> | -1072898028 | Element 'a' is unexpected according to content model of parent element 'r'.\nExpecting: b.\n
+<r><a>t</a></r> | -1072898016 | Required attribute 'id' is missing.\n
+<r><a id='i' z='1'>t</a></r> | -1072898027 | The attribute 'z' on the element 'a' is not defined in the DTD/Schema.\n
+<r><a id='i' k='q'>t</a></r> | -1072898025 | Attribute 'k' has an invalid value according to the DTD/Schema.\n
+<r><a id='i'>t</a><b>x</b></r> | -1072898024 | Text is not allowed in the context of element 'b' according to DTD/Schema.\n
+<r><a id='i'>t</a><c/></r> | -1072898028 | Element 'c' is unexpected according to content model of parent element 'r'.\nExpecting: b.\n
+<r><a id='i'>t</a>text</r> | -1072898024 | Text is not allowed in the context of element 'r' according to DTD/Schema.\nExpecting: b.\n
+<r><a id='1'>t</a></r> | -1072896764 | A name was started with an invalid character.\n
+<r><a/></r> | -1072898030 | Content for element 'r' is incomplete according to the DTD/Schema.\nExpecting: b, c.\n
+<r><a/><d/></r> | -1072898028 | Element 'd' is unexpected according to content model of parent element 'r'.\nExpecting: b, c.\n
+<q/> | -1072898029 | The name of the top most element 'q' must match the name of the DOCTYPE declaration 'r'.\n
+no element declarations | -1072898035 | The element 'r' is used but not declared in the DTD/Schema.\n
+not validated True
+validate IXMLDOMParseError2 -1072898031 Element 'r' cannot be empty according to the DTD/Schema.\n
+validate valid 0 []
+xml <!DOCTYPE r [<!ELEMENT r (a, b?)><!ELEMENT a (#PCDATA)><!ELEMENT b EMPTY><!ATTLIST a id ID #REQUIRED k (x|y) 'x'>]>\n<r><a id="i">t</a></r>\n
+cache add 0  | IXMLDOMSchemaCollection2 1
+namespaceURI [urn:t] validateOnLoad True
+add wrong ns 80004005 /schema/targetNamespace[1]\nThe namespace 'urn:other' provided differs from the schema's targetNamespace 'urn:t' .\n
+get 80004001 Not implemented\n
+addCollection 1
+<r xmlns='urn:t' req='1'><n>5</n><x/></r> | 0 | 
+<r xmlns='urn:t'><n>5</n><x/></r> | -1072898016 | Required attribute 'req' is missing.\n
+<r xmlns='urn:t' req='1'><n>abc</n><x/></r> | -1072897535 | Error parsing 'abc' as int datatype.\nThe element '{urn:t}n' with value 'abc' failed to parse.\n
+<r xmlns='urn:t' req='1'></r> | -1072898031 | Element '{urn:t}r' cannot be empty according to the DTD/Schema.\n
+<r xmlns='urn:t' req='1'><n>5</n></r> | -1072898030 | Content for element '{urn:t}r' is incomplete according to the DTD/Schema.\nExpecting: {urn:t}x, {urn:t}y.\n
+<r xmlns='urn:t' req='1'><n>5</n><z/></r> | -1072898028 | Element '{urn:t}z' is unexpected according to content model of parent element '{urn:t}r'.\nExpecting: {urn:t}x, {urn:t}y.\n
+<r xmlns='urn:t' req='1' d='x'><n>5</n><x/></r> | -1072897535 | Error parsing 'x' as date datatype.\nThe attribute 'd' with value 'x' failed to parse.\n
+<r xmlns='urn:t' req='1' z='1'><n>5</n><x/></r> | -1072898027 | The attribute 'z' on the element '{urn:t}r' is not defined in the DTD/Schema.\n
+<q xmlns='urn:t'/> | -1072898035 | The element '{urn:t}q' is used but not declared in the DTD/Schema.\n
+<r xmlns='urn:other'/> | 0 | 
+<r xmlns='urn:t' req='1'>t<n>5</n><x/></r> | -1072898024 | Text is not allowed in the context of element '{urn:t}r' according to DTD/Schema.\nExpecting: {urn:t}n.\n
+not validated True
+validate IXMLDOMParseError2 -1072897535 Error parsing 'abc' as int datatype.\nThe element '{urn:t}n' with value 'abc' failed to parse.\n
+validateNode -1072897535
+async=False load True [rs1 rs2 rs3 rs4 ] 4
+  missing False -2146697210 The system cannot locate the object specified.\n [rs1 rs2 rs4 ]
+  missing folder False -2147024893 [rs1 rs2 rs4 ]
+  invalid False [rs1 rs2 rs3 rs4 ]
+  loadXML True [rs1 rs2 rs3 rs4 ]
+async=True load True [rs1 rs2 rs3 da3 rs4 ] 4
+  missing False -2146697210 The system cannot locate the object specified.\n [rs1 rs2 rs4 ]
+  missing folder False -2146697210 [rs1 rs2 rs4 ]
+  invalid False [rs1 rs2 rs3 rs4 ]
+  loadXML True [rs1 rs2 rs3 rs4 ]
+save to document 0 <?xml version="1.0"?>\n<r><a>1</a></r>\n
+save to stream 0 40
+  <?xml version="1.0"?>\n<r><a>1</a></r>\n

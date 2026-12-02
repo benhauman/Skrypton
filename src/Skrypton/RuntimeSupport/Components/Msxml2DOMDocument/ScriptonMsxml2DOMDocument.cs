@@ -5,6 +5,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Reflection;
@@ -329,10 +330,16 @@ namespace Skrypton.RuntimeSupport.Components
         }
 
         /// <summary>
-        /// Validates the document against its DTD / schemas: Skrypton has none of them - the error of MSXML for a document without a DTD /
-        /// schema (0xC00CE224)
+        /// Validates the document against its DTD / the schemas of schemas (MSXML 6): the first error (errorCode and reason of MSXML, no
+        /// position), errorCode 0 if it is valid; without a DTD / schema the error of MSXML for a document without one (0xC00CE224)
         /// </summary>
-        public ScriptonXmlParseError validate() => ScriptonXmlParseError.NoDefinition(IsMsxml6);
+        public ScriptonXmlParseError validate()
+        {
+            bool dtd = _xmldoc.DocumentType != null;
+            if (!dtd && !(IsMsxml6 && (Unwrapped(schemas) is ScriptonXmlSchemaCache cache) && (cache.length != 0)))
+                return ScriptonXmlParseError.NoDefinition(IsMsxml6);
+            return ScriptonXmlParseError.Validated(IsMsxml6, Validate(_xmldoc.OuterXml, url));
+        }
 
         /// <summary>
         /// A new processing instruction (not in the document yet), like MSXML's createProcessingInstruction - for the target "xml" it is the
@@ -409,20 +416,43 @@ namespace Skrypton.RuntimeSupport.Components
         {
             if (destination is ScriptDispatchWrapper wrapper)
                 destination = wrapper.WrappedObject;
-            if (!(destination is string path) || (path.Length == 0))
-                throw new ArgumentException($"Unsupported destination of type '{destination?.GetType().FullName ?? "null"}' (a file path is supported)");
+            switch (destination)
+            {
+                case ScriptonMsxml2DOMDocument otherDocument:
+                    // another DOMDocument: it gets a copy of this one (as its load would)
+                    otherDocument.load(this);
+                    return;
+                case ScriptonADODBStream stream:
+                    // an ADODB.Stream (or another IStream): the bytes of the file are written at its position
+                    stream.Write(SavedBytes());
+                    return;
+                case System.IO.Stream stream:
+                    byte[] bytes = SavedBytes();
+                    stream.Write(bytes, 0, bytes.Length);
+                    return;
+                case string path when path.Length != 0:
+                    byte[] content = SavedBytes();
+                    using (System.IO.Stream file = _fileSystem.OpenTextFileWrite(path, createIfNotExists: true, overwriteIfExists: true, append: false))
+                    {
+                        file.Write(content, 0, content.Length);
+                    }
+                    return;
+                default:
+                    throw new ArgumentException($"Unsupported destination of type '{destination?.GetType().FullName ?? "null"}' (a file path, a DOMDocument or a Stream is supported)");
+            }
+        }
 
+        // the bytes that save writes: the document in the encoding of its XML declaration (UTF-8 without a BOM by default; another encoding
+        // with its preamble)
+        private byte[] SavedBytes()
+        {
             string encodingName = (_xmldoc.FirstChild as XmlDeclaration)?.Encoding;
             Encoding encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
             if (!string.IsNullOrEmpty(encodingName) && !"UTF-8".Equals(encodingName, StringComparison.OrdinalIgnoreCase))
                 encoding = Encoding.GetEncoding(encodingName);
             byte[] preamble = (encoding is UTF8Encoding) ? Array.Empty<byte>() : encoding.GetPreamble();
             byte[] content = encoding.GetBytes(MsxmlSerializer.Serialize(_xmldoc, declarationWithEncoding: true));
-            using (System.IO.Stream file = _fileSystem.OpenTextFileWrite(path, createIfNotExists: true, overwriteIfExists: true, append: false))
-            {
-                file.Write(preamble, 0, preamble.Length);
-                file.Write(content, 0, content.Length);
-            }
+            return preamble.Concat(content).ToArray();
         }
 
         /// <summary>
@@ -444,7 +474,7 @@ namespace Skrypton.RuntimeSupport.Components
         // the other properties of MSXML's DOMDocument - kept, they do not change how Skrypton parses or selects
         private static readonly HashSet<string> OtherProperties = new HashSet<string>(StringComparer.Ordinal)
         {
-            "ServerHTTPRequest", "ProhibitDTD", "AllowDocumentFunction", "AllowXsltScript", "NewParser", "ResolveExternals", "ValidateOnParse",
+            "ServerHTTPRequest", "ProhibitDTD", "AllowDocumentFunction", "AllowXsltScript", "NewParser",
             "MaxElementDepth", "MaxXMLSize", "ForcedResync", "UseInlineSchema", "MultipleErrorMessages", "NormalizeAttributeValues",
         };
 
@@ -464,6 +494,10 @@ namespace Skrypton.RuntimeSupport.Components
                 selection.SetLanguage(value);
             else if (name == "SelectionNamespaces")
                 selection.SetNamespaces(value);
+            else if (IsMsxml6 && (name == "ValidateOnParse"))
+                validateOnParse = Convert.ToBoolean(value, CultureInfo.InvariantCulture); // MSXML 6: the properties validateOnParse / resolveExternals
+            else if (IsMsxml6 && (name == "ResolveExternals"))
+                resolveExternals = Convert.ToBoolean(value, CultureInfo.InvariantCulture);
             else if ((name != null) && OtherProperties.Contains(name))
                 _otherProperties[name] = value;
             else
@@ -481,6 +515,12 @@ namespace Skrypton.RuntimeSupport.Components
                 return selection.Language;
             if (name == "SelectionNamespaces")
                 return selection.Namespaces;
+            if (IsMsxml6 && (name == "ValidateOnParse"))
+                return validateOnParse;
+            if (IsMsxml6 && (name == "ResolveExternals"))
+                return resolveExternals;
+            if (name == "ProhibitDTD")
+                return ProhibitsDtd;
             if ((name != null) && OtherProperties.Contains(name))
                 return _otherProperties.TryGetValue(name, out object value) ? value : false;
             throw MsxmlSelection.Error("Property name is invalid.");
@@ -526,19 +566,24 @@ namespace Skrypton.RuntimeSupport.Components
                 {
                     case string urlOrPath:
                         _xmldoc.Load(urlOrPath); // XmlDocument.Load(string) accepts file paths and URLs (file:, http:, https:)
-                        break;
+                        return System.IO.File.Exists(urlOrPath) ? TextOf(System.IO.File.ReadAllBytes(urlOrPath)) : null; // the text of a file for its DTD / schema validation
                     case byte[] bytes:
                         using (var stream = new System.IO.MemoryStream(bytes))
                         {
                             _xmldoc.Load(stream); // the encoding is detected from the BOM / XML declaration (UTF-8 by default)
                         }
-                        break;
+                        return TextOf(bytes);
                     case System.IO.Stream stream:
-                        _xmldoc.Load(stream);
-                        break;
+                        using (var copy = new System.IO.MemoryStream())
+                        {
+                            stream.CopyTo(copy);
+                            copy.Position = 0;
+                            _xmldoc.Load(copy);
+                            return TextOf(copy.ToArray());
+                        }
                     case ScriptonMsxml2DOMDocument otherDocument:
                         _xmldoc.LoadXml(otherDocument._xmldoc.OuterXml);
-                        break;
+                        return otherDocument._xmldoc.OuterXml;
                     case null:
                         throw new ArgumentException("No XML source was specified (the source is Empty or Nothing)");
                     default:
@@ -554,7 +599,14 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(55)]
         public bool loadXML([In][MarshalAs(UnmanagedType.BStr)] string bstrXML)
         {
-            return TryLoad(() => _xmldoc.LoadXml(bstrXML ?? ""), source: bstrXML ?? "", url: "");
+            return TryLoad(
+                () =>
+                {
+                    _xmldoc.LoadXml(bstrXML ?? "");
+                    return bstrXML ?? "";
+                },
+                source: bstrXML ?? "",
+                url: "");
         }
 
         /// <summary>
@@ -576,7 +628,7 @@ namespace Skrypton.RuntimeSupport.Components
 
         /// <param name="source">the XML text (loadXML), for srcText and filepos - "" for load</param>
         /// <param name="url">the URL or path (load), "" for loadXML</param>
-        private bool TryLoad(Action load, string source, string url)
+        private bool TryLoad(Func<string> load, string source, string url)
         {
             parseErrorReason = "";
             parseError = ScriptonXmlParseError.None;
@@ -584,22 +636,93 @@ namespace Skrypton.RuntimeSupport.Components
             this.url = UrlOf(url);
             ChangeState(1);
             ChangeState(2);
-            ChangeState(3);
             try
             {
-                load();
-                return true;
+                string text = load();
+                ChangeState(3); // the data is there (MSXML: not when the source cannot be read)
+                ScriptonXmlParseError failure = (text == null) ? null : CheckLoaded(text, this.url);
+                if (failure == null)
+                {
+                    // ondataavailable: an asynchronous load of a source (not loadXML), as MSXML
+                    if (async && (source.Length == 0) && (OnDataAvailable is Delegate handler))
+                        handler.DynamicInvoke(new object[handler.GetType().GetMethod("Invoke")!.GetParameters().Length]);
+                    return true;
+                }
+                _xmldoc.RemoveAll(); // the document of a load that failed is empty, as MSXML
+                parseErrorReason = failure.reason;
+                parseError = failure;
+                return false;
             }
             catch (Exception e) when ((e is XmlException) || (e is System.IO.IOException) || (e is UnauthorizedAccessException) || (e is WebException) || (e is ArgumentException) || (e is NotSupportedException) || (e is UriFormatException))
             {
+                if (readyState != 3)
+                {
+                    if (e is XmlException)
+                        ChangeState(3); // the text was read, it could not be parsed
+                }
                 parseErrorReason = e.Message;
-                parseError = ScriptonXmlParseError.From(e, source, url);
+                parseError = MissingSource(e, url) ?? ScriptonXmlParseError.From(e, source, url);
                 return false;
             }
             finally
             {
                 ChangeState(4);
             }
+        }
+
+        /// <summary>
+        /// A file that is not there, as MSXML reports it: 0x800C0006 "The system cannot locate the object specified." (MSXML 3 loading
+        /// asynchronously: 0x800C0005 "The system cannot locate the resource specified."); a folder that is not there is 0x80070003 when the load
+        /// is synchronous, otherwise as a missing file (verified with cscript)
+        /// </summary>
+        private ScriptonXmlParseError MissingSource(Exception error, string url)
+        {
+            bool missingFile = error is System.IO.FileNotFoundException;
+            if (!missingFile && !(async && (error is System.IO.DirectoryNotFoundException)))
+                return null;
+            return (async && !IsMsxml6)
+                ? ScriptonXmlParseError.Missing(unchecked((int)0x800C0005), "The system cannot locate the resource specified.\r\n", url)
+                : ScriptonXmlParseError.Missing(unchecked((int)0x800C0006), "The system cannot locate the object specified.\r\n", url);
+        }
+
+        /// <summary>
+        /// The checks of MSXML after the text was parsed: a DTD where ProhibitDTD forbids it (MSXML 6 by default: 0xC00CE584 "DTD is
+        /// prohibited."), then the validation against the DTD / the schemas of schemas (validateOnParse)
+        /// </summary>
+        private ScriptonXmlParseError CheckLoaded(string text, string url)
+        {
+            if ((_xmldoc.DocumentType != null) && ProhibitsDtd)
+            {
+                Match doctype = Regex.Match(text, @"<!DOCTYPE\s+");
+                return ScriptonXmlParseError.AtOffset(unchecked((int)0xC00CE584), "DTD is prohibited.\r\n", text, doctype.Success ? doctype.Index + doctype.Length : 0, url); // at the name of the DOCTYPE, as MSXML
+            }
+            return validateOnParse ? Validate(text, url) : null;
+        }
+
+        /// <summary>
+        /// The first error of the text against the DTD of the document or the schemas (MSXML 6) - null if it is valid or there is nothing to
+        /// validate against
+        /// </summary>
+        private ScriptonXmlParseError Validate(string text, string url)
+        {
+            bool dtd = _xmldoc.DocumentType != null;
+            System.Xml.Schema.XmlSchemaSet schemaSet = (!dtd && IsMsxml6 && (Unwrapped(schemas) is ScriptonXmlSchemaCache cache)) ? cache.SchemaSet() : null;
+            if (!dtd && (schemaSet == null))
+                return null;
+            MsxmlValidation.Failure failure = MsxmlValidation.Validate(text, IsMsxml6, dtd, schemaSet, resolveExternals, url);
+            return (failure == null) ? null : ScriptonXmlParseError.ForValidation(failure, text, url);
+        }
+
+        private static object Unwrapped(object value) => (value is ScriptDispatchWrapper wrapper) ? wrapper.WrappedObject : value;
+
+        // ProhibitDTD: True by default for MSXML 6
+        private bool ProhibitsDtd => _otherProperties.TryGetValue("ProhibitDTD", out object value) ? Convert.ToBoolean(value, CultureInfo.InvariantCulture) : IsMsxml6;
+
+        // the text of the bytes of a document (the encoding of the BOM, UTF-8 otherwise)
+        private static string TextOf(byte[] bytes)
+        {
+            using var reader = new System.IO.StreamReader(new System.IO.MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            return reader.ReadToEnd();
         }
 
         // a path as a file: URL ("file:///C:/x.xml"), as MSXML
@@ -978,7 +1101,7 @@ namespace Skrypton.RuntimeSupport.Components
                     // a node without the declaration of its namespace (created with one, or copied out of its document) declares it, as MSXML
                     if ((element.NamespaceURI.Length != 0) && !IsDeclared(element, element.Prefix, element.NamespaceURI))
                         text.Append(element.Prefix.Length == 0 ? " xmlns" : " xmlns:" + element.Prefix).Append("=\"").Append(Escape(element.NamespaceURI, attribute: true)).Append('"');
-                    foreach (XmlAttribute attribute in element.Attributes)
+                    foreach (XmlAttribute attribute in element.Attributes.Cast<XmlAttribute>().Where(a => a.Specified)) // not the defaults of the DTD, as MSXML
                         text.Append(' ').Append(attribute.Name).Append("=\"").Append(Escape(attribute.Value, attribute: true)).Append('"');
                     if (!element.HasChildNodes && element.IsEmpty)
                     {
@@ -1007,6 +1130,17 @@ namespace Skrypton.RuntimeSupport.Components
                     break;
                 case XmlAttribute attributeNode:
                     text.Append(attributeNode.Name).Append("=\"").Append(Escape(attributeNode.Value, attribute: true)).Append('"');
+                    break;
+                case XmlDocumentType documentType:
+                    // "<!DOCTYPE r [...]>" with a space before the internal subset, as MSXML (.NET writes "<!DOCTYPE r[...]>")
+                    text.Append("<!DOCTYPE ").Append(documentType.Name);
+                    if (documentType.PublicId != null)
+                        text.Append(" PUBLIC \"").Append(documentType.PublicId).Append("\" \"").Append(documentType.SystemId).Append('"');
+                    else if (documentType.SystemId != null)
+                        text.Append(" SYSTEM \"").Append(documentType.SystemId).Append('"');
+                    if (documentType.InternalSubset != null)
+                        text.Append(" [").Append(Regex.Replace(documentType.InternalSubset, @"\r?\n", "\r\n")).Append(']'); // the line breaks as MSXML writes them
+                    text.Append('>');
                     break;
                 default: // CDATA, comments, entity references, document types
                     text.Append(node.OuterXml);
