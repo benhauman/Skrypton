@@ -68,7 +68,7 @@ For Each v In Array("3.0", "6.0")
     d.async = x
     log = "" : Out "async=" & x & " load " & d.load(fso.BuildPath(folder, "skr_val_plain.xml")) & " [" & log & "] " & d.readyState
     log = "" : Out "  missing " & d.load(fso.BuildPath(folder, "skr_val_none.xml")) & " " & d.parseError.errorCode & " " & Replace(d.parseError.reason, vbCrLf, "\n") & " [" & log & "]"
-    log = "" : Out "  missing folder " & d.load(fso.BuildPath(folder, "skr_val_none\x.xml")) & " " & d.parseError.errorCode & " [" & log & "]"
+    log = "" : Out "  missing folder " & d.load(fso.BuildPath(fso.BuildPath(folder, "skr_val_none"), "x.xml")) & " " & d.parseError.errorCode & " [" & log & "]"
     log = "" : Out "  invalid " & d.load(fso.BuildPath(folder, "skr_val_dtd.xml")) & " [" & log & "]"
     log = "" : Out "  loadXML " & d.loadXML("<x/>") & " [" & log & "]"
   Next
