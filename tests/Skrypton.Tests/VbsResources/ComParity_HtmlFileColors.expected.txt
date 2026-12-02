@@ -1,0 +1,52 @@
+[red] #ff0000 String 0
+[RED] #ff0000 String 0
+[cornflowerblue] #6495ed String 0
+[rebeccapurple] #663399 String 0
+[lightgoldenrodyellow] #fafad2 String 0
+[transparent] #ffffff String 0
+[nonsensecolor] #00ec00 String 0
+[chucknorris] #c00000 String 0
+[#abc] #0a0b0c String 0
+[#ABCDEF] #abcdef String 0
+[abcdef] #abcdef String 0
+[#12345] #123450 String 0
+[#1234567] #124570 String 0
+[fff] #0f0f0f String 0
+[] #ffffff String 0
+[  ] #000000 String 0
+[#] #000000 String 0
+[rgb(1,2,3)] #010203 String 0
+[123] #010203 String 0
+[255] #0000ff String 0
+[65535] #00ffff String 0
+[16777215] #ffffff String 0
+[16777216] #ffffff String 0
+[-1] #00ffff String 0
+[1.5] #000001 String 0
+[0x10] #001000 String 0
+[zz] #000000 String 0
+[#zzzzzz] #000000 String 0
+[currentColor] #c0e000 String 0
+ob [auto] True Boolean 0
+ob [AUTO] True Boolean 0
+ob [true] True Boolean 0
+ob [false] True Boolean 0
+ob [x] True Boolean 0
+ob [True] True Boolean 0
+ob [False] False Boolean 0
+ob [1] True Boolean 0
+ob [0] False Boolean 0
+ob [] False Boolean 0
+expando [True] True Boolean 0
+expando [False] False Boolean 0
+expando [0] False Boolean 0
+expando [1] True Boolean 0
+expando [x] True Boolean 0
+expando [false] False Boolean 0
+expando [] False Boolean 0
+charset [utf-8] utf-8 0
+defaultCharset [utf-8] windows-1252 0
+charset [x] utf-8 80070057
+defaultCharset [x] windows-1252 0
+charset [] utf-8 80070057
+defaultCharset [] windows-1252 0
