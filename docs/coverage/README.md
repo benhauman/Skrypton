@@ -23,7 +23,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [Msxml2.ServerXMLHTTP](com/Msxml2.ServerXMLHTTP.md) (also Msxml2.XMLHTTP, Microsoft.XMLHTTP) | 20 | 9 | 7 | 4 | 0 | 63% |
 | [Scripting.FileSystemObject](com/Scripting.FileSystemObject.md) | 92 | 92 | 0 | 0 | 0 | 100% |
 | [ADODB.Stream](com/ADODB.Stream.md) | 22 | 22 | 0 | 0 | 0 | 100% |
-| [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 8 | 7 | 7 | 0 | 52% |
+| [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 22 | 0 | 0 | 0 | 100% |
 | [ADODB.Command](com/ADODB.Command.md) | 30 | 30 | 0 | 0 | 0 | 100% |
 | [Msxml2.DOMDocument](com/Msxml2.DOMDocument.md) (also `Microsoft.XMLDOM`) | 100 | 33 | 17 | 50 | 0 | 42% |
 | [WScript.Shell](com/WScript.Shell.md) | 41 | 36 | 4 | 1 | 0 | 93% |

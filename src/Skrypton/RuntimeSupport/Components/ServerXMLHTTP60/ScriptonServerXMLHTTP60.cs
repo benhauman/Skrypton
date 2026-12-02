@@ -233,7 +233,7 @@ namespace Skrypton.RuntimeSupport.Components
             return Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
-        private static byte[]? ToRequestBody(object? body)
+        internal static byte[]? ToRequestBody(object? body)
         {
             switch (body)
             {
