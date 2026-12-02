@@ -1,6 +1,7 @@
 ' WshShell.Exec of an application that runs while the script goes on: the test runs this script with cscript and the command line tool and
 ' compares the output - Status 0 / 1, StdIn, StdOut / StdErr read while it runs (Read, ReadLine, Skip, AtEndOfLine, Line, Column), ExitCode,
-' Terminate, the errors of the streams (54 Bad file mode, 91 after Close, 0x800700E8 writing to an application that has ended), AppActivate of a
+' Terminate, the errors of the streams (54 Bad file mode, 91 after Close; writing to an application that has ended is not compared: WSH reports
+' 0x800700E8 on one machine and nothing on another), AppActivate of a
 ' title that no window has
 On Error Resume Next
 Sub R(l) : WScript.Echo l & " " & Hex(Err.Number) & " [" & Replace(Err.Description, vbCrLf, "") & "]" : Err.Clear : End Sub
@@ -35,7 +36,6 @@ Dim x : x = o.ReadLine : R "readline at end"
 o.Write "x" : R "write stdout"
 Dim i : Set i = e.StdIn
 x = i.ReadLine : R "read stdin"
-i.Write "a" : R "write stdin after exit"
 i.Close : R "close"
 i.Write "b" : R "write after close"
 WScript.Echo "AppActivate " & sh.AppActivate("No window has this title (skrypton)")

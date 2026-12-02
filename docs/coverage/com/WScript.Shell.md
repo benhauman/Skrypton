@@ -48,7 +48,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | ProcessID | Property | Implemented | yes | |
 | Status | Property | Implemented | yes | 0 (WshRunning) while the application runs, then 1 (WshFinished). |
 | StdErr | Property | Implemented | yes | TextStream of the output while the application runs (Read, ReadLine, ReadAll, Skip, SkipLine, AtEndOfStream / AtEndOfLine wait for output, Line, Column); writing: 54 Bad file mode. |
-| StdIn | Property | Implemented | yes | TextStream of the input of the application (Write, WriteLine, WriteBlankLines, Close, Line, Column); reading: 54 Bad file mode, after Close 91, writing to an application that has ended 0x800700E8, as WSH. |
+| StdIn | Property | Implemented | yes | TextStream of the input of the application (Write, WriteLine, WriteBlankLines, Close, Line, Column); reading: 54 Bad file mode, after Close 91, as WSH; writing to an application that has ended is 0x800700E8 (WSH reports it on some machines, not on others). |
 | StdOut | Property | Implemented | yes | As StdErr. |
 | Terminate | Method | Implemented | yes | Ends the application; nothing if it has ended. |
 
