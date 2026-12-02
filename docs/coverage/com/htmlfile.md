@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** [IHTMLDocument2 interface](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa752574(v=vs.85)), [IHTMLWindow2 interface](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa741505(v=vs.85))
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/HtmlFile/ScriptonHtmlFile.cs` (clipboard through `IHostClipboardHostService`, Windows host: `src/Skrypton.Windows/WindowsHostClipboardHostService.cs`)
-**Parity tests:** `ComParity_InternetExplorerHtmlFile.vbs` (expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_InternetExplorerHtmlFile.vbs`, `ComParity_HtmlFileDocument.vbs` (expected output captured with cscript and the real COM component)
 
 ProgID: `htmlfile`. TypeName is `HTMLDocument`; the document is an MSHTML document without a page. Scripts create it for `parentWindow.clipboardData`.
 
@@ -10,7 +10,7 @@ ProgID: `htmlfile`. TypeName is `HTMLDocument`; the document is an MSHTML docume
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 120 | 6 | 0 | 114 | 0 | 5.0% |
+| 120 | 103 | 17 | 0 | 0 | 92.9% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the MSHTML object model is very large; the basis is the members that the documentation lists for IHTMLDocument2 (76) and IHTMLWindow2 (38), plus window.clipboardData (IHTMLWindow3, 1) and the IHTMLDataTransfer object (5) because scripts use them. Members of IHTMLDocument3..8, IHTMLWindow3..8 and the element objects (body, all, forms ...) are not counted.
 
@@ -20,124 +20,124 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 |---|---|---|---|---|
 | toString | Method | Implemented | yes | Default member: "[object]" |
 | parentWindow | Property | Implemented | yes | Window object with clipboardData only |
-| execCommand | Method | Not implemented | no | |
-| execCommandShowHelp | Method | Not implemented | no | |
-| queryCommandEnabled | Method | Not implemented | no | |
-| queryCommandIndeterm | Method | Not implemented | no | |
-| queryCommandState | Method | Not implemented | no | |
-| queryCommandSupported | Method | Not implemented | no | |
-| queryCommandValue | Method | Not implemented | no | |
-| queryCommandText | Method | Not implemented | no | |
-| clear | Method | Not implemented | no | |
-| close | Method | Not implemented | no | |
-| createElement | Method | Not implemented | no | |
-| createStyleSheet | Method | Not implemented | no | |
-| elementFromPoint | Method | Not implemented | no | |
-| open | Method | Not implemented | no | |
-| write | Method | Not implemented | no | No HTML document content |
-| writeln | Method | Not implemented | no | |
-| mimeType | Property | Not implemented | no | |
-| protocol | Property | Not implemented | no | |
-| activeElement | Property | Not implemented | no | |
-| alinkColor | Property | Not implemented | no | |
-| all | Property | Not implemented | no | |
-| anchors | Property | Not implemented | no | |
-| applets | Property | Not implemented | no | |
-| bgColor | Property | Not implemented | no | |
-| body | Property | Not implemented | no | No element tree |
-| charset | Property | Not implemented | no | |
-| cookie | Property | Not implemented | no | |
-| defaultCharset | Property | Not implemented | no | |
-| designMode | Property | Not implemented | no | |
-| domain | Property | Not implemented | no | |
-| embeds | Property | Not implemented | no | |
-| expando | Property | Not implemented | no | |
-| fgColor | Property | Not implemented | no | |
-| fileCreatedDate | Property | Not implemented | no | |
-| fileModifiedDate | Property | Not implemented | no | |
-| fileSize | Property | Not implemented | no | |
-| fileUpdatedDate | Property | Not implemented | no | |
-| forms | Property | Not implemented | no | |
-| frames | Property | Not implemented | no | |
-| images | Property | Not implemented | no | |
-| lastModified | Property | Not implemented | no | |
-| linkColor | Property | Not implemented | no | |
-| links | Property | Not implemented | no | |
-| location | Property | Not implemented | no | |
-| nameProp | Property | Not implemented | no | |
-| plugins | Property | Not implemented | no | |
-| readyState | Property | Not implemented | no | |
-| referrer | Property | Not implemented | no | |
-| scripts | Property | Not implemented | no | |
-| security | Property | Not implemented | no | |
-| selection | Property | Not implemented | no | |
-| styleSheets | Property | Not implemented | no | |
-| title | Property | Not implemented | no | |
-| URL | Property | Not implemented | no | |
-| vlinkColor | Property | Not implemented | no | |
-| onreadystatechange | Event | Not implemented | no | |
-| onafterupdate | Event | Not implemented | no | |
-| onbeforeupdate | Event | Not implemented | no | |
-| onclick | Event | Not implemented | no | |
-| ondblclick | Event | Not implemented | no | |
-| ondragstart | Event | Not implemented | no | |
-| onerrorupdate | Event | Not implemented | no | |
-| onhelp | Event | Not implemented | no | |
-| onkeydown | Event | Not implemented | no | |
-| onkeypress | Event | Not implemented | no | |
-| onkeyup | Event | Not implemented | no | |
-| onmousedown | Event | Not implemented | no | |
-| onmousemove | Event | Not implemented | no | |
-| onmouseout | Event | Not implemented | no | |
-| onmouseover | Event | Not implemented | no | |
-| onmouseup | Event | Not implemented | no | |
-| onrowenter | Event | Not implemented | no | |
-| onrowexit | Event | Not implemented | no | |
-| onselectstart | Event | Not implemented | no | |
+| execCommand | Method | Partial | no | False: a document without a page executes no command |
+| execCommandShowHelp | Method | Implemented | yes |  |
+| queryCommandEnabled | Method | Implemented | yes | False; an unknown command is 0x80040100 |
+| queryCommandIndeterm | Method | Implemented | yes | As queryCommandEnabled |
+| queryCommandState | Method | Implemented | yes | As queryCommandEnabled |
+| queryCommandSupported | Method | Implemented | yes | True for the commands of MSHTML (Bold, Copy, ..), False for others |
+| queryCommandValue | Method | Implemented | yes | As queryCommandEnabled |
+| queryCommandText | Method | Implemented | yes | ""; an unknown command is 0x80040100 |
+| clear | Method | Implemented | yes |  |
+| close | Method | Implemented | yes | Nothing to close (no stream was opened) |
+| createElement | Method | Partial | yes | An element of the tag with the TypeName of MSHTML (HTMLDivElement, HTMLParaElement, HTMLPhraseElement, HTMLTable, HTMLGenericElement ..): tagName, id, className, innerText, innerHTML (escaped text; setting it is ignored, as MSHTML without a page), outerHTML; no other element members |
+| createStyleSheet | Method | Implemented | yes | 0x80004005 |
+| elementFromPoint | Method | Implemented | yes |  |
+| open | Method | Implemented | yes | 0x80040100 "This command is not supported." (as write) |
+| write | Method | Implemented | yes | 0x80040100 "This command is not supported." (an htmlfile of a script has no markup services, as MSHTML) |
+| writeln | Method | Implemented | yes | As write |
+| mimeType | Property | Implemented | yes |  |
+| protocol | Property | Implemented | yes |  |
+| activeElement | Property | Implemented | yes |  |
+| alinkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| all | Property | Implemented | yes | An empty DispHTMLElementCollection (length 0, item: Nothing, tags) |
+| anchors | Property | Implemented | yes |  |
+| applets | Property | Implemented | yes |  |
+| bgColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| body | Property | Implemented | yes |  |
+| charset | Property | Implemented | yes |  |
+| cookie | Property | Implemented | yes | ""; a value set is not kept |
+| defaultCharset | Property | Implemented | yes |  |
+| designMode | Property | Implemented | yes | Inherit / On / Off; another value 0x80070057 |
+| domain | Property | Implemented | yes | 0x80004005 "Unspecified error." |
+| embeds | Property | Implemented | yes |  |
+| expando | Property | Implemented | yes |  |
+| fgColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| fileCreatedDate | Property | Implemented | yes | As domain |
+| fileModifiedDate | Property | Implemented | yes | As domain |
+| fileSize | Property | Implemented | yes | As domain |
+| fileUpdatedDate | Property | Implemented | yes |  |
+| forms | Property | Implemented | yes |  |
+| frames | Property | Implemented | yes |  |
+| images | Property | Implemented | yes |  |
+| lastModified | Property | Implemented | no | The time the document was created (MM/dd/yyyy HH:mm:ss); not in the parity test |
+| linkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| links | Property | Implemented | yes |  |
+| location | Property | Implemented | yes | DispHTMLLocation of about:blank |
+| nameProp | Property | Implemented | yes |  |
+| plugins | Property | Implemented | yes |  |
+| readyState | Property | Implemented | yes |  |
+| referrer | Property | Implemented | yes |  |
+| scripts | Property | Implemented | yes |  |
+| security | Property | Implemented | yes |  |
+| selection | Property | Implemented | yes | IHTMLSelectionObject, type "None" |
+| styleSheets | Property | Implemented | yes |  |
+| title | Property | Implemented | yes | ""; setting it is 0x80004005 |
+| URL | Property | Implemented | yes |  |
+| vlinkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| onreadystatechange | Event | Implemented | yes |  |
+| onafterupdate | Event | Implemented | yes |  |
+| onbeforeupdate | Event | Implemented | yes |  |
+| onclick | Event | Implemented | yes |  |
+| ondblclick | Event | Implemented | yes |  |
+| ondragstart | Event | Implemented | yes |  |
+| onerrorupdate | Event | Implemented | yes |  |
+| onhelp | Event | Implemented | yes |  |
+| onkeydown | Event | Implemented | yes |  |
+| onkeypress | Event | Implemented | yes |  |
+| onkeyup | Event | Implemented | yes |  |
+| onmousedown | Event | Implemented | yes |  |
+| onmousemove | Event | Implemented | yes |  |
+| onmouseout | Event | Implemented | yes |  |
+| onmouseover | Event | Implemented | yes |  |
+| onmouseup | Event | Implemented | yes |  |
+| onrowenter | Event | Implemented | yes |  |
+| onrowexit | Event | Implemented | yes |  |
+| onselectstart | Event | Implemented | yes |  |
 
 ## Window object (IHTMLWindow2, parentWindow)
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
 | clipboardData | Property | Implemented | yes | IHTMLWindow3 member; IHTMLDataTransfer object |
-| alert | Method | Not implemented | no | |
-| blur | Method | Not implemented | no | |
-| clearInterval | Method | Not implemented | no | |
-| clearTimeout | Method | Not implemented | no | |
-| close | Method | Not implemented | no | |
-| confirm | Method | Not implemented | no | |
-| execScript | Method | Not implemented | no | |
-| focus | Method | Not implemented | no | |
-| item | Method | Not implemented | no | |
-| moveBy | Method | Not implemented | no | |
-| moveTo | Method | Not implemented | no | |
-| navigate | Method | Not implemented | no | |
-| open | Method | Not implemented | no | |
-| prompt | Method | Not implemented | no | |
-| resizeBy | Method | Not implemented | no | |
-| resizeTo | Method | Not implemented | no | |
-| scroll | Method | Not implemented | no | |
-| scrollBy | Method | Not implemented | no | |
-| scrollTo | Method | Not implemented | no | |
-| setInterval | Method | Not implemented | no | |
-| setTimeout | Method | Not implemented | no | |
-| showHelp | Method | Not implemented | no | |
-| showModalDialog | Method | Not implemented | no | |
-| closed | Property | Not implemented | no | |
-| defaultStatus | Property | Not implemented | no | |
-| length | Property | Not implemented | no | |
-| name | Property | Not implemented | no | |
-| offscreenBuffering | Property | Not implemented | no | |
-| opener | Property | Not implemented | no | |
-| parent | Property | Not implemented | no | |
-| self | Property | Not implemented | no | |
-| status | Property | Not implemented | no | |
-| top | Property | Not implemented | no | |
-| onblur | Event | Not implemented | no | |
-| onfocus | Event | Not implemented | no | |
-| onload | Event | Not implemented | no | |
-| onresize | Event | Not implemented | no | |
-| onscroll | Event | Not implemented | no | |
+| alert | Method | Partial | no | The message box of the host (IHostMessageBoxHostService) |
+| blur | Method | Implemented | yes |  |
+| clearInterval | Method | Implemented | yes |  |
+| clearTimeout | Method | Implemented | yes |  |
+| close | Method | Partial | no | Nothing to close: closed is True already (Internet Explorer asks the user) |
+| confirm | Method | Partial | no | The message box of the host with OK / Cancel: True for OK |
+| execScript | Method | Partial | no | 0x80004004 Operation aborted (MSHTML: 0x80004004 or 0x80070005 Access is denied); no script runs |
+| focus | Method | Implemented | yes |  |
+| item | Method | Implemented | yes | 0x80020003 Member not found (no frames) |
+| moveBy | Method | Implemented | yes |  |
+| moveTo | Method | Implemented | yes |  |
+| navigate | Method | Implemented | yes | 0x80040100 |
+| open | Method | Partial | no | No window: Nothing |
+| prompt | Method | Partial | no | The input box of the host (IHostInputBoxHostService) |
+| resizeBy | Method | Implemented | yes |  |
+| resizeTo | Method | Implemented | yes |  |
+| scroll | Method | Implemented | yes |  |
+| scrollBy | Method | Implemented | yes |  |
+| scrollTo | Method | Implemented | yes |  |
+| setInterval | Method | Partial | no | As setTimeout |
+| setTimeout | Method | Partial | no | Returns the id of the timer (1, 2, ..); the code does not run (no page) |
+| showHelp | Method | Implemented | yes |  |
+| showModalDialog | Method | Partial | no | No dialog: Empty |
+| closed | Property | Implemented | yes |  |
+| defaultStatus | Property | Implemented | yes | As status |
+| length | Property | Implemented | yes |  |
+| name | Property | Implemented | yes |  |
+| offscreenBuffering | Property | Partial | yes | "auto", stored (MSHTML converts some values) |
+| opener | Property | Implemented | yes |  |
+| parent | Property | Implemented | yes |  |
+| self | Property | Implemented | yes |  |
+| status | Property | Implemented | yes | ""; a value set is not kept (no status bar) |
+| top | Property | Implemented | yes |  |
+| onblur | Event | Implemented | yes |  |
+| onfocus | Event | Implemented | yes |  |
+| onload | Event | Implemented | yes |  |
+| onresize | Event | Implemented | yes |  |
+| onscroll | Event | Implemented | yes |  |
 
 ## IHTMLDataTransfer object (window.clipboardData)
 
@@ -146,11 +146,12 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | clearData | Method | Implemented | yes | All formats if none given |
 | getData | Method | Implemented | yes | "" if there is no text |
 | setData | Method | Implemented | yes | Formats "Text" and "URL" (as MSHTML) |
-| dropEffect | Property | Not implemented | no | Drag and drop only |
-| effectAllowed | Property | Not implemented | no | Drag and drop only |
+| dropEffect | Property | Implemented | yes | ""; a value set is not kept |
+| effectAllowed | Property | Implemented | yes | As dropEffect |
 
 ## Known differences
 
 - The clipboard members need a host that registers IHostClipboardHostService (the Windows host does); without one they raise an error.
 - The real htmlfile created by cscript accepts setData without changing the user's clipboard; Skrypton writes to the host clipboard.
-- No HTML parsing, no document.write / body / all; only the clipboard path is supported.
+- The document has no page, as an htmlfile created by a script: no HTML parsing (write / open are 0x80040100 "This command is not supported.", as MSHTML), body is Nothing, the collections are empty. createElement gives elements with a few members only (tagName, id, className, innerText, innerHTML, outerHTML).
+- The timers of setTimeout / setInterval do not run; alert / confirm / prompt use the message box and input box of the host.
