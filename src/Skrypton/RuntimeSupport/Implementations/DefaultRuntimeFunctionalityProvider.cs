@@ -100,6 +100,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return new Components.ScriptonMsxml2DOMDocument(_runtimeHost);
             if (Components.ScriptonMsxml2DOMDocument60.ProgIds.Contains(classProgId))
                 return new Components.ScriptonMsxml2DOMDocument60(_runtimeHost);
+            if (Components.ScriptonXmlSchemaCache.ProgIds.Contains(classProgId))
+                return Components.ScriptonXmlSchemaCache.Create(classProgId.EndsWith(".6.0", StringComparison.Ordinal));
             if (Components.ScriptonServerXMLHTTP60.ProgIds.Contains(classProgId))
                 return new Components.ScriptonServerXMLHTTP60(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonWinHttpRequest.ProgId, StringComparison.OrdinalIgnoreCase))

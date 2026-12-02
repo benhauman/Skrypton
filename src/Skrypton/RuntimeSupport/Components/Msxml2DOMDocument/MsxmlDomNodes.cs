@@ -338,5 +338,10 @@ namespace Skrypton.RuntimeSupport.Components
             : base(typeof(ScriptonXmlParseError2), errorCode, reason, "", 0, 0, 0, "")
         {
         }
+
+        public ScriptonXmlParseError2(int errorCode, string reason, string srcText, int line, int linepos, int filepos, string url)
+            : base(typeof(ScriptonXmlParseError2), errorCode, reason, srcText, line, linepos, filepos, url)
+        {
+        }
     }
 }
