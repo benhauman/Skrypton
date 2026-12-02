@@ -15,6 +15,30 @@ namespace Skrypton.RuntimeSupport.Components
     /// </summary>
     internal static class AdoErrors
     {
+        // the texts of OLE DB for an error that its provider reports without a description (.NET: "'X' failed with no error message available,
+        // result code: DB_E_ERRORSINCOMMAND(0x80040E14).") - ADO reports them with the source "Provider"
+        private static readonly System.Collections.Generic.Dictionary<string, string> OleDbTexts = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "DB_E_ERRORSINCOMMAND", "One or more errors occurred during processing of command." },
+            { "DB_E_NOTABLE", "Table does not exist." },
+            { "DB_E_BADCOLUMNID", "Invalid column ID." },
+            { "DB_E_CANTCONVERTVALUE", "A literal value in the command could not be converted to the correct type due to a reason other than data overflow." },
+            { "E_FAIL", "Unspecified error" },
+        };
+
+        /// <summary>
+        /// The error of ADO for an OLE DB error without a description (HRESULT, "Provider", the text of OLE DB); null for another error
+        /// </summary>
+        internal static ScriptonADODBError? ProviderErrorWithoutDescription(Exception exception)
+        {
+            System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(exception?.Message ?? "", @"failed with no error message available, result code: (?<name>\w+)\(0x(?<code>[0-9A-Fa-f]{8})\)");
+            if (!match.Success)
+                return null;
+            int code = int.Parse(match.Groups["code"].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            string text = OleDbTexts.TryGetValue(match.Groups["name"].Value, out string? known) ? known : match.Groups["name"].Value;
+            return new ScriptonADODBError(code, text, "Provider", code);
+        }
+
         internal static CustomException Closed(string source) => new CustomException(3704, source, "Operation is not allowed when the object is closed.");
 
         internal static CustomException IsOpen(string source) => new CustomException(3705, source, "Operation is not allowed when the object is open.");
@@ -151,6 +175,12 @@ namespace Skrypton.RuntimeSupport.Components
         {
             _errors.Clear();
             _errors.Add(new ScriptonADODBError(exception));
+        }
+
+        internal void Add(ScriptonADODBError error)
+        {
+            _errors.Clear();
+            _errors.Add(error);
         }
 
         [DispId(-4)]

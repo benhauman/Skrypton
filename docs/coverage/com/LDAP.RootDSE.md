@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** [IADs interface](https://learn.microsoft.com/en-us/windows/win32/api/iads/nn-iads-iads), [Serverless Binding and RootDSE](https://learn.microsoft.com/en-us/windows/win32/ad/serverless-binding-and-rootdse)
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/Adsi/ScriptonADsObject.cs` (through `IHostDirectoryHostService`; Windows host: `src/Skrypton.Windows/WindowsHostDirectoryHostService.cs` on the ADSI of Windows)
-**Parity tests:** `tests/Skrypton.Windows.Tests/LdapRootDse.vbs` (live: cscript and the command line tool on the directory of the machine, same output); `ScriptonADsObjectTests` (a test directory, every platform)
+**Parity tests:** `tests/Skrypton.Windows.Tests/LdapRootDse.vbs`, `AdoAdsDsoObject.vbs` (ADO with ADsDSOObject) (live: cscript and the command line tool on the directory of the machine, same output); `ScriptonADsObjectTests` (a test directory, every platform)
 
 Moniker: `GetObject("LDAP:")` (the namespace object: OpenDSObject), Moniker: `GetObject("LDAP://RootDSE")`, also `LDAP://server/RootDSE`, `LDAP://CN=..,DC=..` (any object of the directory) and `GC://..`. TypeName is `Object`, as with ADSI.
 
@@ -42,6 +42,16 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | rootDomainNamingContext, configurationNamingContext, schemaNamingContext, serverName, subschemaSubentry, dsServiceName, domainFunctionality, isGlobalCatalogReady | Attribute | Implemented | yes | Strings, as ADSI |
 | namingContexts, supportedLDAPVersion | Attribute | Implemented | yes | Several values: Variant() |
 | any other attribute | Attribute | Implemented | no | As the directory has it; by name an attribute that is not there is 438 (Get: 0x8000500D) |
+
+## ADO with the provider of ADSI (ADsDSOObject)
+
+| Member | Kind | Status | Parity test | Notes |
+|---|---|---|---|---|
+| Connection.Open "Provider=ADsDSOObject;" / Provider = "ADsDSOObject" : Open "Active Directory Provider" | Method | Implemented | yes | The connection string and the properties (User ID, Password, Encrypt Password, ADSI Flag) as ADO |
+| LDAP dialect "&lt;LDAP://dc/DC=..&gt;;(filter);attributes;subtree" (Command.Execute, Connection.Execute) | Query | Implemented | yes | RecordCount, CursorType 3 (static), adspath; GC:// |
+| SQL dialect "SELECT .. FROM 'LDAP://..' WHERE .." | Query | Implemented | yes | The columns in the order of ADSI; an attribute with several values (proxyAddresses, objectClass, member) is a Variant() of type adVariant (12), Null without a value |
+| Command.Properties("Page Size") .. | Property | Partial | yes | Kept, not passed to the provider (see ADODB.Connection.md) |
+| errors of a query | | Implemented | yes | A filter that is not valid: 0x80040E14 "One or more errors occurred during processing of command." (source Provider, also in Connection.Errors); no such object 0x80040E37 |
 
 ## Known differences
 

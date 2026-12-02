@@ -336,19 +336,31 @@ namespace Skrypton.RuntimeSupport.Components
         private void Load(ScriptonADODBConnection connection, DbCommand command, int maxRecords, out int recordsAffected)
         {
             _connection = connection;
+            if (connection.IsAdsDsoObject)
+                _cursorType = 3; // ADsDSOObject: a static cursor (adOpenStatic), as ADO reports it
             _commandSource = new DbCommandSource(connection, command.CommandText, command.CommandType,
                 command.Parameters.Cast<DbParameter>().Select(p => new KeyValuePair<string, object?>(p.ParameterName, p.Value)).ToList());
             _nextResults.Clear();
             var results = new List<DbResult>();
-            using (DbDataReader reader = command.ExecuteReader())
+            try
             {
-                do
+                using (DbDataReader reader = command.ExecuteReader())
                 {
-                    if (reader.FieldCount > 0)
-                        results.Add(ReadResult(reader, command.CommandText, maxRecords));
+                    do
+                    {
+                        if (reader.FieldCount > 0)
+                            results.Add(ReadResult(reader, command.CommandText, maxRecords));
+                    }
+                    while (reader.NextResult());
+                    recordsAffected = reader.RecordsAffected;
                 }
-                while (reader.NextResult());
-                recordsAffected = reader.RecordsAffected;
+            }
+            catch (DbException e) when (AdoErrors.ProviderErrorWithoutDescription(e) is ScriptonADODBError error)
+            {
+                // an error that the provider reports without a description (ADsDSOObject: a filter that is not valid): the text of OLE DB with
+                // the source "Provider", also in Connection.Errors, as ADO
+                connection.ReportError(error);
+                throw CustomException.AsGiven(error.Number, error.Source, error.Description);
             }
             if (results.Count == 0)
             {
@@ -377,7 +389,9 @@ namespace Skrypton.RuntimeSupport.Components
                 DataRow? column = ((schema != null) && (i < schema.Rows.Count)) ? schema.Rows[i] : null;
                 int size = (column != null) && schema!.Columns.Contains("ColumnSize") && (column["ColumnSize"] is int columnSize) && (columnSize < int.MaxValue) ? columnSize : 0;
                 bool allowNull = (column == null) || !schema!.Columns.Contains("AllowDBNull") || !(column["AllowDBNull"] is bool allow) || allow;
-                var field = new AdoFieldInfo(reader.GetName(i), AdoTypes.FromClrType(reader.GetFieldType(i)), size, allowNull ? 0x20 : 0)
+                // an OLE DB VARIANT of the size of a VARIANT (24): an attribute of ADSI with several values - adVariant (12), as ADO
+                bool variant = (column != null) && schema!.Columns.Contains("ProviderType") && (column["ProviderType"] is int providerType) && (providerType == 12) && (size == 24);
+                var field = new AdoFieldInfo(reader.GetName(i), variant ? 12 : AdoTypes.FromClrType(reader.GetFieldType(i)), size, allowNull ? 0x20 : 0)
                 {
                     BaseColumnName = SchemaText(schema, column, "BaseColumnName") is string baseColumn && (baseColumn.Length != 0) ? baseColumn : reader.GetName(i),
                     IsKey = (column != null) && schema!.Columns.Contains("IsKey") && (column["IsKey"] is bool isKey) && isKey,
