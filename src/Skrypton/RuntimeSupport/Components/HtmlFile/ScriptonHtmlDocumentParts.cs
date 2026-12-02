@@ -283,31 +283,4 @@ namespace Skrypton.RuntimeSupport.Components
     {
         public ScriptonHtmlGenericElement(string tagName) : base(typeof(ScriptonHtmlGenericElement), tagName) { }
     }
-
-    /// <summary>
-    /// The colors of a document (bgColor, fgColor, linkColor ...): "#rrggbb"; a name of a color or a number (0xRRGGBB) is written as such
-    /// </summary>
-    internal static class HtmlColor
-    {
-        private static readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "black", "#000000" }, { "white", "#ffffff" }, { "red", "#ff0000" }, { "green", "#008000" }, { "blue", "#0000ff" },
-            { "yellow", "#ffff00" }, { "gray", "#808080" }, { "grey", "#808080" }, { "silver", "#c0c0c0" }, { "maroon", "#800000" },
-            { "navy", "#000080" }, { "purple", "#800080" }, { "olive", "#808000" }, { "teal", "#008080" }, { "aqua", "#00ffff" },
-            { "fuchsia", "#ff00ff" }, { "lime", "#00ff00" }, { "orange", "#ffa500" },
-        };
-
-        internal static string Normalize(object? value, string current)
-        {
-            if ((value is int) || (value is short) || (value is byte) || (value is double) || (value is long))
-                return "#" + (Convert.ToInt64(value, CultureInfo.InvariantCulture) & 0xFFFFFF).ToString("x6", CultureInfo.InvariantCulture);
-            string text = (Convert.ToString(value, CultureInfo.InvariantCulture) ?? "").Trim();
-            if (Names.TryGetValue(text, out string? named))
-                return named;
-            string hex = text.TrimStart('#');
-            if ((hex.Length == 3) && hex.All(Uri.IsHexDigit))
-                hex = new string(new[] { '0', hex[0], '0', hex[1], '0', hex[2] }); // "#ABC" is #0a0b0c (as MSHTML)
-            return ((hex.Length == 6) && hex.All(Uri.IsHexDigit)) ? "#" + CultureInfo.InvariantCulture.TextInfo.ToLower(hex) : current;
-        }
-    }
 }

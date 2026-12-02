@@ -37,7 +37,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 49 | 2 | 0 | 0 | 98% |
 | [Excel.Application](com/Excel.Application.md) | 890 | 53 | 11 | 826 | 0 | 7% |
 | [Scriptlet.TypeLib](com/Scriptlet.TypeLib.md) | 9 | 9 | 0 | 0 | 0 | 100% |
-| [htmlfile](com/htmlfile.md) | 120 | 103 | 17 | 0 | 0 | 93% |
+| [htmlfile](com/htmlfile.md) | 120 | 109 | 11 | 0 | 0 | 95% |
 | [Word.Application](com/Word.Application.md) | 903 | 38 | 5 | 860 | 0 | 5% |
 | [Shell.Application](com/Shell.Application.md) | 69 | 66 | 0 | 0 | 3 | 100% |
 

@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** [IHTMLDocument2 interface](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa752574(v=vs.85)), [IHTMLWindow2 interface](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa741505(v=vs.85))
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/HtmlFile/ScriptonHtmlFile.cs` (clipboard through `IHostClipboardHostService`, Windows host: `src/Skrypton.Windows/WindowsHostClipboardHostService.cs`)
-**Parity tests:** `ComParity_InternetExplorerHtmlFile.vbs`, `ComParity_HtmlFileDocument.vbs` (expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_InternetExplorerHtmlFile.vbs`, `ComParity_HtmlFileDocument.vbs`, `ComParity_HtmlFileColors.vbs` (expected output captured with cscript and the real COM component)
 
 ProgID: `htmlfile`. TypeName is `HTMLDocument`; the document is an MSHTML document without a page. Scripts create it for `parentWindow.clipboardData`.
 
@@ -10,7 +10,7 @@ ProgID: `htmlfile`. TypeName is `HTMLDocument`; the document is an MSHTML docume
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 120 | 103 | 17 | 0 | 0 | 92.9% |
+| 120 | 109 | 11 | 0 | 0 | 95.4% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the MSHTML object model is very large; the basis is the members that the documentation lists for IHTMLDocument2 (76) and IHTMLWindow2 (38), plus window.clipboardData (IHTMLWindow3, 1) and the IHTMLDataTransfer object (5) because scripts use them. Members of IHTMLDocument3..8, IHTMLWindow3..8 and the element objects (body, all, forms ...) are not counted.
 
@@ -39,20 +39,20 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | mimeType | Property | Implemented | yes |  |
 | protocol | Property | Implemented | yes |  |
 | activeElement | Property | Implemented | yes |  |
-| alinkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| alinkColor | Property | Implemented | yes | "#rrggbb": the color names of CSS, rgb(r, g, b), a number (0xRRGGBB; an Integer 16 bits), "" white, other text the legacy color value of HTML ("chucknorris" #c00000, "#abc" #0a0b0c), as MSHTML; the system colors of Windows (window, ButtonFace) keep the color (they depend on the machine) |
 | all | Property | Implemented | yes | An empty DispHTMLElementCollection (length 0, item: Nothing, tags) |
 | anchors | Property | Implemented | yes |  |
 | applets | Property | Implemented | yes |  |
-| bgColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| bgColor | Property | Implemented | yes | "#rrggbb": the color names of CSS, rgb(r, g, b), a number (0xRRGGBB; an Integer 16 bits), "" white, other text the legacy color value of HTML ("chucknorris" #c00000, "#abc" #0a0b0c), as MSHTML; the system colors of Windows (window, ButtonFace) keep the color (they depend on the machine) |
 | body | Property | Implemented | yes |  |
-| charset | Property | Implemented | yes |  |
+| charset | Property | Implemented | yes | windows-1252; an encoding name that Windows does not know is 0x80070057 |
 | cookie | Property | Implemented | yes | ""; a value set is not kept |
-| defaultCharset | Property | Implemented | yes |  |
+| defaultCharset | Property | Implemented | yes | windows-1252; a value set is not kept, as MSHTML |
 | designMode | Property | Implemented | yes | Inherit / On / Off; another value 0x80070057 |
 | domain | Property | Implemented | yes | 0x80004005 "Unspecified error." |
 | embeds | Property | Implemented | yes |  |
-| expando | Property | Implemented | yes |  |
-| fgColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| expando | Property | Implemented | yes | A Boolean: a text True unless "" or "false", a number True unless 0 |
+| fgColor | Property | Implemented | yes | "#rrggbb": the color names of CSS, rgb(r, g, b), a number (0xRRGGBB; an Integer 16 bits), "" white, other text the legacy color value of HTML ("chucknorris" #c00000, "#abc" #0a0b0c), as MSHTML; the system colors of Windows (window, ButtonFace) keep the color (they depend on the machine) |
 | fileCreatedDate | Property | Implemented | yes | As domain |
 | fileModifiedDate | Property | Implemented | yes | As domain |
 | fileSize | Property | Implemented | yes | As domain |
@@ -61,7 +61,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | frames | Property | Implemented | yes |  |
 | images | Property | Implemented | yes |  |
 | lastModified | Property | Implemented | no | The time the document was created (MM/dd/yyyy HH:mm:ss); not in the parity test |
-| linkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| linkColor | Property | Implemented | yes | "#rrggbb": the color names of CSS, rgb(r, g, b), a number (0xRRGGBB; an Integer 16 bits), "" white, other text the legacy color value of HTML ("chucknorris" #c00000, "#abc" #0a0b0c), as MSHTML; the system colors of Windows (window, ButtonFace) keep the color (they depend on the machine) |
 | links | Property | Implemented | yes |  |
 | location | Property | Implemented | yes | DispHTMLLocation of about:blank |
 | nameProp | Property | Implemented | yes |  |
@@ -74,7 +74,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | styleSheets | Property | Implemented | yes |  |
 | title | Property | Implemented | yes | ""; setting it is 0x80004005 |
 | URL | Property | Implemented | yes |  |
-| vlinkColor | Property | Partial | yes | "#rrggbb"; a number, "#rgb" (#0a0b0c) and the basic color names are converted; other names keep the color (MSHTML guesses one) |
+| vlinkColor | Property | Implemented | yes | "#rrggbb": the color names of CSS, rgb(r, g, b), a number (0xRRGGBB; an Integer 16 bits), "" white, other text the legacy color value of HTML ("chucknorris" #c00000, "#abc" #0a0b0c), as MSHTML; the system colors of Windows (window, ButtonFace) keep the color (they depend on the machine) |
 | onreadystatechange | Event | Implemented | yes |  |
 | onafterupdate | Event | Implemented | yes |  |
 | onbeforeupdate | Event | Implemented | yes |  |
@@ -127,7 +127,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | defaultStatus | Property | Implemented | yes | As status |
 | length | Property | Implemented | yes |  |
 | name | Property | Implemented | yes |  |
-| offscreenBuffering | Property | Partial | yes | "auto", stored (MSHTML converts some values) |
+| offscreenBuffering | Property | Implemented | yes | "auto" until it is set, then a Boolean (a text True unless "", even "false"; a number True unless 0), as MSHTML |
 | opener | Property | Implemented | yes |  |
 | parent | Property | Implemented | yes |  |
 | self | Property | Implemented | yes |  |

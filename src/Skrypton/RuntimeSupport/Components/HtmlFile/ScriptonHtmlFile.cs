@@ -53,10 +53,33 @@ namespace Skrypton.RuntimeSupport.Components
         // the document has no page: its properties are those of MSHTML for about:blank (verified with cscript)
         [DispId(1001)] public string mimeType => "";
         [DispId(1002)] public string protocol => "Unknown Protocol";
-        [DispId(1003)] public string charset { get; set; } = "windows-1252";
-        [DispId(1004)] public string defaultCharset { get; set; } = "windows-1252";
+        private string _charset = "windows-1252";
+
+        /// <summary>
+        /// charset: the name of an encoding of Windows (another name is 0x80070057, as MSHTML)
+        /// </summary>
+        [DispId(1003)]
+        public string charset
+        {
+            get => _charset;
+            set => _charset = IsEncodingName(value) ? value : throw CustomException.AsGiven(unchecked((int)0x80070057), "", "The parameter is incorrect.\r\n");
+        }
+        /// <summary>
+        /// defaultCharset: the encoding of the system; a value set is not kept (as MSHTML)
+        /// </summary>
+        [DispId(1004)] public string defaultCharset { get => "windows-1252"; set { } }
         [DispId(1005)] public string cookie { get => ""; set { } } // a document without a page keeps no cookies
-        [DispId(1006)] public bool expando { get; set; } = true;
+        private bool _expando = true;
+
+        /// <summary>
+        /// expando: a Boolean - a number is True if not 0, a text True unless it is "" or "false" (as MSHTML)
+        /// </summary>
+        [DispId(1006)]
+        public object expando
+        {
+            get => _expando;
+            set => _expando = HtmlValues.ToBoolean(value);
+        }
         [DispId(1007)] public string fileUpdatedDate => "";
         [DispId(1008)] public string nameProp => "";
         [DispId(1009)] public string readyState => "uninitialized";
@@ -103,6 +126,21 @@ namespace Skrypton.RuntimeSupport.Components
             {
                 string? mode = DesignModes.FirstOrDefault(m => string.Equals(m, value, StringComparison.OrdinalIgnoreCase));
                 _designMode = mode ?? throw CustomException.AsGiven(unchecked((int)0x80070057), "", "Could not get the designMode property. Invalid argument.");
+            }
+        }
+
+        private static bool IsEncodingName(string? name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            try
+            {
+                _ = System.Text.Encoding.GetEncoding(name);
+                return true;
+            }
+            catch (ArgumentException)
+            {
+                return false;
             }
         }
 
@@ -198,6 +236,23 @@ namespace Skrypton.RuntimeSupport.Components
     }
 
     /// <summary>
+    /// The conversions of the values of MSHTML properties
+    /// </summary>
+    internal static class HtmlValues
+    {
+        /// <summary>
+        /// A Boolean property (expando, offscreenBuffering): a number is True if not 0, a text True unless it is "" or "false"; Null False
+        /// </summary>
+        internal static bool ToBoolean(object? value) => value switch
+        {
+            bool boolean => boolean,
+            null or DBNull => false,
+            string text => (text.Length != 0) && !string.Equals(text, "false", StringComparison.OrdinalIgnoreCase),
+            _ => Convert.ToDouble(value, CultureInfo.InvariantCulture) != 0,
+        };
+    }
+
+    /// <summary>
     /// The command identifiers of MSHTML (execCommand, queryCommand*)
     /// </summary>
     internal static class HtmlCommands
@@ -254,7 +309,17 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(1105)] public string name { get; set; } = "";
         [DispId(1106)] public string defaultStatus { get => ""; set { } } // no status bar
         [DispId(1107)] public string status { get => ""; set { } }
-        [DispId(1108)] public object offscreenBuffering { get; set; } = "auto";
+        private object _offscreenBuffering = "auto";
+
+        /// <summary>
+        /// offscreenBuffering: "auto" until it is set, then a Boolean - a number True if not 0, a text True unless it is "" (even "false"), as MSHTML
+        /// </summary>
+        [DispId(1108)]
+        public object offscreenBuffering
+        {
+            get => _offscreenBuffering;
+            set => _offscreenBuffering = (value is string text) ? (text.Length != 0) : HtmlValues.ToBoolean(value);
+        }
         [DispId(1109)] public object? opener { get; set; }
         [DispId(1110)] public object parent => this;
         [DispId(1111)] public object self => this;
