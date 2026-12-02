@@ -52,6 +52,39 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         }
 
         [TestMethod]
+        public void HistoryHomeCommandsAndTheFolderOfTheBrowser()
+        {
+            var processControl = new TestHostProcessControlHostService();
+            var values = Execute(
+                "Dim ie : Set ie = CreateObject(\"InternetExplorer.Application\")\r\n" +
+                "collector.Report ie.QueryStatusWB(6)\r\n" +
+                "ie.Navigate \"https://example.invalid/a\"\r\n" +
+                "ie.Navigate \"https://example.invalid/b\"\r\n" +
+                "ie.GoBack : collector.Report ie.LocationURL\r\n" +
+                "ie.GoForward : collector.Report ie.LocationURL\r\n" +
+                "ie.GoBack : ie.Navigate \"https://example.invalid/c\"\r\n" +
+                "On Error Resume Next : ie.GoForward : collector.Report Hex(Err.Number) : On Error GoTo 0\r\n" +
+                "ie.GoBack : collector.Report ie.LocationURL\r\n" +
+                "ie.GoHome : collector.Report ie.LocationURL\r\n" +
+                "collector.Report ie.QueryStatusWB(6)\r\n" +
+                "ie.ExecWB 22, 0 : ie.Refresh2 3 : ie.ShowBrowserBar \"x\", True\r\n" +
+                "collector.Report ie.Type & \"|\" & TypeName(ie.Document) & \"|\" & (ie.Document Is ie.Document)\r\n" +
+                "collector.Report ie.Path & \"|\" & ie.FullName\r\n" +
+                "ie.Visible = True\r\n",
+                processControl);
+            string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            string path = (programFiles.Length == 0) ? "" : programFiles.TrimEnd('\\') + "\\Internet Explorer\\";
+            CollectionAssert.AreEqual(
+                new object?[]
+                {
+                    0, "https://example.invalid/a", "https://example.invalid/b", "80004005", "https://example.invalid/a", "about:blank", 3,
+                    "HTML Document|HTMLDocument|True", path + "|" + path + "IEXPLORE.EXE",
+                },
+                values.ToArray());
+            CollectionAssert.AreEqual(new[] { "shell:about:blank||open|1" }, processControl.Started.ToArray(), "the current page is opened");
+        }
+
+        [TestMethod]
         public void AnInvisibleBrowserOpensThePageWhenItBecomesVisible()
         {
             const string navigate =

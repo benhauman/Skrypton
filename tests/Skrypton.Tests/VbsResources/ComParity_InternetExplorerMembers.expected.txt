@@ -1,0 +1,14 @@
+IWebBrowser2|True|IWebBrowser2|True|Nothing|True
+Type before Navigate 80004005 []
+Document before Navigate 80004005 []
+Refresh before Navigate 80004005 []
+Refresh2 before Navigate 80004005 []
+GoBack without history 80004005 []
+GoForward without history 80004005 []
+PutProperty 0 []
+42|Integer|Empty
+ClientToWindow D [Type mismatch]
+ShowBrowserBar 0 []
+Stop before Navigate 0 []
+HTML Document|HTMLDocument|about:blank
+Refresh 0 []
