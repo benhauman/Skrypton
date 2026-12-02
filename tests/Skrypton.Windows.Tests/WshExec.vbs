@@ -12,15 +12,15 @@ e.StdIn.WriteLine "hello"
 e.StdIn.Write "world" & vbCrLf
 WScript.Echo "stdin line " & e.StdIn.Line & " col " & e.StdIn.Column
 e.StdIn.Close
-Do While e.Status = 0 : WScript.Sleep 20 : Loop
+Do While (e.Status = 0) And (Err.Number = 0) : WScript.Sleep 20 : Loop
 WScript.Echo "finished " & e.Status & " " & e.ExitCode & " [" & Replace(e.StdOut.ReadAll, vbCrLf, "|") & "]"
 Set e = sh.Exec("cmd /c exit 3")
-Do While e.Status = 0 : WScript.Sleep 20 : Loop
+Do While (e.Status = 0) And (Err.Number = 0) : WScript.Sleep 20 : Loop
 WScript.Echo "exit code " & e.ExitCode
 Set e = sh.Exec("ping -n 30 127.0.0.1")
 WScript.Echo "long " & e.Status & " " & e.ExitCode
 e.Terminate : R "terminate"
-Do While e.Status = 0 : WScript.Sleep 20 : Loop
+Do While (e.Status = 0) And (Err.Number = 0) : WScript.Sleep 20 : Loop
 WScript.Echo "terminated " & e.Status & " " & e.ExitCode
 e.Terminate : R "terminate again"
 Set e = sh.Exec("cmd /c echo abc& echo def& echo ghi& echo err 1>&2")
@@ -31,7 +31,7 @@ o.Skip 1 : WScript.Echo "eol " & o.AtEndOfLine
 o.SkipLine : WScript.Echo "line " & o.Line & " [" & o.ReadLine & "] line " & o.Line
 WScript.Echo "rest [" & Replace(o.ReadAll, vbCrLf, "|") & "] end " & o.AtEndOfStream & " line " & o.Line
 WScript.Echo "stderr [" & Replace(e.StdErr.ReadAll, vbCrLf, "|") & "]"
-Do While e.Status = 0 : WScript.Sleep 20 : Loop
+Do While (e.Status = 0) And (Err.Number = 0) : WScript.Sleep 20 : Loop
 Dim x : x = o.ReadLine : R "readline at end"
 o.Write "x" : R "write stdout"
 Dim i : Set i = e.StdIn

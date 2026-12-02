@@ -35,15 +35,20 @@ WScript.Echo "proxyAddresses " & TypeName(objRSAD("proxyAddresses").Value) & " o
 objRSlokal.Fields.Append "Mailadresse", 202, 255
 objRSlokal.Fields.Append "name", 202, 255
 objRSlokal.Open
-Do Until objRSAD.EOF
-    If (Not IsNull(objRSAD("mail"))) And objRSAD("mail") <> "" Then
-        objRSlokal.AddNew
-        objRSlokal("Mailadresse") = objRSAD("mail")
-        objRSlokal("name") = objRSAD("displayName")
-        objRSlokal.Update
-    End If
-    objRSAD.MoveNext
-Loop
+' (only with a Recordset: on a machine without a domain the query fails - with On Error Resume Next "Do Until objRSAD.EOF" would never end)
+Dim guard : guard = 0
+If TypeName(objRSAD) = "Recordset" Then
+    Do Until objRSAD.EOF Or (guard > 1000)
+        guard = guard + 1
+        If (Not IsNull(objRSAD("mail"))) And objRSAD("mail") <> "" Then
+            objRSlokal.AddNew
+            objRSlokal("Mailadresse") = objRSAD("mail")
+            objRSlokal("name") = objRSAD("displayName")
+            objRSlokal.Update
+        End If
+        objRSAD.MoveNext
+    Loop
+End If
 objRSlokal.Sort = "Mailadresse"
 WScript.Echo "lokal " & objRSlokal.RecordCount & " " & (Len(CStr(objRSlokal.Fields(0).Value)) > 0) : R "lokal"
 Set objRSAD = objConn.Execute("SELECT name FROM 'LDAP://" & strDNSDomain & "' WHERE objectCategory='person' AND name='zzz-no-such*'") : R "sql none"
