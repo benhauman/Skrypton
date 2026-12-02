@@ -150,5 +150,63 @@ namespace Skrypton.Tests.ScriptControlSupport
             CollectionAssert.AreEqual(new[] { "Error B" }, events, "a trapped error does not reach the host");
             CollectionAssert.AreEqual(new[] { "1" }, collector.Lines);
         }
+
+        /// <summary>
+        /// The Timeout holds also when the thread pool is busy: the timer of the abort token runs on the thread pool, so a busy pool (tests that run in
+        /// parallel on a build agent, a busy server) delayed it - a loop of 300 ms ran 64 s; the script checks the end of its time itself
+        /// </summary>
+        [TestMethod]
+        [DoNotParallelize] // it occupies the thread pool of the process
+        public void TimeoutHoldsWhenTheThreadPoolIsBusy()
+        {
+            var collector = new Collector();
+            ScriptControlClass control = Create(collector, keepSession: true);
+            IScriptControl sc = control;
+            sc.AddCode("Sub Wait\r\nDo\r\nLoop\r\nEnd Sub"); // compiled before the pool is busy
+            sc.Timeout = 300;
+
+            System.Threading.ThreadPool.GetMaxThreads(out int maxWorkers, out int maxIo);
+            System.Threading.ThreadPool.GetMinThreads(out int minWorkers, out int minIo);
+            int workers = Environment.ProcessorCount;
+            using var release = new System.Threading.ManualResetEventSlim(false);
+            var blockers = new List<System.Threading.Tasks.Task>();
+            try
+            {
+                System.Threading.ThreadPool.SetMinThreads(1, minIo);
+                Assert.IsTrue(System.Threading.ThreadPool.SetMaxThreads(workers, maxIo));
+                for (int i = 0; i < workers + 2; i++)
+                    blockers.Add(System.Threading.Tasks.Task.Run(() => release.Wait()));
+
+                // the script runs on a thread of its own: without the check of the end of the time it would wait for the busy pool for good
+                Exception? result = null;
+                var run = new System.Threading.Thread(() =>
+                {
+                    try
+                    {
+                        object[] none = Array.Empty<object>();
+                        sc.Run("Wait", ref none);
+                    }
+                    catch (Exception e)
+                    {
+                        result = e;
+                    }
+                });
+                var watch = Stopwatch.StartNew();
+                run.Start();
+                bool ended = run.Join(10000);
+                release.Set(); // the pool is free again (also for the script, if it did not end)
+                Assert.IsTrue(ended, "the Timeout of 300 ms must not wait for the thread pool");
+                Assert.IsInstanceOfType<ScriptAbortedException>(result);
+                Assert.IsTrue(((ScriptAbortedException)result!).TimedOut);
+                Assert.IsLessThan(10000L, watch.ElapsedMilliseconds);
+            }
+            finally
+            {
+                release.Set();
+                System.Threading.ThreadPool.SetMaxThreads(maxWorkers, maxIo);
+                System.Threading.ThreadPool.SetMinThreads(minWorkers, minIo);
+                System.Threading.Tasks.Task.WaitAll(blockers.ToArray());
+            }
+        }
     }
 }

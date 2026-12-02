@@ -213,6 +213,7 @@ namespace Skrypton.ScriptControlSupport
         public event EventHandler? Timeout;
 
         private CancellationToken _abortToken;
+        private long _abortDeadline;
         private DefaultRuntimeFunctionalityProvider? _sessionCompatLayer;
 
         /// <summary>
@@ -226,8 +227,12 @@ namespace Skrypton.ScriptControlSupport
             if (_timeout > 0)
                 limit.CancelAfter(_timeout);
             _abortToken = limit.Token;
+            _abortDeadline = DefaultRuntimeFunctionalityProvider.DeadlineAfter(TimeSpan.FromMilliseconds(_timeout));
             if (_sessionCompatLayer != null)
+            {
                 _sessionCompatLayer.AbortToken = limit.Token;
+                _sessionCompatLayer.AbortDeadline = _abortDeadline;
+            }
             try
             {
                 return run();
@@ -235,8 +240,12 @@ namespace Skrypton.ScriptControlSupport
             finally
             {
                 _abortToken = CancellationToken.None;
+                _abortDeadline = 0;
                 if (_sessionCompatLayer != null)
+                {
                     _sessionCompatLayer.AbortToken = CancellationToken.None;
+                    _sessionCompatLayer.AbortDeadline = 0;
+                }
             }
         }
 
@@ -478,6 +487,7 @@ namespace Skrypton.ScriptControlSupport
             DefaultRuntimeFunctionalityProvider compatLayer = new DefaultRuntimeFunctionalityProvider(EngineRuntimeHost, EngineRuntimeLogger, defaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever, EngineCulture);
             compatLayer.ScriptChunkRunner = new ScriptChunkRunner(_config, EngineCulture); // code of the run time: Execute / ExecuteGlobal / Eval (issue #256)
             compatLayer.AbortToken = _abortToken; // Timeout
+            compatLayer.AbortDeadline = _abortDeadline;
             compatLayer.AllowsUI = () => _allowUI;
             compatLayer.SafeSubset = () => _useSafeSubset;
             if (_setupDefaultRuntimeFunctionalityProvider != null)

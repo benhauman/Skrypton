@@ -249,6 +249,7 @@ namespace Skrypton.ScriptControlSupport
             if (_executionTimeLimit != Timeout.InfiniteTimeSpan)
                 limit.CancelAfter(_executionTimeLimit);
             _compatLayer!.AbortToken = limit.Token;
+            _compatLayer.AbortDeadline = DefaultRuntimeFunctionalityProvider.DeadlineAfter(_executionTimeLimit);
             _compatLayer.AbortIsTimeout = () => !cancellationToken.IsCancellationRequested;
             try
             {
@@ -257,6 +258,7 @@ namespace Skrypton.ScriptControlSupport
             finally
             {
                 _compatLayer.AbortToken = CancellationToken.None;
+                _compatLayer.AbortDeadline = 0;
                 _compatLayer.AbortIsTimeout = null;
             }
         }
