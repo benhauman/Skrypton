@@ -79,6 +79,13 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// </summary>
         private static bool canBeHandled(List<IToken> tokens, out int tokensConsumed, out DimType dimType)
         {
+            // Private Const / Public Const (of the script) is a Const statement (issue #379)
+            if (checkAtomTokenPattern(tokens, ["PRIVATE", "CONST"], false) || checkAtomTokenPattern(tokens, ["PUBLIC", "CONST"], false))
+            {
+                tokensConsumed = 0;
+                dimType = DimType.Dim;
+                return false;
+            }
             if (checkAtomTokenPattern(tokens, "DIM", false))
             {
                 tokensConsumed = 1;

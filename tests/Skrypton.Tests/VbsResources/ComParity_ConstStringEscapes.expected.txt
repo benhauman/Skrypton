@@ -1,0 +1,4 @@
+a\b path\to root\cimv2 3 7
+say "hi" now [] " 1
+c:\temp\new\n 13
+x\y"z
