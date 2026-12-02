@@ -67,6 +67,14 @@ namespace Skrypton.RuntimeSupport.Components
 
         public void SetAttributes(string path, FileAttributes attributes) => File.SetAttributes(path, attributes);
 
+        public void SetLastWriteTime(string path, DateTime lastWriteTime)
+        {
+            if (Directory.Exists(path))
+                Directory.SetLastWriteTime(path, lastWriteTime);
+            else
+                File.SetLastWriteTime(path, lastWriteTime);
+        }
+
         public void DeleteDirectory(string path, bool recursive) =>
             Directory.Delete(path, recursive);
 
@@ -134,11 +142,14 @@ namespace Skrypton.RuntimeSupport.Components
                 var dest = System.IO.Path.Combine(newPath, System.IO.Path.GetFileName(file));
                 File.Copy(file, dest, overwrite);
             }
+            foreach (var folder in Directory.GetDirectories(sourcePath))
+                CopyDirectory(folder, System.IO.Path.Combine(newPath, System.IO.Path.GetFileName(folder)), overwrite);
         }
 
+        // the temporary folder without a separator at the end, as scrrun
         public HostFileSystemDirectoryInfo GetSpecialFolderTemp()
         {
-            string path = Path.GetTempPath();
+            string path = TrimSeparator(Path.GetTempPath());
             DirectoryInfo nfo = new DirectoryInfo(path);
             if (!nfo.Exists)
                 throw new System.IO.DirectoryNotFoundException(path);
@@ -173,6 +184,16 @@ namespace Skrypton.RuntimeSupport.Components
 
         // .NET has no short (8.3) names: the path itself (Skrypton.Windows: GetShortPathNameW)
         public virtual string GetShortPath(string path) => path;
+
+        // Windows only: on other systems scripts append "\" to the path, which must stay "/tmp/\name" (a file of /tmp)
+        private static string TrimSeparator(string path)
+        {
+            string root = Path.GetPathRoot(path) ?? "";
+            return ((Path.DirectorySeparatorChar == '\\') && (path.Length > root.Length)) ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : path;
+        }
+
+        // .NET has no short (8.3) names: the path itself (Skrypton.Windows: GetLongPathNameW)
+        public virtual string GetLongPath(string path) => path;
 
         // the names that Windows gives a type it does not know ("TXT File"); Skrypton.Windows asks the shell (SHGetFileInfoW)
         public virtual string GetTypeName(string path, bool isFolder)

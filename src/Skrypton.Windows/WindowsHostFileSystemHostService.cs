@@ -56,6 +56,16 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
+        /// The long form of the path, as the file system has it (GetLongPathNameW); the path itself if it does not exist
+        /// </summary>
+        public override string GetLongPath(string path)
+        {
+            var buffer = new char[32768];
+            int length = NativeMethods.GetLongPathNameW(path ?? "", buffer, buffer.Length);
+            return ((length > 0) && (length < buffer.Length)) ? new string(buffer, 0, length) : (path ?? "");
+        }
+
+        /// <summary>
         /// The type as the shell names it ("Text Document", "File folder" - SHGetFileInfoW SHGFI_TYPENAME)
         /// </summary>
         public override string GetTypeName(string path, bool isFolder)
@@ -90,6 +100,9 @@ namespace Skrypton.Windows
 
             [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
             internal static extern int GetShortPathNameW(string lpszLongPath, [Out] char[] lpszShortPath, int cchBuffer);
+
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+            internal static extern int GetLongPathNameW(string lpszShortPath, [Out] char[] lpszLongPath, int cchBuffer);
 
             [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
             internal static extern IntPtr SHGetFileInfoW(string pszPath, uint dwFileAttributes, ref ShellFileInfo psfi, uint cbFileInfo, uint uFlags);

@@ -39,6 +39,6 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [Scriptlet.TypeLib](com/Scriptlet.TypeLib.md) | 9 | 0 | 1 | 8 | 0 | 6% |
 | [htmlfile](com/htmlfile.md) | 120 | 6 | 0 | 114 | 0 | 5% |
 | [Word.Application](com/Word.Application.md) | 903 | 38 | 5 | 860 | 0 | 5% |
-| [Shell.Application](com/Shell.Application.md) | 69 | 1 | 0 | 65 | 3 | 2% |
+| [Shell.Application](com/Shell.Application.md) | 69 | 66 | 0 | 0 | 3 | 100% |
 
 The Office applications (Word, Excel, Outlook), htmlfile and WMI have very large object models: their pages count every documented member of the objects that scripts use, so the percentages are low although the common script paths (open / read / write / save a document, send a mail, query a WMI class) work. The pages list which members those are.

@@ -31,6 +31,8 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
 
         public void SetAttributes(string path, FileAttributes attributes) => File.SetAttributes(R(path), attributes);
 
+        public void SetLastWriteTime(string path, DateTime lastWriteTime) => File.SetLastWriteTime(R(path), lastWriteTime);
+
         public Stream OpenTextFileWrite(string path, bool createIfNotExists, bool overwriteIfExists, bool append)
         {
             string target = R(path);
@@ -71,6 +73,8 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         public HostFileSystemDriveInfo? GetDrive(string drivePath) => null;
 
         public string GetShortPath(string path) => path;
+
+        public string GetLongPath(string path) => path;
 
         public void SetVolumeName(string drivePath, string volumeName) => throw new UnauthorizedAccessException(drivePath);
 
