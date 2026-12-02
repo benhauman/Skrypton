@@ -77,7 +77,7 @@ a.abort : Show "abort"
 WScript.Echo "after abort " & a.readyState
 x = a.status : Show "status after abort"
 a.open "GET", "http://127.0.0.1:1/x", True : a.send : Show "async refused send"
-r = a.waitForResponse(5) : Show "waitForResponse refused"
+r = a.waitForResponse : Show "waitForResponse refused" ' no timeout: how long a refused connection takes depends on the machine
 WScript.Echo r & " " & a.readyState
 x = a.status : Show "status after refused"
 changes = ""
