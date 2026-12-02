@@ -13,6 +13,12 @@ namespace Skrypton.RuntimeSupport
     internal interface IScriptEventSource
     {
         void ConnectEvents(Action<string, object?[]> raise);
+
+        /// <summary>
+        /// Can WScript.ConnectObject find the events of the object (the COM object has IProvideClassInfo)? Windows' ADODB objects cannot be
+        /// connected so (0x80020009), only by WScript.CreateObject(ProgID, Prefix).
+        /// </summary>
+        bool ProvidesClassInfo { get; }
     }
 
     /// <summary>
@@ -56,6 +62,40 @@ namespace Skrypton.RuntimeSupport
             string eventPrefix = prefix ?? "";
             events.ConnectEvents((name, arguments) => Call(script, eventPrefix + name, arguments));
             return true;
+        }
+
+        /// <summary>
+        /// WScript.ConnectObject(Object, Prefix) - as Connect for an object whose events WSH can find (IScriptEventSource.ProvidesClassInfo); as
+        /// Windows Script Host: Nothing is error 5, a value that is not an object 13, another object 0x80020009 "Could not connect object."
+        /// </summary>
+        public static void ConnectObject(object? obj, string prefix)
+        {
+            object target = ObjectArgument(obj, "WScript.ConnectObject", nothing: () => new InvalidProcedureCallOrArgumentException("'WScript.ConnectObject'"));
+            if (!(target is IScriptEventSource events) || !events.ProvidesClassInfo || !Connect(target, prefix))
+                throw CouldNotConnect();
+        }
+
+        /// <summary>
+        /// WScript.DisconnectObject(Object) - its events no longer call the procedures of the script (nothing for an object that is not
+        /// connected); as Windows Script Host: Nothing is 0x80004003 (E_POINTER), a value that is not an object 13
+        /// </summary>
+        public static void DisconnectObject(object? obj)
+        {
+            object target = ObjectArgument(obj, "WScript.DisconnectObject", nothing: () => CustomException.AsGiven(unchecked((int)0x80004003), "", ""));
+            if (target is IScriptEventSource events)
+                events.ConnectEvents((name, arguments) => { });
+        }
+
+        private static object ObjectArgument(object? obj, string member, Func<Exception> nothing)
+        {
+            // Nothing reaches a .NET method as null (or a ScriptDispatchWrapper of null)
+            if (obj is ScriptDispatchWrapper wrapper)
+                return wrapper.WrappedObject ?? throw nothing();
+            if (obj == null)
+                throw nothing();
+            if (obj.GetType().IsPrimitive || (obj is string) || (obj is decimal) || (obj is DateTime) || (obj is DBNull) || (obj is Array))
+                throw new TypeMismatchException("'" + member + "'");
+            return obj;
         }
 
         /// <summary>

@@ -64,14 +64,16 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         [TestMethod]
         public void UnsupportedClassAndMissingHostServiceRaiseErrors()
         {
-            var unsupported = Assert.Throws<Exception>(() => Execute("GetObject(\"winmgmts:\").InstancesOf \"Win32_Service\"\r\n"));
-            StringAssert.Contains(unsupported.ToString(), "Win32_Service");
+            // a class that the emulation does not have is the error of WMI (0x80041010 Invalid class) when the set is used
+            var unsupported = Assert.Throws<Exception>(() => Execute("Dim x : x = GetObject(\"winmgmts:\").InstancesOf(\"Win32_Service\").Count\r\n"));
+            StringAssert.Contains(unsupported.ToString(), "Invalid class");
 
-            var noService = Assert.Throws<Exception>(() => Execute("GetObject(\"winmgmts:\").InstancesOf \"Win32_Process\"\r\n", registerProcessControl: false));
+            var noService = Assert.Throws<Exception>(() => Execute("Dim x : x = GetObject(\"winmgmts:\").InstancesOf(\"Win32_Process\").Count\r\n", registerProcessControl: false));
             StringAssert.Contains(noService.ToString(), nameof(IHostProcessControlHostService));
 
-            var filtered = Assert.Throws<Exception>(() => Execute("GetObject(\"winmgmts:\").ExecQuery \"SELECT * FROM Win32_TimeZone WHERE Bias = '60'\"\r\n"));
-            StringAssert.Contains(filtered.ToString(), "Win32_TimeZone");
+            // the emulation filters by any property now (WHERE Bias = <the bias of the local time zone>)
+            var filtered = Execute("collector.Report GetObject(\"winmgmts:\").ExecQuery(\"SELECT * FROM Win32_TimeZone WHERE Bias = " + (int)TimeZoneInfo.Local.BaseUtcOffset.TotalMinutes + "\").Count\r\n", registerProcessControl: false);
+            CollectionAssert.AreEqual(new object[] { 1 }, filtered.ToArray());
         }
 
         /// <summary>
@@ -100,6 +102,54 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             CollectionAssert.AreEqual(
                 new object[] { 1, (int)local.BaseUtcOffset.TotalMinutes, "3|17|1|SWbemObjectEx", local.DisplayName + "|" + local.StandardName + "|" + local.DaylightName, (short)1, 1 },
                 values.ToArray());
+        }
+
+        [TestMethod]
+        public void TheEmulationAnswersWithTheObjectModelOfWmi()
+        {
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(
+                CreateRuntimeHost(CreateTestHostServices(s => s.RegisterHostService<IHostProcessControlHostService>(() => new TestHostProcessControlHostService()))),
+                CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.ExecuteStatement(
+                "Sub R(label) : collector.Report label & \" \" & Hex(Err.Number) & \" \" & Err.Description & \"|\" & Err.Source : Err.Clear : End Sub\r\n" +
+                "Dim s : Set s = GetObject(\"winmgmts:\\\\.\\root\\cimv2\")\r\n" +
+                "Dim c : Set c = s.Get(\"Win32_Process\")\r\n" +
+                "collector.Report TypeName(c) & \" \" & c.Path_.IsClass & \" \" & c.Path_.Class & \" \" & Join(c.Derivation_, \",\") & \" \" & TypeName(c.Properties_(\"Name\").Value) & \" \" & c.Properties_(\"ProcessId\").CIMType\r\n" +
+                "Dim ps : Set ps = s.ExecQuery(\"SELECT Name FROM Win32_Process WHERE ProcessId = 4444\")\r\n" +
+                "collector.Report ps.Count & \" \" & ps.ItemIndex(0).Name & \" \" & ps.ItemIndex(0).Properties_.Count & \" \" & ps.ItemIndex(0).Path_.RelPath\r\n" +
+                "Dim p : Set p = s.Get(\"Win32_Process.Handle=\"\"666\"\"\")\r\n" +
+                "collector.Report p.Name & \" \" & p.ProcessId & \" \" & p.Path_.Keys(\"Handle\").Value & \" \" & p.CompareTo_(p.Clone_) & \" \" & (InStr(p.GetObjectText_, \"instance of Win32_Process\") > 0)\r\n" +
+                "Dim o : For Each o In s.InstancesOf(\"Win32_Process\") : collector.Report o.Name : Next\r\n" +
+                "On Error Resume Next\r\n" +
+                "Dim x : x = s.ExecQuery(\"SELECT * FROM NoSuchClass\").Count : R \"invalid class\"\r\n" +
+                "x = s.ExecQuery(\"garbage\").Count : R \"invalid query\"\r\n" +
+                "Set x = s.Get(\"Win32_Process.Handle=\"\"1\"\"\") : R \"not found\"\r\n" +
+                "x = p.NoSuchProperty : R \"no property\"\r\n" +
+                "p.Terminate : R \"method\"\r\n" +
+                "Set x = CreateObject(\"WbemScripting.SWbemLocator\").ConnectServer(\".\", \"root\\nosuch\") : R \"namespace\"\r\n" +
+                "Dim d : Set d = CreateObject(\"WbemScripting.SWbemDateTime\")\r\n" +
+                "d.Value = \"20211231235959.123456-300\" : collector.Report d.Year & \" \" & d.Microseconds & \" \" & d.UTC & \" \" & Year(d.GetVarDate(False)) & \" \" & Hour(d.GetVarDate(False)) & \" \" & d.Value\r\n" +
+                "d.Value = \"x\" : R \"datetime\"\r\n");
+            CollectionAssert.AreEqual(
+                new object[]
+                {
+                    "SWbemObjectEx True Win32_Process CIM_Process,CIM_LogicalElement,CIM_ManagedSystemElement Null 19",
+                    "1 IExplore.exe 2 Win32_Process.Handle=\"4444\"",
+                    "xxx 666 666 True True",
+                    "xxx",
+                    "IExplore.exe",
+                    "invalid class 80041010 Invalid class |SWbemObjectSet",
+                    "invalid query 80041017 Invalid query |SWbemObjectSet",
+                    "not found 80041002 Not found |SWbemServicesEx",
+                    "no property 1B6 Object doesn't support this property or method|Microsoft VBScript runtime error",
+                    "method 1B6 Object doesn't support this property or method|Microsoft VBScript runtime error",
+                    "namespace 8004100E Invalid namespace |SWbemLocator",
+                    "2021 123456 -300 2022 4 20211231235959.123456-300",
+                    "datetime 80041021 Invalid syntax |SWbemDateTime",
+                },
+                collector.Values.ToArray());
         }
     }
 }

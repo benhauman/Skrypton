@@ -48,6 +48,51 @@ namespace Skrypton.RuntimeSupport.Components
         /// Null for the service's default timeout
         /// </summary>
         public TimeSpan? Timeout { get; }
+
+        /// <summary>
+        /// Follow redirects (WinHttpRequest.Option(6) EnableRedirects; default true)
+        /// </summary>
+        public bool FollowRedirects { get; set; } = true;
+
+        /// <summary>
+        /// The proxy (WinHttpRequest.SetProxy): Default - the proxy of the system; Direct - none; Named - ProxyServer ("host:port"), not for
+        /// the hosts of ProxyBypass (";"-separated, "&lt;local&gt;" for the names without a dot)
+        /// </summary>
+        public HostHttpProxySetting ProxySetting { get; set; }
+
+        public string? ProxyServer { get; set; }
+
+        public string? ProxyBypass { get; set; }
+
+        /// <summary>
+        /// The credentials for the proxy (WinHttpRequest.SetCredentials with the flag 1)
+        /// </summary>
+        public string? ProxyUser { get; set; }
+
+        public string? ProxyPassword { get; set; }
+
+        /// <summary>
+        /// Log on with the credentials of the user that runs the host (WinHttpRequest.SetAutoLogonPolicy 0 - always)
+        /// </summary>
+        public bool UseDefaultCredentials { get; set; }
+
+        /// <summary>
+        /// The client certificate (WinHttpRequest.SetClientCertificate): "[CURRENT_USER | LOCAL_MACHINE\]store\subject", eg.
+        /// "LOCAL_MACHINE\Personal\My Middle-Tier Certificate"; null for none
+        /// </summary>
+        public string? ClientCertificate { get; set; }
+
+        /// <summary>
+        /// Accept server certificates with errors (WinHttpRequest.Option(4) SslErrorIgnoreFlags not 0 - the script asks for it)
+        /// </summary>
+        public bool IgnoreServerCertificateErrors { get; set; }
+    }
+
+    public enum HostHttpProxySetting
+    {
+        Default = 0,
+        Direct = 1,
+        Named = 2,
     }
 
     public sealed class HostHttpResponse

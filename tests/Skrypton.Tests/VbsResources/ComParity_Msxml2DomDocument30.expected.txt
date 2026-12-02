@@ -1,0 +1,14 @@
+states loadXML [1 2 3 4 ]
+namespaces 2 [urn:a] [urn:d]
+namespaces: 0 []
+validate C00CE224 [Validate failed because the root element had no associated DTD/schema.\n]
+validate: 0 []
+states load [1 2 3 4 ] url False file://
+hasFeature False False False
+comment data hello length 5 el
+[ello!
+chardata: 0 []
+splitText ab cdef
+splitText: 0 []
+validate after load: 0 []
+parseError 0 line 0 linepos 0 filepos 0 [] url []

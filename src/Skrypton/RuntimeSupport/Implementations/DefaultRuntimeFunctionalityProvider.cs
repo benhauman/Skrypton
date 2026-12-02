@@ -116,6 +116,14 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return new Components.ScriptonFileSystemObject(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonSWbemLocator.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonSWbemLocator(_runtimeHost);
+            if (classProgId.Equals(Components.ScriptonSWbemSink.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemSink();
+            if (classProgId.Equals(Components.ScriptonSWbemNamedValueSet.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemNamedValueSet();
+            if (classProgId.Equals(Components.ScriptonSWbemObjectPath.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemObjectPath();
+            if (classProgId.Equals(Components.ScriptonSWbemDateTime.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemDateTime();
             if (classProgId.Equals(Components.ScriptonShellApplication.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonShellApplication(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonADODBConnection.ProgId, StringComparison.OrdinalIgnoreCase))
@@ -127,7 +135,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (classProgId.Equals(Components.ScriptonADODBStream.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonADODBStream(_runtimeHost);
             if (classProgId.Equals("Scriptlet.TypeLib", StringComparison.OrdinalIgnoreCase))
-                return new Components.ScriptonScriptletTypeLib();
+                return new Components.ScriptonScriptletTypeLib(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonInternetExplorerApplication.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonInternetExplorerApplication(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonHtmlFile.ProgId, StringComparison.OrdinalIgnoreCase))
@@ -1722,6 +1730,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             SourceClassNameAttribute? sourceClassName = type.GetCustomAttributes(typeof(SourceClassNameAttribute), inherit: true).OfType<SourceClassNameAttribute>().FirstOrDefault();
             if (sourceClassName != null)
                 return sourceClassName.Name;
+            VBScriptTypeNameAttribute? typeName = type.GetCustomAttribute<VBScriptTypeNameAttribute>(inherit: false);
+            if (typeName != null)
+                return typeName.Name;
 
             // This will always fall through to Object if it finds nothing better along the way
             while (true)
@@ -2316,6 +2327,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new ArgumentException("object prog-id cannot be null or empty.", nameof(classProgId));
             if (_objectCreateFactories.TryGetValue(classProgId, out Func<string?, object> objectFactory))
                 return objectFactory(optionalMonikerValues);
+            if ((SafeSubset?.Invoke() == true) && !SafeForScriptingProgIds.Contains(classProgId) && (_runtimeHost.TryGetRuntimeHostService<IHostObjectFactoryHostService>()?.TryGetObjectFactoryRegistration(classProgId) == null))
+                throw ActiveXComponentCantCreateObjectException.ForProgId(classProgId, $"CreateObject(\"{classProgId}\"): the object is not safe for scripting (ScriptControl.UseSafeSubset)");
 
             try
             {
@@ -2361,6 +2374,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         private object GETOBJECTCore(object? unused, object value)
         {
+            if (SafeSubset?.Invoke() == true)
+                throw ActiveXComponentCantCreateObjectException.ForProgId("GetObject", "GetObject: not in the safe subset (ScriptControl.UseSafeSubset)"); // as MSScriptControl
             // Retrieves an existing instance of a running object, or loads from a file
             // => Set obj = GetObject(, "Excel.Application") → attaches to an already running Excel
             // => Can open objects stored in files (e.g., GetObject("C:\MyDoc.doc"))
@@ -2530,14 +2545,22 @@ namespace Skrypton.RuntimeSupport.Implementations
             System.Linq.Expressions.Expression call = System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(scriptProcedures), procedure, parameters);
             return System.Linq.Expressions.Expression.Lambda(call, parameters).Compile();
         }
-        public object INPUTBOX(object prompt, object? title = null, object? defaultValue = null)
+        public object LETREF(object procedure) => (procedure is Delegate reference) ? new ScriptProcedureReference(reference) : VAL(procedure)!;
+
+        // InputBox(prompt[, title[, default]]) - one overload per number of arguments: the translation matches the built-in function by it
+        public object INPUTBOX(object prompt) => INPUTBOXCore(prompt, null, null);
+        public object INPUTBOX(object prompt, object title) => INPUTBOXCore(prompt, title, null);
+        public object INPUTBOX(object prompt, object title, object defaultValue) => INPUTBOXCore(prompt, title, defaultValue);
+
+        private string INPUTBOXCore(object prompt, object? title, object? defaultValue)
         {
+            DenyUIUnlessAllowed("'InputBox'");
             // If the user clicks OK or presses ENTER, the InputBox function returns whatever is in the text box.
             // If the user clicks Cancel, it returns a zero-length string ("").
             // he maximum length of prompt is approximately 1024 characters.
             string promptText = _valueRetriever.TryRetrieveStringOrEmpty(prompt);
             string? titleText = _valueRetriever.TryRetrieveStringOrEmpty(title);
-            string? defaultText = _valueRetriever.TryRetrieveStringOrEmpty(title);
+            string? defaultText = _valueRetriever.TryRetrieveStringOrEmpty(defaultValue);
 
             IHostInputBoxHostService svc = _runtimeHost.TryGetRuntimeHostService<IHostInputBoxHostService>() ?? throw new InvalidOperationException($"Host service '{nameof(IHostMessageBoxHostService)}' not registered.");
             string result = svc.ShowInputBox(promptText, titleText, defaultText);
@@ -2574,6 +2597,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         private object MSGBOXCore(string prompt, short? buttons = null, string? title = null)
         {
+            DenyUIUnlessAllowed("'MsgBox'");
             IHostMessageBoxHostService svc = _runtimeHost.TryGetRuntimeHostService<IHostMessageBoxHostService>() ?? throw new InvalidOperationException($"Host service '{nameof(IHostMessageBoxHostService)}' not registered.");
             MessageBoxResult result = svc.ShowMessageBox(prompt, (MessageBoxButtons)buttons.GetValueOrDefault(0), title ?? "Application");
             return (int)result;
@@ -2965,6 +2989,36 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidOperationException("This error token is not active - this indicates mismatched error token (de)registrations in the translated code");
             _activeErrorTokens[errorToken] = ErrorTokenState.OnErrorGoto0;
             _trappedErrorIfAny = null;
+        }
+
+        /// <summary>
+        /// Whether the script may show user interface (ScriptControl.AllowUI): if this says no, MsgBox and InputBox are error 70 Permission denied
+        /// (the host gets "Permission denied: 'MsgBox'"), as MSScriptControl; null: always allowed
+        /// </summary>
+        internal Func<bool>? AllowsUI { get; set; }
+
+        /// <summary>
+        /// Whether the script runs in the safe subset (ScriptControl.UseSafeSubset): CreateObject creates only the objects that are safe for
+        /// scripting (SafeForScriptingProgIds; the objects of the host's own factories too), GetObject is error 429, as MSScriptControl
+        /// </summary>
+        internal Func<bool>? SafeSubset { get; set; }
+
+        /// <summary>
+        /// The ProgIDs of the built-in objects that Windows registers as safe for scripting (verified with MSScriptControl, UseSafeSubset True)
+        /// </summary>
+        private static readonly HashSet<string> SafeForScriptingProgIds = new HashSet<string>(
+            new[]
+            {
+                Components.ScriptonScriptingDictionary.ProgId, "VBScript.RegExp", Components.ScriptonADODBConnection.ProgId, Components.ScriptonADODBRecordset.ProgId,
+                "Msxml2.XMLHTTP", "Msxml2.XMLHTTP.3.0", "Msxml2.XMLHTTP.6.0", "Microsoft.XMLHTTP", Components.ScriptonShellApplication.ProgId,
+                Components.ScriptonHtmlFile.ProgId, Components.ScriptonSWbemDateTime.ProgId,
+            }.Concat(Components.ScriptonMsxml2DOMDocument.ProgIds).Concat(Components.ScriptonMsxml2DOMDocument60.ProgIds),
+            StringComparer.OrdinalIgnoreCase);
+
+        private void DenyUIUnlessAllowed(string functionName)
+        {
+            if (AllowsUI?.Invoke() == false)
+                throw new PermissionDeniedException(functionName);
         }
 
         /// <summary>

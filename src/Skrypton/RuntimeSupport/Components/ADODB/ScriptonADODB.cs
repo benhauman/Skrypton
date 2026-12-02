@@ -137,6 +137,9 @@ namespace Skrypton.RuntimeSupport.Components
 
         void IScriptEventSource.ConnectEvents(Action<string, object?[]> raise) => _events = raise;
 
+        // as Windows: WScript.ConnectObject cannot connect ADO objects (0x80020009), only WScript.CreateObject(ProgID, Prefix)
+        bool IScriptEventSource.ProvidesClassInfo => false;
+
         private void Raise(string name, params object?[] arguments) => _events?.Invoke(name, arguments);
 
         /// <summary>

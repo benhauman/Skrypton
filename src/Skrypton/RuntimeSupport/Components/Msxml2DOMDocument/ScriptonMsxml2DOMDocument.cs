@@ -36,8 +36,22 @@ namespace Skrypton.RuntimeSupport.Components
             "Microsoft.XMLDOM", "Microsoft.XMLDOM.1.0", "Microsoft.FreeThreadedXMLDOM", "Microsoft.FreeThreadedXMLDOM.1.0", "MSXML.DOMDocument",
         };
 
+        // the DOMDocument object of an XmlDocument (parentNode of the root element, ownerDocument of a node)
+        private static readonly ConditionalWeakTable<XmlDocument, ScriptonMsxml2DOMDocument> Documents = new ConditionalWeakTable<XmlDocument, ScriptonMsxml2DOMDocument>();
+
         private readonly XmlDocument _xmldoc = new XmlDocument();
         private readonly IHostFileSystemHostService _fileSystem;
+        private readonly IRuntimeHost _runtimeHost;
+        private object _onReadyStateChange;
+
+        internal static ScriptonMsxml2DOMDocument Of(XmlDocument document) => (document != null) && Documents.TryGetValue(document, out ScriptonMsxml2DOMDocument wrapper) ? wrapper : null;
+
+        internal XmlDocument Xml => _xmldoc;
+
+        /// <summary>
+        /// An MSXML 6 document (the errors of MSXML 6, importNode, validateNode)
+        /// </summary>
+        internal virtual bool IsMsxml6 => false;
 
         /// <summary>
         /// save writes the file through the host's IHostFileSystemHostService (or the process file system if the host has none), like the
@@ -48,7 +62,277 @@ namespace Skrypton.RuntimeSupport.Components
             if (runtimeHost == null)
                 throw new ArgumentNullException(nameof(runtimeHost));
             _fileSystem = runtimeHost.TryGetRuntimeHostService<IHostFileSystemHostService>() ?? DefaultHostFileSystemHostService.Instance;
+            _runtimeHost = runtimeHost;
+            Documents.Add(_xmldoc, this);
         }
+
+        // the IXMLDOMNode members of the document
+
+        public string nodeName => "#document";
+
+        public int nodeType => 9;
+
+        public string nodeTypeString => "document";
+
+        /// <summary>
+        /// Null; setting it is an error (as MSXML)
+        /// </summary>
+        public object nodeValue
+        {
+            get => DBNull.Value;
+            set => throw MsxmlNode.WrongNodeType(_xmldoc);
+        }
+
+        public object nodeTypedValue
+        {
+            get => DBNull.Value;
+            set => throw MsxmlNode.WrongNodeType(_xmldoc);
+        }
+
+        /// <summary>
+        /// The text of the document (setting it is an error, as MSXML)
+        /// </summary>
+        public string text
+        {
+            get => _xmldoc.InnerText;
+            set => throw MsxmlNode.WrongNodeType(_xmldoc);
+        }
+
+        public string baseName => "";
+
+        public string prefix => "";
+
+        public string namespaceURI => "";
+
+        public object dataType => DBNull.Value;
+
+        public bool parsed => true;
+
+        public bool specified => true;
+
+        public object attributes
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object definition
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object parentNode
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object ownerDocument
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object previousSibling
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object nextSibling
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object lastChild
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_xmldoc.LastChild);
+        }
+
+        public MyXMLDOMNodeList childNodes => new MyXMLDOMNodeList(_xmldoc.ChildNodes);
+
+        public bool hasChildNodes() => _xmldoc.HasChildNodes;
+
+        /// <summary>
+        /// A new document of the same kind with the children of this one (deep) or empty
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object cloneNode(bool deep)
+        {
+            ScriptonMsxml2DOMDocument copy = IsMsxml6 ? new ScriptonMsxml2DOMDocument60(_runtimeHost) : new ScriptonMsxml2DOMDocument(_runtimeHost);
+            if (deep)
+            {
+                foreach (XmlNode child in _xmldoc.ChildNodes)
+                    copy._xmldoc.AppendChild(copy._xmldoc.ImportNode(child, deep: true));
+            }
+            return copy;
+        }
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object removeChild(object childNode) => MsxmlNode.RemoveChild(_xmldoc, MyXMLDOMNodeBase.NodeOf(childNode));
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object replaceChild(object newChild, object oldChild) => MsxmlNode.ReplaceChild(_xmldoc, MyXMLDOMNodeBase.NodeOf(newChild), MyXMLDOMNodeBase.NodeOf(oldChild));
+
+        public string transformNode(object stylesheet) => MsxmlNode.Transform(_xmldoc, stylesheet);
+
+        public void transformNodeToObject(object stylesheet, object outputObject) => MsxmlNode.TransformToObject(_xmldoc, stylesheet, outputObject);
+
+        // the members of IXMLDOMDocument / IXMLDOMDocument2 / IXMLDOMDocument3
+
+        /// <summary>
+        /// The &lt;!DOCTYPE&gt; of the document (IXMLDOMDocumentType), Nothing if it has none
+        /// </summary>
+        public object doctype
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_xmldoc.DocumentType);
+        }
+
+        public MyXMLDOMImplementation implementation => new MyXMLDOMImplementation();
+
+        /// <summary>
+        /// The namespace URIs that the document declares
+        /// </summary>
+        public object namespaces => IsMsxml6 ? new MyXMLDOMSchemaCollection2(_xmldoc) : new MyXMLDOMSchemaCollection(_xmldoc);
+
+        /// <summary>
+        /// The schema collection to validate with (Null until the script sets one; Skrypton does not validate against it)
+        /// </summary>
+        public object schemas { get; set; } = DBNull.Value;
+
+        /// <summary>
+        /// The URL of the last load ("file:///C:/.." for a path; "" after loadXML)
+        /// </summary>
+        public string url { get; private set; } = "";
+
+        /// <summary>
+        /// 4 (completed): documents are loaded synchronously
+        /// </summary>
+        public int readyState { get; private set; } = 4;
+
+        /// <summary>
+        /// Nothing is loading (loads are synchronous)
+        /// </summary>
+        public void abort() => readyState = 4;
+
+        /// <summary>
+        /// The procedure (GetRef) that is called while load / loadXML run: readyState 1, 2, 3, 4 (as MSXML)
+        /// </summary>
+        public object onreadystatechange
+        {
+            [param: MarshalAs(UnmanagedType.IDispatch)] // VBScript passes the procedure of GetRef, as to the IDispatch property of MSXML
+            set => _onReadyStateChange = (value is ScriptDispatchWrapper wrapper) ? wrapper.WrappedObject : value;
+        }
+
+        /// <summary>
+        /// Kept (MSXML calls it while data arrive during an asynchronous load - loads are synchronous)
+        /// </summary>
+        public object ondataavailable
+        {
+            [param: MarshalAs(UnmanagedType.IDispatch)]
+            set => OnDataAvailable = value;
+        }
+
+        internal object OnDataAvailable { get; private set; }
+
+        /// <summary>
+        /// Kept (MSXML calls it for each node of an XSLT transformation - Skrypton transforms with .NET)
+        /// </summary>
+        public object ontransformnode
+        {
+            [param: MarshalAs(UnmanagedType.IDispatch)]
+            set => OnTransformNode = value;
+        }
+
+        internal object OnTransformNode { get; private set; }
+
+        private void ChangeState(int state)
+        {
+            readyState = state;
+            if (_onReadyStateChange is Delegate handler)
+                handler.DynamicInvoke(new object[handler.GetType().GetMethod("Invoke")!.GetParameters().Length]);
+        }
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object createComment(string data) => ScriptonXmlNodeFactory.Create(_xmldoc.CreateComment(data ?? ""));
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object createDocumentFragment() => ScriptonXmlNodeFactory.Create(_xmldoc.CreateDocumentFragment());
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object createEntityReference(string name) => ScriptonXmlNodeFactory.Create(_xmldoc.CreateEntityReference(name ?? ""));
+
+        private static readonly string[] NodeTypeNames =
+        {
+            "", "element", "attribute", "text", "cdatasection", "entityreference", "", "processinginstruction", "comment", "", "", "documentfragment",
+        };
+
+        /// <summary>
+        /// createNode(type, name, namespaceURI) - the type as a number (1 element, 2 attribute, 3 text, 4 CDATA, 5 entity reference, 7 processing
+        /// instruction, 8 comment, 11 document fragment) or its name ("element"); another type is error 5
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object createNode(object type, string name, string namespaceURI)
+        {
+            object kind = (type is ScriptDispatchWrapper wrapper) ? wrapper.WrappedObject : type;
+            int nodeType = (kind is string typeName)
+                ? Array.FindIndex(NodeTypeNames, n => (n.Length > 0) && string.Equals(n, typeName, StringComparison.OrdinalIgnoreCase))
+                : Convert.ToInt32(kind, System.Globalization.CultureInfo.InvariantCulture);
+            string uri = namespaceURI ?? "";
+            XmlNode node = nodeType switch
+            {
+                1 => _xmldoc.CreateElement(name ?? "", uri),
+                2 => _xmldoc.CreateAttribute(name ?? "", uri),
+                3 => _xmldoc.CreateTextNode(""),
+                4 => _xmldoc.CreateCDataSection(""),
+                5 => _xmldoc.CreateEntityReference(name ?? ""),
+                7 => _xmldoc.CreateProcessingInstruction(name ?? "", ""),
+                8 => _xmldoc.CreateComment(""),
+                11 => _xmldoc.CreateDocumentFragment(),
+                _ => throw new Skrypton.RuntimeSupport.Exceptions.InvalidProcedureCallOrArgumentException("'DOMDocument.createNode'"),
+            };
+            return ScriptonXmlNodeFactory.Create(node);
+        }
+
+        /// <summary>
+        /// The elements of the name ("*" all) in document order (IXMLDOMSelection)
+        /// </summary>
+        public MyXMLDOMNodeList getElementsByTagName(string tagName) => new MyXMLDOMNodeList(_xmldoc.GetElementsByTagName(tagName ?? ""));
+
+        /// <summary>
+        /// A copy of a node of another document for this one (MSXML 6; MSXML 3 returns Nothing)
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object importNode(object node, bool deep) => IsMsxml6 ? ScriptonXmlNodeFactory.Create(_xmldoc.ImportNode(MyXMLDOMNodeBase.NodeOf(node), deep)) : null;
+
+        /// <summary>
+        /// The element with the ID (an attribute that the DTD declares as ID); Nothing if there is none - MSXML 3 knows the IDs only when the
+        /// document was validated while it was parsed (validateOnParse)
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object nodeFromID(string idString)
+        {
+            if (!IsMsxml6 && !validateOnParse)
+                return null;
+            // the attributes that the DTD declares as ID ("<!ATTLIST root id ID #IMPLIED>")
+            var ids = Regex.Matches(_xmldoc.DocumentType?.InternalSubset ?? "", @"<!ATTLIST\s+(?<element>\S+)\s+(?<attribute>\S+)\s+ID\b", RegexOptions.CultureInvariant)
+                .Cast<Match>()
+                .Select(m => (Element: m.Groups["element"].Value, Attribute: m.Groups["attribute"].Value))
+                .ToList();
+            XmlElement found = _xmldoc.GetElementsByTagName("*").Cast<XmlElement>()
+                .FirstOrDefault(e => ids.Any(id => (id.Element == e.Name) && (e.GetAttribute(id.Attribute) == idString)));
+            return ScriptonXmlNodeFactory.Create(found);
+        }
+
+        /// <summary>
+        /// Validates the document against its DTD / schemas: Skrypton has none of them - the error of MSXML for a document without a DTD /
+        /// schema (0xC00CE224)
+        /// </summary>
+        public ScriptonXmlParseError validate() => ScriptonXmlParseError.NoDefinition(IsMsxml6);
 
         /// <summary>
         /// A new processing instruction (not in the document yet), like MSXML's createProcessingInstruction - for the target "xml" it is the
@@ -297,6 +581,10 @@ namespace Skrypton.RuntimeSupport.Components
             parseErrorReason = "";
             parseError = ScriptonXmlParseError.None;
             _xmldoc.PreserveWhitespace = preserveWhiteSpace;
+            this.url = UrlOf(url);
+            ChangeState(1);
+            ChangeState(2);
+            ChangeState(3);
             try
             {
                 load();
@@ -307,6 +595,27 @@ namespace Skrypton.RuntimeSupport.Components
                 parseErrorReason = e.Message;
                 parseError = ScriptonXmlParseError.From(e, source, url);
                 return false;
+            }
+            finally
+            {
+                ChangeState(4);
+            }
+        }
+
+        // a path as a file: URL ("file:///C:/x.xml"), as MSXML
+        private static string UrlOf(string url)
+        {
+            if (string.IsNullOrEmpty(url))
+                return "";
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri absolute))
+                return absolute.AbsoluteUri;
+            try
+            {
+                return new Uri(System.IO.Path.GetFullPath(url)).AbsoluteUri;
+            }
+            catch (ArgumentException)
+            {
+                return url;
             }
         }
 
@@ -353,6 +662,16 @@ namespace Skrypton.RuntimeSupport.Components
                 return (MyXMLDOMElement)ScriptonXmlNodeFactory.Create(_xmldoc.DocumentElement);
             }
 
+            // a new root element (it replaces the old one)
+            set
+            {
+                XmlNode root = MyXMLDOMNodeBase.NodeOf(value);
+                if (_xmldoc.DocumentElement == null)
+                    _xmldoc.AppendChild(root);
+                else
+                    _xmldoc.ReplaceChild(root, _xmldoc.DocumentElement);
+            }
+
             //[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
             //[DispId(40)]
             //[param: In]
@@ -375,6 +694,16 @@ namespace Skrypton.RuntimeSupport.Components
         }
 
         private readonly int _length; // For testing purposes, we can set this to a fixed value or make it configurable
+
+        private int _next;
+
+        /// <summary>
+        /// The next node of the list (Nothing after the last); reset starts again with the first
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object nextNode() => ((_nodes != null) && (_next < _nodes.Count)) ? ScriptonXmlNodeFactory.Create(_nodes[_next++]) : null;
+
+        public void reset() => _next = 0;
 
         [DispId(74)]
         public int length
@@ -437,13 +766,19 @@ namespace Skrypton.RuntimeSupport.Components
         {
             if (node == null)
                 return null;
+            if (node is XmlDocument document)
+                return ScriptonMsxml2DOMDocument.Of(document); // the DOMDocument object of the script (parentNode of the root, ownerDocument)
             return Wrappers.GetValue(node, n => n switch
             {
                 XmlElement element => new MyXMLDOMElement(element),
                 XmlProcessingInstruction or XmlDeclaration => new MyXMLDOMProcessingInstruction(n),
                 XmlAttribute attribute => new MyXMLDOMAttribute(attribute),
                 XmlCDataSection => new MyXMLDOMCDATASection(n),
-                XmlText => new MyXMLDOMText(n),
+                XmlText or XmlWhitespace or XmlSignificantWhitespace => new MyXMLDOMText(n),
+                XmlComment => new MyXMLDOMComment(n),
+                XmlDocumentFragment => new MyXMLDOMDocumentFragment(n),
+                XmlEntityReference => new MyXMLDOMEntityReference(n),
+                XmlDocumentType documentType => new MyXMLDOMDocumentType(documentType),
                 _ => new MyXMLDOMNode(n),
             });
         }
@@ -490,25 +825,33 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("IXMLDOMCDATASection")]
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
-    internal sealed class MyXMLDOMCDATASection : MyXMLDOMNodeBase
+    internal sealed class MyXMLDOMCDATASection : MyXMLDOMCharacterData
     {
         public MyXMLDOMCDATASection(XmlNode node) : base(node)
         {
         }
 
-        public string data => Node.Value;
+        /// <summary>
+        /// splitText(offset): the text after offset becomes a new node after this one, which is returned
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object splitText(int offset) => ScriptonXmlNodeFactory.Create(((XmlCharacterData)Node).OwnerDocument.CreateCDataSection(Split(offset)) is XmlNode rest ? Node.ParentNode?.InsertAfter(rest, Node) ?? rest : null);
     }
 
     [SourceClassName("IXMLDOMText")]
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
-    internal sealed class MyXMLDOMText : MyXMLDOMNodeBase
+    internal sealed class MyXMLDOMText : MyXMLDOMCharacterData
     {
         public MyXMLDOMText(XmlNode node) : base(node)
         {
         }
 
-        public string data => Node.Value;
+        /// <summary>
+        /// splitText(offset): the text after offset becomes a new text node after this one, which is returned
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object splitText(int offset) => ScriptonXmlNodeFactory.Create(Node.OwnerDocument.CreateTextNode(Split(offset)) is XmlNode rest ? Node.ParentNode?.InsertAfter(rest, Node) ?? rest : null);
     }
 
     /// <summary>
@@ -548,6 +891,32 @@ namespace Skrypton.RuntimeSupport.Components
             _element.Attributes.SetNamedItem(attribute);
             return ScriptonXmlNodeFactory.Create(attribute);
         }
+
+        /// <summary>
+        /// The attribute of the local name and namespace URI ("" for none), Nothing if there is none
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object getQualifiedItem(string baseName, string namespaceURI) => ScriptonXmlNodeFactory.Create(_element.Attributes[baseName ?? "", namespaceURI ?? ""]);
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object removeQualifiedItem(string baseName, string namespaceURI)
+        {
+            XmlAttribute attribute = _element.Attributes[baseName ?? "", namespaceURI ?? ""];
+            if (attribute == null)
+                return null;
+            _element.Attributes.Remove(attribute);
+            return ScriptonXmlNodeFactory.Create(attribute);
+        }
+
+        private int _next;
+
+        /// <summary>
+        /// The next attribute (Nothing after the last); reset starts again with the first
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object nextNode() => (_next < _element.Attributes.Count) ? ScriptonXmlNodeFactory.Create(_element.Attributes[_next++]) : null;
+
+        public void reset() => _next = 0;
 
         [return: MarshalAs(UnmanagedType.IDispatch)]
         public object removeNamedItem(string name)
@@ -606,6 +975,9 @@ namespace Skrypton.RuntimeSupport.Components
             {
                 case XmlElement element:
                     text.Append('<').Append(element.Name);
+                    // a node without the declaration of its namespace (created with one, or copied out of its document) declares it, as MSXML
+                    if ((element.NamespaceURI.Length != 0) && !IsDeclared(element, element.Prefix, element.NamespaceURI))
+                        text.Append(element.Prefix.Length == 0 ? " xmlns" : " xmlns:" + element.Prefix).Append("=\"").Append(Escape(element.NamespaceURI, attribute: true)).Append('"');
                     foreach (XmlAttribute attribute in element.Attributes)
                         text.Append(' ').Append(attribute.Name).Append("=\"").Append(Escape(attribute.Value, attribute: true)).Append('"');
                     if (!element.HasChildNodes && element.IsEmpty)
@@ -640,6 +1012,19 @@ namespace Skrypton.RuntimeSupport.Components
                     text.Append(node.OuterXml);
                     break;
             }
+        }
+
+        // is the prefix declared for the URI on the element or an ancestor
+        private static bool IsDeclared(XmlElement element, string prefix, string uri)
+        {
+            string declaration = (prefix.Length == 0) ? "xmlns" : "xmlns:" + prefix;
+            for (XmlNode node = element; node is XmlElement current; node = current.ParentNode)
+            {
+                XmlAttribute attribute = current.Attributes[declaration];
+                if (attribute != null)
+                    return attribute.Value == uri;
+            }
+            return false;
         }
 
         private static string Escape(string value, bool attribute)
@@ -684,14 +1069,57 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// The attributes of the element (issue #121)
         /// </summary>
-        public MyXMLDOMNamedNodeMap attributes => new MyXMLDOMNamedNodeMap(_element);
+        public override object attributes
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => new MyXMLDOMNamedNodeMap(_element);
+        }
+
+        /// <summary>
+        /// The attribute node of the name, Nothing if there is none
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object getAttributeNode(string name) => ScriptonXmlNodeFactory.Create(_element.GetAttributeNode(name));
+
+        /// <summary>
+        /// The descendant elements of the name ("*" all), in document order (IXMLDOMSelection)
+        /// </summary>
+        public MyXMLDOMNodeList getElementsByTagName(string tagName) => new MyXMLDOMNodeList(_element.GetElementsByTagName(tagName ?? ""));
+
+        /// <summary>
+        /// Joins adjacent text nodes in the subtree
+        /// </summary>
+        public void normalize() => _element.Normalize();
+
+        /// <summary>
+        /// Removes the attribute (nothing if there is none, as MSXML)
+        /// </summary>
+        public void removeAttribute(string name) => _element.RemoveAttribute(name ?? "");
+
+        /// <summary>
+        /// Removes the attribute node and returns it
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object removeAttributeNode(object DOMAttribute) => ScriptonXmlNodeFactory.Create(_element.RemoveAttributeNode((XmlAttribute)NodeOf(DOMAttribute)));
+
+        /// <summary>
+        /// Adds the attribute node; returns the attribute of the same name that it replaced (Nothing if there was none)
+        /// </summary>
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object setAttributeNode(object DOMAttribute)
+        {
+            var attribute = (XmlAttribute)NodeOf(DOMAttribute);
+            XmlAttribute replaced = _element.GetAttributeNode(attribute.Name);
+            _element.SetAttributeNode(attribute);
+            return ScriptonXmlNodeFactory.Create(replaced);
+        }
 
         private const string DataTypesNamespace = "urn:schemas-microsoft-com:datatypes";
 
         /// <summary>
         /// The data type of the element (its dt:dt attribute, as MSXML writes it), Null if it has none (issue #170)
         /// </summary>
-        public object dataType
+        public override object dataType
         {
             get => _element.HasAttribute("dt", DataTypesNamespace) ? _element.GetAttribute("dt", DataTypesNamespace) : (object)DBNull.Value;
             set
@@ -708,7 +1136,7 @@ namespace Skrypton.RuntimeSupport.Components
         /// The value of the element as its data type (issue #170): bin.hex and bin.base64 are the bytes (Byte()) of the text - setting bytes writes
         /// them as lower-case hex or as Base64 in lines of 72 characters, as MSXML does; other elements are their text
         /// </summary>
-        public object nodeTypedValue
+        public override object nodeTypedValue
         {
             get
             {
@@ -805,7 +1233,7 @@ namespace Skrypton.RuntimeSupport.Components
             return ScriptonXmlNodeFactory.Create(child);
         }
 
-        private static XmlNode NodeOf(object value)
+        internal static XmlNode NodeOf(object value)
         {
             if (value is ScriptDispatchWrapper wrapper)
                 value = wrapper.WrappedObject;
@@ -826,15 +1254,137 @@ namespace Skrypton.RuntimeSupport.Components
         public MyXMLDOMNodeList childNodes => new MyXMLDOMNodeList(_node.ChildNodes);
 
         /// <summary>
-        /// The value of an attribute, text or comment node, Null for an element (as MSXML)
+        /// The value of an attribute, text, comment or processing instruction node, Null for an element (as MSXML); setting it on an element is
+        /// an error
         /// </summary>
-        public object nodeValue => (_node is XmlElement) ? DBNull.Value : (object)_node.Value;
+        public object nodeValue
+        {
+            get => MsxmlNode.Value(_node);
+            set => MsxmlNode.SetValue(_node, value);
+        }
 
         public string text
         {
             get => _node.InnerText;
             set => _node.InnerText = value;
         }
+
+        /// <summary>
+        /// The attributes of an element (IXMLDOMNamedNodeMap); Nothing for other nodes
+        /// </summary>
+        public virtual object attributes
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)] // Nothing
+            get => null;
+        }
+
+        public string baseName => MsxmlNode.BaseName(_node);
+
+        /// <summary>
+        /// The data type of an element (its dt:dt attribute); Null for other nodes
+        /// </summary>
+        public virtual object dataType
+        {
+            get => DBNull.Value;
+            set => throw MsxmlNode.WrongNodeType(_node);
+        }
+
+        /// <summary>
+        /// The DTD / schema definition of the node - Nothing (Skrypton does not keep them)
+        /// </summary>
+        public object definition
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => null;
+        }
+
+        public object lastChild
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_node.LastChild);
+        }
+
+        public object nextSibling
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_node.NextSibling);
+        }
+
+        public object previousSibling
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_node.PreviousSibling);
+        }
+
+        /// <summary>
+        /// The parent (the DOMDocument for the root element; Nothing for an attribute or a node that is not in a tree)
+        /// </summary>
+        public object parentNode
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_node.ParentNode);
+        }
+
+        public object ownerDocument
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get => ScriptonXmlNodeFactory.Create(_node.OwnerDocument);
+        }
+
+        public string namespaceURI => _node.NamespaceURI;
+
+        public string prefix => _node.Prefix;
+
+        /// <summary>
+        /// The type: 1 element, 2 attribute, 3 text, 4 CDATA section, 5 entity reference, 7 processing instruction (also the XML declaration),
+        /// 8 comment, 10 document type, 11 document fragment
+        /// </summary>
+        public int nodeType => MsxmlNode.Type(_node);
+
+        public string nodeTypeString => MsxmlNode.TypeString(_node);
+
+        public virtual object nodeTypedValue
+        {
+            get => MsxmlNode.Value(_node);
+            set => MsxmlNode.SetValue(_node, value);
+        }
+
+        /// <summary>
+        /// True - the node is parsed (documents are loaded synchronously)
+        /// </summary>
+        public bool parsed => _node.OwnerDocument != null;
+
+        /// <summary>
+        /// False for an attribute that has the default of the DTD, else True
+        /// </summary>
+        public bool specified => !(_node is XmlAttribute attribute) || attribute.Specified;
+
+        public bool hasChildNodes() => _node.HasChildNodes;
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object cloneNode(bool deep)
+        {
+            XmlNode copy = _node.CloneNode(deep);
+            if ((copy is XmlElement element) && !element.HasChildNodes)
+                element.IsEmpty = true; // written as <x/>, as MSXML
+            return ScriptonXmlNodeFactory.Create(copy);
+        }
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object removeChild(object childNode) => MsxmlNode.RemoveChild(_node, NodeOf(childNode));
+
+        [return: MarshalAs(UnmanagedType.IDispatch)]
+        public object replaceChild(object newChild, object oldChild) => MsxmlNode.ReplaceChild(_node, NodeOf(newChild), NodeOf(oldChild));
+
+        /// <summary>
+        /// transformNode(stylesheet): the result of the XSLT stylesheet (a DOMDocument) on this node as text
+        /// </summary>
+        public string transformNode(object stylesheet) => MsxmlNode.Transform(_node, stylesheet);
+
+        /// <summary>
+        /// transformNodeToObject(stylesheet, outputObject): the result into a DOMDocument (loaded from it) or an ADODB.Stream (written as text)
+        /// </summary>
+        public void transformNodeToObject(object stylesheet, object outputObject) => MsxmlNode.TransformToObject(_node, stylesheet, outputObject);
 
         public string xml => MsxmlSerializer.Serialize(_node);
 

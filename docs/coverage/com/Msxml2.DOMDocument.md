@@ -2,7 +2,7 @@
 
 **Microsoft documentation:** [IXMLDOMDocument-DOMDocument](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms756987(v=vs.85)), [XML DOM Methods](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms757828(v=vs.85)) (MSXML 6.0 DOM reference)
 **Implementation:** `src/Skrypton/RuntimeSupport/Components/Msxml2DOMDocument` (`ScriptonMsxml2DOMDocument.cs`, `ScriptonMsxml2DOMDocument60.cs`, `ScriptonXmlParseError.cs`, `MsxmlSelection.cs`)
-**Parity tests:** `ComParity_Msxml2DOMDocument.vbs`, `ComParity_Msxml2DocumentProperties.vbs`, `ComParity_Msxml2BinaryData.vbs`, `ComParity_Msxml2ParseError.vbs`, `ComParity_Msxml2SelectNothing.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (expected output captured with cscript and the real COM component)
+**Parity tests:** `ComParity_Msxml2DOMDocument.vbs`, `ComParity_Msxml2DomNodes30.vbs`, `ComParity_Msxml2DomNodes60.vbs` (the IXMLDOMNode / element / list / map / document members of MSXML 3 and 6), `ComParity_Msxml2DomDocument30.vbs`, `ComParity_Msxml2DomDocument60.vbs` (onreadystatechange, namespaces, validate, url, implementation, character data), `ComParity_Msxml2DocumentProperties.vbs`, `ComParity_Msxml2BinaryData.vbs`, `ComParity_Msxml2ParseError.vbs`, `ComParity_Msxml2SelectNothing.vbs`, `ComParity_BooleanArguments.vbs`, `ComParity_WScriptShellScriptletWmiAdodbTypeNames.vbs` (expected output captured with cscript and the real COM component)
 
 ProgIDs:
 - MSXML 3 document (`DOMDocument`, XSLPattern selection): `Msxml2.DOMDocument`, `Msxml2.DOMDocument.3.0`, `Msxml2.FreeThreadedDOMDocument`, `Msxml2.FreeThreadedDOMDocument.3.0`, `Microsoft.XMLDOM`, `Microsoft.XMLDOM.1.0`, `Microsoft.FreeThreadedXMLDOM`, `Microsoft.FreeThreadedXMLDOM.1.0`, `MSXML.DOMDocument` (ComParity_MicrosoftXMLDOM).
@@ -13,7 +13,7 @@ ProgIDs:
 
 | Members (MSDN) | Implemented | Partial | Not implemented | Not applicable | Coverage |
 |---|---|---|---|---|---|
-| 100 | 33 | 17 | 50 | 0 | 41.5% |
+| 100 | 86 | 14 | 0 | 0 | 93% |
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the members of IXMLDOMDocument / IXMLDOMDocument2 / IXMLDOMDocument3 (document-specific members), IXMLDOMNode, IXMLDOMElement, IXMLDOMNodeList, IXMLDOMNamedNodeMap, IXMLDOMAttribute and IXMLDOMParseError. The node members are counted once (IXMLDOMNode section), not again per node type. IXMLDOMText, IXMLDOMCDATASection, IXMLDOMProcessingInstruction and the extra members of IXMLDOMSelection are not counted.
 
@@ -22,40 +22,40 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
 | async | Property | Partial | yes | Stored (default True); loading is always synchronous |
-| doctype | Property | Not implemented | no | |
-| documentElement | Property | Partial | yes | Read-only; assigning a new root is not supported |
-| implementation | Property | Not implemented | no | |
-| namespaces | Property | Not implemented | no | IXMLDOMDocument2 |
-| ondataavailable | Event | Not implemented | no | |
-| onreadystatechange | Event | Not implemented | no | |
-| ontransformnode | Event | Not implemented | no | |
+| doctype | Property | Implemented | yes | IXMLDOMDocumentType (name, entities, notations); Nothing without a DOCTYPE. |
+| documentElement | Property | Implemented | yes | Read and write (a new root element replaces the old one). |
+| implementation | Property | Implemented | yes | IXMLDOMImplementation: hasFeature is True for "XML", "DOM", "MS-DOM" version "1.0", as MSXML. |
+| namespaces | Property | Implemented | yes | The namespace URIs that the document declares (length, namespaceURI(i)); TypeName IXMLDOMSchemaCollection (MSXML 3) / IXMLDOMSchemaCollection2 (MSXML 6). |
+| ondataavailable | Event | Partial | yes | Accepted (doc.ondataavailable = GetRef(..)); not called - loads are synchronous. |
+| onreadystatechange | Event | Implemented | yes | doc.onreadystatechange = GetRef(..): called with readyState 1, 2, 3, 4 during load / loadXML, as MSXML. |
+| ontransformnode | Event | Partial | yes | Accepted; not called (the transformation is the XSLT of .NET). |
 | parseError | Property | Implemented | yes | See IXMLDOMParseError |
 | preserveWhiteSpace | Property | Implemented | yes | Applied at load / loadXML |
-| readyState | Property | Not implemented | no | |
+| readyState | Property | Implemented | yes | 4 (loads are synchronous); 1 - 3 while load / loadXML run (for onreadystatechange). |
 | resolveExternals | Property | Partial | yes | Stored (MSXML 3 default True, MSXML 6 False); no effect on parsing |
-| schemas | Property | Not implemented | no | IXMLDOMDocument2 |
-| url | Property | Not implemented | no | |
+| schemas | Property | Partial | yes | Null until the script sets one; kept, but Skrypton does not validate against it. |
+| url | Property | Implemented | yes | The URL of the last load (a path as "file:///C:/.."); "" after loadXML. |
 | validateOnParse | Property | Partial | yes | Stored (default True); no DTD/schema validation |
-| abort | Method | Not implemented | no | |
+| abort | Method | Implemented | yes | Nothing is loading (loads are synchronous). |
 | createAttribute | Method | Implemented | yes | |
 | createCDATASection | Method | Implemented | yes | Appending a CDATA with "]]>" raises E_INVALIDARG as MSXML 3 |
-| createComment | Method | Not implemented | no | |
-| createDocumentFragment | Method | Not implemented | no | |
+| createComment | Method | Implemented | yes | IXMLDOMComment (data, length, substringData, appendData, insertData, deleteData, replaceData). |
+| createDocumentFragment | Method | Implemented | yes | Appending a fragment appends its children. |
 | createElement | Method | Implemented | yes | |
-| createEntityReference | Method | Not implemented | no | |
-| createNode | Method | Not implemented | no | |
+| createEntityReference | Method | Implemented | yes | |
+| createNode | Method | Implemented | yes | The type as a number or its name ("element"); an element with a namespace declares it in xml, as MSXML; another type is error 5. |
 | createProcessingInstruction | Method | Implemented | yes | Target "xml" becomes an XML declaration |
 | createTextNode | Method | Implemented | yes | |
-| getElementsByTagName | Method | Not implemented | no | |
+| getElementsByTagName | Method | Implemented | yes | IXMLDOMSelection in document order; "*" all elements. |
 | getProperty | Method | Partial | yes | SelectionLanguage, SelectionNamespaces; other known names return the stored value |
-| importNode | Method | Not implemented | no | IXMLDOMDocument3 |
+| importNode | Method | Implemented | yes | MSXML 6; MSXML 3 returns Nothing (as Windows). |
 | load | Method | Partial | no | File path / URL, Byte(), Stream or DOMDocument; synchronous only |
 | loadXML | Method | Implemented | yes | |
-| nodeFromID | Method | Not implemented | no | |
+| nodeFromID | Method | Implemented | yes | The IDs that the internal DTD subset declares (&lt;!ATTLIST e a ID ..&gt;); MSXML 3 only with validateOnParse True (as Windows). |
 | save | Method | Partial | yes | File path only (not to another DOMDocument, a Stream or ASP Response); encoding from the XML declaration |
 | setProperty | Method | Partial | yes | SelectionLanguage and SelectionNamespaces take effect; ProhibitDTD, NewParser, ServerHTTPRequest etc. are only stored; unknown names raise "Property name is invalid." |
-| validate | Method | Not implemented | no | IXMLDOMDocument2 |
-| validateNode | Method | Not implemented | no | IXMLDOMDocument3 |
+| validate | Method | Partial | yes | No DTD / schema validation: the parse error 0xC00CE224 with the text of MSXML 3 / MSXML 6 that Windows gives for a document without a DTD / schema (TypeName IXMLDOMParseError / IXMLDOMParseError2). |
+| validateNode | Method | Partial | yes | MSXML 6 only (MSXML 3: 438, as Windows); as validate. |
 
 ## IXMLDOMNode object
 
@@ -63,38 +63,38 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| attributes | Property | Partial | yes | Element only (IXMLDOMNamedNodeMap); missing on other nodes |
-| baseName | Property | Not implemented | no | |
-| childNodes | Property | Partial | yes | Not on the DOMDocument |
-| dataType | Property | Partial | yes | Element only; writes the dt:dt attribute |
-| definition | Property | Not implemented | no | |
+| attributes | Property | Implemented | yes | IXMLDOMNamedNodeMap of an element; Nothing for other nodes and the document. |
+| baseName | Property | Implemented | yes | The local name of an element, attribute, processing instruction, entity reference; "" for other nodes. |
+| childNodes | Property | Implemented | yes | Also on the DOMDocument. |
+| dataType | Property | Implemented | yes | Element: the dt:dt attribute (read / write); Null for other nodes. |
+| definition | Property | Implemented | yes | Nothing (as Windows for nodes without a schema definition). |
 | firstChild | Property | Implemented | yes | Nothing if there is no child |
-| lastChild | Property | Not implemented | no | |
-| namespaceURI | Property | Not implemented | no | |
-| nextSibling | Property | Not implemented | no | |
-| nodeName | Property | Partial | yes | Not on the DOMDocument |
-| nodeType | Property | Not implemented | no | |
-| nodeTypedValue | Property | Partial | yes | Element only; bin.hex and bin.base64 give Byte(), other types give text |
-| nodeTypeString | Property | Not implemented | no | |
-| nodeValue | Property | Partial | yes | Read-only; Null for elements; not on the DOMDocument |
-| ownerDocument | Property | Not implemented | no | |
-| parentNode | Property | Not implemented | no | |
-| parsed | Property | Not implemented | no | |
-| prefix | Property | Not implemented | no | |
-| previousSibling | Property | Not implemented | no | |
-| specified | Property | Not implemented | no | |
-| text | Property | Partial | yes | Read/write on nodes; not on the DOMDocument |
+| lastChild | Property | Implemented | yes | |
+| namespaceURI | Property | Implemented | yes | |
+| nextSibling | Property | Implemented | yes | |
+| nodeName | Property | Implemented | yes | Also "#document", "#comment", "#text", "#cdata-section", "#document-fragment". |
+| nodeType | Property | Implemented | yes | The XML declaration is 7, white space 3, as MSXML. |
+| nodeTypedValue | Property | Implemented | yes | bin.hex / bin.base64 elements give Byte(); other nodes their value. |
+| nodeTypeString | Property | Implemented | yes | |
+| nodeValue | Property | Implemented | yes | Read and write; Null for elements and the document - setting it there is 0x80004005 (MSXML 3) / 0x80070057 (MSXML 6), as Windows. |
+| ownerDocument | Property | Implemented | yes | The DOMDocument object; Nothing for the document. |
+| parentNode | Property | Implemented | yes | The DOMDocument for the root element; Nothing for attributes and the document. |
+| parsed | Property | Implemented | yes | True. |
+| prefix | Property | Implemented | yes | |
+| previousSibling | Property | Implemented | yes | |
+| specified | Property | Implemented | yes | |
+| text | Property | Implemented | yes | Read / write on nodes; on the DOMDocument read only (setting it is the error of MSXML). |
 | xml | Property | Implemented | yes | MSXML serialization (CRLF after top-level nodes, escaping as MSXML) |
 | appendChild | Method | Implemented | yes | |
-| cloneNode | Method | Not implemented | no | |
-| hasChildNodes | Method | Not implemented | no | |
+| cloneNode | Method | Implemented | yes | Deep or not; a copy declares the namespace of its element in xml, as MSXML. |
+| hasChildNodes | Method | Implemented | yes | |
 | insertBefore | Method | Implemented | yes | |
-| removeChild | Method | Not implemented | no | |
-| replaceChild | Method | Not implemented | no | |
+| removeChild | Method | Implemented | yes | A node that is not a child is 0x80070057 (the texts of MSXML 3 / 6). |
+| replaceChild | Method | Implemented | yes | |
 | selectNodes | Method | Implemented | yes | XSLPattern (MSXML 3 default) and XPath with SelectionNamespaces |
 | selectSingleNode | Method | Implemented | yes | Nothing if no node matches |
-| transformNode | Method | Not implemented | no | No XSLT |
-| transformNodeToObject | Method | Not implemented | no | No XSLT |
+| transformNode | Method | Implemented | yes | XSLT 1.0 with .NET XslCompiledTransform; a DOMDocument or a node as the stylesheet. |
+| transformNodeToObject | Method | Implemented | yes | Into a DOMDocument (loaded from the result; a result that is not XML leaves it empty, as Windows). |
 
 ## IXMLDOMElement object
 
@@ -102,13 +102,13 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 |---|---|---|---|---|
 | tagName | Property | Implemented | yes | |
 | getAttribute | Method | Implemented | yes | Null if the attribute is missing |
-| getAttributeNode | Method | Not implemented | no | |
-| getElementsByTagName | Method | Not implemented | no | |
-| normalize | Method | Not implemented | no | |
-| removeAttribute | Method | Not implemented | no | |
-| removeAttributeNode | Method | Not implemented | no | |
+| getAttributeNode | Method | Implemented | yes | Nothing if there is none. |
+| getElementsByTagName | Method | Implemented | yes | The descendant elements. |
+| normalize | Method | Implemented | yes | |
+| removeAttribute | Method | Implemented | yes | No error for a missing attribute. |
+| removeAttributeNode | Method | Implemented | yes | |
 | setAttribute | Method | Implemented | yes | |
-| setAttributeNode | Method | Not implemented | no | Use attributes.setNamedItem |
+| setAttributeNode | Method | Implemented | yes | Returns the attribute it replaced (Nothing if none). |
 
 ## IXMLDOMNodeList object
 
@@ -116,8 +116,8 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 |---|---|---|---|---|
 | length | Property | Implemented | yes | |
 | item | Method | Implemented | yes | Default member; Nothing for an index out of range |
-| nextNode | Method | Not implemented | no | |
-| reset | Method | Not implemented | no | |
+| nextNode | Method | Implemented | yes | Nothing after the last node. |
+| reset | Method | Implemented | yes | |
 | _newEnum | Method | Implemented | no | For Each |
 
 ## IXMLDOMNamedNodeMap object
@@ -127,11 +127,11 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 | length | Property | Implemented | yes | |
 | item | Method | Implemented | yes | Default member; Nothing out of range |
 | getNamedItem | Method | Implemented | yes | |
-| getQualifiedItem | Method | Not implemented | no | |
-| nextNode | Method | Not implemented | no | |
+| getQualifiedItem | Method | Implemented | yes | Nothing if there is none. |
+| nextNode | Method | Implemented | yes | |
 | removeNamedItem | Method | Implemented | yes | |
-| removeQualifiedItem | Method | Not implemented | no | |
-| reset | Method | Not implemented | no | |
+| removeQualifiedItem | Method | Implemented | yes | |
+| reset | Method | Implemented | yes | |
 | setNamedItem | Method | Implemented | yes | |
 | _newEnum | Method | Implemented | yes | For Each over the attributes |
 
@@ -156,8 +156,7 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 
 ## Known differences
 
-- Loading is always synchronous; async, readyState and the events have no effect.
-- No DTD / XSD validation and no XSLT (validateOnParse, resolveExternals, schemas, transformNode).
-- The DOMDocument object does not expose most IXMLDOMNode members (nodeName, childNodes, text ...).
-- No navigation members (parentNode, nextSibling, lastChild ...) and no node removal (removeChild, removeAttribute ...).
+- Loading is always synchronous: onreadystatechange is called with 1 - 4 during load, ondataavailable is not called.
+- No DTD / XSD validation (validateOnParse, resolveExternals, schemas, validate); XSLT is the XslCompiledTransform of .NET (ontransformnode is not called).
+- Assigning Nothing to an event property with Let (`doc.onreadystatechange = Nothing`) is error 91 (Windows takes it); assign a GetRef.
 - TypeName of selectNodes is IXMLDOMSelection, but only the IXMLDOMNodeList members are there.
