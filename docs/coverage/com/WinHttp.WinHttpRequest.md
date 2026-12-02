@@ -32,7 +32,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | SetCredentials | Method | Implemented | yes | Flags 0 the server, 1 the proxy; before Open 0x80072F44. |
 | SetProxy | Method | Implemented | yes | 0 the proxy of the system, 1 none, 2 ProxyServer with BypassList ("&lt;local&gt;", "*.domain"); the loopback is never sent through the proxy, as Windows. Another setting is error 5. |
 | SetRequestHeader | Method | Implemented | yes | A name with spaces is error 5; after Send 0x80072F46. |
-| SetTimeouts | Method | Implemented | yes | Less than -1 is error 5; the request takes at most connect + send + receive (0 / -1 infinite) - not each phase on its own. |
+| SetTimeouts | Method | Implemented | yes | Less than -1 is error 5; the request takes at most connect + send + receive (0 / -1 infinite) - not each phase on its own. The timeout error (0x80072EE2) is tested in ScriptonServerXMLHTTP60Tests.WinHttpRequestTransportErrors (how long a slow server takes on the CI agent cannot be compared live). |
 | WaitForResponse | Method | Implemented | yes | Timeout in seconds (missing / -1 infinite); False if the request has not completed in time; the error of the request (eg. 0x80072EFD) is raised here; True for a synchronous request. |
 | Option | Property | Implemented | yes | WinHttpRequestOption 0 - 19 with the defaults of Windows (0 User-Agent, 2 65001, 6 True, 14 10, 15 65536, 16 1024000, ...); 1 the URL after redirects (read only; before Open 0x80072F44); 4 SslErrorIgnoreFlags not 0 accepts server certificates with errors; 6 EnableRedirects; 5 and 9 can only be set (9: protocol flags, another value error 5); another index error 5. |
 | ResponseBody | Property | Implemented | yes | Byte(). |

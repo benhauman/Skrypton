@@ -197,6 +197,48 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
                 collector.Values.ToArray());
         }
 
+        private sealed class FailingHttpClient : IHostHttpClientHostService
+        {
+            private readonly Exception _failure;
+
+            public FailingHttpClient(Exception failure)
+            {
+                _failure = failure;
+            }
+
+            public HostHttpResponse Send(HostHttpRequest request) => throw _failure;
+        }
+
+        /// <summary>
+        /// The errors of the transport are WinHTTP's: the time is over (a cancelled request) 0x80072EE2, the server cannot be reached
+        /// 0x80072EFD, its name cannot be resolved 0x80072EE7 - with the message of Windows and the source "WinHttp.WinHttpRequest" (the live test
+        /// cannot compare a timeout: how long a slow server takes depends on the machine)
+        /// </summary>
+        [TestMethod]
+        [DataRow("timeout", -2147012894, "The operation timed out")]
+        [DataRow("refused", -2147012867, "A connection with the server could not be established")]
+        [DataRow("name", -2147012889, "The server name or address could not be resolved")]
+        public void WinHttpRequestTransportErrors(string failure, int number, string description)
+        {
+            Exception exception = failure switch
+            {
+                "timeout" => new System.Threading.Tasks.TaskCanceledException(),
+                "refused" => new System.Net.Http.HttpRequestException("refused", new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.ConnectionRefused)),
+                _ => new System.Net.Http.HttpRequestException("name", new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostNotFound)),
+            };
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(
+                CreateRuntimeHost(CreateTestHostServices(s => s.RegisterHostService<IHostHttpClientHostService>(() => new FailingHttpClient(exception)))),
+                CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.ExecuteStatement(
+                "On Error Resume Next\r\n" +
+                "Dim w : Set w = CreateObject(\"WinHttp.WinHttpRequest.5.1\")\r\n" +
+                "w.Open \"GET\", \"http://example.invalid/\", False : w.Send\r\n" +
+                "collector.Report Err.Number & \"|\" & Err.Description & \"|\" & Err.Source\r\n");
+            CollectionAssert.AreEqual(new object[] { number + "|" + description + "\r\n|WinHttp.WinHttpRequest" }, collector.Values.ToArray());
+        }
+
         /// <summary>
         /// SetProxy, SetCredentials for the proxy, SetAutoLogonPolicy, SetClientCertificate, Option(6) EnableRedirects and Option(4) go to the
         /// transport with the request; the arguments outside their range are error 5, as Windows

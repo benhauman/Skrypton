@@ -46,7 +46,6 @@ h.SetProxy 2, "127.0.0.1:1", "" : Show "SetProxy"
 h.Open "GET", base & "/text", False : h.Send : Show "Send through bad proxy"
 h.SetProxy 1 : Show "SetProxy 1"
 h.SetTimeouts 1000, 1000, 1000, 1000 : Show "SetTimeouts"
-h.Open "GET", base & "/slow", False : h.Send : Show "Send slow"
 h.SetTimeouts 0, 60000, 30000, 30000
 h.Open "GET", "http://127.0.0.1:1/x", False : h.Send : Show "Send refused"
 h.Open "GET", "nonsense", False : Show "Open nonsense"
