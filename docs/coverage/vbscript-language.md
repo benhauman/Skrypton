@@ -29,7 +29,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | FormatCurrency, FormatDateTime, FormatNumber, FormatPercent, GetLocale | Implemented | yes | |
 | IsArray, IsDate, IsEmpty, IsNull, IsNumeric, IsObject, LBound, UBound, TypeName, VarType | Implemented | yes | |
 | CreateObject, GetObject | Implemented | yes | the ProgIDs: see [COM objects](README.md#com-objects) |
-| GetRef | Implemented | yes | #297 |
+| GetRef | Implemented | yes | #297; `obj.Member = GetRef(..)` (Let) passes the procedure to a property that takes an IDispatch (MSXML onreadystatechange), any other target gets its value (the procedure is called), as VBScript |
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
 | ScriptEngine, ScriptEngineMajorVersion, ScriptEngineMinorVersion, ScriptEngineBuildVersion | Implemented | yes (BuildVersion: no) | |
 | InputBox, MsgBox | Implemented | no | dialogs of the host (Windows); not part of a console comparison |

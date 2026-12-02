@@ -1266,6 +1266,14 @@ namespace Skrypton.RuntimeSupport.Implementations
             if ((optionalMemberAccessor != null) && (IsVBScriptNothing(target) || (!target.GetType().IsArray && IsVBScriptValueType(target))))
                 throw ObjectRequiredException.ForScriptTarget(ScriptTargetForObjectRequired(target), $"target of setting '{optionalMemberAccessor}'");
 
+            // "obj.Member = GetRef(..)": a property that takes an IDispatch gets the procedure, another target its value (as VBScript)
+            if (valueToSetTo is ScriptProcedureReference reference)
+            {
+                valueToSetTo = ((optionalMemberAccessor != null) && (arguments.Length == 0) && ScriptProcedureReference.TakesDispatch(target.GetType(), optionalMemberAccessor))
+                    ? reference.Procedure
+                    : VAL(reference.Procedure);
+            }
+
             bool allowPrivateAccess = AllowPrivateMemberAccess(context, target);
             InvokerCacheKey cacheKey = new InvokerCacheKey(target.GetType(), optionalMemberAccessor, arguments.Length, allowPrivateAccess, onlyConsiderMethods: false);
             SetInvoker invoker;

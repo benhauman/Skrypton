@@ -2533,6 +2533,8 @@ namespace Skrypton.RuntimeSupport.Implementations
             System.Linq.Expressions.Expression call = System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(scriptProcedures), procedure, parameters);
             return System.Linq.Expressions.Expression.Lambda(call, parameters).Compile();
         }
+        public object LETREF(object procedure) => (procedure is Delegate reference) ? new ScriptProcedureReference(reference) : VAL(procedure)!;
+
         public object INPUTBOX(object prompt, object? title = null, object? defaultValue = null)
         {
             // If the user clicks OK or presses ENTER, the InputBox function returns whatever is in the text box.

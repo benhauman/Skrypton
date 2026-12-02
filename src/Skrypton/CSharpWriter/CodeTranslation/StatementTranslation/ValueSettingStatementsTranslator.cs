@@ -63,6 +63,17 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     : ExpressionReturnTypeOptions.Value,
                 _logger.Warning
             );
+            // "obj.Member = GetRef(..)" (Let): LETREF keeps the procedure for a property that takes an IDispatch (MSXML's onreadystatechange); SET
+            // decides at run time, as VBScript with the type information of the target
+            string getRefValue = _supportRefName.Name + ".VAL(" + _supportRefName.Name + ".GETREF(";
+            if ((statement.ValueSetType == ValueSetTypeOptions.Let) && (statement.ValueToSet.Tokens.Count() > 1)
+                && translatedExpressionContentDetails.TranslatedContent.StartsWith(getRefValue, StringComparison.Ordinal))
+            {
+                translatedExpressionContentDetails = new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.CallText,
+                    _supportRefName.Name + ".LETREF(" + translatedExpressionContentDetails.TranslatedContent.Substring((_supportRefName.Name + ".VAL(").Length),
+                    translatedExpressionContentDetails.VariablesAccessed);
+            }
+
             // A variable declared as an array (Dim a(2), Dim c()) can not be assigned: the value is evaluated, then it is a Type mismatch (issue #232)
             if ((statement.ValueToSet.Tokens.Count() == 1) && (statement.ValueToSet.Tokens.Single() is NameToken targetName) && scopeAccessInformation.IsArrayVariable(targetName))
             {

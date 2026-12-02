@@ -72,7 +72,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         public void ResponseBeforeSendRaisesAnError()
         {
             var exception = Assert.Throws<Exception>(() => Execute("collector.Report xmlhttp.status\r\n"));
-            StringAssert.Contains(exception.ToString(), "only available after send");
+            StringAssert.Contains(exception.ToString(), "This method cannot be called until the open method has been called."); // 0xC00C023E, as MSXML
         }
 
         private (List<object> Values, TestHttpClientHostService Http) ExecuteScript(string vbs, Uri responseUrl = null)
