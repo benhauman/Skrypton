@@ -1,0 +1,110 @@
+defaults AutoGenerateTextBody Boolean[False] MDNRequested Boolean[False] MIMEFormatted Boolean[True] DSNOptions Long[0] Keywords String[]
+Organization String[] ReplyTo String[] Sender String[] SentOn Date[12:00:00 AM] ReceivedTime Date[12:00:00 AM] FollowUpTo String[] Newsgroups String[]
+properties: 0 []
+Fields Fields 23
+subject field String[Hello] String[Hello]
+to field String["b@example.com" <b@example.com>] from String["a@example.com" <a@example.com>]
+  field DAV:contentclass = String[urn:content-classes:message] type 8
+  field urn:schemas:httpmail:content-media-type = String[text/plain] type 8
+  field urn:schemas:httpmail:displayto = String[b@example.com] type 8
+  field urn:schemas:httpmail:from = String["a@example.com" <a@example.com>] type 8
+  field urn:schemas:httpmail:fromemail = String[<a@example.com>] type 8
+  field urn:schemas:httpmail:fromname = String[a@example.com] type 8
+  field urn:schemas:httpmail:hasattachment = Boolean[False] type 8
+  field urn:schemas:httpmail:htmldescription = Empty[] type 0
+  field urn:schemas:httpmail:normalizedsubject = String[Hello] type 8
+  field urn:schemas:httpmail:subject = String[Hello] type 8
+  field urn:schemas:httpmail:textdescription = String[Line 1
+Line 2] type 8
+  field urn:schemas:httpmail:thread-topic = String[Hello] type 8
+  field urn:schemas:httpmail:to = String["b@example.com" <b@example.com>] type 8
+  field urn:schemas:mailheader:content-class = String[urn:content-classes:message] type 8
+  field urn:schemas:mailheader:content-transfer-encoding = String[7bit] type 8
+  field urn:schemas:mailheader:content-type = String[text/plain] type 8
+  field urn:schemas:mailheader:from = String["a@example.com" <a@example.com>] type 8
+  field urn:schemas:mailheader:importance = String[normal] type 8
+  field urn:schemas:mailheader:priority = String[normal] type 8
+  field urn:schemas:mailheader:subject = String[Hello] type 8
+  field urn:schemas:mailheader:thread-index type 8 length 32
+  field urn:schemas:mailheader:thread-topic = String[Hello] type 8
+  field urn:schemas:mailheader:to = String["b@example.com" <b@example.com>] type 8
+fields update: 0 []
+BodyPart IBodyPart text/plain parts 0 charset  cte 7bit
+HTMLBodyPart Empty[]
+parts: 800CCE05 [The requested body part was not found in this message.\n]
+GetStream Stream type 2 charset iso-8859-1
+  | Thread-Topic: Hello
+  | x-custom: custom
+  | From: <a@example.com>
+  | To: <b@example.com>
+  | Subject: Hello
+  | MIME-Version: 1.0
+  | Content-Type: text/plain
+  | Content-Transfer-Encoding: 7bit
+  | Content-Class: urn:content-classes:message
+  | Importance: high
+  | Priority: normal
+  | X-MimeOLE: Produced By Microsoft MimeOLE
+  | 
+  | Line 1
+  | Line 2
+GetStream: 0 []
+after HTMLBody: TextBody [Line 1\nLine 2] parts 2 multipart/alternative HTMLBodyPart text/html
+AutoGenerateTextBody False: TextBody [Line 1\nLine 2]
+Reply IMessage To ["a@example.com" <a@example.com>] Subject [RE: Hello] From []
+ReplyAll To ["b@example.com" <b@example.com>, "a@example.com" <a@example.com>] CC []
+Forward Subject [FW: Hello] To [] parts 2 multipart/alternative
+reply forward: 0 []
+attachment skr_cdo_att.txt text/plain cte 7bit parent IBodyPart fields 5 disposition String[attachment; filename="skr_cdo_att.txt"]
+after attachment multipart/mixed 2
+SaveToFile: 0 []
+saved 10
+decoded Stream attachment
+encoded Stream [attachment\n]
+content streams: 0 []
+GetFieldParameter skr_cdo_att.txt
+GetFieldParameter: 0 []
+AddBodyPart IBodyPart 3
+AddBodyPart: 0 []
+DataSource IDataSource
+OpenObject: 0 []
+reloaded Subject [Hello] From ["a@example.com" <a@example.com>] To ["b@example.com" <b@example.com>] attachments 2 custom String[custom]
+GetInterface IDataSource
+GetInterface: 0 []
+CreateMHTMLBody: 80040216 [The content type was not valid in this context. For example, the root of an MHTML message must be an HTML document.\n]
+AddRelatedBodyPart IBodyPart
+AddRelatedBodyPart: 0 []
+config sendusing Integer[1]
+Send pickup: 0 []
+pickup files 1
+  eml
+  | X-Receiver: b@example.com
+  | X-Sender: a@example.com
+  | Thread-Topic: Pickup
+  | From: <a@example.com>
+  | To: <b@example.com>
+  | Subject: Pickup
+  | MIME-Version: 1.0
+  | Content-Type: text/plain
+  | Content-Transfer-Encoding: 7bit
+  | X-Mailer: Microsoft CDO for Windows 2000
+  | Content-Class: urn:content-classes:message
+  | Importance: normal
+  | Priority: normal
+  | X-MimeOLE: Produced By Microsoft MimeOLE
+  | 
+  | Body
+Post: 80040221 [The "PostUsing" configuration value is invalid.\n]
+PostReply: 1B6 [Object doesn't support this property or method]
+Load cdoDefaults: 80070057 [The parameter is incorrect.\n]
+loaded sendusing Long[0]
+Load cdoOutlookExpress: 0 []
+Config GetInterface: 80004002 [No such interface supported\n]
+Fields.Append: 0 []
+Fields.Delete: 0 []
+Fields.Resync: 0 []
+Fields.Refresh: 0 []
+Fields.CancelUpdate: 0 []
+Field Type 12 ActualSize 4 Attributes 4 Precision 0 NumericScale 0 Status 0
+OriginalValue Long[1] UnderlyingValue Long[1] Properties 0
+Field props: 0 []
