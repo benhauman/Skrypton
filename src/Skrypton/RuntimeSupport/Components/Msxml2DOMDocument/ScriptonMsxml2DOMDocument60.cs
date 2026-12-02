@@ -28,5 +28,16 @@ namespace Skrypton.RuntimeSupport.Components
             setProperty("SelectionLanguage", MsxmlSelection.XPath);
             resolveExternals = false; // as with MSXML 6 (issue #164)
         }
+
+        internal override bool IsMsxml6 => true;
+
+        /// <summary>
+        /// Validates a node against the DTD / schemas (MSXML 6 only): Skrypton has none - the error of MSXML for a node without a definition
+        /// </summary>
+        public ScriptonXmlParseError validateNode(object node)
+        {
+            _ = MyXMLDOMNodeBase.NodeOf(node) ?? throw new ArgumentNullException(nameof(node));
+            return ScriptonXmlParseError.NoDefinition(IsMsxml6);
+        }
     }
 }

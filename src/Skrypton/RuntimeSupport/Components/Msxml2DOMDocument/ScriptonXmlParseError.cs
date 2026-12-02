@@ -17,12 +17,17 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("IXMLDOMParseError")]
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
-    internal sealed class ScriptonXmlParseError : ScriptonIReflectOnClrType
+    internal class ScriptonXmlParseError : ScriptonIReflectOnClrType
     {
         public static readonly ScriptonXmlParseError None = new ScriptonXmlParseError(0, "", "", 0, 0, 0, "");
 
         private ScriptonXmlParseError(int errorCode, string reason, string srcText, int line, int linepos, int filepos, string url)
-            : base(typeof(ScriptonXmlParseError))
+            : this(typeof(ScriptonXmlParseError), errorCode, reason, srcText, line, linepos, filepos, url)
+        {
+        }
+
+        private protected ScriptonXmlParseError(Type type, int errorCode, string reason, string srcText, int line, int linepos, int filepos, string url)
+            : base(type)
         {
             this.errorCode = errorCode;
             this.reason = reason;
@@ -53,6 +58,14 @@ namespace Skrypton.RuntimeSupport.Components
 
         [DispId(0xB8)]
         public int filepos { get; }
+
+        /// <summary>
+        /// The result of validate / validateNode for a document without a DTD or schema: 0xC00CE224 with the text of MSXML 3 / MSXML 6
+        /// (TypeName IXMLDOMParseError / IXMLDOMParseError2)
+        /// </summary>
+        internal static ScriptonXmlParseError NoDefinition(bool msxml6) => msxml6
+            ? new ScriptonXmlParseError2(unchecked((int)0xC00CE224), "The node is neither valid nor invalid because no DTD/Schema declaration was found.\r\n")
+            : new ScriptonXmlParseError(unchecked((int)0xC00CE224), "Validate failed because the root element had no associated DTD/schema.\r\n", "", 0, 0, 0, "");
 
         /// <summary>
         /// The MSXML error for the .NET error of the load: the codes and texts of MSXML (verified with cscript), otherwise E_FAIL with the text of .NET

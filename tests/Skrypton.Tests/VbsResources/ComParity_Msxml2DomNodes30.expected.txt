@@ -1,0 +1,68 @@
+load True 
+doc nodeName #document nodeType 9 document Null parent Nothing owner Nothing children 2 has True
+doc text [xtextcd] baseName [] prefix [] ns [] parsed True readyState 4 url []
+doc first IXMLDOMProcessingInstruction:xml last IXMLDOMElement:root doctype Nothing
+dtd load True 
+doctype IXMLDOMDocumentType:root name root type 10 entities 1 nodeFromID Nothing Nothing
+entity ref IXMLDOMEntityReference:e type 5 text [ent]
+dtd: 0 []
+implementation IXMLDOMImplementation True True True
+namespaces IXMLDOMSchemaCollection 1
+namespaces: 0 []
+schemas Null
+schemas: 0 []
+  IXMLDOMComment:#comment type 8 comment base [] prefix [] ns [] value String[c] parent IXMLDOMElement:root owner DOMDocument prev Nothing next IXMLDOMElement:a:item has False specified True parsed True dataType Null definition Nothing attributes Nothing
+  IXMLDOMElement:a:item type 1 element base [item] prefix [a] ns [urn:a] value Null parent IXMLDOMElement:root owner DOMDocument prev IXMLDOMComment:#comment next IXMLDOMElement:item has True specified True parsed True dataType Null definition Nothing attributes IXMLDOMNamedNodeMap
+  IXMLDOMElement:item type 1 element base [item] prefix [] ns [] value Null parent IXMLDOMElement:root owner DOMDocument prev IXMLDOMElement:a:item next IXMLDOMText:#text has False specified True parsed True dataType Null definition Nothing attributes IXMLDOMNamedNodeMap
+  IXMLDOMText:#text type 3 text base [] prefix [] ns [] value String[text] parent IXMLDOMElement:root owner DOMDocument prev IXMLDOMElement:item next IXMLDOMCDATASection:#cdata-section has False specified True parsed True dataType Null definition Nothing attributes Nothing
+  IXMLDOMCDATASection:#cdata-section type 4 cdatasection base [] prefix [] ns [] value String[cd] parent IXMLDOMElement:root owner DOMDocument prev IXMLDOMText:#text next IXMLDOMProcessingInstruction:pi has False specified True parsed True dataType Null definition Nothing attributes Nothing
+  IXMLDOMProcessingInstruction:pi type 7 processinginstruction base [pi] prefix [] ns [] value String[data] parent IXMLDOMElement:root owner DOMDocument prev IXMLDOMCDATASection:#cdata-section next Nothing has False specified True parsed True dataType Null definition Nothing attributes Nothing
+attr IXMLDOMAttribute:id type 2 attribute value String[r] parent Nothing specified True Nothing
+getElementsByTagName IXMLDOMSelection 1 3 1
+createComment IXMLDOMComment:#comment hello <!--hello--> 5
+createDocumentFragment IXMLDOMDocumentFragment:#document-fragment 11
+fragment appended 8 0
+createEntityReference IXMLDOMEntityReference:e 5 []
+createEntityReference: 0 []
+createNode 1 IXMLDOMElement:x:el urn:x x el <x:el xmlns:x="urn:x"/>
+createNode element IXMLDOMElement:y
+createNode 2 IXMLDOMAttribute:at
+createNode 8 IXMLDOMComment:#comment
+createNode 99: 5 [Invalid procedure call or argument]
+cloneNode False <root xmlns:a="urn:a" id="r"/> parent Nothing
+cloneNode True <a:item xmlns:a="urn:a" n="1">x</a:item>
+removeChild IXMLDOMComment:#comment a:item
+removeChild not a child: 80070057 [The parameter Node is not a child of this Node.\n]
+replaceChild IXMLDOMElement:a:item new
+normalize 9 -> 8
+removeAttribute Null
+removeAttribute nope: 0 []
+setAttributeNode Nothing v
+removeAttributeNode IXMLDOMAttribute:na Null
+nextNode IXMLDOMElement:item Nothing Nothing
+reset IXMLDOMElement:item
+getQualifiedItem IXMLDOMAttribute:n Nothing
+map nextNode IXMLDOMAttribute:n IXMLDOMAttribute:m Nothing
+map reset IXMLDOMAttribute:n
+removeQualifiedItem IXMLDOMAttribute:m 1
+pi nodeValue String[version="1.0"]
+nodeValue on element child: 1A8 [Object required]
+text nodeValue tv
+nodeValue on element: 80004005 [This operation can not be performed with a Node of type ELEMENT.\n]
+importNode: 1A8 [Object required]
+transformNode [count=1]
+transformNode: 0 []
+transformNodeToObject: 0 []
+out []
+set documentElement: 0 []
+<b/>
+
+abort: 0 []
+validate: 0 []
+IXMLDOMParseError
+validateNode: 1B6 [Object doesn't support this property or method]
+ondataavailable: 0 []
+onreadystatechange: 0 []
+ontransformnode: 0 []
+readyState 4
+doc text set: 80004005 [This operation can not be performed with a Node of type DOCUMENT.\n]
