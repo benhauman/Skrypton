@@ -113,8 +113,15 @@ namespace Skrypton.Windows
                 RelPath = Convert.ToString(Get(path, "RelPath"), CultureInfo.InvariantCulture) ?? "",
                 Server = Convert.ToString(Get(path, "Server"), CultureInfo.InvariantCulture) ?? "",
                 Namespace = Convert.ToString(Get(path, "Namespace"), CultureInfo.InvariantCulture) ?? "",
-                Derivation = ((Get(wmiObject, "Derivation_") as object[]) ?? Array.Empty<object>()).Select(d => Convert.ToString(d, CultureInfo.InvariantCulture) ?? "").ToList(),
             };
+            // the rest when the script uses it: counting the processes must not read all their properties (the late bound calls are slow)
+            data.LoadLater(loaded => ReadDetails(scope, wmiObject, loaded, isClass, className));
+            return data;
+        }
+
+        private void ReadDetails(HostWmiScope scope, object wmiObject, HostWmiObject data, bool isClass, string className)
+        {
+            data.Derivation = ((Get(wmiObject, "Derivation_") as object[]) ?? Array.Empty<object>()).Select(d => Convert.ToString(d, CultureInfo.InvariantCulture) ?? "").ToList();
             foreach (object property in (IEnumerable)Get(wmiObject, "Properties_")!)
             {
                 var item = new HostWmiProperty(
@@ -152,7 +159,6 @@ namespace Skrypton.Windows
                     data.Methods.Add(method);
             }
             data.ObjectText = Convert.ToString(Call(wmiObject, "GetObjectText_"), CultureInfo.InvariantCulture) ?? "";
-            return data;
         }
 
         private static void ReadQualifiers(object? qualifiers, IList<HostWmiQualifier> into)
