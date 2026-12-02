@@ -26,7 +26,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | NamedParameters | Property | Implemented | yes | Kept. |
 | Parameters | Collection | Implemented | yes | Default member. |
 | Prepared | Property | Implemented | yes | Kept (the provider prepares as it does). |
-| Properties | Collection | Implemented | yes | Command Time Out, Preserve on Abort. |
+| Properties | Collection | Implemented | yes | Command Time Out, Preserve on Abort; with a connection of ADsDSOObject also the search properties of ADSI (Page size, SearchScope, Timeout, Size Limit, Sort On, Cache Results, Chase referrals ..: kept, see ADODB.Connection.md). |
 | State | Property | Implemented | yes | 0, 4 (adStateExecuting) while Execute runs. |
 | Cancel | Method | Implemented | yes | Cancels the command that runs. |
 | CreateParameter | Method | Implemented | no | Name, Type, Direction, Size, Value. |

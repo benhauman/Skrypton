@@ -25,7 +25,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Errors | Collection | Implemented | yes | The error of the provider of an Open that failed (Count, Item, Clear, Refresh). |
 | IsolationLevel | Property | Implemented | yes | Default adXactReadCommitted; BeginTrans uses it. |
 | Mode | Property | Implemented | yes | Kept; only while closed (3705). |
-| Properties | Collection | Implemented | no | Data Source, Initial Catalog, Connect Timeout, Provider Name, DBMS Version (fewer than a provider has). |
+| Properties | Collection | Implemented | no | Data Source, Initial Catalog, Connect Timeout, Provider Name, DBMS Version (fewer than a provider has). ADsDSOObject also User ID, Password, Encrypt Password, ADSI Flag (settable before Open). |
 | Provider | Property | Implemented | yes | From the connection string (MSDASQL by default); only while closed. |
 | State | Property | Implemented | yes | 0 (adStateClosed) or 1 (adStateOpen). |
 | Version | Property | Implemented | yes | "10.0". |
@@ -35,7 +35,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Cancel | Method | Implemented | no | Cancels the statement that runs. |
 | Close | Method | Implemented | yes | Disposes an open transaction; closed 3704. |
 | Execute | Method | Implemented | no | Returns a Recordset (closed if no rows), RecordsAffected is set; Options adCmdStoredProc (4). |
-| Open | Method | Implemented | yes | Through the host's IHostDatabaseConnectionFactoryHostService (Windows host: OLE DB); a provider that cannot be found 3706. |
+| Open | Method | Implemented | yes | ADsDSOObject (ADSI): Open "Active Directory Provider" or "Provider=ADsDSOObject;" - the connection string afterwards as ADO reports it ("Provider=ADsDSOObject;Encrypt Password=False;Data Source=..;Mode=Read;Bind Flags=0;ADSI Flag=-2147483648;"), see LDAP.RootDSE.md. Through the host's IHostDatabaseConnectionFactoryHostService (Windows host: OLE DB); a provider that cannot be found 3706. |
 | OpenSchema | Method | Implemented | no | adSchemaCatalogs, Columns, Indexes, Procedures, Tables, Views as a Recordset (DbConnection.GetSchema); others 3251. |
 | BeginTransComplete | Event | Implemented | no | TransactionLevel 1. |
 | CommitTransComplete | Event | Implemented | no |  |
@@ -49,6 +49,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 ## Known differences
 
+- ADsDSOObject: the queries of the directory (LDAP and SQL dialect) run on the OLE DB provider of Windows; the search properties of a command (Page Size, SearchScope, Timeout, Sort On, Cache Results ..) are kept but not passed to it (.NET's OLE DB cannot set them): a query returns at most the MaxPageSize of the server (1000 by default) records, Sort On does not sort, Cache Results False does not make the Recordset forward-only.
 - Without a host database connection factory, Open fails; there is no built-in provider in the portable core.
 - The connection is opened outside an ambient System.Transactions transaction, as Windows ADO does (issue #99).
 - Errors of the provider (after Open) are those of the .NET provider (number, description).

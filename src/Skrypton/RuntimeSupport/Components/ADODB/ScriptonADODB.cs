@@ -129,7 +129,22 @@ namespace Skrypton.RuntimeSupport.Components
             new ScriptonADODBProperty("Connect Timeout", 3, ConnectionTimeout),
             new ScriptonADODBProperty("Provider Name", 8, _provider),
             new ScriptonADODBProperty("DBMS Version", 8, (State == 1) ? (_connection!.ServerVersion ?? "") : ""),
-        });
+        }.Concat(IsAdsDsoObject ? AdsiProperties : Enumerable.Empty<ScriptonADODBProperty>()));
+
+        // ADsDSOObject: the properties of the provider (User ID, Password, Encrypt Password, ADSI Flag), kept until the connection is opened
+        private List<ScriptonADODBProperty>? _adsiProperties;
+
+        private List<ScriptonADODBProperty> AdsiProperties => _adsiProperties ??= AdsDsoObjectProvider.ConnectionProperties();
+
+        /// <summary>
+        /// The connection is one of the provider of ADSI (ADsDSOObject): the queries of the directory
+        /// </summary>
+        internal bool IsAdsDsoObject => AdsDsoObjectProvider.Is(_provider);
+
+        /// <summary>
+        /// An error of the provider of a statement, in Errors (as ADO)
+        /// </summary>
+        internal void ReportError(ScriptonADODBError error) => _errors.Add(error);
 
         // --- Events (WScript.CreateObject("ADODB.Connection", "Prefix_")), as Windows ADO raises them ---
 
@@ -174,11 +189,20 @@ namespace Skrypton.RuntimeSupport.Components
                 throw AdoErrors.IsOpen(Source);
             if (!string.IsNullOrEmpty(ConnectionString))
                 this.ConnectionString = ConnectionString!;
-            if (string.IsNullOrWhiteSpace(this.ConnectionString))
+            if (string.IsNullOrWhiteSpace(this.ConnectionString) && !IsAdsDsoObject)
                 throw AdoErrors.ProviderNotFound(Source);
             System.Text.RegularExpressions.Match provider = System.Text.RegularExpressions.Regex.Match(this.ConnectionString, @"(?:^|;)\s*Provider\s*=\s*(?<name>[^;]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             if (provider.Success)
                 _provider = provider.Groups["name"].Value.Trim();
+            // ADsDSOObject: "Active Directory Provider" (the usual argument of Open) is no connection string but the Data Source; the host's
+            // OLE DB gets the provider and the credentials, ADO reports the connection string of the provider after Open
+            string hostConnectionString = this.ConnectionString;
+            string? adsiDataSource = null;
+            if (IsAdsDsoObject)
+            {
+                adsiDataSource = this.ConnectionString.Contains('=') ? null : this.ConnectionString.Trim();
+                hostConnectionString = AdsDsoObjectProvider.HostConnectionString(AdsiProperties, UserID, Password);
+            }
 
             Raise("WillConnect", this.ConnectionString, UserID ?? "", Password ?? "", Options, 1, this);
             IHostDatabaseConnectionFactoryHostService factory = _runtimeHost.TryGetRuntimeHostService<IHostDatabaseConnectionFactoryHostService>()
@@ -191,7 +215,7 @@ namespace Skrypton.RuntimeSupport.Components
             {
                 using (new TransactionScope(TransactionScopeOption.Suppress))
                 {
-                    connection = factory.CreateAndOpenDatabaseConnectionString(this.ConnectionString, UserID ?? "", Password ?? "")
+                    connection = factory.CreateAndOpenDatabaseConnectionString(hostConnectionString, IsAdsDsoObject ? "" : (UserID ?? ""), IsAdsDsoObject ? "" : (Password ?? ""))
                         ?? throw new InvalidOperationException($"ADODB.Connection.Open: the {nameof(IHostDatabaseConnectionFactoryHostService)} did not return a connection");
                     if (connection.State == ConnectionState.Closed)
                         connection.Open();
@@ -211,6 +235,8 @@ namespace Skrypton.RuntimeSupport.Components
             }
             _errors.Clear();
             _connection = connection;
+            if (IsAdsDsoObject)
+                this.ConnectionString = AdsDsoObjectProvider.ReportedConnectionString(AdsiProperties, adsiDataSource, UserID);
             if (factory is IHostDatabaseInfoMessages infoMessages)
             {
                 // the informational messages of the database (PRINT ..): the InfoMessage event, with an Error of the message
@@ -462,12 +488,21 @@ namespace Skrypton.RuntimeSupport.Components
 
         private DbCommand? _running;
 
+        // the search properties of a command of ADsDSOObject (Page Size, SearchScope ..), kept for the command
+        private List<ScriptonADODBProperty>? _adsiProperties;
+
+        /// <summary>
+        /// Command Time Out, Preserve on Abort; with a connection of ADsDSOObject also the search properties of ADSI (Page Size, SearchScope,
+        /// Timeout, Sort On ..; without such a connection Properties("Page Size") is 3265, as ADO)
+        /// </summary>
         [DispId(500)]
         public object Properties => new ScriptonADODBProperties(new[]
         {
             new ScriptonADODBProperty("Command Time Out", 3, CommandTimeout),
             new ScriptonADODBProperty("Preserve on Abort", 11, false),
-        });
+        }.Concat(((_activeConnection is ScriptonADODBConnection connection) && connection.IsAdsDsoObject)
+            ? (_adsiProperties ??= AdsDsoObjectProvider.CommandProperties())
+            : Enumerable.Empty<ScriptonADODBProperty>()));
 
         [DispId(0)]
         public object Parameters() => _parameters;
