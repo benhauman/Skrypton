@@ -34,7 +34,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [CDO.Configuration](com/CDO.Configuration.md) | 26 | 25 | 0 | 0 | 1 | 100% |
 | [ADODB.Recordset](com/ADODB.Recordset.md) | 87 | 87 | 0 | 0 | 0 | 100% |
 | [Outlook.Application](com/Outlook.Application.md) | 676 | 85 | 8 | 583 | 0 | 13% |
-| [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 1 | 5 | 45 | 0 | 7% |
+| [WbemScripting.SWbemLocator](com/WbemScripting.SWbemLocator.md) (also `GetObject("winmgmts:")`) | 51 | 49 | 2 | 0 | 0 | 98% |
 | [Excel.Application](com/Excel.Application.md) | 890 | 53 | 11 | 826 | 0 | 7% |
 | [Scriptlet.TypeLib](com/Scriptlet.TypeLib.md) | 9 | 9 | 0 | 0 | 0 | 100% |
 | [htmlfile](com/htmlfile.md) | 120 | 6 | 0 | 114 | 0 | 5% |

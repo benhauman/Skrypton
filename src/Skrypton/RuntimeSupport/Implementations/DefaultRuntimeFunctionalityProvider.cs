@@ -116,6 +116,14 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return new Components.ScriptonFileSystemObject(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonSWbemLocator.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonSWbemLocator(_runtimeHost);
+            if (classProgId.Equals(Components.ScriptonSWbemSink.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemSink();
+            if (classProgId.Equals(Components.ScriptonSWbemNamedValueSet.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemNamedValueSet();
+            if (classProgId.Equals(Components.ScriptonSWbemObjectPath.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemObjectPath();
+            if (classProgId.Equals(Components.ScriptonSWbemDateTime.ProgId, StringComparison.OrdinalIgnoreCase))
+                return new Components.ScriptonSWbemDateTime();
             if (classProgId.Equals(Components.ScriptonShellApplication.ProgId, StringComparison.OrdinalIgnoreCase))
                 return new Components.ScriptonShellApplication(_runtimeHost);
             if (classProgId.Equals(Components.ScriptonADODBConnection.ProgId, StringComparison.OrdinalIgnoreCase))
