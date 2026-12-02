@@ -1,0 +1,192 @@
+thread-index: <T>
+Thread-Topic: Hi there
+From: "Ann" <a@example.com>
+To: <b@example.com>,
+	<c@example.com>
+Cc: <d@example.com>
+Subject: Hi there
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+	boundary="<B>"
+Content-Class: urn:content-classes:message
+Importance: normal
+Priority: normal
+X-MimeOLE: Produced By Microsoft MimeOLE
+
+This is a multi-part message in MIME format.
+
+--<B>
+Content-Type: multipart/alternative;
+	boundary="<B>"
+
+
+--<B>
+Content-Type: text/plain;
+	charset="iso-8859-1"
+Content-Transfer-Encoding: 7bit
+
+Hello World x
+
+
+--<B>
+Content-Type: text/html
+Content-Transfer-Encoding: 7bit
+
+<html><body><p>Hello <b>World</b> x</p></body></html>
+--<B>--
+
+--<B>
+Content-Type: application/octet-stream;
+	name="skr_a.bin"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment;
+	filename="skr_a.bin"
+
+AB
+--<B>--
+
+=== REPLY
+Content-Type: multipart/alternative;
+	boundary="<B>"
+thread-index: <T>
+To: "Ann" <a@example.com>
+Thread-Topic: Hi there
+Subject: RE: Hi there
+MIME-Version: 1.0
+Content-Class: urn:content-classes:message
+Importance: normal
+Priority: normal
+X-MimeOLE: Produced By Microsoft MimeOLE
+
+This is a multi-part message in MIME format.
+
+--<B>
+Content-Type: text/plain;
+	charset="iso-8859-1"
+Content-Transfer-Encoding: 7bit
+
+
+-----Original Message-----
+From: "Ann" <a@example.com> 
+Sent: <S>
+To: "b@example.com" <b@example.com>, "c@example.com" <c@example.com> 
+Cc: "d@example.com" <d@example.com> 
+Subject: Hi there 
+
+
+
+Hello World x
+
+
+--<B>
+Content-Type: text/html;
+	charset="iso-8859-1"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><BR>
+-----Original Message-----<BR>
+<B>From:</B>	&quot;Ann&quot; &lt;a@example.com&gt;
+<BR>
+<B>Sent: <S>
+<BR>
+<B>To:</B>	&quot;b@example.com&quot; &lt;b@example.com&gt;, =
+&quot;c@example.com&quot; &lt;c@example.com&gt;
+<BR>
+<B>Cc:</B>	&quot;d@example.com&quot; &lt;d@example.com&gt;
+<BR>
+<B>Subject:</B>	Hi there
+<BR>
+<BR>
+<p>Hello <b>World</b> x</p></body></html>
+--<B>--
+
+=== FORWARD
+thread-index: <T>
+Thread-Topic: Hi there
+Subject: FW: Hi there
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+	boundary="<B>"
+Content-Class: urn:content-classes:message
+Importance: normal
+Priority: normal
+X-MimeOLE: Produced By Microsoft MimeOLE
+
+This is a multi-part message in MIME format.
+
+--<B>
+Content-Type: multipart/alternative;
+	boundary="<B>"
+
+
+--<B>
+Content-Type: text/plain;
+	charset="iso-8859-1"
+Content-Transfer-Encoding: 7bit
+
+
+-----Original Message-----
+From: "Ann" <a@example.com> 
+Sent: <S>
+To: "b@example.com" <b@example.com>, "c@example.com" <c@example.com> 
+Cc: "d@example.com" <d@example.com> 
+Subject: Hi there 
+
+
+
+Hello World x
+
+
+--<B>
+Content-Type: text/html;
+	charset="iso-8859-1"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><BR>
+-----Original Message-----<BR>
+<B>From:</B>	&quot;Ann&quot; &lt;a@example.com&gt;
+<BR>
+<B>Sent: <S>
+<BR>
+<B>To:</B>	&quot;b@example.com&quot; &lt;b@example.com&gt;, =
+&quot;c@example.com&quot; &lt;c@example.com&gt;
+<BR>
+<B>Cc:</B>	&quot;d@example.com&quot; &lt;d@example.com&gt;
+<BR>
+<B>Subject:</B>	Hi there
+<BR>
+<BR>
+<p>Hello <b>World</b> x</p></body></html>
+--<B>--
+
+--<B>
+Content-Type: application/octet-stream;
+	name="skr_a.bin"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment;
+	filename="skr_a.bin"
+
+AB
+--<B>--
+
+=== TEXT ONLY
+Thread-Topic: S
+thread-index: <T>
+From: <a@example.com>
+To: <b@example.com>
+Subject: S
+MIME-Version: 1.0
+Content-Type: text/plain
+Content-Transfer-Encoding: 7bit
+Content-Class: urn:content-classes:message
+Importance: normal
+Priority: normal
+X-MimeOLE: Produced By Microsoft MimeOLE
+
+plain = text   
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TextBodyPart on text-only: 0 
+TextBodyPart text/plain [] 7bit parent multipart/alternative
+HTMLBodyPart text/html [] 7bit
+TextBody [plain = text   \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+empty: text/plain [thread-index: <T>\nMIME-Version: 1.0\nContent-Type: text/plain\nContent-Transfer-Encoding: 7bit\nContent-Class: urn:content-classes:message\nImportance: normal\nPriority: normal\nX-MimeOLE: Produced By Microsoft MimeOLE\n\n]
