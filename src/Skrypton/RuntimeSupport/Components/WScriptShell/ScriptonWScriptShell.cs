@@ -51,8 +51,9 @@ namespace Skrypton.RuntimeSupport.Components
         }
 
         /// <summary>
-        /// Exec(Command) - runs the command line application and returns a WshScriptExec with its exit code and output (the application has finished
-        /// when this returns, so Status is 1)
+        /// Exec(Command) - starts the command line application and returns a WshScriptExec: with the host's IHostProcessExecHostService the
+        /// application runs while the script goes on (Status 0, StdIn, StdOut / StdErr read while it runs, Terminate), as WSH; otherwise it runs
+        /// to its end through IHostProcessControlHostService.ProcessExec before Exec returns (Status 1)
         /// </summary>
         [DispId(3012)]
         [return: MarshalAs(UnmanagedType.IDispatch)]
@@ -62,6 +63,9 @@ namespace Skrypton.RuntimeSupport.Components
                 throw new ArgumentException("WshShell.Exec: a command is required", nameof(Command));
             try
             {
+                IHostProcessExecHostService? running = _runtimeHost.TryGetRuntimeHostService<IHostProcessExecHostService>();
+                if (running != null)
+                    return new ScriptonWshScriptExec(running.ProcessExecStart(Command));
                 return new ScriptonWshScriptExec(ProcessControl("Exec").ProcessExec(Command));
             }
             catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode != 0)
@@ -84,13 +88,18 @@ namespace Skrypton.RuntimeSupport.Components
         }
 
         /// <summary>
-        /// AppActivate(App) - App is a process id (activating by window title is not supported)
+        /// AppActivate(App) - App is a process id or the title of a window (the title as it is, else the window whose title begins, else ends with
+        /// it, without case - as WSH); False if there is none. A title needs the host's IHostWindowActivationHostService.
         /// </summary>
         [DispId(3010)]
         public bool AppActivate([MarshalAs(UnmanagedType.Struct)] object App, [MarshalAs(UnmanagedType.Struct), Optional, DefaultParameterValue(null)] object? Wait)
         {
             if ((App is string title) && !int.TryParse(title, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-                throw new NotSupportedException($"WshShell.AppActivate: activating a window by its title ('{title}') is not supported, pass a process id");
+            {
+                IHostWindowActivationHostService windows = _runtimeHost.TryGetRuntimeHostService<IHostWindowActivationHostService>() ?? throw new InvalidOperationException(
+                    $"WshShell.AppActivate: activating a window by its title requires the host to register an {nameof(IHostWindowActivationHostService)}");
+                return windows.ActivateWindow(title);
+            }
             return ProcessControl("AppActivate").ProcessActivate(Convert.ToInt32(App, CultureInfo.InvariantCulture));
         }
 
@@ -462,35 +471,54 @@ namespace Skrypton.RuntimeSupport.Components
     }
 
     /// <summary>
-    /// The WshScriptExec returned by WshShell.Exec - the application has already finished (see ScriptonWScriptShell.Exec)
+    /// The WshScriptExec returned by WshShell.Exec - of an application that runs (IHostRunningProcess: Status 0 until it exits, StdIn, the output
+    /// read while it runs, Terminate) or that has already finished (HostProcessExecResult: Status 1); see ScriptonWScriptShell.Exec
     /// </summary>
     [SourceClassName("WshScriptExec")]
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     internal sealed class ScriptonWshScriptExec : ScriptonIReflectOnClrType
     {
-        private readonly HostProcessExecResult _result;
+        private readonly HostProcessExecResult? _result;
+        private readonly IHostRunningProcess? _process;
+        private bool _terminated;
 
         public ScriptonWshScriptExec(HostProcessExecResult result) : base(typeof(ScriptonWshScriptExec))
         {
             _result = result ?? throw new ArgumentNullException(nameof(result));
+            StdIn = ScriptonExecTextStream.ForWriting(System.IO.TextWriter.Null);
             StdOut = new ScriptonTextStream(result.StdOut);
             StdErr = new ScriptonTextStream(result.StdErr);
         }
 
+        public ScriptonWshScriptExec(IHostRunningProcess process) : base(typeof(ScriptonWshScriptExec))
+        {
+            _process = process ?? throw new ArgumentNullException(nameof(process));
+            StdIn = ScriptonExecTextStream.ForWriting(process.StandardInput, () => process.HasExited);
+            StdOut = ScriptonExecTextStream.ForReading(process.StandardOutput);
+            StdErr = ScriptonExecTextStream.ForReading(process.StandardError);
+        }
+
         /// <summary>
-        /// 1 (WshFinished)
+        /// 0 (WshRunning) while the application runs, 1 (WshFinished) when it has ended
         /// </summary>
         [DispId(1)]
-#pragma warning disable CA1822 // Bound by name from scripts, so it must be an instance member
-        public int Status => 1;
-#pragma warning restore CA1822
+        public int Status => ((_process == null) || _process.HasExited) ? 1 : 0;
 
+        /// <summary>
+        /// The exit code once the application has ended (0 while it runs and after Terminate, as WSH)
+        /// </summary>
         [DispId(2)]
-        public int ExitCode => _result.ExitCode;
+        public int ExitCode => (_process == null) ? _result!.ExitCode : ((_terminated || !_process.HasExited) ? 0 : _process.ExitCode);
 
         [DispId(3)]
-        public int ProcessID => _result.ProcessId;
+        public int ProcessID => _process?.ProcessId ?? _result!.ProcessId;
+
+        /// <summary>
+        /// The standard input of the application (a TextStream to write to)
+        /// </summary>
+        [DispId(7)]
+        public object StdIn { get; }
 
         [DispId(4)]
         public object StdOut { get; }
@@ -499,13 +527,15 @@ namespace Skrypton.RuntimeSupport.Components
         public object StdErr { get; }
 
         /// <summary>
-        /// The application has already finished, so there is nothing to terminate
+        /// Ends the application (nothing if it has already ended)
         /// </summary>
         [DispId(6)]
-#pragma warning disable CA1822 // Bound by name from scripts, so it must be an instance member
         public void Terminate()
-#pragma warning restore CA1822
         {
+            if ((_process == null) || _process.HasExited)
+                return;
+            _terminated = true;
+            _process.Terminate();
         }
     }
 

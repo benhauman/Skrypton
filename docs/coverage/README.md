@@ -26,7 +26,7 @@ Keep the pages up to date with each change of a component or of the language (sa
 | [WinHttp.WinHttpRequest.5.1](com/WinHttp.WinHttpRequest.md) | 22 | 22 | 0 | 0 | 0 | 100% |
 | [ADODB.Command](com/ADODB.Command.md) | 30 | 30 | 0 | 0 | 0 | 100% |
 | [Msxml2.DOMDocument](com/Msxml2.DOMDocument.md) (also `Microsoft.XMLDOM`) | 100 | 94 | 6 | 0 | 0 | 97% |
-| [WScript.Shell](com/WScript.Shell.md) | 41 | 36 | 4 | 1 | 0 | 93% |
+| [WScript.Shell](com/WScript.Shell.md) | 41 | 41 | 0 | 0 | 0 | 100% |
 | [InternetExplorer.Application](com/InternetExplorer.Application.md) | 47 | 15 | 32 | 0 | 0 | 66% |
 | [MAPI.Session](com/MAPI.Session.md) (member list partly unverified) | 39 | 9 | 6 | 24 | 0 | 31% |
 | [CDO.Message](com/CDO.Message.md) | 60 | 56 | 2 | 0 | 2 | 98% |
