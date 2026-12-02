@@ -3,11 +3,11 @@
             _outer.URLEncode = _.CONCAT(_outer.Space, "x", _outer.Space);
             _outer.URLEncode = _.CONCAT("y", _outer.Space);
             _outer.URLEncode = _.CONCAT(_outer.Space, "z");
-            _outer.URLEncode = _.VAL(_.CALLm1v1(this, _outer, "F1", _outer.Space));
-            _outer.URLEncode = _.VAL(_.CALLm1v1(this, _outer, "F2", _outer.Space));
-            _outer.URLEncode = _.VAL(_.CALLm1v1(this, _outer, "F3", _outer.Space));
-            _outer.URLEncode = _.VAL(_.CALLm1v1(this, _outer, "F4", _outer.Space));
-            _outer.URLEncode = _.VAL(_.CALLm1v1(this, _outer, "F5", _outer.Space));
+            _outer.URLEncode = _.VAL(_.CALLm1argp(this, _outer, "F1", _.ARGS.Ref(_outer.Space, v => { _outer.Space = v; })));
+            _outer.URLEncode = _.VAL(_.CALLm1argp(this, _outer, "F2", _.ARGS.Ref(_outer.Space, v2 => { _outer.Space = v2; })));
+            _outer.URLEncode = _.VAL(_.CALLm1argp(this, _outer, "F3", _.ARGS.Ref(_outer.Space, v3 => { _outer.Space = v3; })));
+            _outer.URLEncode = _.VAL(_.CALLm1argp(this, _outer, "F4", _.ARGS.Ref(_outer.Space, v4 => { _outer.Space = v4; })));
+            _outer.URLEncode = _.VAL(_.CALLm1argp(this, _outer, "F5", _.ARGS.Ref(_outer.Space, v5 => { _outer.Space = v5; })));
         public object F1()
         {
             object F1_retVal = null;

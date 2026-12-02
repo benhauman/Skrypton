@@ -1,0 +1,5 @@
+F1 statement [x]
+F1 call [x]
+F2 call [y]
+F3 call 20 [Invalid procedure call or argument]
+F3 log 20 [Invalid procedure call or argument]

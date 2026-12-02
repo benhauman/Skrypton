@@ -2407,6 +2407,10 @@ namespace Skrypton.RuntimeSupport.Implementations
                 Set obj = GetObject(".\MyComObject.dll")
              */
             string valueText = _valueRetriever.STR(value, $"'{nameof(GETOBJECT)}'");
+            // ADSI: "LDAP://RootDSE", "LDAP://CN=..", "GC://.." - the directory of the host
+            if (valueText.StartsWith("LDAP:", StringComparison.OrdinalIgnoreCase) || valueText.StartsWith("GC:", StringComparison.OrdinalIgnoreCase))
+                return Components.ScriptonADsObject.Bind(_runtimeHost, valueText);
+
             string[] tokens = valueText.Split([':'], StringSplitOptions.RemoveEmptyEntries);
 
             if (tokens[0].Length == 1) // C:\\

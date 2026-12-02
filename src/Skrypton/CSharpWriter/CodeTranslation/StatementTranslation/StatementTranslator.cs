@@ -1971,8 +1971,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 // If this is a call with multiple member accessors (indicating property access - eg. "a.Name") then it's passed ByVal. If it's
                 // a built-in function then it's passed ByVal. If it's a known function within the current scope then it's passed ByVal.
                 // - Check for multiple member accessor or built-in function access first, cos it's easy..
+                // (a variable with the name of a built-in function hides it - Dim log : F log passes the variable ByRef, as VBScript - issue #197)
+                IToken firstToken = initialCallSetItemExpressionSegmentToCheckIfAny.MemberAccessTokens.First();
+                bool builtInFunctionHiddenByVariable = (firstToken is BuiltInFunctionToken builtInFunction)
+                    && (scopeAccessInformation.TryToGetDeclaredReferenceDetails(builtInFunction, nameRewriter)?.ReferenceType == ReferenceTypeOptions.Variable);
                 if ((initialCallSetItemExpressionSegmentToCheckIfAny.MemberAccessTokens.Count > 1)
-                || (initialCallSetItemExpressionSegmentToCheckIfAny.MemberAccessTokens.First() is BuiltInFunctionToken))
+                || ((firstToken is BuiltInFunctionToken) && !builtInFunctionHiddenByVariable))
                 {
                     isConfirmedToBeByVal = true;
                 }
@@ -1980,7 +1984,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 {
                     // .. then check for a known function
                     DeclaredReferenceDetails? targetReferenceDetailsIfAvailable = scopeAccessInformation.TryToGetDeclaredReferenceDetails(
-                        (NameToken)initialCallSetItemExpressionSegmentToCheckIfAny.MemberAccessTokens.First(), // TODO: Are we sure this is always going to be a NameToken??
+                        (AtomToken)initialCallSetItemExpressionSegmentToCheckIfAny.MemberAccessTokens.First(), // a NameToken, or a BuiltInFunctionToken that a variable hides
                         nameRewriter
                     );
                     if (targetReferenceDetailsIfAvailable == null)
