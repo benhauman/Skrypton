@@ -904,7 +904,7 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(10008)]
         public void WriteLine(string text = "")
         {
-            writer.WriteLine(text);
+            writer.Write(text + "\r\n"); // CR LF as scrrun, also on Linux (not Environment.NewLine - #374)
             Track(text);
             NextLine();
         }
