@@ -63,7 +63,7 @@ Implemented by the element, attribute, text, CDATA, processing instruction and g
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| attributes | Property | Implemented | yes | IXMLDOMNamedNodeMap of an element; Nothing for other nodes and the document. |
+| attributes | Property | Implemented | yes | IXMLDOMNamedNodeMap of an element; Nothing for other nodes and the document. Fixed: on .NET Framework it was "Subscript out of range" (also dataType, nodeTypedValue - members that the element overrides; #388, CliParityTests.MsxmlOverriddenMembersAsCscript). |
 | baseName | Property | Implemented | yes | The local name of an element, attribute, processing instruction, entity reference; "" for other nodes. |
 | childNodes | Property | Implemented | yes | Also on the DOMDocument. |
 | dataType | Property | Implemented | yes | Element: the dt:dt attribute (read / write); Null for other nodes. |
