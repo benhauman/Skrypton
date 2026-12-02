@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Skrypton.Windows.Tests
@@ -94,9 +95,9 @@ namespace Skrypton.Windows.Tests
         /// <summary>
         /// Runs a script of tests\Skrypton.Windows.Tests with cscript and with the command line tool and compares the outputs - on a copy in which
         /// RUNID is a name of this run: Skrypton.Windows.Tests and Skrypton.Windows.NetFx.Tests run at the same time, so a script must not use
-        /// the same folder or registry key in both
+        /// the same folder or registry key in both; the arguments are given to the script in both
         /// </summary>
-        private static void AssertSameOutputAsCscriptForThisRun(string scriptName)
+        private static void AssertSameOutputAsCscriptForThisRun(string scriptName, params string[] arguments)
         {
             string text = File.ReadAllText(Path.Combine(CliRunner.RepositoryRoot, "tests", "Skrypton.Windows.Tests", scriptName));
             string runId = Guid.NewGuid().ToString("N").Substring(0, 12);
@@ -104,7 +105,7 @@ namespace Skrypton.Windows.Tests
             File.WriteAllText(script, text.Replace("RUNID", runId));
             try
             {
-                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + script + "\"")
+                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + script + "\"" + string.Concat(arguments.Select(a => " \"" + a + "\"")))
                 {
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
@@ -118,7 +119,7 @@ namespace Skrypton.Windows.Tests
                     process.WaitForExit();
                     Assert.AreEqual(0, process.ExitCode, "cscript: " + expected + process.StandardError.ReadToEnd());
                 }
-                AssertSameOutput(Path.GetFileNameWithoutExtension(scriptName), expected, CliRunner.Run(new[] { script }));
+                AssertSameOutput(Path.GetFileNameWithoutExtension(scriptName), expected, CliRunner.Run(new[] { script }.Concat(arguments)));
             }
             finally
             {

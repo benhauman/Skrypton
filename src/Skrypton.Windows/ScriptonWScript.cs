@@ -10,14 +10,16 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Skrypton.RuntimeSupport;
+using Skrypton.RuntimeSupport.Attributes;
 using Skrypton.RuntimeSupport.Exceptions;
 
 namespace Skrypton.Windows
 {
     /// <summary>
     /// The WScript object of the Windows Script Host for scripts run by ScriptonScriptRunner (as with cscript.exe): Echo, Arguments, Quit, Sleep,
-    /// StdIn / StdOut / StdErr, CreateObject, GetObject and the script and host names
+    /// StdIn / StdOut / StdErr, CreateObject, GetObject, ConnectObject / DisconnectObject and the script and host names
     /// </summary>
+    [VBScriptTypeName("Object")] // TypeName(WScript) (as with Windows Script Host)
     public sealed class ScriptonWScript
     {
         private readonly Func<string, object> _createObject;
@@ -27,8 +29,8 @@ namespace Skrypton.Windows
         public ScriptonWScript(string scriptFullName, IReadOnlyList<string> arguments, TextWriter standardOutput, TextWriter standardError, TextReader standardInput, Func<string, object> createObject, Func<string, string, object> getObject, Func<object?, object?> toEchoValue)
         {
             ScriptFullName = scriptFullName ?? throw new ArgumentNullException(nameof(scriptFullName));
-            Arguments = new ScriptonWScriptArguments(arguments ?? throw new ArgumentNullException(nameof(arguments)));
             StdOut = new ScriptonWScriptTextStream(standardOutput ?? throw new ArgumentNullException(nameof(standardOutput)), null);
+            Arguments = new ScriptonWScriptArguments(arguments ?? throw new ArgumentNullException(nameof(arguments)), System.IO.Path.GetFileName(scriptFullName), StdOut);
             StdErr = new ScriptonWScriptTextStream(standardError ?? throw new ArgumentNullException(nameof(standardError)), null);
             StdIn = new ScriptonWScriptTextStream(null, standardInput ?? throw new ArgumentNullException(nameof(standardInput)));
             _createObject = createObject ?? throw new ArgumentNullException(nameof(createObject));
@@ -39,6 +41,18 @@ namespace Skrypton.Windows
         public string Name => "Windows Script Host";
 
         public string Version => "5.812";
+
+        /// <summary>
+        /// The build number of Windows Script Host: the last part of the file version of the system's cscript.exe (as Windows; 0 if there is none)
+        /// </summary>
+        public int BuildVersion
+        {
+            get
+            {
+                string cscript = System.IO.Path.Combine(Environment.SystemDirectory, "cscript.exe");
+                return File.Exists(cscript) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(cscript).FilePrivatePart : 0;
+            }
+        }
 
         public string FullName => Assembly.GetEntryAssembly()?.Location ?? "";
 
@@ -63,7 +77,7 @@ namespace Skrypton.Windows
         /// <summary>
         /// Echo [Arg1] [,Arg2] .. - the values separated by spaces, on a line of their own
         /// </summary>
-        public void Echo() => StdOut.WriteLine();
+        public void Echo() => StdOut.EchoLine("");
         public void Echo(object? a) => EchoValues(a);
         public void Echo(object? a, object? b) => EchoValues(a, b);
         public void Echo(object? a, object? b, object? c) => EchoValues(a, b, c);
@@ -73,7 +87,7 @@ namespace Skrypton.Windows
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g) => EchoValues(a, b, c, d, e, f, g);
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g, object? h) => EchoValues(a, b, c, d, e, f, g, h);
 
-        private void EchoValues(params object?[] values) => StdOut.WriteLine(string.Join(" ", values.Select(value => ToEchoText(_toEchoValue(value)))));
+        private void EchoValues(params object?[] values) => StdOut.EchoLine(string.Join(" ", values.Select(value => ToEchoText(_toEchoValue(value)))));
 
         /// <summary>
         /// A value as WScript.Echo writes it: as StdOut.Write, but a Boolean is -1 / 0 and Null is "null" (as with Windows Script Host - issue #119),
@@ -118,6 +132,19 @@ namespace Skrypton.Windows
             return instance;
         }
 
+        /// <summary>
+        /// ConnectObject(Object, Prefix) - as CreateObject(ProgID, Prefix) for an object that exists. As Windows Script Host: Nothing is error 5,
+        /// a value that is not an object 13, an object whose events WSH cannot find 0x80020009 "Could not connect object." - also the ADODB
+        /// objects (they have no IProvideClassInfo; CreateObject(ProgID, Prefix) connects them).
+        /// </summary>
+        public void ConnectObject(object? obj, string prefix) => ScriptEvents.ConnectObject(obj, prefix);
+
+        /// <summary>
+        /// DisconnectObject(Object) - its events no longer call the procedures of the script (nothing for an object that is not connected).
+        /// Nothing is 0x80004003 (E_POINTER), a value that is not an object 13, as Windows Script Host.
+        /// </summary>
+        public void DisconnectObject(object? obj) => ScriptEvents.DisconnectObject(obj);
+
         public object GetObject(string pathName) => _getObject(pathName, "");
 
         public object GetObject(string pathName, string progId) => _getObject(pathName, progId);
@@ -148,26 +175,131 @@ namespace Skrypton.Windows
     }
 
     /// <summary>
-    /// WScript.Arguments - Item(i) (0-based, the default member), Count, Length
+    /// WScript.Arguments - Item(i) (0-based, the default member), Count, Length, Named, Unnamed, ShowUsage
     /// </summary>
     [DefaultMember("Item")]
     [System.Runtime.InteropServices.ComVisible(true)] // the binder follows DefaultMember for COM visible types (WScript.Arguments(0))
+    [VBScriptTypeName("Object")] // TypeName(WScript.Arguments) (as with Windows Script Host)
     public sealed class ScriptonWScriptArguments : IEnumerable<string>
     {
         private readonly IReadOnlyList<string> _arguments;
+        private readonly string _scriptName;
+        private readonly ScriptonWScriptTextStream _output;
 
-        public ScriptonWScriptArguments(IReadOnlyList<string> arguments)
+        public ScriptonWScriptArguments(IReadOnlyList<string> arguments, string scriptName, ScriptonWScriptTextStream output)
+        {
+            _arguments = arguments ?? throw new ArgumentNullException(nameof(arguments));
+            _scriptName = scriptName ?? throw new ArgumentNullException(nameof(scriptName));
+            _output = output ?? throw new ArgumentNullException(nameof(output));
+            Named = new ScriptonWScriptNamedArguments(_arguments.Where(IsNamed).Select(ToNamed).ToList());
+            Unnamed = new ScriptonWScriptUnnamedArguments(_arguments.Where(a => !IsNamed(a)).ToList());
+        }
+
+        public string Item(object index) => _arguments[Index(index, _arguments.Count, "WScript.Arguments")];
+
+        public int Count() => _arguments.Count;
+
+        public int Length => _arguments.Count;
+
+        /// <summary>
+        /// The arguments "/name", "/name:value", "/name+", "/name-" (as Windows Script Host: "/q" is Empty, "/e:" "", "/f+" True, "/g-" False,
+        /// "/h:x:y" "x:y")
+        /// </summary>
+        public ScriptonWScriptNamedArguments Named { get; }
+
+        /// <summary>
+        /// The arguments that do not start with "/" (also "-c:3"), in their order
+        /// </summary>
+        public ScriptonWScriptUnnamedArguments Unnamed { get; }
+
+        /// <summary>
+        /// Writes the usage of the script - for a .vbs (no .wsf &lt;runtime&gt; element) "Usage: name.vbs", as Windows Script Host
+        /// </summary>
+        public void ShowUsage() => _output.EchoLine("Usage: " + _scriptName); // as Echo, it does not count in StdOut.Line
+
+        public IEnumerator<string> GetEnumerator() => _arguments.GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        internal static int Index(object index, int count, string collection)
+        {
+            if ((index is string text) && !double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out _))
+                throw new TypeMismatchException(collection); // a name is not an index (error 13, as Windows Script Host)
+            int i = Convert.ToInt32(index, CultureInfo.CurrentCulture);
+            if ((i < 0) || (i >= count))
+                throw new SubscriptOutOfRangeException(collection);
+            return i;
+        }
+
+        private static bool IsNamed(string argument) => argument.StartsWith("/", StringComparison.Ordinal) && (argument.Length > 1);
+
+        private static KeyValuePair<string, object?> ToNamed(string argument)
+        {
+            string text = argument.Substring(1);
+            int colon = text.IndexOf(':');
+            if (colon >= 0)
+                return new KeyValuePair<string, object?>(text.Substring(0, colon), text.Substring(colon + 1));
+            if (text.EndsWith("+", StringComparison.Ordinal))
+                return new KeyValuePair<string, object?>(text.Substring(0, text.Length - 1), true);
+            if (text.EndsWith("-", StringComparison.Ordinal))
+                return new KeyValuePair<string, object?>(text.Substring(0, text.Length - 1), false);
+            return new KeyValuePair<string, object?>(text, null);
+        }
+    }
+
+    /// <summary>
+    /// WScript.Arguments.Named - Item(name) (the default member; not case-sensitive, the first of the name; Empty for a name that is not there),
+    /// Exists, Count, Length; For Each lists the names (also twice for a name given twice), as Windows Script Host
+    /// </summary>
+    [DefaultMember("Item")]
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [VBScriptTypeName("Object")]
+    public sealed class ScriptonWScriptNamedArguments : IEnumerable<string>
+    {
+        private readonly IReadOnlyList<KeyValuePair<string, object?>> _arguments;
+
+        public ScriptonWScriptNamedArguments(IReadOnlyList<KeyValuePair<string, object?>> arguments)
         {
             _arguments = arguments ?? throw new ArgumentNullException(nameof(arguments));
         }
 
-        public string Item(object index)
+        public object? Item(object? name)
         {
-            int i = Convert.ToInt32(index, CultureInfo.InvariantCulture);
-            if ((i < 0) || (i >= _arguments.Count))
-                throw new SubscriptOutOfRangeException("WScript.Arguments");
-            return _arguments[i];
+            string key = Convert.ToString(name, CultureInfo.InvariantCulture) ?? "";
+            return _arguments.FirstOrDefault(a => string.Equals(a.Key, key, StringComparison.OrdinalIgnoreCase)).Value;
         }
+
+        public bool Exists(object? name)
+        {
+            string key = Convert.ToString(name, CultureInfo.InvariantCulture) ?? "";
+            return _arguments.Any(a => string.Equals(a.Key, key, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public int Count() => _arguments.Count;
+
+        public int Length => _arguments.Count;
+
+        public IEnumerator<string> GetEnumerator() => _arguments.Select(a => a.Key).GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    /// <summary>
+    /// WScript.Arguments.Unnamed - Item(i) (0-based, the default member), Count, Length; For Each lists them
+    /// </summary>
+    [DefaultMember("Item")]
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [VBScriptTypeName("Object")]
+    public sealed class ScriptonWScriptUnnamedArguments : IEnumerable<string>
+    {
+        private readonly IReadOnlyList<string> _arguments;
+
+        public ScriptonWScriptUnnamedArguments(IReadOnlyList<string> arguments)
+        {
+            _arguments = arguments ?? throw new ArgumentNullException(nameof(arguments));
+        }
+
+        public string Item(object index) => _arguments[ScriptonWScriptArguments.Index(index, _arguments.Count, "WScript.Arguments.Unnamed")];
 
         public int Count() => _arguments.Count;
 
@@ -179,8 +311,10 @@ namespace Skrypton.Windows
     }
 
     /// <summary>
-    /// WScript.StdOut / StdErr (Write, WriteLine, WriteBlankLines) and WScript.StdIn (Read, ReadLine, ReadAll, SkipLine, AtEndOfStream)
+    /// WScript.StdOut / StdErr (Write, WriteLine, WriteBlankLines) and WScript.StdIn (Read, ReadLine, ReadAll, Skip, SkipLine, AtEndOfLine,
+    /// AtEndOfStream); Line and Column count what was written or read (1-based, as Windows Script Host)
     /// </summary>
+    [VBScriptTypeName("TextStream")] // TypeName(WScript.StdOut) (as with Windows Script Host)
     public sealed class ScriptonWScriptTextStream
     {
         private readonly TextWriter? _writer;
@@ -192,40 +326,94 @@ namespace Skrypton.Windows
             _reader = reader;
         }
 
+        public int Line { get; private set; } = 1;
+
+        public int Column { get; private set; } = 1;
+
         private TextWriter Writer => _writer ?? throw new InvalidOperationException("Bad file mode (the stream is for reading)");
 
         private TextReader Reader => _reader ?? throw new InvalidOperationException("Bad file mode (the stream is for writing)");
 
-        public void Write(object? text) => Writer.Write(ScriptonWScript.ToText(text));
+        public void Write(object? text) => Written(ScriptonWScript.ToText(text));
 
-        public void WriteLine() => Writer.WriteLine();
+        public void WriteLine() => Written(Environment.NewLine);
 
-        public void WriteLine(object? text) => Writer.WriteLine(ScriptonWScript.ToText(text));
+        public void WriteLine(object? text) => Written(ScriptonWScript.ToText(text) + Environment.NewLine);
 
         public void WriteBlankLines(object lines)
         {
             for (int i = Convert.ToInt32(lines, CultureInfo.InvariantCulture); i > 0; i--)
-                Writer.WriteLine();
+                WriteLine();
         }
 
         public string Read(object characters)
         {
             var buffer = new char[Convert.ToInt32(characters, CultureInfo.InvariantCulture)];
             int read = Reader.Read(buffer, 0, buffer.Length);
-            return new string(buffer, 0, read);
+            return Counted(new string(buffer, 0, read));
         }
 
-        public string ReadLine() => Reader.ReadLine() ?? "";
+        public string ReadLine()
+        {
+            string? line = Reader.ReadLine();
+            if (line != null)
+            {
+                Counted(line);
+                Line++;
+                Column = 1;
+            }
+            return line ?? "";
+        }
 
-        public string ReadAll() => Reader.ReadToEnd();
+        public string ReadAll() => Counted(Reader.ReadToEnd());
 
-        public void SkipLine() => Reader.ReadLine();
+        public void Skip(object characters) => Read(characters);
+
+        public void SkipLine() => ReadLine();
+
+        public bool AtEndOfLine
+        {
+            get
+            {
+                int next = Reader.Peek();
+                return (next < 0) || (next == '\r') || (next == '\n');
+            }
+        }
 
         public bool AtEndOfStream => Reader.Peek() < 0;
 
         public void Close()
         {
             _writer?.Flush();
+        }
+
+        /// <summary>
+        /// A line of WScript.Echo: as Windows Script Host it does not count in Line / Column of StdOut
+        /// </summary>
+        internal void EchoLine(string text) => Writer.WriteLine(text);
+
+        private void Written(string text)
+        {
+            Writer.Write(text);
+            Counted(text);
+        }
+
+        // a line feed starts a new line; a carriage return is not a column
+        private string Counted(string text)
+        {
+            foreach (char c in text)
+            {
+                if (c == '\n')
+                {
+                    Line++;
+                    Column = 1;
+                }
+                else if (c != '\r')
+                {
+                    Column++;
+                }
+            }
+            return text;
         }
     }
 }

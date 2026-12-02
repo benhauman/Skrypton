@@ -1722,6 +1722,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             SourceClassNameAttribute? sourceClassName = type.GetCustomAttributes(typeof(SourceClassNameAttribute), inherit: true).OfType<SourceClassNameAttribute>().FirstOrDefault();
             if (sourceClassName != null)
                 return sourceClassName.Name;
+            VBScriptTypeNameAttribute? typeName = type.GetCustomAttribute<VBScriptTypeNameAttribute>(inherit: false);
+            if (typeName != null)
+                return typeName.Name;
 
             // This will always fall through to Object if it finds nothing better along the way
             while (true)
