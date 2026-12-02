@@ -488,5 +488,10 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// GetLocale - the locale identifier (LCID) of the culture that the script runs with
         /// </summary>
         public object GETLOCALE() => _culture.LCID;
+
+        /// <summary>
+        /// GetUILanguage - the language identifier of the user interface (an Integer: 1033 for English - United States), as Windows VBScript (issue #381)
+        /// </summary>
+        public object GETUILANGUAGE() => (short)CultureInfo.CurrentUICulture.LCID;
     }
 }

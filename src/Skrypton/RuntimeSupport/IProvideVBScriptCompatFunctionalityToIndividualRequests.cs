@@ -278,6 +278,7 @@ namespace Skrypton.RuntimeSupport
         object EXECUTEGLOBAL(Scopes.IGlobalScriptScope globalScope, object value);
         // - Misc
         object GETLOCALE();
+        object GETUILANGUAGE();
         object GETREF(object value);
         object GETREF(object value, object scriptProcedures);
 

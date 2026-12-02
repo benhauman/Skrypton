@@ -543,6 +543,7 @@ internal static class KnownTextResolver
         .AddS(BuiltInFunctionId.BuiltInFunctionFORMATPERCENT, "FORMATPERCENT")
         .AddS(BuiltInFunctionId.BuiltInFunctionFILTER, "FILTER")
         .AddS(BuiltInFunctionId.BuiltInFunctionGETLOCALE, "GETLOCALE")
+        .AddS(BuiltInFunctionId.BuiltInFunctionGETUILANGUAGE, "GETUILANGUAGE")
         .AddS(BuiltInFunctionId.BuiltInFunctionGETREF, "GETREF")
         .AddS(BuiltInFunctionId.BuiltInFunctionINPUTBOX, "INPUTBOX")
         .AddS(BuiltInFunctionId.BuiltInFunctionLOADPICTURE, "LOADPICTURE")
@@ -928,6 +929,7 @@ internal enum BuiltInFunctionId
     BuiltInFunctionFORMATPERCENT,
     BuiltInFunctionFILTER,
     BuiltInFunctionGETLOCALE,
+    BuiltInFunctionGETUILANGUAGE,
     BuiltInFunctionGETREF,
     BuiltInFunctionINPUTBOX,
     BuiltInFunctionLOADPICTURE,

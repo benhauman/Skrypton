@@ -1,0 +1,5 @@
+is a
+a!
+else b
+one 2
+error case 6

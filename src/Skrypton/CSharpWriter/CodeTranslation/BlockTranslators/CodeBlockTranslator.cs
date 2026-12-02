@@ -1272,13 +1272,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                         }
                         else if (variableDeclaration.InitializationValue is StringToken strToken)
                         {
-                            initText = $"\"{strToken.Content}\"";
+                            initText = strToken.Content.ToLiteral(); // a backslash and doubled quotes stay as the script has them (issue #378)
                             typeText = "string";
                         }
                         else if (variableDeclaration.InitializationValue is DateLiteralToken dateToken)
                         {
                             // Const D = #1/2/2020# (issue #254): parsed at run time as a date literal in an expression
-                            initText = $"{_supportRefName.Name}.DateLiteralParser.Parse(\"{dateToken.Content}\")";
+                            initText = $"{_supportRefName.Name}.DateLiteralParser.Parse({dateToken.Content.ToLiteral()})";
                             typeText = "DateTime";
                         }
                         else if (variableDeclaration.InitializationValue is BuiltInValueToken builtInToken)
