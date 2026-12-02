@@ -916,51 +916,51 @@ namespace TranslatedProgram
             Beschreibung = _.CONCAT(Beschreibung, _.CHR((Int16)13), _.CHR((Int16)10), "Allocationnumber: ", Kontierungsnr);
             Beschreibung = _.CONCAT(Beschreibung, _.CHR((Int16)13), _.CHR((Int16)10), "Allocationtype: ", Kontierungstyp);
 
-            if (_.IF(_.EQ(Buchungskreis, "107")))
+            if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "107")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "110")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "110")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "111")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "111")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "114")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "114")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "122")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "122")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "146")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "146")))
             {
                 TeamKeyword = "KOControllingDitzingen";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "222")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "222")))
             {
                 TeamKeyword = "KOControllingGruesch";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "223")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "223")))
             {
                 TeamKeyword = "KOControllingGruesch";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "225")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "225")))
             {
                 TeamKeyword = "KOControllingGruesch";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "314")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "314")))
             {
                 TeamKeyword = "KOControllingPasching";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "231")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "231")))
             {
                 TeamKeyword = "KOControllingFarmington";
             }
-            else if (_.IF(_.EQ(Buchungskreis, "237")))
+            else if (_.IF(_.EQ(_.NullableSTR(Buchungskreis), "237")))
             {
                 TeamKeyword = "KOControllingCranbury";
             }

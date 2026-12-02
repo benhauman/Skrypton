@@ -1,0 +1,3 @@
+numbers False False False False False False False False
+strings True False True False
+others True False False True

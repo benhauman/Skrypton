@@ -1,0 +1,12 @@
+variables False True True True True
+literals True True True True
+array False
+null True True True
+case literal
+case variable else
+case number
+target literal
+empty
+null else
+double
+boolean

@@ -19,8 +19,8 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: the 
 | Global | Property | Implemented | yes | Replace replaces only the first match unless Global is True. |
 | IgnoreCase | Property | Implemented | yes | |
 | Pattern | Property | Implemented | yes | JScript pattern syntax is translated to .NET: ASCII `\d \w \s`, `^` / `$` with CR and LF, errors 5017 - 5021 (issue #245). |
-| Multiline | Property | Implemented | yes | Type library member (IRegExp2), not on the reference page. |
-| Execute | Method | Implemented | yes | Returns a Matches collection (TypeName "IMatchCollection2"). |
+| Multiline | Property | Implemented | yes | Type library member (IRegExp2), not on the reference page. A Boolean, as Global (fixed: it was a Long 0 / 1 - #372). |
+| Execute | Method | Implemented | yes | Returns a Matches collection (TypeName "IMatchCollection2"); only the first match unless Global is True (fixed: it returned all - #372, ComParity_RegExpGlobalExecute, [Global](https://learn.microsoft.com/en-us/previous-versions/tdte5kwf(v=vs.85))). |
 | Replace | Method | Implemented | yes | `$1`..`$99`, `$&`; `$0` stays the text "$0" (issue #245). |
 | Test | Method | Implemented | yes | |
 

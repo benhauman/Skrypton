@@ -16,11 +16,11 @@ namespace TranslatedProgram
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
 
-            if (_.IF(_.EQ(_outer.priority, "A")))
+            if (_.IF(_.EQ(_.NullableSTR(_outer.priority), "A")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.Priority", (Int16)101, (Int16)102, (Int16)103, "PriorityNormal");
             }
-            else if (_.IF(_.EQ(_outer.priority, "B")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.priority), "B")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.Priority", (Int16)201, (Int16)202, (Int16)203, "PriorityMedium");
             }

@@ -18,16 +18,18 @@
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - it does not mean that every argument combination was compared with `cscript.exe`.
 
+Comparison operators ([MSDN](https://learn.microsoft.com/en-us/previous-versions/9hck4s70(v=vs.85))): a number and a string of variables are not equal, the number is less; a string literal converts the other side to a string (`n = "3"`); a comparison with Null is Null (fixed: a number and a numeric string were compared as numbers, `Null = ""` was True - #371, ComParity_ComparisonNumberString).
+
 ## Functions
 
 | Function | Status | Parity test | Notes |
 |---|---|---|---|
 | Abs, Array, Asc, Atn, Cos, Exp, Fix, Hex, Int, Log, Oct, Rnd, Round, Sgn, Sin, Sqr, Tan | Implemented | yes (Atn, Cos, Sin, Rnd: no) | Rnd: values are random, not compared |
-| CBool, CByte, CCur, CDate, CDbl, CInt, CLng, CSng, CStr | Implemented | yes | |
+| CBool, CByte, CCur, CDate, CDbl, CInt, CLng, CSng, CStr | Implemented | yes | fixed (#375, ComParity_NegativeZeroAndExponent): a negative zero is 0 (`Round(-0.4)` was "-0"), a number below 1 that needs more than 15 decimal places (7 for a Single) has the exponent (`1/30` is 3.33333333333333E-02) - see [CStr](https://learn.microsoft.com/en-us/previous-versions/0zk841e9(v=vs.85)) |
 | Chr, InStr, InStrRev, Join, LCase, Left, Len, LTrim, Mid, Replace, Right, RTrim, Space, Split, StrComp, String, StrReverse, Trim, UCase, Filter, Escape, Unescape | Implemented | yes (LTrim, RTrim: no) | |
 | Date, DateAdd, DateDiff, DatePart, DateSerial, DateValue, Day, Hour, Minute, Month, MonthName, Now, Second, Time, Timer, TimeSerial, TimeValue, Weekday, WeekdayName, Year | Implemented | yes (Date, Now, Timer: no - the current time) | |
 | FormatCurrency, FormatDateTime, FormatNumber, FormatPercent, GetLocale | Implemented | yes | |
-| IsArray, IsDate, IsEmpty, IsNull, IsNumeric, IsObject, LBound, UBound, TypeName, VarType | Implemented | yes | |
+| IsArray, IsDate, IsEmpty, IsNull, IsNumeric, IsObject, LBound, UBound, TypeName, VarType | Implemented | yes | fixed (#376, ComParity_IsDateOfNumbers): IsDate of a number is False (`IsDate(1.5)` was True) - see [IsDate](https://learn.microsoft.com/en-us/previous-versions/48y0723t(v=vs.85)) |
 | CreateObject, GetObject | Implemented | yes | the ProgIDs: see [COM objects](README.md#com-objects) |
 | GetRef | Implemented | yes | #297; `obj.Member = GetRef(..)` (Let) passes the procedure to a property that takes an IDispatch (MSXML onreadystatechange), any other target gets its value (the procedure is called), as VBScript |
 | RGB | Implemented | yes | fixed: green took the value of red, a value above 255 was an error (it is 255), a negative value was error 9 (it is 5) - see [MSDN](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/scripting-articles/676k6dt6(v=vs.84)), [VBScript in a Nutshell, RGB](https://www.oreilly.com/library/view/vbscript-in-a/0596004885/re161.html) |
@@ -41,7 +43,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 
 | Statement | Status | Parity test | Notes |
 |---|---|---|---|
-| Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | A Sub / Function of the script with the name of a built-in function hides the function (ComParity_ProceduresNamedLikeBuiltIns); a Sub used as a value is error 13 before it runs (ComParity_SubUsedAsValue). |
+| Call, Class, Const, Dim, Do...Loop, Erase, Exit, For...Next, For Each...Next, Function, If...Then...Else, On Error, Private, Property Get, Property Let, Property Set, Public, Randomize, ReDim, Rem, Select Case, Set, Sub, While...Wend, With | Implemented | yes | A Sub / Function of the script with the name of a built-in function hides the function (ComParity_ProceduresNamedLikeBuiltIns); a Sub used as a value is error 13 before it runs (ComParity_SubUsedAsValue). Fixed (#371, ComParity_ComparisonNumberString): `Case "3"` (a string literal) matches the number 3 - the target is compared as a string, as in an expression. |
 | Option Explicit | Implemented | yes (the error: CliParityTests.OptionExplicitErrorIsTheOneOfCscript) | an undeclared variable is reported when the script is translated (strict default - decided); Windows VBScript raises error 500 when the line runs. Also a name that only code of the run time declares (ExecuteGlobal "Dim x" : x = 1) is a translation error in Skrypton - Windows VBScript accepts it. Skrypton reports all the undeclared variables at once (line and procedure) after the error of VBScript; fixed with it: an undeclared For Each variable was not reported |
 | Stop | Implemented | no | does nothing (as `cscript.exe` without a debugger) |
 | Execute | Implemented | yes | as Eval; a Sub / Function / Class that Execute defines in a procedure has the global scope and belongs to that call of the procedure only (MSDN) (#256) |
@@ -52,7 +54,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Implemented
 | Member | Status | Parity test | Notes |
 |---|---|---|---|
 | Class object (New, Me, Nothing) | Implemented | yes | |
-| Err object (Number, Description, Source, Raise, Clear, HelpFile, HelpContext) | Implemented | yes | |
+| Err object (Number, Description, Source, Raise, Clear, HelpFile, HelpContext) | Implemented | yes | fixed (#373, ComParity_ErrRaiseKeepsErrValues): Raise without a source / description uses the values that Err has (not cleared) - `Err.Raise Err.Number` raises the error again with its source and description; a given "" stays empty - see [Raise](https://learn.microsoft.com/en-us/previous-versions/h1hea41c(v=vs.85)) |
 | RegExp, Match, Matches, SubMatches | Implemented | yes | see [VBScript.RegExp](com/VBScript.RegExp.md) |
 | Class_Initialize, Class_Terminate | Implemented | yes | Class_Terminate is deterministic (`IDisposable`) |
 

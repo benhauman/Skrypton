@@ -62,19 +62,19 @@ namespace TranslatedProgram
                 Suffix = " TB";
             }
 
-            if (_.IF(_.EQ(Suffix, " KB")))
+            if (_.IF(_.EQ(_.NullableSTR(Suffix), " KB")))
             {
                 Size = _.ROUND(_.DIV(Size, (Int16)1024), 2);
             }
-            else if (_.IF(_.EQ(Suffix, " MB")))
+            else if (_.IF(_.EQ(_.NullableSTR(Suffix), " MB")))
             {
                 Size = _.ROUND(_.DIV(Size, 1048576), 2);
             }
-            else if (_.IF(_.EQ(Suffix, " GB")))
+            else if (_.IF(_.EQ(_.NullableSTR(Suffix), " GB")))
             {
                 Size = _.ROUND(_.DIV(Size, 1073741824), 2);
             }
-            else if (_.IF(_.EQ(Suffix, " TB")))
+            else if (_.IF(_.EQ(_.NullableSTR(Suffix), " TB")))
             {
                 Size = _.ROUND(_.DIV(Size, 1099511627776d), 2);
             }

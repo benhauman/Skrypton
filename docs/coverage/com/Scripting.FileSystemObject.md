@@ -138,9 +138,9 @@ Through IHostFileSystemHostService (GetDrives / GetDrive; the default host servi
 | ReadLine | Method | Implemented | yes | |
 | Skip | Method | Implemented | no | |
 | SkipLine | Method | Implemented | no | |
-| Write | Method | Implemented | yes | |
+| Write | Method | Implemented | yes | The text of the value as VBScript has it (a Date in the format of the locale, a number, a Boolean), Null is error 13 (fixed: a Date had the .NET text - #374, ComParity_TextStreamWriteValues). |
 | WriteBlankLines | Method | Implemented | no | |
-| WriteLine | Method | Implemented | yes | |
+| WriteLine | Method | Implemented | yes | Without the argument: a line end (fixed: it was error 5 - #374, [WriteLine](https://learn.microsoft.com/en-us/previous-versions/t5399c99(v=vs.85))). |
 | AtEndOfLine | Property | Implemented | no | |
 | AtEndOfStream | Property | Implemented | yes | |
 | Column | Property | Implemented | yes | Reading and writing, as scrrun (a line feed begins the next line). |

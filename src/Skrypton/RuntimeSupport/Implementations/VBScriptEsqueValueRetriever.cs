@@ -868,7 +868,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
 
-        private static string DateToString(DateTime value, CultureInfo culture)
+        internal static string DateToString(DateTime value, CultureInfo culture)
         {
             string dateComponent = (value.Date == VBScriptConstants.ZeroDate) ? "" : DateParser.DateTimeToShortDateString(value, culture, false);
 #pragma warning disable CA1820 // Test for empty strings using string length

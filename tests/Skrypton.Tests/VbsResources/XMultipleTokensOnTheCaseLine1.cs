@@ -42,19 +42,19 @@ namespace TranslatedProgram
             object ComboBoxImpact = null; /* Undeclared in source */
             impactText = _.VAL(_.CALLm1v5(this, _.NnO(hlObj, "hlObj"), "GetValue", "IncidentAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-            if (_.IF(_.EQ(impactText, "ImpactSinglePerson")))
+            if (_.IF(_.EQ(_.NullableSTR(impactText), "ImpactSinglePerson")))
             {
                 impact = (Int16)1;
             }
-            else if (_.IF(_.EQ(impactText, "ImpactMultipleGroups")))
+            else if (_.IF(_.EQ(_.NullableSTR(impactText), "ImpactMultipleGroups")))
             {
                 impact = (Int16)2;
             }
-            else if (_.IF(_.EQ(impactText, "ImpactEntireOrganization")))
+            else if (_.IF(_.EQ(_.NullableSTR(impactText), "ImpactEntireOrganization")))
             {
                 impact = (Int16)3;
             }
-            else if (_.IF(_.EQ(impactText, "")))
+            else if (_.IF(_.EQ(_.NullableSTR(impactText), "")))
             {
                 impact = (Int16)0;
             }

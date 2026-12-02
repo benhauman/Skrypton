@@ -211,7 +211,7 @@ namespace TranslatedProgram
                     _outer.CIComment = _.CONCAT(_outer.CIComment, "Positionstext/Positiontext: ", _outer.PosOrderText, _.CHR((Int16)13), _.CHR((Int16)10), _.CHR((Int16)13), _.CHR((Int16)10));
                     _outer.CIComment = _.CONCAT(_outer.CIComment, "Positions-Infonotiz/Position-Infonotice: ", _outer.PosOrderInfoText);
                     //Arbeitsplatzcomputer/Desktopcomputer
-                    if (_.IF(_.EQ(_outer.CIType, "CITypeDesktopcomputer")))
+                    if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeDesktopcomputer")))
                     {
                         var loopEnd = _.NUM(_outer.CIQuantity);
                         var loopStart = _.NUM((Int16)1, loopEnd);
@@ -338,7 +338,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v56 => { _outer.PosID = v56; }).Val((Int16)0).Val("0"));
                         //Notebook
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeNotebook")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeNotebook")))
                     {
                         var loopEnd2 = _.NUM(_outer.CIQuantity);
                         var loopStart2 = _.NUM((Int16)1, loopEnd2);
@@ -464,7 +464,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v83 => { _outer.PosID = v83; }).Val((Int16)0).Val("0"));
                         //Software-Lizenz
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeSoftware")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSoftware")))
                     {
                         //For i=1 To CIQuantity
                         if (_.IF(_.GT(_.NullableNUM(_.CLNG(_outer.CIQuantity)), (Int16)1)))
@@ -582,7 +582,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v110 => { _outer.PosID = v110; }).Val((Int16)0).Val("0"));
                         //Drucker
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypePrinter")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypePrinter")))
                     {
                         var loopEnd3 = _.NUM(_outer.CIQuantity);
                         var loopStart3 = _.NUM((Int16)1, loopEnd3);
@@ -709,7 +709,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v137 => { _outer.PosID = v137; }).Val((Int16)0).Val("0"));
                         //Kopierer
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeCopyDevice")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeCopyDevice")))
                     {
                         var loopEnd4 = _.NUM(_outer.CIQuantity);
                         var loopStart4 = _.NUM((Int16)1, loopEnd4);
@@ -836,7 +836,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v164 => { _outer.PosID = v164; }).Val((Int16)0).Val("0"));
                         //Multifunktionsgeraet
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeMultifunctionDevice")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMultifunctionDevice")))
                     {
                         var loopEnd5 = _.NUM(_outer.CIQuantity);
                         var loopStart5 = _.NUM((Int16)1, loopEnd5);
@@ -963,7 +963,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v191 => { _outer.PosID = v191; }).Val((Int16)0).Val("0"));
                         //Scanner
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeScanner")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeScanner")))
                     {
                         var loopEnd6 = _.NUM(_outer.CIQuantity);
                         var loopStart6 = _.NUM((Int16)1, loopEnd6);
@@ -1090,7 +1090,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v218 => { _outer.PosID = v218; }).Val((Int16)0).Val("0"));
                         //Handy
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeMobilePhone")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMobilePhone")))
                     {
                         var loopEnd7 = _.NUM(_outer.CIQuantity);
                         var loopStart7 = _.NUM((Int16)1, loopEnd7);
@@ -1217,7 +1217,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v245 => { _outer.PosID = v245; }).Val((Int16)0).Val("0"));
                         //SIM-Karte
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeSIMCard")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSIMCard")))
                     {
                         var loopEnd8 = _.NUM(_outer.CIQuantity);
                         var loopStart8 = _.NUM((Int16)1, loopEnd8);
@@ -1344,7 +1344,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v272 => { _outer.PosID = v272; }).Val((Int16)0).Val("0"));
                         //UMTS-Karte
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeUMTSCard")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeUMTSCard")))
                     {
                         var loopEnd9 = _.NUM(_outer.CIQuantity);
                         var loopStart9 = _.NUM((Int16)1, loopEnd9);
@@ -1471,7 +1471,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v299 => { _outer.PosID = v299; }).Val((Int16)0).Val("0"));
                         //PDA
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypePDA")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypePDA")))
                     {
                         var loopEnd10 = _.NUM(_outer.CIQuantity);
                         var loopStart10 = _.NUM((Int16)1, loopEnd10);
@@ -1598,7 +1598,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v326 => { _outer.PosID = v326; }).Val((Int16)0).Val("0"));
                         //BlackBerry
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeBlackberry")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBlackberry")))
                     {
                         var loopEnd11 = _.NUM(_outer.CIQuantity);
                         var loopStart11 = _.NUM((Int16)1, loopEnd11);
@@ -1725,7 +1725,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v353 => { _outer.PosID = v353; }).Val((Int16)0).Val("0"));
                         //Monitor
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeMonitor")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMonitor")))
                     {
                         var loopEnd12 = _.NUM(_outer.CIQuantity);
                         var loopStart12 = _.NUM((Int16)1, loopEnd12);
@@ -1851,7 +1851,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v380 => { _outer.PosID = v380; }).Val((Int16)0).Val("0"));
                         //Beamer
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeBeamer")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBeamer")))
                     {
                         var loopEnd13 = _.NUM(_outer.CIQuantity);
                         var loopStart13 = _.NUM((Int16)1, loopEnd13);
@@ -1978,7 +1978,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v407 => { _outer.PosID = v407; }).Val((Int16)0).Val("0"));
                         //Videokonferenztechnik
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeVideoconferencetechnic")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeVideoconferencetechnic")))
                     {
                         var loopEnd14 = _.NUM(_outer.CIQuantity);
                         var loopStart14 = _.NUM((Int16)1, loopEnd14);
@@ -2105,7 +2105,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v434 => { _outer.PosID = v434; }).Val((Int16)0).Val("0"));
                         //Medientechnik
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeMediaTechnic")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMediaTechnic")))
                     {
                         var loopEnd15 = _.NUM(_outer.CIQuantity);
                         var loopStart15 = _.NUM((Int16)1, loopEnd15);
@@ -2232,7 +2232,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v461 => { _outer.PosID = v461; }).Val((Int16)0).Val("0"));
                         //Diktiergeraet
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeDictaphone")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeDictaphone")))
                     {
                         var loopEnd16 = _.NUM(_outer.CIQuantity);
                         var loopStart16 = _.NUM((Int16)1, loopEnd16);
@@ -2359,7 +2359,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v488 => { _outer.PosID = v488; }).Val((Int16)0).Val("0"));
                         //USV
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeUSV")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeUSV")))
                     {
                         var loopEnd17 = _.NUM(_outer.CIQuantity);
                         var loopStart17 = _.NUM((Int16)1, loopEnd17);
@@ -2486,7 +2486,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v515 => { _outer.PosID = v515; }).Val((Int16)0).Val("0"));
                         //ueberwachungskamera
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeControlCam")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeControlCam")))
                     {
                         var loopEnd18 = _.NUM(_outer.CIQuantity);
                         var loopStart18 = _.NUM((Int16)1, loopEnd18);
@@ -2613,7 +2613,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v542 => { _outer.PosID = v542; }).Val((Int16)0).Val("0"));
                         //BDE
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeBDE")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBDE")))
                     {
                         var loopEnd19 = _.NUM(_outer.CIQuantity);
                         var loopStart19 = _.NUM((Int16)1, loopEnd19);
@@ -2740,7 +2740,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v569 => { _outer.PosID = v569; }).Val((Int16)0).Val("0"));
                         //Spacemaus
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeSpacemouse")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSpacemouse")))
                     {
                         var loopEnd20 = _.NUM(_outer.CIQuantity);
                         var loopStart20 = _.NUM((Int16)1, loopEnd20);
@@ -2867,7 +2867,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v596 => { _outer.PosID = v596; }).Val((Int16)0).Val("0"));
                         //Aktive Netzwerkkomponente
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeNetworkComponent")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeNetworkComponent")))
                     {
                         var loopEnd21 = _.NUM(_outer.CIQuantity);
                         var loopStart21 = _.NUM((Int16)1, loopEnd21);
@@ -2993,7 +2993,7 @@ namespace TranslatedProgram
                         //Geaenderte Bestellmenge auf 0 setzen
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v623 => { _outer.PosID = v623; }).Val((Int16)0).Val("0"));
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeHomeOfficeRouter")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeHomeOfficeRouter")))
                     {
                         var loopEnd22 = _.NUM(_outer.CIQuantity);
                         var loopStart22 = _.NUM((Int16)1, loopEnd22);
@@ -3120,7 +3120,7 @@ namespace TranslatedProgram
                         _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v650 => { _outer.PosID = v650; }).Val((Int16)0).Val("0"));
                         //Headset
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeHeadset")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeHeadset")))
                     {
                         var loopEnd23 = _.NUM(_outer.CIQuantity);
                         var loopStart23 = _.NUM((Int16)1, loopEnd23);
@@ -3248,7 +3248,7 @@ namespace TranslatedProgram
 
                         //ConferencePhone
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeConferencePhone")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeConferencePhone")))
                     {
                         var loopEnd24 = _.NUM(_outer.CIQuantity);
                         var loopStart24 = _.NUM((Int16)1, loopEnd24);
@@ -3376,7 +3376,7 @@ namespace TranslatedProgram
 
                         //Server
                     }
-                    else if (_.IF(_.EQ(_outer.CIType, "CITypeServerComputer")))
+                    else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeServerComputer")))
                     {
                         var loopEnd25 = _.NUM(_outer.CIQuantity);
                         var loopStart25 = _.NUM((Int16)1, loopEnd25);

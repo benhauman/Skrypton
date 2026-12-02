@@ -728,8 +728,24 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 );
             }
 
-            // If neither value (target nor case option) are numeric literals, then no flexible matching is applied (there is apparently no special behaviour applied to string literals in either the target
-            // codeExpression nor any value within a case set)
+            // If one of them is a string literal, the other is compared as a string - as in an expression (n = "3" is True for the number 3, while a
+            // number and a string of variables are never equal)
+            bool targetIsStringLiteral = evaluatedTarget is StringToken;
+            bool valueIsStringLiteral = Is<StringToken>(value);
+            if (targetIsStringLiteral != valueIsStringLiteral)
+            {
+                return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotEqual,
+                    string.Format(CultureInfo.InvariantCulture,
+                        targetIsStringLiteral ? "{0}.EQ({1}, {0}.NullableSTR({2}))" : "{0}.EQ({0}.NullableSTR({1}), {2})",
+                        _supportRefName.Name,
+                        translatedTargetToCompareTo.TranslatedContent,
+                        evaluatedExpression.TranslatedContent
+                    ),
+                    evaluatedExpression.VariablesAccessed
+                );
+            }
+
+            // If neither value (target nor case option) are literals, then no flexible matching is applied
             return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotEqual,
                 string.Format(CultureInfo.InvariantCulture,
                     "{0}.EQ({1}, {2})",
