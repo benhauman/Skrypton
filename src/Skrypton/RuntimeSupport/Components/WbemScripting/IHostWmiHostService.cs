@@ -104,21 +104,80 @@ namespace Skrypton.RuntimeSupport.Components
 
         public string Namespace { get; set; } = "";
 
+        private IReadOnlyList<string> _derivation = Array.Empty<string>();
+        private readonly List<HostWmiProperty> _properties = new List<HostWmiProperty>();
+        private readonly List<HostWmiMethod> _methods = new List<HostWmiMethod>();
+        private readonly List<HostWmiQualifier> _qualifiers = new List<HostWmiQualifier>();
+        private string _objectText = "";
+        private Action<HostWmiObject>? _load;
+
+        /// <summary>
+        /// The rest of the object (derivation, properties, methods, qualifiers, MOF text) is read when it is used first - a host that reads
+        /// many objects (InstancesOf of all processes only to count them) reads only their paths (as WMI does)
+        /// </summary>
+        public void LoadLater(Action<HostWmiObject> load) => _load = load;
+
+        private void EnsureLoaded()
+        {
+            Action<HostWmiObject>? load = _load;
+            if (load == null)
+                return;
+            _load = null;
+            load(this);
+        }
+
         /// <summary>
         /// The classes the class derives from, the nearest first
         /// </summary>
-        public IReadOnlyList<string> Derivation { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> Derivation
+        {
+            get
+            {
+                EnsureLoaded();
+                return _derivation;
+            }
+            set => _derivation = value ?? Array.Empty<string>();
+        }
 
-        public IList<HostWmiProperty> Properties { get; } = new List<HostWmiProperty>();
+        public IList<HostWmiProperty> Properties
+        {
+            get
+            {
+                EnsureLoaded();
+                return _properties;
+            }
+        }
 
-        public IList<HostWmiMethod> Methods { get; } = new List<HostWmiMethod>();
+        public IList<HostWmiMethod> Methods
+        {
+            get
+            {
+                EnsureLoaded();
+                return _methods;
+            }
+        }
 
-        public IList<HostWmiQualifier> Qualifiers { get; } = new List<HostWmiQualifier>();
+        public IList<HostWmiQualifier> Qualifiers
+        {
+            get
+            {
+                EnsureLoaded();
+                return _qualifiers;
+            }
+        }
 
         /// <summary>
         /// The MOF text of the object (GetObjectText_)
         /// </summary>
-        public string ObjectText { get; set; } = "";
+        public string ObjectText
+        {
+            get
+            {
+                EnsureLoaded();
+                return _objectText;
+            }
+            set => _objectText = value ?? "";
+        }
 
         public string Path => (Server.Length == 0) ? RelPath : @"\\" + Server + @"\" + Namespace + ":" + RelPath;
     }
