@@ -73,6 +73,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             var re = NewMyVBScriptRegExp();
             re.Pattern = "\\d+";
+            re.Global = true; // all the matches (Global False: only the first)
 
             var matches = re.Execute("x1y22z333");
 
@@ -118,12 +119,12 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             var re = NewMyVBScriptRegExp();
             re.Pattern = "^abc";   // anchor
-            re.Multiline = 0;
+            re.Multiline = false;
 
             Assert.IsFalse(re.Test("zzz\nabc"));
             Assert.IsTrue(re.Test("abc\nzzz"));
 
-            re.Multiline = 1;
+            re.Multiline = true;
 
             Assert.IsTrue(re.Test("zzz\nabc"));
         }

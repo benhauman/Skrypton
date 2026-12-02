@@ -65,35 +65,35 @@ namespace TranslatedProgram
             {
                 VIP = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 //If VIP = VIPLevelNone Then hlObj.SetValue "IncidentAttribute.VIPStatus",0,0,0,"VIPStatusNone"
-                if (_.IF(_.EQ(VIP, "VIPLevelVIP")))
+                if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelVIP")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)142, (Int16)139, (Int16)254)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelITAdminDitzingen")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminDitzingen")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelITAdminTG")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminTG")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelSAPKeyUserTUS")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelSAPKeyUserTUS")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelNon")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelNon")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
@@ -224,23 +224,23 @@ namespace TranslatedProgram
 
             //Einfärben der GrupBox CaseAttributes je nach Priorität
             object targetCaseExpr = _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseClassificationAttribute.Priority", (Int16)0, (Int16)0, (Int16)0, (Int16)0);
-            if (_.IF(_.EQ(targetCaseExpr, "Priority1")))
+            if (_.IF(_.EQ(_.NullableSTR(targetCaseExpr), "Priority1")))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseAttributes, null), "BackColor", _.VAL(_.RGB((Int16)107, (Int16)105, (Int16)248)));
             }
-            else if (_.IF(_.EQ(targetCaseExpr, "Priority2")))
+            else if (_.IF(_.EQ(_.NullableSTR(targetCaseExpr), "Priority2")))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseAttributes, null), "BackColor", _.VAL(_.RGB((Int16)119, (Int16)170, (Int16)251)));
             }
-            else if (_.IF(_.EQ(targetCaseExpr, "Priority3")))
+            else if (_.IF(_.EQ(_.NullableSTR(targetCaseExpr), "Priority3")))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseAttributes, null), "BackColor", _.VAL(_.RGB((Int16)132, (Int16)235, (Int16)255)));
             }
-            else if (_.IF(_.EQ(targetCaseExpr, "Priority4")))
+            else if (_.IF(_.EQ(_.NullableSTR(targetCaseExpr), "Priority4")))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseAttributes, null), "BackColor", _.VAL(_.RGB((Int16)128, (Int16)213, (Int16)177)));
             }
-            else if (_.IF(_.EQ(targetCaseExpr, "Priority5")))
+            else if (_.IF(_.EQ(_.NullableSTR(targetCaseExpr), "Priority5")))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseAttributes, null), "BackColor", _.VAL(_.RGB((Int16)123, (Int16)190, (Int16)99)));
             }
@@ -493,35 +493,35 @@ namespace TranslatedProgram
             {
                 VIP = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 //If VIP = VIPLevelNone Then hlObj.SetValue "IncidentAttribute.VIPStatus",0,0,0,"VIPStatusNone"
-                if (_.IF(_.EQ(VIP, "VIPLevelVIP")))
+                if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelVIP")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)142, (Int16)139, (Int16)254)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelITAdminDitzingen")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminDitzingen")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelITAdminTG")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminTG")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelSAPKeyUserTUS")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelSAPKeyUserTUS")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
-                else if (_.IF(_.EQ(VIP, "VIPLevelNon")))
+                else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelNon")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
                     _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
@@ -748,7 +748,7 @@ namespace TranslatedProgram
             {
                 strEmail = "";
             }
-            if (_.IF(_.EQ(strIncStatus, "IncidentStatusSolved")))
+            if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusSolved")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
                 _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v7 => { strEmail = v7; }));
@@ -763,7 +763,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusClosed")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusClosed")))
             {
                 _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v9 => { strEmail = v9; }));
                 _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v10 => { strSubject = v10; }));
@@ -786,7 +786,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusTimephased")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusTimephased")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
                 _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v11 => { strEmail = v11; }));
@@ -800,7 +800,7 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusWaitingforCustomer")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusWaitingforCustomer")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
                 _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v13 => { strEmail = v13; }));
@@ -815,7 +815,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusWaitingforExtern")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusWaitingforExtern")))
             {
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", false);
@@ -825,7 +825,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusToProof")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusToProof")))
             {
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", false);
@@ -835,7 +835,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusRouted")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusRouted")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
@@ -846,7 +846,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusNew")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusNew")))
             {
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", false);
@@ -856,7 +856,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
-            else if (_.IF(_.EQ(strIncStatus, "IncidentStatusInProgress")))
+            else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusInProgress")))
             {
                 _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");

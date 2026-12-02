@@ -18,14 +18,14 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
     public class EQ : TestBase
     {
         [TestMethod, Owner("Luben Naumov")]
-        public void NumericEqualNumericText()
+        public void NumericDoesNotEqualNumericText() // a number and a string are never equal (of variables - a literal is converted by the translator)
         {
-            Assert.IsTrue((bool)DefaultRuntimeSupportClassFactoryInstance.Get().EQ((object)-2, (object)"-2"));
+            Assert.IsFalse((bool)DefaultRuntimeSupportClassFactoryInstance.Get().EQ((object)-2, (object)"-2"));
         }
         [TestMethod, Owner("Luben Naumov")]
-        public void NumericTextEqualNumeric()
+        public void NumericTextDoesNotEqualNumeric()
         {
-            Assert.IsTrue((bool)DefaultRuntimeSupportClassFactoryInstance.Get().EQ((object)"-2", (object)-2));
+            Assert.IsFalse((bool)DefaultRuntimeSupportClassFactoryInstance.Get().EQ((object)"-2", (object)-2));
         }
 
         [TestMethod]
@@ -239,13 +239,13 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         }
 
         [TestMethod]
-        public void NumericContentStringValueDoesNotEqualNumericValue() // @lubo : this is changed due to CNC mailType compare!
+        public void NumericContentStringValueDoesNotEqualNumericValue()
         {
             // Recall that the VBScript codeExpression ("12" = 12) will return true, but if v12String = "12" and v12 = 12 then (v12String = v12) will return
             // false. For cases where string or number literals are present in the comparison, the translator must cast the other side so that they both
             // are consistent but the EQ method does not have to deal with it - so, here, "12" does not equal 12.
             myAssert.AreEqual(
-                true,//false, !!!! lubo !!!!
+                false, // as cscript (Select Case mailType : Case "1" converts mailType to a string in the translation)
                 DefaultRuntimeSupportClassFactoryInstance.Get().EQ("12", 12)
             );
         }

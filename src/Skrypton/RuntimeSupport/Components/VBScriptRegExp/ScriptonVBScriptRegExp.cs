@@ -4,6 +4,7 @@
 #pragma warning disable CA1822, CA1008, CA1711, CA1716, CA1309, CA1859
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using Skrypton.RuntimeSupport.Attributes;
@@ -52,10 +53,13 @@ namespace Skrypton.RuntimeSupport.Components
             set => _global = value;
         }
 
-        public int Multiline
+        /// <summary>
+        /// Multiline (IRegExp2): a Boolean, as Global and IgnoreCase (False by default)
+        /// </summary>
+        public bool Multiline
         {
-            get => _multiline ? 1 : 0;
-            set => _multiline = (value != 0);
+            get => _multiline;
+            set => _multiline = value;
         }
 
         public int Compare
@@ -100,10 +104,12 @@ namespace Skrypton.RuntimeSupport.Components
             if (input == null)
                 input = "";
 
+            // Global False (the default): only the first match, as VBScript (Test and Replace also stop at the first one)
             Regex regex = BuildRegex();
-            var matches = regex.Matches(input);
-
-            return new MyMatchCollection(matches);
+            if (_global)
+                return new MyMatchCollection(regex.Matches(input).Cast<Match>().ToList());
+            Match first = regex.Match(input);
+            return new MyMatchCollection(first.Success ? new List<Match> { first } : new List<Match>());
         }
 
         // =============================
@@ -143,9 +149,9 @@ namespace Skrypton.RuntimeSupport.Components
     [ComVisible(true)]
     internal sealed class MyMatchCollection : IMatchCollection
     {
-        private readonly MatchCollection _matches;
+        private readonly IReadOnlyList<Match> _matches;
 
-        public MyMatchCollection(MatchCollection matches)
+        public MyMatchCollection(IReadOnlyList<Match> matches)
             => _matches = matches;
 
         public int Count => _matches.Count;
@@ -219,7 +225,7 @@ namespace Skrypton.RuntimeSupport.Components
         //bool Global { get; set; }
 
         // New in IRegExp2
-        int Multiline { get; set; }
+        bool Multiline { get; set; }
         int Compare { get; set; }
 
         // Methods

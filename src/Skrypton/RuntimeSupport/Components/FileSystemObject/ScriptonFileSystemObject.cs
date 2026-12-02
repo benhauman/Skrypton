@@ -781,7 +781,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("TextStream")]
     [ComVisible(true)]
     [DebuggerDisplay("({_mode}) Path:{_path}")]
-    internal sealed class ScriptonFileTextStream : ITextStream, IDisposable
+    internal sealed class ScriptonFileTextStream : ScriptonIReflectOnClrType, ITextStream, IDisposable
     {
         private System.IO.StreamReader _reader; // nullable
         private System.IO.StreamWriter _writer; // nullable
@@ -845,11 +845,13 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// The line of the position in the stream (1 for the first; a line feed begins the next one), as scrrun
         /// </summary>
+        [DispId(-529)]
         public int Line => _line;
 
         /// <summary>
         /// The column of the position in the line (1 for the first character), as scrrun
         /// </summary>
+        [DispId(-530)]
         public int Column => _column;
 
         private string Track(string text)
@@ -875,6 +877,7 @@ namespace Skrypton.RuntimeSupport.Components
             _column = 1;
         }
 
+        [DispId(10004)]
         public string Read(int count)
         {
             char[] buf = new char[count];
@@ -882,8 +885,10 @@ namespace Skrypton.RuntimeSupport.Components
             return Track(new string(buf, 0, r));
         }
 
+        [DispId(10006)]
         public string ReadAll() => Track(reader.ReadToEnd());
 
+        [DispId(10005)]
         public string ReadLine()
         {
             bool atEnd = reader.EndOfStream;
@@ -893,8 +898,10 @@ namespace Skrypton.RuntimeSupport.Components
             return line;
         }
 
+        [DispId(10007)]
         public void Write(string text) => writer.Write(Track(text));
 
+        [DispId(10008)]
         public void WriteLine(string text = "")
         {
             writer.WriteLine(text);
@@ -902,12 +909,14 @@ namespace Skrypton.RuntimeSupport.Components
             NextLine();
         }
 
+        [DispId(10009)]
         public void WriteBlankLines(int lines)
         {
             for (int i = 0; i < lines; i++)
                 WriteLine();
         }
 
+        [DispId(10012)]
         public void Close() => Dispose();
 
         public void Dispose()
@@ -920,11 +929,13 @@ namespace Skrypton.RuntimeSupport.Components
             _reader = null;
         }
 
+        [DispId(10010)]
         public void Skip(int count)
         {
             Read(count);
         }
 
+        [DispId(10011)]
         public void SkipLine()
         {
             ReadLine();
@@ -943,6 +954,7 @@ namespace Skrypton.RuntimeSupport.Components
             }
         }
 
+        [DispId(10003)]
         public bool AtEndOfLine
         {
             get

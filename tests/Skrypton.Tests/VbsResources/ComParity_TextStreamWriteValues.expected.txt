@@ -1,0 +1,5 @@
+WriteLine 0 line 2
+Write Null 13
+WriteLine Null 13
+line 9 column 1
+[|1/2/2000 10:30:00 AM|1/2/2000|10:30:00 AM|1.52.25|TrueFalse||3.5|]

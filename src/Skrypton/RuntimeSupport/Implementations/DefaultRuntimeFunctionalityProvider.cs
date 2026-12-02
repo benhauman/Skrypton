@@ -374,35 +374,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return Convert.ToDouble(l, CultureInfo.InvariantCulture) == Convert.ToDouble(r, CultureInfo.InvariantCulture);
             else if (IsDotNetNumericType(l) || IsDotNetNumericType(r))
             {
-                // lubo:
-                if (IsDotNetNumericType(l))
-                {
-                    // left is numeric
-                    if (r is string)
-                    {
-                        double numR;
-                        if (Double.TryParse((string)r, out numR))
-                        {
-                            if (Convert.ToDouble(l, CultureInfo.InvariantCulture) == numR)
-                                return true;
-                            return false;
-                        }
-                    }
-                }
-                else
-                {
-                    // right is numeric
-                    if (l is string)
-                    {
-                        double numL;
-                        if (Double.TryParse((string)l, out numL))
-                        {
-                            if (numL == Convert.ToDouble(r, CultureInfo.InvariantCulture))
-                                return true;
-                            return false;
-                        }
-                    }
-                }
+                // a number and a string (of variables) are never equal - the number is less (a literal is converted by the translator: n = "3")
                 return false;
             }
 
@@ -1596,6 +1568,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return false;
                 if (valueVal is DateTime)
                     return true;
+                if (!(valueVal is string))
+                    return false; // only a Date or a string is a date: IsDate(1.5) is False, as IsDate(2) (issue #376)
                 DateParser.ForCulture(_culture).Parse(valueVal.ToString(), _culture); // If this doesn't throw an exception then it must be a valid-for-VBScript date string
                 return true;
             }
@@ -2869,7 +2843,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         // These method signatures have to return a value since these are what are called when the source code includes "Err.Raise 123", which VBScript allows
         // to exist in the form "If (Err.Raise(123)) Then" - if these didn't return values then there could be compile errors in the generated C# that were
         // valid VBScript.
-        public object RAISEERROR(object number) => RAISEERRORCore(number, "", description: null, helpFile: null, helpContext: null);
+        public object RAISEERROR(object number) => RAISEERRORCore(number, System.Reflection.Missing.Value, description: null, helpFile: null, helpContext: null);
         public object RAISEERROR(object number, object source) => RAISEERRORCore(number, source, description: null, helpFile: null, helpContext: null);
 
         public object RAISEERROR(object number, object source, object description) => RAISEERRORCore(number, source, description, helpFile: null, helpContext: null);
@@ -2896,19 +2870,32 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             if ((numericNumber == 0) || (numericNumber > 65535))
                 throw new InvalidProcedureCallOrArgumentException("Err.Raise"); // also a number above 65535 (Err.Raise 65536 is error 5 - issue #257)
+            // an omitted argument ("Err.Raise n, , description") is the value that Err has (not cleared): "Err.Raise Err.Number" raises the error
+            // again with its source and description, Err.Source = "x" before Err.Raise 13 is the source of the error (issue #373)
+            bool sourceGiven = !((source == null) || (source is System.Reflection.Missing));
+            bool descriptionGiven = !((description == null) || (description is System.Reflection.Missing));
+            ErrorDetails current = ERR;
             string sourceString, descriptionString;
             try
             {
-                // an omitted argument ("Err.Raise n, , description") is no source / description
-                sourceString = (source is System.Reflection.Missing) ? "" : _valueRetriever.STR(source);
-                descriptionString = (description is System.Reflection.Missing) ? "" : _valueRetriever.STR(description);
+                sourceString = sourceGiven ? _valueRetriever.STR(source) : current.Source;
+                descriptionString = descriptionGiven ? _valueRetriever.STR(description) : current.Description;
             }
             catch (Exception e)
             {
                 throw new TypeMismatchException("Err.Raise", e);
             }
             // a negative number (an HRESULT, vbObjectError + n) has no description of VBScript: Err.Raise -1 has the description "" (issue #257)
-            throw (numericNumber < 0) ? CustomException.AsGiven(numericNumber, sourceString, descriptionString) : new CustomException(numericNumber, sourceString, descriptionString);
+            if (numericNumber > 0)
+            {
+                // none given and none in Err: those of the VBScript error ("Unknown runtime error" for a number without one - issue #258); a given ""
+                // stays empty
+                if (!sourceGiven && (sourceString.Length == 0))
+                    sourceString = VBScriptErrorInfo.RuntimeErrorSource;
+                if (!descriptionGiven && (descriptionString.Length == 0))
+                    descriptionString = VBScriptErrorInfo.StandardDescription(numericNumber) ?? "Unknown runtime error";
+            }
+            throw CustomException.AsGiven(numericNumber, sourceString, descriptionString);
         }
 
         public void SETERROR(Exception e)
@@ -3318,7 +3305,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             return _valueRetriever.DATE(o);
         }
-        public object NullableSTR(object o) => _valueRetriever.TryRetrieveStringOrEmpty(o);
+        public object NullableSTR(object o) => _valueRetriever.NullableSTR(o);
         public string TryRetrieveStringOrEmpty(object? o) => _valueRetriever.TryRetrieveStringOrEmpty(o);
 
         public string STR(object? o, string? optionalExceptionMessageForInvalidContent = null)

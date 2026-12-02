@@ -16,35 +16,35 @@ namespace TranslatedProgram
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
             _outer.status = "z";
-            if (_.IF(_.EQ(_outer.status, "SRMInternalStateOpen")))
+            if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateOpen")))
             {
                 _outer.internalstatus = "OPEN";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateToBeChecked")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateToBeChecked")))
             {
                 _outer.internalstatus = "TOBECHECKED";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateWaitingForAnalyse")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateWaitingForAnalyse")))
             {
                 _outer.internalstatus = "WAITING_FOR";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateWaitingForOffer")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateWaitingForOffer")))
             {
                 _outer.internalstatus = "WAITING_FOR";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateOrderReceived")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateOrderReceived")))
             {
                 _outer.internalstatus = "TOBECHECKED";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateSolved")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateSolved")))
             {
                 _outer.internalstatus = "SOLVED";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateClosed")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateClosed")))
             {
                 _outer.internalstatus = "CLOSED";
             }
-            else if (_.IF(_.EQ(_outer.status, "SRMInternalStateWaitingForInternal")))
+            else if (_.IF(_.EQ(_.NullableSTR(_outer.status), "SRMInternalStateWaitingForInternal")))
             {
                 _outer.internalstatus = "WAITING_FOR";
             }

@@ -7,7 +7,7 @@ namespace Skrypton.RuntimeSupport.Components
     /// <summary>
     /// The conversion of an argument to the type of the parameter of a built-in member, as COM converts the argument of a call to the type of the
     /// parameter (VariantChangeType, issue #138): a number or "True" / "False" for a Boolean (not 0 is True), a Boolean (-1 / 0), a number or a
-    /// numeric string for a number (rounded to even for an integer), a number or a Boolean for a string. A value that can not be converted is a
+    /// numeric string for a number (rounded to even for an integer), a number, a Boolean or a Date for a string. A value that can not be converted is a
     /// Type mismatch (13), a number out of the range of the type an Overflow (6).
     /// </summary>
     internal static class VBScriptArgumentConversion
@@ -61,6 +61,8 @@ namespace Skrypton.RuntimeSupport.Components
                 case long _:
                 case decimal _:
                     return Convert.ToString(value, culture)!;
+                case DateTime date:
+                    return Implementations.VBScriptEsqueValueRetriever.DateToString(date, culture); // as CStr (the format of the locale)
                 default:
                     throw new TypeMismatchException(null, null);
             }
