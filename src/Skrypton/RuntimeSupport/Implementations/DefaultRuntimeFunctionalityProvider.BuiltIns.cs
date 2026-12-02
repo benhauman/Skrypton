@@ -359,7 +359,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 bool regionalParens = (windowsNegativePattern == 0) || (windowsNegativePattern == 4) || (windowsNegativePattern == 14) || (windowsNegativePattern == 15);
                 bool currencyParens = Tristate(useParensForNegativeNumbers, function, regionalParens);
                 currency.CurrencyNegativePattern = (currencyParens == regionalParens) ? windowsNegativePattern : (currencyParens ? 0 : 1);
-                string amount = (negative ? -rounded : rounded).ToString("C" + digits.ToString(CultureInfo.InvariantCulture), currency);
+                string amount = negative ? NegativeCurrency(rounded, digits, currency) : rounded.ToString("C" + digits.ToString(CultureInfo.InvariantCulture), currency);
                 return leadingDigit ? amount : RemoveLeadingZero(amount, currency.CurrencyDecimalSeparator);
             }
 
@@ -378,6 +378,41 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// Rounds half away from zero on the value with 15 significant digits, as VBScript: FormatNumber(1.005, 2) is "1.01" (the Double is
         /// 1.00499999999999989...) - issue #241; a percent is rounded on the Double (FormatPercent(0.010005, 2) is "1.00%")
         /// </summary>
+        /// <summary>
+        /// A negative amount with the negative currency pattern of the culture - also when it is rounded to 0: FormatCurrency(-0.4, 0) is "($0)" as
+        /// with VBScript; .NET Framework formats a negative zero without the sign, .NET does with it (issue #390)
+        /// </summary>
+        private static string NegativeCurrency(double amount, int digits, NumberFormatInfo currency)
+        {
+            var number = (NumberFormatInfo)currency.Clone();
+            number.NumberDecimalSeparator = currency.CurrencyDecimalSeparator;
+            number.NumberGroupSeparator = currency.CurrencyGroupSeparator;
+            number.NumberGroupSizes = currency.CurrencyGroupSizes;
+            string n = Math.Abs(amount).ToString("N" + digits.ToString(CultureInfo.InvariantCulture), number);
+            string s = currency.CurrencySymbol;
+            string m = currency.NegativeSign;
+            switch (currency.CurrencyNegativePattern)
+            {
+                case 0: return "(" + s + n + ")";
+                case 1: return m + s + n;
+                case 2: return s + m + n;
+                case 3: return s + n + m;
+                case 4: return "(" + n + s + ")";
+                case 5: return m + n + s;
+                case 6: return n + m + s;
+                case 7: return n + s + m;
+                case 8: return m + n + " " + s;
+                case 9: return m + s + " " + n;
+                case 10: return n + " " + s + m;
+                case 11: return s + " " + n + m;
+                case 12: return s + " " + m + n;
+                case 13: return n + m + " " + s;
+                case 14: return "(" + s + " " + n + ")";
+                case 15: return "(" + n + " " + s + ")";
+                default: return s + m + " " + n; // 16
+            }
+        }
+
         private static double RoundForFormat(double value, int digits, NumberKind kind)
         {
             if ((kind != NumberKind.Percent) && (value < 7.9E+27))

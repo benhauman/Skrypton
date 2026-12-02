@@ -1445,18 +1445,18 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return false;
                 }
 
-                MarshalAsAttribute? marshalAs = returnParameter?.GetCustomAttribute<MarshalAsAttribute>();
+                MarshalAsAttribute? marshalAs = returnParameter?.GetCustomAttribute<MarshalAsAttribute>(inherit: false); // not inherit: .NET Framework throws IndexOutOfRangeException for the return of an override (issue #388)
                 if ((marshalAs == null) && (member is MethodInfo classMethod))
                 {
                     // A class method that implements an interface method (implicitly) is marshalled as the interface declares it (see issue #49)
                     marshalAs = GetImplementedInterfaceMethods(classMethod)
-                        .Select(m => m.ReturnParameter.GetCustomAttribute<MarshalAsAttribute>())
+                        .Select(m => m.ReturnParameter.GetCustomAttribute<MarshalAsAttribute>(inherit: false))
                         .FirstOrDefault(a => a != null);
                 }
                 else if ((marshalAs == null) && (member is PropertyInfo classProperty) && (classProperty.GetMethod != null))
                 {
                     marshalAs = GetImplementedInterfaceMethods(classProperty.GetMethod)
-                        .Select(m => m.ReturnParameter.GetCustomAttribute<MarshalAsAttribute>())
+                        .Select(m => m.ReturnParameter.GetCustomAttribute<MarshalAsAttribute>(inherit: false))
                         .FirstOrDefault(a => a != null);
                 }
                 if (marshalAs != null)
@@ -1704,6 +1704,10 @@ namespace Skrypton.RuntimeSupport.Implementations
                                             throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalName}' (Empty) can not be called with arguments", null);
                                         throw new ObjectRequiredException($"'{optionalName}' (Nothing) can not be called with arguments");
                                     }
+                                    // a value (5, "ab") in a variable of a script class has no members: 438, as with VBScript - not the default
+                                    // member of its .NET type (String.Chars on .NET Framework, issue #389)
+                                    if (IsCodeOfTheScript(targetType) && !(memberValue is Array) && IsVBScriptValueType(memberValue))
+                                        throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalName}' (a value) can not be called with arguments", null);
                                     return InvokeGetter(memberValue, null, invokeArguments, allowPrivateAccess: false, onlyConsiderMethods: false)!;
                                 },
                                 $"{targetType.FullName}::{optionalName}().[default]",
@@ -2157,6 +2161,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                             object? variableValue = variableGetter.Invoke(invokeTarget, null);
                             if (variableValue == null)
                                 throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalMemberAccessor}' (Empty) can not be set with arguments", null); // 438, as with VBScript
+                            if (!(variableValue is Array) && IsVBScriptValueType(variableValue))
+                                throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalMemberAccessor}' (a value) can not be set with arguments", null); // 438 (issue #389)
                             InvokeSetter(variableValue, invokeArguments, value);
                         };
                     }

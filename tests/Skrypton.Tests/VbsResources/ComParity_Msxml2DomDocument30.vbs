@@ -18,7 +18,7 @@ Set e = d.validate
 Out "validate " & Hex(e.errorCode) & " [" & Replace(e.reason, vbCrLf, "\n") & "]"
 Show "validate"
 Set fso = CreateObject("Scripting.FileSystemObject")
-p = fso.BuildPath(fso.GetSpecialFolder(2).Path, "skr_dom.xml")
+p = fso.BuildPath(fso.GetSpecialFolder(2).Path, "skr_dom30.xml")
 Set tf = fso.CreateTextFile(p, True) : tf.Write "<f/>" : tf.Close
 states = ""
 d.load p

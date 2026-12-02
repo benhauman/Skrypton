@@ -4,6 +4,8 @@ How much of the documented behaviour of Windows VBScript, MSScriptControl and th
 
 Coverage = (implemented + partial / 2) / (members - not applicable). Implemented means: present and behaving as documented in the tested paths - not that every argument combination was compared with Windows. Each page names its basis (which members of the documentation it counts) and its parity tests.
 
+The parity scripts (`tests/Skrypton.Tests/VbsResources/ComParity_*.vbs`, the expected output captured with `cscript.exe`) run on both runtimes that Skrypton ships for: on .NET in Skrypton.Tests and on .NET Framework (Skrypton.Windows.NetFx, x86 in production) in Skrypton.Windows.NetFx.Tests (`CliParityTests.ParityScriptOnNetFramework`) - reflection and number formatting differ between them (#388: element.attributes failed on .NET Framework only). A parity test counts for "Parity test: yes" only when the script calls the member - a fix of a member adds the call to a parity script.
+
 Keep the pages up to date with each change of a component or of the language (same pull request). New page: copy [TEMPLATE.md](TEMPLATE.md).
 
 ## Language and host
