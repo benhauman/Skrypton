@@ -20,5 +20,16 @@ namespace Skrypton.RuntimeSupport.Attributes
         /// This will never be null (but this is pretty much the only guarantee we can make due to VBScript's crazy variable name escaping support)
         /// </summary>
         public string Name { get; }
+
+        /// <summary>
+        /// The method is the Property Set of a property that also has a Property Let (its C# name ends with PropertySetSuffix): it is called when the
+        /// value is an object, the Property Let when it is a value (issue #386)
+        /// </summary>
+        public bool IsPropertySet { get; set; }
+
+        /// <summary>
+        /// The end of the C# name of a Property Set whose property also has a Property Let
+        /// </summary>
+        public const string PropertySetSuffix = "_PropertySet";
     }
 }

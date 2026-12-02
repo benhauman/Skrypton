@@ -57,6 +57,8 @@ namespace Skrypton.RuntimeSupport.Compat
                 MethodInfo method;
                 if (IsBindingRequestFor(invokeAttr, BindingFlags.GetProperty))
                     method = representedProperty.GetGetMethod();
+                else if ((representedProperty is TranslatedPropertyInfo translated) && (translated.PropertySetMethod != null) && (args != null) && (args.Length > 0) && IsObject(args[args.Length - 1]))
+                    method = translated.PropertySetMethod; // Set o.P = obj of a property with a Property Let and a Property Set (issue #386)
                 else
                     method = representedProperty.GetSetMethod();
                 return method.Invoke(target, args);
@@ -91,6 +93,8 @@ namespace Skrypton.RuntimeSupport.Compat
 
             return representedProperty;
         }
+
+        private static bool IsObject(object? value) => (value != null) && !(value is string) && !(value is ValueType) && !(value is DBNull);
 
         private static bool IsDefaultProperty(PropertyInfo property)
         {
@@ -127,9 +131,16 @@ namespace Skrypton.RuntimeSupport.Compat
             var propertyTranslatedMethodGroups = type.GetMethods(bindingFlags)
                 .Select(m => new { Method = m, TranslatedPropertyAttribute = GetTranslatedPropertyAttributeIfAny(m) })
                 .Where(m => m.TranslatedPropertyAttribute != null)
+                .ToArray();
+            // the Property Set of a property that also has a Property Let is called for an object (issue #386)
+            var propertySetMethods = propertyTranslatedMethodGroups
+                .Where(m => m.TranslatedPropertyAttribute.IsPropertySet)
+                .ToDictionary(m => m.TranslatedPropertyAttribute.Name, m => m.Method, StringComparer.OrdinalIgnoreCase);
+            var methodGroups = propertyTranslatedMethodGroups
+                .Where(m => !m.TranslatedPropertyAttribute.IsPropertySet)
                 .GroupBy(m => m.TranslatedPropertyAttribute.Name);
             List<PropertyInfo> representedProperties = new List<PropertyInfo>();
-            foreach (var methodGroup in propertyTranslatedMethodGroups)
+            foreach (var methodGroup in methodGroups)
             {
                 if (methodGroup.Count() > 2)
                     throw new ArgumentException("There may not be more than two methods with the same name specified by a TranslatedProperty attribute (" + methodGroup.First().TranslatedPropertyAttribute.Name + ")");
@@ -148,6 +159,9 @@ namespace Skrypton.RuntimeSupport.Compat
                         getterMethod,
                         setterMethod
                     )
+                    {
+                        PropertySetMethod = propertySetMethods.TryGetValue(methodGroup.Key, out MethodInfo? propertySet) ? propertySet : null
+                    }
                 );
             }
             return representedProperties.ToArray();
@@ -177,6 +191,11 @@ namespace Skrypton.RuntimeSupport.Compat
             private readonly Type _owningType;
             private readonly MethodInfo? _getter;
             private readonly MethodInfo? _setter;
+
+            /// <summary>
+            /// The Property Set of a property that also has a Property Let (null otherwise)
+            /// </summary>
+            public MethodInfo? PropertySetMethod { get; set; }
             public TranslatedPropertyInfo(string name, Type owningType, MethodInfo? getter, MethodInfo? setter)
             {
                 if ((getter == null) && (setter == null))

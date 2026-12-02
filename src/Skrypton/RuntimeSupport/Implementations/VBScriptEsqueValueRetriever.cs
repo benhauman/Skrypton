@@ -121,6 +121,11 @@ namespace Skrypton.RuntimeSupport.Implementations
         internal string RewriteName(string name) => _nameRewriter(name, 0);
 
         /// <summary>
+        /// The name of a member of a class of the script as its C# class has it ("Add" is "rewritten_Add"), other names as they are
+        /// </summary>
+        private string? MemberNameOf(object target, string? name) => ((target is Compat.BasicIReflectImplementation) && !string.IsNullOrEmpty(name)) ? RewriteName(name!) : name;
+
+        /// <summary>
         /// Reduce a reference down to a value type, applying VBScript defaults logic - thrown an exception if this is not possible (null is
         /// acceptable as an input and corresponding return value)
         /// </summary>
@@ -1588,7 +1593,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                 if (allowPrivateAccess)
                     invokeAttributes = invokeAttributes | BindingFlags.NonPublic;
 
-                MemberInfo[] members = targetIReflect.GetMember(optionalName ?? "[DISPID=0]", invokeAttributes); //  IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
+                // a class of the script names a member with the name of a C# keyword (Add, Remove, Lock) "rewritten_Add" (issue #385)
+                string? reflectName = MemberNameOf(target, optionalName);
+                MemberInfo[] members = targetIReflect.GetMember(reflectName ?? "[DISPID=0]", invokeAttributes); //  IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
                 MemberInfo? member = members.Length switch
                 {
                     0 => null, // see below
@@ -1618,7 +1625,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     // The invoker is cached per target type, so it must call the call-time object's InvokeMember (an IReflect implementation may
                     // dispatch on "this" rather than on the target argument) - not the object that this invoker was generated for (see issue #41)
                     return ((IReflect)invokeTarget).InvokeMember(
-                        optionalName ?? "[DISPID=0]", // IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
+                        reflectName ?? "[DISPID=0]", // IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
                         invokeAttributes,
                         binder: null,
                         target: invokeTarget,
@@ -2115,7 +2122,7 @@ namespace Skrypton.RuntimeSupport.Implementations
 
                     object[] combinedArguments = invokeArguments.Concat(new[] { value }).ToArray();
                     ((IReflect)invokeTarget).InvokeMember(
-                        name: optionalMemberAccessor ?? "[DISPID=0]",
+                        name: MemberNameOf(invokeTarget, optionalMemberAccessor) ?? "[DISPID=0]",
                         invokeAttr: invokeAttributes,
                         binder: null,
                         target: invokeTarget,
@@ -2169,9 +2176,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Rather than trying to do more LINQ ParsingExpression generation, we'll reuse the GenerateCompiledLinqExpressionGetInvoker logic and wrap it so
             // that the index-arguments-plus-value get flattened into a single arguments array
             GetterInfo getInvoker = GenerateCompiledLinqExpressionGetInvoker(targetType, method, argumentsArray.Length + 1); // + 1: the value to set is passed as the last argument
+            // a property of a class of the script with a Property Let and a Property Set: the Set for an object, the Let for a value (issue #386)
+            MethodInfo? propertySetMethod = (optionalMemberAccessor != null)
+                ? GetSetMethods(targetType, RewriteName(optionalMemberAccessor) + TranslatedPropertyAttribute.PropertySetSuffix, DefaultMemberBehaviourOptions.DoesNotMatter, MemberNameMatchBehaviourOptions.Precise, argumentsArray.Length, allowPrivateAccess).FirstOrDefault()
+                : null;
+            GetterInfo? propertySetInvoker = (propertySetMethod != null) ? GenerateCompiledLinqExpressionGetInvoker(targetType, propertySetMethod, argumentsArray.Length + 1) : null;
             return (invokeTarget, invokeArguments, value) =>
             {
                 object[] combinedArguments = invokeArguments.Concat(new[] { value }).ToArray();
+                if ((propertySetInvoker != null) && !IsVBScriptValueType(value))
+                {
+                    propertySetInvoker.DelegateFunc(invokeTarget, combinedArguments);
+                    for (int i = 0; i < invokeArguments.Length; i++)
+                        invokeArguments[i] = combinedArguments[i];
+                    return;
+                }
 
                 // lubo:workaround for VBScript Int16 to 'Enum' Property setter;
                 if (value is Int16 && invokeArguments.Length == 0 && getInvoker._member != null && getInvoker._member is MethodInfo methodX && methodX.GetParameters().Length == 1 && methodX.GetParameters()[0].ParameterType.IsEnum)
