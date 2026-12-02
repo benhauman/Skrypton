@@ -339,9 +339,9 @@ namespace Skrypton.RuntimeSupport.Components
             set
             {
                 string name = value ?? "";
-                string extension = System.IO.Path.GetExtension(Path);
-                if (IsShortcut(Path) && !name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
-                    name += extension; // the shortcut keeps its extension that Name does not show
+                string extension = IsFolder ? "" : System.IO.Path.GetExtension(Path);
+                if ((extension.Length != 0) && !Name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                    name += extension; // the file keeps its extension that Name does not show (a shortcut; Explorer hides the extensions): "E.txt" is "E.txt.txt", as Windows
                 string target = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path) ?? "", name);
                 if (IsFolder)
                     _shell.FileSystem.MoveDirectory(Path, target);
@@ -399,10 +399,14 @@ namespace Skrypton.RuntimeSupport.Components
             _shell.Shell.InvokeFolderItem(Path, nameof(InvokeVerb), ScriptonShellApplication.IsMissing(vVerb) ? Array.Empty<object?>() : new[] { ScriptonShellApplication.Unwrap(vVerb) });
 
         /// <summary>
-        /// The name as Explorer shows it: a shortcut without its extension; the root of a drive "Local Disk (C:)" (its volume label if it has one)
+        /// The name as Explorer shows it: the shell of the host's (Windows: also without the extension if Explorer hides the extensions of known
+        /// types); without one a shortcut without its extension, the root of a drive "Local Disk (C:)" (its volume label if it has one)
         /// </summary>
         internal static string DisplayName(ScriptonShellApplication shell, string path, bool isFolder)
         {
+            string? shown = shell.TryGetShell()?.GetDisplayName(path);
+            if (!string.IsNullOrEmpty(shown))
+                return shown!;
             string root = System.IO.Path.GetPathRoot(path) ?? "";
             if (isFolder && (root.Length != 0) && string.Equals(root, path, StringComparison.OrdinalIgnoreCase))
             {

@@ -85,7 +85,7 @@ Show "ModifyDate ="
 WScript.Echo "ModifyDate " & fso.GetFile(fso.BuildPath(base, "C.txt")).DateLastModified
 c.Name = "E.txt"
 Show "Name ="
-WScript.Echo "renamed " & fso.FileExists(fso.BuildPath(base, "E.txt")) & " " & fso.FileExists(fso.BuildPath(base, "C.txt"))
+WScript.Echo "renamed " & fso.FileExists(fso.BuildPath(base, "E.txt")) & " " & fso.FileExists(fso.BuildPath(base, "C.txt")) & " " & fso.FileExists(fso.BuildPath(base, "E.txt.txt"))
 
 ' the shell of Windows
 Set lnk = f.ParseName("l.lnk")

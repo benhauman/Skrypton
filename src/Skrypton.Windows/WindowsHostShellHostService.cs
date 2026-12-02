@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Skrypton.RuntimeSupport.Components;
 
 namespace Skrypton.Windows
@@ -30,6 +31,15 @@ namespace Skrypton.Windows
             return Invoke(item, member, kind, arguments);
         }
 
+        // SHGetFileInfoW SHGFI_DISPLAYNAME: as Explorer shows the name
+        public string? GetDisplayName(string path)
+        {
+            const uint DisplayName = 0x200; // SHGFI_DISPLAYNAME
+            var info = new NativeMethods.ShellFileInfo();
+            IntPtr result = NativeMethods.SHGetFileInfoW(path ?? "", 0, ref info, (uint)Marshal.SizeOf<NativeMethods.ShellFileInfo>(), DisplayName);
+            return (result != IntPtr.Zero) ? info.DisplayName : null;
+        }
+
         private static object? Invoke(object target, string member, BindingFlags kind, object?[] arguments)
         {
             try
@@ -47,6 +57,24 @@ namespace Skrypton.Windows
             Type type = Type.GetTypeFromProgID("Shell.Application")
                 ?? throw new InvalidOperationException("Shell.Application: the shell of Windows is not registered");
             return Activator.CreateInstance(type) ?? throw new InvalidOperationException("Shell.Application: the shell of Windows could not be started");
+        }
+
+        private static class NativeMethods
+        {
+            [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+            internal static extern IntPtr SHGetFileInfoW(string pszPath, uint dwFileAttributes, ref ShellFileInfo psfi, uint cbFileInfo, uint uFlags);
+
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+            internal struct ShellFileInfo
+            {
+                public IntPtr Icon;
+                public int IconIndex;
+                public uint Attributes;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+                public string DisplayName;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
+                public string TypeName;
+            }
         }
     }
 }

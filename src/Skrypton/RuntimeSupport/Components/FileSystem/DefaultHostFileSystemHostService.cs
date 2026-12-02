@@ -185,10 +185,11 @@ namespace Skrypton.RuntimeSupport.Components
         // .NET has no short (8.3) names: the path itself (Skrypton.Windows: GetShortPathNameW)
         public virtual string GetShortPath(string path) => path;
 
+        // Windows only: on other systems scripts append "\" to the path, which must stay "/tmp/\name" (a file of /tmp)
         private static string TrimSeparator(string path)
         {
             string root = Path.GetPathRoot(path) ?? "";
-            return (path.Length > root.Length) ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : path;
+            return ((Path.DirectorySeparatorChar == '\\') && (path.Length > root.Length)) ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : path;
         }
 
         // .NET has no short (8.3) names: the path itself (Skrypton.Windows: GetLongPathNameW)

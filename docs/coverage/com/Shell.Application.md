@@ -65,7 +65,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | Application | Property | Implemented | yes | The Shell object. |
 | Parent | Property | Not applicable | no | MSDN: "Not implemented" in Windows. |
 | ParentFolder | Property | Implemented | yes | The Folder of the containing folder; the root of a drive: "This PC" of the shell of the host (Nothing without one). |
-| Title | Property | Implemented | yes | Default member. The name of the folder; the root of a drive "Local Disk (C:)" (or its volume label). |
+| Title | Property | Implemented | yes | Default member. The name of the folder as the shell shows it (as FolderItem.Name); the root of a drive "Local Disk (C:)" (or its volume label). |
 | CopyHere | Method | Implemented | yes | A path, a FolderItem or FolderItems (also wildcards in the name). No dialog: vOptions is ignored, an existing item is replaced ("Yes to All"), a folder is copied with its content. |
 | GetDetailsOf | Method | Implemented | yes | Columns 0 Name, 1 Size ("5 bytes", "1.95 KB", "" for a folder), 2 Item type, 3 Date modified, 4 Date created; other columns "". The item Nothing / Empty: the names of the columns. |
 | Items | Method | Implemented | yes | FolderItems3: the folders and files that are not hidden, sorted by name. |
@@ -85,7 +85,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | IsFolder | Property | Implemented | yes | |
 | IsLink | Property | Implemented | yes | A .lnk file. |
 | ModifyDate | Property | Implemented | yes | Read and write (the time of the last change; IHostFileSystemHostService.SetLastWriteTime). |
-| Name | Property | Implemented | yes | Default member. A shortcut (.lnk / .url) without its extension, as Explorer; setting it renames the item. |
+| Name | Property | Implemented | yes | Default member. As the shell shows it (IHostShellHostService.GetDisplayName; Skrypton.Windows: SHGetFileInfoW, without the extension if Explorer hides the extensions of known types); without a shell of the host the file name, a shortcut (.lnk / .url) without its extension. Setting it renames the item and keeps an extension that Name does not show ("E.txt" is "E.txt.txt", as Windows). Tested with both settings of Explorer. |
 | Parent | Property | Implemented | yes | The Folder that contains the item. |
 | Path | Property | Implemented | yes | |
 | Size | Property | Implemented | yes | A Long; 0 for a folder. |
