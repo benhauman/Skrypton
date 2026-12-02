@@ -67,7 +67,7 @@ a.open "GET", base & "/text", True : Show "open async"
 WScript.Echo "after open " & a.readyState
 a.send : Show "send async"
 WScript.Echo "after send " & a.readyState
-r = a.waitForResponse(5) : Show "waitForResponse"
+r = a.waitForResponse : Show "waitForResponse" ' no timeout: the first request of a process can take seconds on a busy agent
 WScript.Echo "waited " & r & " " & a.readyState & " " & a.status & " [" & a.responseText & "] changes [" & changes & "]"
 a.open "GET", base & "/slow", True : a.send
 WScript.Echo "waitForResponse(1) " & a.waitForResponse(1) & " readyState " & a.readyState

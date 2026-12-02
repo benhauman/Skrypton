@@ -54,12 +54,12 @@ WScript.Echo "Option(0) " & h.Option(0) & " Option(2) " & TypeName(h.Option(2)) 
 x = h.Option(99) : Show "Option(99)"
 w.Open "GET", base & "/text", True : Show "Open async"
 w.Send : Show "Send async"
-WScript.Echo "after async Send " & w.WaitForResponse(5) & " " & w.Status
+WScript.Echo "after async Send " & w.WaitForResponse & " " & w.Status ' no timeout: the first request of a process can take seconds on a busy agent
 w.Open "GET", base & "/slow", True : w.Send
 Set w = CreateObject("WinHttp.WinHttpRequest.5.1")
 w.Open "GET", base & "/text", True : Show "Open async"
 w.Send : Show "Send async"
-r = w.WaitForResponse(5) : Show "WaitForResponse"
+r = w.WaitForResponse : Show "WaitForResponse"
 WScript.Echo "after async Send " & r & " " & w.Status & " [" & w.ResponseText & "]"
 w.Open "GET", base & "/slow", True : w.Send
 WScript.Echo "WaitForResponse(1) " & w.WaitForResponse(1)
