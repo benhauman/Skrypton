@@ -24,7 +24,7 @@ Comparison operators ([MSDN](https://learn.microsoft.com/en-us/previous-versions
 
 | Function | Status | Parity test | Notes |
 |---|---|---|---|
-| Abs, Array, Asc, Atn, Cos, Exp, Fix, Hex, Int, Log, Oct, Rnd, Round, Sgn, Sin, Sqr, Tan | Implemented | yes (Atn, Cos, Sin, Rnd: no) | Rnd: values are random, not compared |
+| Abs, Array, Asc, Atn, Cos, Exp, Fix, Hex, Int, Log, Oct, Rnd, Round, Sgn, Sin, Sqr, Tan | Implemented | yes (Atn, Cos, Sin, Rnd: no) | Rnd: values are random, not compared; Round: the Double value times 10 ^ decimal places, rounded half to even, as VBScript - fixed: it rounded a Decimal of 15 digits (`Round(1.275, 2)` was 1.28), more than 16 decimal places is error 5 (#397, ComParity_RoundOfDoubles, [Round](https://learn.microsoft.com/en-us/previous-versions/se6f2zfx(v=vs.85))) |
 | CBool, CByte, CCur, CDate, CDbl, CInt, CLng, CSng, CStr | Implemented | yes | fixed (#375, ComParity_NegativeZeroAndExponent): a negative zero is 0 (`Round(-0.4)` was "-0"), a number below 1 that needs more than 15 decimal places (7 for a Single) has the exponent (`1/30` is 3.33333333333333E-02) - see [CStr](https://learn.microsoft.com/en-us/previous-versions/0zk841e9(v=vs.85)) |
 | Chr, InStr, InStrRev, Join, LCase, Left, Len, LTrim, Mid, Replace, Right, RTrim, Space, Split, StrComp, String, StrReverse, Trim, UCase, Filter, Escape, Unescape | Implemented | yes (LTrim, RTrim: no) | |
 | Date, DateAdd, DateDiff, DatePart, DateSerial, DateValue, Day, Hour, Minute, Month, MonthName, Now, Second, Time, Timer, TimeSerial, TimeValue, Weekday, WeekdayName, Year | Implemented | yes (Date, Now, Timer: no - the current time) | |
