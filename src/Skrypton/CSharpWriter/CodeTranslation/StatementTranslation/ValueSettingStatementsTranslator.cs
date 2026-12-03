@@ -573,11 +573,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             string methodNameSet;
             if ((argumentsInitialization.Length == 0) && (optionalMemberAccessor == null))
             {
-                // If there are no member accessors and no arguments on the target then use the abbreviated SET method signature (this
-                // should only be the case where the assignment is invalid and a runtime exception is going to be raised, otherwise this
-                // could have been a simple assignment that didn't even need a SET call)
+                // No member accessors and no arguments on the target: the assignment is invalid (a Sub / Function of the script - "LogText = x"), the
+                // target is the raise of the error (Illegal assignment, 501). As VBScript: the value first (its own error comes first: LogText = 1 / 0 is
+                // 11), then the error - the arguments of the call are evaluated from left to right, the error is raised before SET runs. It compiles,
+                // the error comes when the line runs (issue #405 - the call had the arguments of an older SET signature: CS7036)
                 methodNameSet = nameof(IAccessValuesUsingVBScriptRulesExtensions.SETm1a0);
-                return new ValueSettingStatementAssignmentFormatDetails(() => $"{_supportRefName.Name}.{methodNameSet}({translatedExpressionContentDetails.TranslatedContent}, this, {targetAccessorName})", // Pass "this" as the "context" argument
+                return new ValueSettingStatementAssignmentFormatDetails(() => $"{_supportRefName.Name}.{methodNameSet}(this, {translatedExpressionContentDetails.TranslatedContent}, \"\", {targetAccessorName})", // Pass "this" as the "context" argument
                     variablesAccessed
                 );
             }

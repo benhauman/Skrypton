@@ -13,7 +13,13 @@ namespace Skrypton.RuntimeSupport
         private const string BASIC_ERROR_DESCRIPTION = "Illegal assignment";
 
         [Obsolete("do not use it")] public IllegalAssignmentException() { }
-        public IllegalAssignmentException(string additionalInformationIfAny) : base(BASIC_ERROR_DESCRIPTION, additionalInformationIfAny, null) { } // use by generated .cs code! CAUTION: Namespace and Arguments!
+        public IllegalAssignmentException(string additionalInformationIfAny) : base(BASIC_ERROR_DESCRIPTION, additionalInformationIfAny, null) // use by generated .cs code! CAUTION: Namespace and Arguments!
+        {
+            // the translation names the target first ("'LogText' (line 4) : ...") - VBScript reports "Illegal assignment: 'LogText'" (issue #405)
+            System.Text.RegularExpressions.Match target = System.Text.RegularExpressions.Regex.Match(additionalInformationIfAny ?? "", "^'([^']+)'");
+            if ((HostTarget == null) && target.Success)
+                HostTarget = target.Groups[1].Value;
+        }
         public IllegalAssignmentException(string additionalInformationIfAny, Exception innerException)
             : base(BASIC_ERROR_DESCRIPTION, additionalInformationIfAny, innerException) { }
 
