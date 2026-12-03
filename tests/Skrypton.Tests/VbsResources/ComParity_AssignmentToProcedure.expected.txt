@@ -1,0 +1,12 @@
+before
+after
+Sub 501 Illegal assignment
+Function 501 Illegal assignment
+rhs evaluated
+value first 501
+error of the value 11
+Set Sub 501
+own Sub 501
+global Sub 501
+global Function 501
+Other still 1

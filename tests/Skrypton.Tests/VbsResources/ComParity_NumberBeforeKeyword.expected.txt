@@ -1,0 +1,16 @@
+Then
+Then block
+Else
+To Step 1
+To Step 3
+And 1
+Or 3
+Xor 2
+Mod 3
+Imp -1
+exponent
+hex
+octal
+decimal
+Do 3
+end
