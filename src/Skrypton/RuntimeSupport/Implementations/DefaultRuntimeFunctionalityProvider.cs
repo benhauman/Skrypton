@@ -3024,10 +3024,26 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// </summary>
         internal Func<bool>? AbortIsTimeout { get; set; }
 
+        /// <summary>
+        /// The end of the execution time limit of the current run (a Stopwatch timestamp, 0 for none): the limit holds also when the thread pool is
+        /// busy and the timer of the abort token runs late (a loop of 300 ms ran 64 s on a busy build agent)
+        /// </summary>
+        internal long AbortDeadline { get; set; }
+
+        /// <summary>
+        /// The Stopwatch timestamp at which a time limit that starts now ends (0 for no limit)
+        /// </summary>
+        internal static long DeadlineAfter(TimeSpan limit) => ((limit <= TimeSpan.Zero) || (limit == Timeout.InfiniteTimeSpan))
+            ? 0
+            : System.Diagnostics.Stopwatch.GetTimestamp() + (long)(limit.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+
         public void CHECKABORT()
         {
             if (AbortToken.IsCancellationRequested)
                 throw new ScriptAbortedException(timedOut: AbortIsTimeout?.Invoke() ?? true);
+            long deadline = AbortDeadline;
+            if ((deadline != 0) && (System.Diagnostics.Stopwatch.GetTimestamp() > deadline))
+                throw new ScriptAbortedException(timedOut: true);
         }
 
         // TODO: Disable debugger attribute? Does it help??
