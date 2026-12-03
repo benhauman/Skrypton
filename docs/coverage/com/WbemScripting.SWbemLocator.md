@@ -31,7 +31,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| AssociatorsOf | Method | Implemented | yes | The associated objects (the filters - assoc class, result class, roles, qualifiers - are not passed on). |
+| AssociatorsOf | Method | Implemented | yes | The associated objects; a filter (assoc class, result class, roles, qualifiers, ClassesOnly, SchemaOnly) is the query `ASSOCIATORS OF {path} WHERE ...` ([ASSOCIATORS OF](https://learn.microsoft.com/en-us/windows/win32/wmisdk/associators-of-statement)) - fixed: the filters were ignored (#395). |
 | AssociatorsOfAsync | Method | Implemented | no | As AssociatorsOf; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | Delete | Method | Implemented | yes | A missing instance is 0x80041002. |
 | DeleteAsync | Method | Implemented | no | As Delete; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
@@ -45,7 +45,7 @@ Coverage = (implemented + partial / 2) / (members - not applicable). Basis: all 
 | GetAsync | Method | Implemented | no | As Get; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | InstancesOf | Method | Implemented | yes | |
 | InstancesOfAsync | Method | Implemented | no | As InstancesOf; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
-| ReferencesTo | Method | Implemented | yes | (the filters are not passed on) |
+| ReferencesTo | Method | Implemented | yes | A filter (result class, role, qualifier, ClassesOnly, SchemaOnly) is the query `REFERENCES OF {path} WHERE ...` - fixed: the filters were ignored (#395). |
 | ReferencesToAsync | Method | Implemented | no | As ReferencesTo; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | SubclassesOf | Method | Implemented | yes | |
 | SubclassesOfAsync | Method | Implemented | no | As SubclassesOf; runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
@@ -66,7 +66,7 @@ The instances expose the class properties listed above as plain properties; none
 
 | Member | Kind | Status | Parity test | Notes |
 |---|---|---|---|---|
-| Associators_ | Method | Implemented | yes | As SWbemServices.AssociatorsOf of the object. |
+| Associators_ | Method | Implemented | yes | As SWbemServices.AssociatorsOf of the object (with the filters). |
 | AssociatorsAsync_ | Method | Implemented | no | runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | Clone_ | Method | Implemented | yes | |
 | CompareTo_ | Method | Implemented | yes | Same class and the same property values. |
@@ -79,7 +79,7 @@ The instances expose the class properties listed above as plain properties; none
 | InstancesAsync_ | Method | Implemented | no | runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | Put_ | Method | Implemented | yes | Writes the changed properties (a provider that cannot write: 0x80041024, as WMI). |
 | PutAsync_ | Method | Implemented | no | runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
-| References_ | Method | Implemented | yes | |
+| References_ | Method | Implemented | yes | As SWbemServices.ReferencesTo of the object (with the filters). |
 | ReferencesAsync_ | Method | Implemented | no | runs at once and calls the SWbemSink (OnObjectReady for each object, OnCompleted); not in the live test (cscript would need the events of the sink). |
 | SpawnDerivedClass_ | Method | Implemented | no | A new class with the derivation of this one (written by Put_). |
 | SpawnInstance_ | Method | Implemented | yes | Properties Null, no path until Put_. |
@@ -96,5 +96,5 @@ The instances expose the class properties listed above as plain properties; none
 
 - The WMI of the host answers (IHostWmiHostService; Skrypton.Windows: the WMI of Windows through its WbemScripting). Without one (other platforms, a host without it) the built-in emulation answers for the local root\cimv2: Win32_Process (Name, Caption, Description, Handle, ProcessId of the host's IHostProcessControlHostService - an error without one) and Win32_TimeZone; other classes are 0x80041010 / 0x80041002, methods, Put_ and Delete 0x80041024.
 - The asynchronous calls run at once and call the sink (SWbemSink) on the thread of the script; ExecNotificationQuery delivers no events.
-- AssociatorsOf / ReferencesTo ignore their filters; the qualifiers of the properties of an instance are not read (performance).
+- The qualifiers of the properties of an instance are not read (performance).
 - SWbemNamedValueSet, SWbemObjectPath, SWbemDateTime and SWbemSink can be created with CreateObject; SWbemLastError and SWbemRefresher cannot.

@@ -270,19 +270,33 @@ namespace Skrypton.RuntimeSupport.Components
         /// <summary>
         /// A TextStream that a script does not close (eg. fso.CreateTextFile(path).Write text) is released by scrrun when its last reference goes;
         /// in .NET its file stays open until the garbage collector finalizes it - a file or folder that cannot be moved or deleted because of
-        /// that is tried again after the streams that are no longer referenced are finalized
+        /// that is tried again after the streams that are no longer referenced are finalized. A file that another program has open for a moment (a virus
+        /// scanner or the indexer reads a file that was just written - the rename of its folder was "Permission denied" now and then on a busy machine) is
+        /// tried again for up to a second.
         /// </summary>
         private static void ReleasingStreams(Action operation)
         {
             try
             {
                 operation();
+                return;
             }
             catch (Exception e) when ((e is IOException) || (e is UnauthorizedAccessException))
             {
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
-                operation();
+            }
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    operation();
+                    return;
+                }
+                catch (Exception e) when (((e is IOException) || (e is UnauthorizedAccessException)) && (attempt < 10))
+                {
+                    System.Threading.Thread.Sleep(100);
+                }
             }
         }
 

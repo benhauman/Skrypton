@@ -885,9 +885,9 @@ namespace Skrypton.RuntimeSupport.Implementations
         private object ROUNDCore(object value, int nDecimals)
         {
             // The result keeps the subtype of the value, as with VBScript (issue #220): Empty is Integer 0, Boolean / Byte / Integer / Long stay as they are, Single,
-            // Double, Currency and Date are rounded (half to even, of the value with 15 significant digits - Round(1.005, 2) is 1, Round(2.675, 2) 2.68), a string is a
-            // Double; a negative number of decimal places is error 5
-            if (nDecimals < 0)
+            // Double, Currency and Date are rounded (half to even, of the Double value times 10 ^ decimal places - Round(1.005, 2) is 1, Round(2.675, 2) 2.68,
+            // Round(1.275, 2) 1.27), a string is a Double; a negative number of decimal places or more than 16 is error 5 (issue #397)
+            if ((nDecimals < 0) || (nDecimals > 16))
                 throw new InvalidProcedureCallOrArgumentException("'Round'");
             object? valueSafe = _valueRetriever.VAL(value, "'Round'");
             switch (valueSafe)
@@ -906,11 +906,18 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
         }
 
+        /// <summary>
+        /// As VBScript (oleaut VarRound): the Double value times 10 ^ decimal places, rounded half to even, divided again - 2.675 * 100 is 267.5 (rounded to
+        /// 268), 1.275 * 100 is 127.49999999999999 (127), -1.245 * 100 is -124.50000000000001 (-125); not through a Decimal of 15 significant digits
+        /// (Round(1.275, 2) was 1.28 - issue #397). A value that has no fraction at that scale stays as it is.
+        /// </summary>
         private static double RoundHalfToEven(double value, int nDecimals)
         {
-            if (Math.Abs(value) >= 1E15)
-                return value; // no decimal places in 15 significant digits
-            return (double)Math.Round(Convert.ToDecimal(value), Math.Min(nDecimals, 28), MidpointRounding.ToEven); // Convert.ToDecimal: 15 significant digits
+            double factor = Math.Pow(10, nDecimals);
+            double scaled = value * factor;
+            if (double.IsInfinity(scaled) || double.IsNaN(scaled) || (Math.Abs(scaled) >= 4503599627370496.0)) // 2 ^ 52: every Double is an integer
+                return value;
+            return Math.Round(scaled, MidpointRounding.ToEven) / factor;
         }
         public object SIN(object value)
         {

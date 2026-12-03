@@ -55,12 +55,17 @@ Set cls = GetObject("winmgmts:Win32_Process")
 WScript.Echo "moniker class " & TypeName(cls) & " IsClass " & cls.Path_.IsClass
 Set inst = cls.Instances_
 WScript.Echo "Instances_ " & TypeName(inst) & " " & (inst.Count > 1)
-Set ass = s.AssociatorsOf("Win32_Process.Handle=""4""")
+Set ass = s.AssociatorsOf("Win32_Process.Handle=""4""", "Win32_SystemProcesses") ' the association class: all associations of a process take seconds (CI time)
 WScript.Echo "AssociatorsOf " & TypeName(ass) & " " & ass.Count
 Show "associators"
-Set refs = s.ReferencesTo("Win32_Process.Handle=""4""")
+Set refs = s.ReferencesTo("Win32_Process.Handle=""4""", "Win32_SystemProcesses")
 WScript.Echo "ReferencesTo " & TypeName(refs) & " " & refs.Count
 Show "references"
+For Each o In ass : WScript.Echo "associator class " & o.Path_.Class : Next
+For Each o In refs : WScript.Echo "reference class " & o.Path_.Class & " " & (InStr(o.Path_.RelPath, "PartComponent=") > 0) : Next
+WScript.Echo "ResultClass " & s.AssociatorsOf("Win32_Process.Handle=""4""", , "Win32_ComputerSystem").Count & " ClassesOnly " & s.AssociatorsOf("Win32_Process.Handle=""4""", "Win32_SystemProcesses", , , , True).ItemIndex(0).Path_.IsClass
+WScript.Echo "Associators_ " & mo.Associators_("Win32_SystemProcesses").Count & " References_ " & mo.References_("Win32_SystemProcesses").Count
+Show "association filters"
 Set sp = s.Get("Win32_Process").SpawnInstance_
 WScript.Echo "SpawnInstance_ " & TypeName(sp) & " " & V(sp.Name) & " Path [" & sp.Path_.Path & "]"
 Show "spawn"

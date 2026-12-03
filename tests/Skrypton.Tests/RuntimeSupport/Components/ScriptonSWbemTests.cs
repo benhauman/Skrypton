@@ -36,6 +36,31 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             return collector.Values;
         }
 
+        /// <summary>
+        /// AssociatorsOf / ReferencesTo with a filter are the queries ASSOCIATORS OF / REFERENCES OF {path} WHERE ... (issue #395) - the emulation has
+        /// no associations; the path of an association instance has object paths with a colon in its keys: its class is the one before the keys
+        /// </summary>
+        [TestMethod]
+        public void AssociationFiltersAndThePathOfAnAssociation()
+        {
+            List<object> values = Execute((@"
+Dim s, q, p
+Set s = GetObject(""winmgmts:"")
+collector.Report s.AssociatorsOf(""Win32_Process.Handle=666"", ""Win32_SystemProcesses"", , , , True).Count
+collector.Report s.ReferencesTo(""Win32_Process.Handle=666"", ""Win32_SystemProcesses"").Count
+collector.Report s.Get(""Win32_Process.Handle=666"").Associators_(, ""Win32_ComputerSystem"").Count
+q = Chr(34)
+Set p = CreateObject(""WbemScripting.SWbemObjectPath"")
+p.Path = ""\\HOST\root\cimv2:Win32_SystemProcesses.GroupComponent="" & q & ""\\\\HOST\\root\\cimv2:Win32_ComputerSystem.Name=\"" & q & ""HOST\"" & q & q & "",PartComponent="" & q & ""\\\\HOST\\root\\cimv2:Win32_Process.Handle=\"" & q & ""4\"" & q & q
+collector.Report p.Class
+p.Path = ""Win32_SystemProcesses.GroupComponent="" & q & ""\\\\HOST\\root\\cimv2:Win32_ComputerSystem.Name=\"" & q & ""HOST\"" & q & q
+collector.Report p.Class
+p.Path = ""\\HOST\root\cimv2:Win32_Process.Handle=4""
+collector.Report p.Class & "" "" & p.Namespace
+").Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            CollectionAssert.AreEqual(new object[] { 0, 0, 0, "Win32_SystemProcesses", "Win32_SystemProcesses", @"Win32_Process root\cimv2" }, values);
+        }
+
         [TestMethod]
         public void InstancesOfWin32Process()
         {

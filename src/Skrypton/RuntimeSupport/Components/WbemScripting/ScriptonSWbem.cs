@@ -261,7 +261,43 @@ namespace Skrypton.RuntimeSupport.Components
             [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet)
         {
             string path = strObjectPath ?? "";
+            string? query = AssociationQuery("ASSOCIATORS", path, strAssocClass, strResultClass, strResultRole, strRole, bClassesOnly, bSchemaOnly, strRequiredAssocQualifier, strRequiredQualifier);
+            if (query != null)
+                return _connection.Set(Source, s => s.ExecQuery(_connection.Scope, query));
             return _connection.Set(Source, s => s.AssociatorsOf(_connection.Scope, path));
+        }
+
+        /// <summary>
+        /// AssociatorsOf / ReferencesTo with a filter (AssocClass, ResultClass, Role, ...) is the query ASSOCIATORS OF / REFERENCES OF {path} WHERE ...,
+        /// as WMI defines them - the filter was ignored: all the associations were read (seconds for a process) and returned (issue #395). Null
+        /// without a filter.
+        /// </summary>
+        internal static string? AssociationQuery(string kind, string path, object? assocClass, object? resultClass, object? resultRole, object? role,
+            object? classesOnly, object? schemaOnly, object? requiredAssocQualifier, object? requiredQualifier)
+        {
+            var where = new System.Collections.Generic.List<string>();
+            void Add(string keyword, object? value)
+            {
+                string? text = ((value == null) || (value is System.Reflection.Missing) || (value is DBNull)) ? null : Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);
+                if (!string.IsNullOrEmpty(text))
+                    where.Add(keyword + " = " + text);
+            }
+            void AddFlag(string keyword, object? value)
+            {
+                if ((value is bool flag) && flag)
+                    where.Add(keyword);
+                else if ((value != null) && !(value is System.Reflection.Missing) && !(value is bool) && !(value is DBNull) && (Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture) != 0))
+                    where.Add(keyword);
+            }
+            Add("AssocClass", assocClass);
+            AddFlag("ClassDefsOnly", classesOnly);
+            Add("RequiredAssocQualifier", requiredAssocQualifier);
+            Add("RequiredQualifier", requiredQualifier);
+            Add("ResultClass", resultClass);
+            Add("ResultRole", resultRole);
+            Add("Role", role);
+            AddFlag("SchemaOnly", schemaOnly);
+            return (where.Count == 0) ? null : kind + " OF {" + path + "} WHERE " + string.Join(" ", where);
         }
 
         [DispId(0x6002000E)]
@@ -269,6 +305,9 @@ namespace Skrypton.RuntimeSupport.Components
             [Optional] object? bSchemaOnly, [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet)
         {
             string path = strObjectPath ?? "";
+            string? query = AssociationQuery("REFERENCES", path, null, strResultClass, null, strRole, bClassesOnly, bSchemaOnly, null, strRequiredQualifier);
+            if (query != null)
+                return _connection.Set(Source, s => s.ExecQuery(_connection.Scope, query));
             return _connection.Set(Source, s => s.ReferencesTo(_connection.Scope, path));
         }
 
@@ -316,12 +355,12 @@ namespace Skrypton.RuntimeSupport.Components
         public void AssociatorsOfAsync(object objWbemSink, string strObjectPath, [Optional] object? strAssocClass, [Optional] object? strResultClass, [Optional] object? strResultRole,
             [Optional] object? strRole, [Optional] object? bClassesOnly, [Optional] object? bSchemaOnly, [Optional] object? strRequiredAssocQualifier,
             [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
-            Deliver(objWbemSink, objWbemAsyncContext, () => AssociatorsOf(strObjectPath).Objects);
+            Deliver(objWbemSink, objWbemAsyncContext, () => AssociatorsOf(strObjectPath, strAssocClass, strResultClass, strResultRole, strRole, bClassesOnly, bSchemaOnly, strRequiredAssocQualifier, strRequiredQualifier).Objects);
 
         [DispId(0x6002000F)]
         public void ReferencesToAsync(object objWbemSink, string strObjectPath, [Optional] object? strResultClass, [Optional] object? strRole, [Optional] object? bClassesOnly,
             [Optional] object? bSchemaOnly, [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
-            Deliver(objWbemSink, objWbemAsyncContext, () => ReferencesTo(strObjectPath).Objects);
+            Deliver(objWbemSink, objWbemAsyncContext, () => ReferencesTo(strObjectPath, strResultClass, strRole, bClassesOnly, bSchemaOnly, strRequiredQualifier).Objects);
 
         [DispId(0x60020012)]
         public void ExecMethodAsync(object objWbemSink, string strObjectPath, string strMethodName, [Optional] object? objWbemInParams, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
@@ -438,7 +477,13 @@ namespace Skrypton.RuntimeSupport.Components
         {
             string text = path ?? "";
             int colon = text.IndexOf(':');
-            return (colon >= 0) && text.StartsWith(@"\\", StringComparison.Ordinal) || ((colon >= 0) && text.Substring(0, colon).Contains("\\")) ? text.Substring(colon + 1) : text;
+            if (colon < 0)
+                return text;
+            // the server and namespace before the colon - not the colon of an object path in a key of an association
+            // (Win32_SystemProcesses.GroupComponent="\\HOST\root\cimv2:Win32_ComputerSystem.Name=..." - issue #395)
+            string prefix = text.Substring(0, colon);
+            bool isNamespace = (text.StartsWith(@"\\", StringComparison.Ordinal) || prefix.Contains("\\")) && !prefix.Contains("=") && !prefix.Contains("\"");
+            return isNamespace ? text.Substring(colon + 1) : text;
         }
 
         public static string ClassOf(string path)
@@ -537,13 +582,23 @@ namespace Skrypton.RuntimeSupport.Components
         [DispId(0x60020008)]
         public ScriptonSWbemObjectSet Associators_([Optional] object? strAssocClass, [Optional] object? strResultClass, [Optional] object? strResultRole, [Optional] object? strRole,
             [Optional] object? bClassesOnly, [Optional] object? bSchemaOnly, [Optional] object? strRequiredAssocQualifier, [Optional] object? strRequiredQualifier,
-            [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet) =>
-            _connection.Set(Source, s => s.AssociatorsOf(_connection.Scope, Data.RelPath));
+            [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet)
+        {
+            string? query = ScriptonSWbemServices.AssociationQuery("ASSOCIATORS", Data.RelPath, strAssocClass, strResultClass, strResultRole, strRole, bClassesOnly, bSchemaOnly, strRequiredAssocQualifier, strRequiredQualifier);
+            if (query != null)
+                return _connection.Set(Source, s => s.ExecQuery(_connection.Scope, query));
+            return _connection.Set(Source, s => s.AssociatorsOf(_connection.Scope, Data.RelPath));
+        }
 
         [DispId(0x6002000A)]
         public ScriptonSWbemObjectSet References_([Optional] object? strResultClass, [Optional] object? strRole, [Optional] object? bClassesOnly, [Optional] object? bSchemaOnly,
-            [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet) =>
-            _connection.Set(Source, s => s.ReferencesTo(_connection.Scope, Data.RelPath));
+            [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet)
+        {
+            string? query = ScriptonSWbemServices.AssociationQuery("REFERENCES", Data.RelPath, null, strResultClass, null, strRole, bClassesOnly, bSchemaOnly, null, strRequiredQualifier);
+            if (query != null)
+                return _connection.Set(Source, s => s.ExecQuery(_connection.Scope, query));
+            return _connection.Set(Source, s => s.ReferencesTo(_connection.Scope, Data.RelPath));
+        }
 
         /// <summary>
         /// ExecMethod_(strMethodName, [objWbemInParams]) - the out-parameters of the method of the object
@@ -632,12 +687,12 @@ namespace Skrypton.RuntimeSupport.Components
         public void AssociatorsAsync_(object objWbemSink, [Optional] object? strAssocClass, [Optional] object? strResultClass, [Optional] object? strResultRole, [Optional] object? strRole,
             [Optional] object? bClassesOnly, [Optional] object? bSchemaOnly, [Optional] object? strRequiredAssocQualifier, [Optional] object? strRequiredQualifier,
             [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
-            ScriptonSWbemServices.Deliver(objWbemSink, objWbemAsyncContext, () => Associators_().Objects);
+            ScriptonSWbemServices.Deliver(objWbemSink, objWbemAsyncContext, () => Associators_(strAssocClass, strResultClass, strResultRole, strRole, bClassesOnly, bSchemaOnly, strRequiredAssocQualifier, strRequiredQualifier).Objects);
 
         [DispId(0x6002000B)]
         public void ReferencesAsync_(object objWbemSink, [Optional] object? strResultClass, [Optional] object? strRole, [Optional] object? bClassesOnly, [Optional] object? bSchemaOnly,
             [Optional] object? strRequiredQualifier, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
-            ScriptonSWbemServices.Deliver(objWbemSink, objWbemAsyncContext, () => References_().Objects);
+            ScriptonSWbemServices.Deliver(objWbemSink, objWbemAsyncContext, () => References_(strResultClass, strRole, bClassesOnly, bSchemaOnly, strRequiredQualifier).Objects);
 
         [DispId(0x6002000D)]
         public void ExecMethodAsync_(object objWbemSink, string strMethodName, [Optional] object? objWbemInParams, [Optional] object? iFlags, [Optional] object? objWbemNamedValueSet, [Optional] object? objWbemAsyncContext) =>
