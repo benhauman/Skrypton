@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The code coverage of Skrypton.Windows.NetFx.Tests (CI collects it with the collector "XPlat Code Coverage"): only the assemblies of .NET Framework.
+     Skrypton.dll is measured by Skrypton.Tests and Skrypton.Windows.Tests - instrumenting it a third time here cost CPU on the build agent, where
+     the three test projects run at the same time (CI time, decided D4-B). SingleHit as in coverage.runsettings. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <SingleHit>true</SingleHit>
+          <Include>[Skrypton.Windows.NetFx]*,[Skrypton.Windows.NetFx.Cli]*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

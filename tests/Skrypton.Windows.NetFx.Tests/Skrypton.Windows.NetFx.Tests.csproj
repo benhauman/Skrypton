@@ -4,8 +4,8 @@
     Skrypton.Windows.Tests.
   -->
   <PropertyGroup>
-    <!-- the settings of the code coverage of CI (SingleHit) -->
-    <RunSettingsFilePath>$(MSBuildThisFileDirectory)..\coverage.runsettings</RunSettingsFilePath>
+    <!-- the settings of the code coverage of CI (SingleHit, only the assemblies of .NET Framework) -->
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)..\coverage.netfx.runsettings</RunSettingsFilePath>
     <TargetFramework>net48</TargetFramework>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <LangVersion>latest</LangVersion>
