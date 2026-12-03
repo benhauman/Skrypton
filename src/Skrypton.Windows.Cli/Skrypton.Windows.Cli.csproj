@@ -16,4 +16,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Skrypton.Windows.Tests" /> <!-- Program.Run: the parity tests run the tool in their process (issue #136) -->
   </ItemGroup>
+  <ItemGroup>
+    <!-- text compares with the rules of Windows (NLS), as VBScript (CompareString) - .NET uses ICU on Windows otherwise:
+         StrComp("co-op", "coop", 1) is 1, not -1 (issue #399) -->
+    <RuntimeHostConfigurationOption Include="System.Globalization.UseNls" Value="true" />
+  </ItemGroup>
 </Project>
