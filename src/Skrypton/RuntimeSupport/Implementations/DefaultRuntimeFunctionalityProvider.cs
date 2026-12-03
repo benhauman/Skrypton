@@ -1015,7 +1015,17 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidProcedureCallOrArgumentException("'FormatDateTime'");
             if (_valueRetriever.VAL(value, "'FormatDateTime'") == DBNull.Value)
                 throw new TypeMismatchException("'FormatDateTime'");
-            DateTime dt = CDATECore(value, "'FormatDateTime'");
+            DateTime unrounded = CDATECore(value, "'FormatDateTime'");
+            DateTime dt = ToClosestSecond(unrounded); // as it is shown (issue #401)
+            if ((format == 3) || (format == 4))
+            {
+                // the time of the date rounded to the second (as VBScript: the time part first - 23:59:59.6 is 24:00, as a long time the date 12/31/1899)
+                long seconds = (long)Math.Floor((Math.Abs(unrounded.ToOADate() - Math.Truncate(unrounded.ToOADate())) * 86400) + 0.5);
+                if (format == 4)
+                    return (seconds / 3600).ToString("00", CultureInfo.InvariantCulture) + ":" + (seconds % 3600 / 60).ToString("00", CultureInfo.InvariantCulture);
+                DateTime time = VBScriptConstants.ZeroDate.AddSeconds(seconds);
+                return (seconds >= 86400) ? _valueRetriever.STR(time) : DateParser.DateTimeToLongTimeString(time, _culture);
+            }
             switch (format)
             {
                 case 1:
@@ -2020,8 +2030,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidUseOfNullException("'DateDiff'");
             if ((value1 == DBNull.Value) || (value2 == DBNull.Value))
                 return DBNull.Value;
-            DateTime d1 = CDATECore(value1, "'DateDiff'");
-            DateTime d2 = CDATECore(value2, "'DateDiff'");
+            DateTime d1 = ToClosestSecond(CDATECore(value1, "'DateDiff'")); // the dates as they are shown (issue #401)
+            DateTime d2 = ToClosestSecond(CDATECore(value2, "'DateDiff'"));
 
             long days = (long)(d2.Date - d1.Date).TotalDays;
             long difference;
@@ -2132,7 +2142,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     throw new TypeMismatchException("'DateValue'", e);
                 }
             }
-            return dateValue.Date;
+            return ToClosestSecond(dateValue).Date; // rounded to the second first: 23:59:59.6 is the next day (issue #401)
         }
         public DateTime TIMESERIAL(object hours, object minutes, object seconds)
         {
@@ -2194,7 +2204,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 }
             }
             // VBScript represents times by taking its "zero date" and adding hours / minutes / seconds to it
-            return VBScriptConstants.ZeroDate.Add(dateValue.TimeOfDay);
+            return VBScriptConstants.ZeroDate.Add(ToClosestSecond(dateValue).TimeOfDay); // rounded to the second first, as VBScript (issue #401)
         }
         public object DAY(object? value)
         {
@@ -2276,18 +2286,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return DBNull.Value; // This is special case is the only real difference between the logic here and in CDATE
             return (Int16)ToClosestSecond(CDATECore(value, "'Second'")).Second; // an Integer (issue #241)
         }
-        private static DateTime ToClosestSecond(DateTime value)
-        {
-            DateTime approximateValue = new DateTime(value.Year, value.Month, value.Day, value.Hour, value.Minute, value.Second);
-            if (value.Millisecond >= 500) // TODO: Check whether this rounding is correct, should it be banker's rounding?
-            {
-                if ((DateTime.MaxValue - approximateValue).TotalSeconds > 1.0)
-                {
-                    approximateValue = approximateValue.AddSeconds(1);
-                }
-            }
-            return approximateValue;
-        }
+        private static DateTime ToClosestSecond(DateTime value) => DateParser.ToClosestSecond(value);
         // - Object creation
         public object CREATEOBJECT(object value)
         {
