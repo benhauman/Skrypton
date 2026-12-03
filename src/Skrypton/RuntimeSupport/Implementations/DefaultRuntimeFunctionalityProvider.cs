@@ -1080,12 +1080,11 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (valueToSearchForString.Length + (startIndexInt - 1) > valueToSearchString.Length)
                 return 0;
 
+            // vbTextCompare compares with the rules of the locale, as StrComp (CompareString - InStr(1, "Straße", "SS", 1) is 5 - issue #399)
             bool useCaseInsensitiveTextComparisonMode = (compareModeInt == 1);
-            int zeroBasedMatchIndex = valueToSearchString.IndexOf(
-                valueToSearchForString,
-                startIndexInt - 1, // This is one-based in VBScript but zero-based in C# (hence the minus one)
-                useCaseInsensitiveTextComparisonMode ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal
-            );
+            int zeroBasedMatchIndex = useCaseInsensitiveTextComparisonMode
+                ? _culture.CompareInfo.IndexOf(valueToSearchString, valueToSearchForString, startIndexInt - 1, CompareOptions.IgnoreCase)
+                : valueToSearchString.IndexOf(valueToSearchForString, startIndexInt - 1, StringComparison.Ordinal); // one-based in VBScript, zero-based in C#
             return zeroBasedMatchIndex + 1;
         }
 
@@ -1135,10 +1134,10 @@ namespace Skrypton.RuntimeSupport.Implementations
 
             // When searching for a match, only consider the allowed substring of valueToSearch
             bool useCaseInsensitiveTextComparisonMode = (compareModeInt == 1);
-            int zeroBasedMatchIndex = valueToSearchString.Substring(0, startIndexInt).LastIndexOf(
-                valueToSearchForString,
-                useCaseInsensitiveTextComparisonMode ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal
-            );
+            string searched = valueToSearchString.Substring(0, startIndexInt);
+            int zeroBasedMatchIndex = useCaseInsensitiveTextComparisonMode
+                ? _culture.CompareInfo.LastIndexOf(searched, valueToSearchForString, CompareOptions.IgnoreCase) // the rules of the locale (issue #399)
+                : searched.LastIndexOf(valueToSearchForString, StringComparison.Ordinal);
             return zeroBasedMatchIndex + 1;
         }
 

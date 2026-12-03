@@ -26,7 +26,7 @@ Comparison operators ([MSDN](https://learn.microsoft.com/en-us/previous-versions
 |---|---|---|---|
 | Abs, Array, Asc, Atn, Cos, Exp, Fix, Hex, Int, Log, Oct, Rnd, Round, Sgn, Sin, Sqr, Tan | Implemented | yes (Atn, Cos, Sin, Rnd: no) | Rnd: values are random, not compared; Round: the Double value times 10 ^ decimal places, rounded half to even, as VBScript - fixed: it rounded a Decimal of 15 digits (`Round(1.275, 2)` was 1.28), more than 16 decimal places is error 5 (#397, ComParity_RoundOfDoubles, [Round](https://learn.microsoft.com/en-us/previous-versions/se6f2zfx(v=vs.85))) |
 | CBool, CByte, CCur, CDate, CDbl, CInt, CLng, CSng, CStr | Implemented | yes | fixed (#375, ComParity_NegativeZeroAndExponent): a negative zero is 0 (`Round(-0.4)` was "-0"), a number below 1 that needs more than 15 decimal places (7 for a Single) has the exponent (`1/30` is 3.33333333333333E-02) - see [CStr](https://learn.microsoft.com/en-us/previous-versions/0zk841e9(v=vs.85)) |
-| Chr, InStr, InStrRev, Join, LCase, Left, Len, LTrim, Mid, Replace, Right, RTrim, Space, Split, StrComp, String, StrReverse, Trim, UCase, Filter, Escape, Unescape | Implemented | yes (LTrim, RTrim: no) | |
+| Chr, InStr, InStrRev, Join, LCase, Left, Len, LTrim, Mid, Replace, Right, RTrim, Space, Split, StrComp, String, StrReverse, Trim, UCase, Filter, Escape, Unescape | Implemented | yes (LTrim, RTrim: no) | StrComp / InStr / InStrRev with vbTextCompare compare with the rules of the locale - on Windows those of Windows (NLS), as VBScript: the command line tool on .NET sets System.Globalization.UseNls (fixed: ICU ordered punctuation differently, InStr compared ordinally - `InStr(1, "Straße", "SS", 1)` is 5; #399, CliParityTests.TextCompareAsCscript, [StrComp](https://learn.microsoft.com/en-us/previous-versions/ya4w6fwy(v=vs.85))) |
 | Date, DateAdd, DateDiff, DatePart, DateSerial, DateValue, Day, Hour, Minute, Month, MonthName, Now, Second, Time, Timer, TimeSerial, TimeValue, Weekday, WeekdayName, Year | Implemented | yes (Date, Now, Timer: no - the current time) | |
 | FormatCurrency, FormatDateTime, FormatNumber, FormatPercent, GetLocale | Implemented | yes | |
 | GetUILanguage | Implemented | yes | not on the reference pages (not counted); the language identifier of the user interface as an Integer (1033 English - United States), used by Microsoft's slmgr.vbs (#381, ComParity_GetUILanguage) |
@@ -61,6 +61,7 @@ Comparison operators ([MSDN](https://learn.microsoft.com/en-us/previous-versions
 
 ## Known differences
 
+- Text compare (vbTextCompare) on Linux, and in a .NET host on Windows that does not set `System.Globalization.UseNls`, uses ICU: punctuation and some letters are ordered differently from Windows VBScript (#399).
 - A `Const` of a procedure with the name of a built-in constant and another value (`Const vbCrLf = 3`) is a translation error; Windows VBScript accepts it (the same value is accepted - #380).
 - A syntax error in code that is known when the script is translated (also of Execute / Eval with a literal) is reported before the script runs - Windows VBScript reports it when the statement runs (strict default, #256).
 - A syntax error in code of the run time (Execute / Eval) is error 1002 (Syntax error); Windows VBScript reports the specific error (eg. 1006 Expected ')').
