@@ -875,6 +875,7 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         internal static string DateToString(DateTime value, CultureInfo culture)
         {
+            value = DateParser.ToClosestSecond(value); // to the closest second, as VBScript shows a date (issue #401)
             string dateComponent = (value.Date == VBScriptConstants.ZeroDate) ? "" : DateParser.DateTimeToShortDateString(value, culture, false);
 #pragma warning disable CA1820 // Test for empty strings using string length
             string timeComponent = ((value.TimeOfDay == TimeSpan.Zero) && (dateComponent != "")) ? "" : DateParser.DateTimeToLongTimeString(value, culture);

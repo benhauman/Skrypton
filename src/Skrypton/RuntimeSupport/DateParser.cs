@@ -230,14 +230,25 @@ namespace Skrypton.RuntimeSupport
             DateTime resultDateTimeOld = calculatedTimeComponent.AddDays(integerPortion);
             // lubo
             value = CleanOADate(value);
-            DateTime resultDateTime = DateTime.FromOADate(value); // // Treat as OLE Automation Date
+            DateTime resultDateTime = DateTime.FromOADate(value); // Treat as OLE Automation Date
             return resultDateTime;
         }
+        /// <summary>
+        /// The date as VBScript shows it and takes its parts (CStr, FormatDateTime, Second, DateDiff, ...): rounded to the closest second (half up) from
+        /// the Double of the date - 1.6 seconds is 12:00:02 AM, 59.5 / 86400 (59.4999999 s as a Double) 12:00:59 AM, 23:59:59.6 the next day. The date
+        /// keeps its fraction of a second (CDbl(CDate(x)) is x) - a number was rounded to 6 decimal places of a day before (issue #401)
+        /// </summary>
+        internal static DateTime ToClosestSecond(DateTime value)
+        {
+            double date = value.ToOADate();
+            double days = Math.Truncate(date);
+            double seconds = Math.Floor((Math.Abs(date - days) * 86400) + 0.5);
+            DateTime start = DateTime.FromOADate(days); // the time of a negative date counts forward from its day as well (-1.25 is 12/29/1899 6:00 AM)
+            return ((DateTime.MaxValue - start).TotalSeconds > seconds) ? start.AddSeconds(seconds) : value;
+        }
+
         private static double CleanOADate(double value)
         {
-            // Remove floating‑point noise
-            value = Math.Round(value, 6);
-
             // Clamp to valid OADate range
             const double min = -657435.0; // Minimum allowed –657435 (1 Jan 0100)
             const double max = 2958465.999999; // Maximum allowed 2958465 (31 Dec 9999)
