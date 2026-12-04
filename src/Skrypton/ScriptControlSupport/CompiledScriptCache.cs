@@ -28,6 +28,11 @@ namespace Skrypton.ScriptControlSupport
         public ScriptControlConfiguration Configuration { get; }
         public IReadOnlyCollection<string> ExternalObjectNames { get; }
         public IReadOnlyDictionary<string, string[]> ExternalObjectMembers { get; }
+
+        /// <summary>
+        /// The same source with another script (the further errors of CompileCode - issue #409)
+        /// </summary>
+        public CompiledScriptSource WithScriptContent(string scriptContent) => new CompiledScriptSource(scriptContent, Culture, Configuration, ExternalObjectNames, ExternalObjectMembers);
     }
 
     /// <summary>
