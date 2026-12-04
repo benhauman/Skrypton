@@ -40,3 +40,35 @@ Option Explicit : Sub M : Dim a : c = 2 : End Sub : M
 (1, 35) Microsoft VBScript runtime error: Variable is undefined: 'c'
 Set x = CreateObject("Foo.Bar")
 (1, 1) Microsoft VBScript runtime error: ActiveX component can't create object: 'Foo.Bar'
+# A statement that is only a value is a compilation error (Expected statement) with its line and column; a constant as a statement is a
+# Type mismatch when it runs (issue #407)
+123456.789
+(1, 1) Microsoft VBScript compilation error: Expected statement
+"abc"
+(1, 1) Microsoft VBScript compilation error: Expected statement
+(1 + 2)
+(1, 1) Microsoft VBScript compilation error: Expected statement
+42
+(1, 1) Microsoft VBScript compilation error: Expected statement
+True
+(1, 1) Microsoft VBScript compilation error: Expected statement
+Nothing
+(1, 1) Microsoft VBScript compilation error: Expected statement
+Null
+(1, 1) Microsoft VBScript compilation error: Expected statement
+-1
+(1, 1) Microsoft VBScript compilation error: Expected statement
+1 + 2
+(1, 1) Microsoft VBScript compilation error: Expected statement
+&H10
+(1, 1) Microsoft VBScript compilation error: Expected statement
+Dim x : (x)
+(1, 9) Microsoft VBScript compilation error: Expected statement
+Dim x : x = 1 : 42
+(1, 17) Microsoft VBScript compilation error: Expected statement
+Sub M : "abc" : End Sub : M
+(1, 9) Microsoft VBScript compilation error: Expected statement
+vbCrLf
+(1, 1) Microsoft VBScript runtime error: Type mismatch: 'vbCrLf'
+vbCrLf 1
+(1, 1) Microsoft VBScript runtime error: Type mismatch: 'vbCrLf'

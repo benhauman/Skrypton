@@ -25,6 +25,12 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             if (tokens.Count == 0)
                 return null;
 
+            // A statement that begins with a value (a number, a string, a date, True / False / Nothing / Empty / Null, a bracket, a sign) is a compile error
+            // in VBScript: "Expected statement" (1024) with its line - it was translated to C# that does not compile (CS0201) or that ran (issue #407).
+            // A name (x, vbCrLf, o.Member) is a call: an error when it runs, as VBScript.
+            if (BeginsWithAValue(tokens[0]))
+                throw new SourceProcessingException(new SourceProcessingError(tokens[0].LineIndex, "Expected statement"));
+
             int indexRemoveTo = -1;
             List<IToken> tokensToExtract = new List<IToken>();
             for (int index = 0; index < tokens.Count; index++)
@@ -188,6 +194,18 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 previous = (bracketCount == 0) || (token is OpenBrace) ? token : previous;
             }
             return true;
+        }
+
+        private static readonly string[] ValuesOfTheLanguage = { "TRUE", "FALSE", "NOTHING", "EMPTY", "NULL" };
+
+        private static bool BeginsWithAValue(IToken token)
+        {
+            if ((token is NumericValueToken) || (token is StringToken) || (token is DateLiteralToken) || (token is OpenBrace))
+                return true;
+            if ((token is OperatorToken) && ((token.Content == "-") || (token.Content == "+")))
+                return true;
+            // the values of the language - not a constant such as vbCrLf (a call of it is an error when it runs, as VBScript)
+            return (token is BuiltInValueToken) && ValuesOfTheLanguage.Contains(token.Content.ToUpperInvariant());
         }
     }
 }

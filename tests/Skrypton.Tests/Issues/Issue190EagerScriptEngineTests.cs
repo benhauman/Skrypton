@@ -224,6 +224,26 @@ namespace Skrypton.Tests.Issues
             Assert.Throws<Exception>(() => engine.CompileCode(), "a failed compilation is not cached, so it compiles (and fails) again");
         }
 
+        /// <summary>
+        /// A statement that is only a value (123456.789, "abc", (1 + 2)) is a VBScript compile error with its line: "Expected statement" (1024) - not
+        /// C# error CS0201 of the generated code without a VBScript line (issue #407)
+        /// </summary>
+        [TestMethod]
+        [DataRow("123456.789")]
+        [DataRow("\"abc\"")]
+        [DataRow("(1 + 2)")]
+        public void AValueAsAStatementIsACompileErrorWithItsLine(string statement)
+        {
+            string code = Script("Dim x\r\nx = 1\r\n" + statement + "\r\n");
+            using IEagerScriptEngine engine = CreateEngine();
+            engine.SetCode(code);
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            Assert.AreEqual(1024, engine.Error.Number);
+            Assert.AreEqual("Microsoft VBScript compilation error", engine.Error.Source);
+            Assert.AreEqual("Expected statement", engine.Error.Description);
+            Assert.AreEqual(4, engine.Error.Line, "line 1 is the comment of the test");
+        }
+
         [TestMethod]
         public void AReleasedVersionIsCompiledAgain()
         {

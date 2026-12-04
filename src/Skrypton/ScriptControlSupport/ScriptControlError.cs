@@ -73,6 +73,20 @@ namespace Skrypton.ScriptControlSupport
             }
             // the column of the statement on the line (0-based, as MSScriptControl's Error.Column - issue #87)
             Column = (Line > 0) ? ScriptStatementColumns.Find(GetSourceLine(scriptContent, Line), GetSourceLine(csCode, csLine), (error as Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException)?.HostTarget) : 0;
+            if ((error is Skrypton.LegacyParser.SourceProcessingException) && (error.Message == "Expected statement") && (Line > 0))
+            {
+                // a statement that is only a value: error 1024 (Expected statement, as VBScript), the column of that statement (Dim x : x = 1 : 42 - 17,
+                // issue #407)
+                Number = 1024;
+                foreach ((int column, string text) in ScriptStatementColumns.Split(GetSourceLine(scriptContent, Line)))
+                {
+                    if (Regex.IsMatch(text, @"^([0-9""#(+\-&.]|(True|False|Nothing|Empty|Null)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                    {
+                        Column = column;
+                        break;
+                    }
+                }
+            }
             if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
             {
                 // "Name redefined" is reported at the name (Dim y, x: the column of x - issue #268)
