@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace Skrypton.ScriptControlSupport
@@ -88,6 +89,14 @@ namespace Skrypton.ScriptControlSupport
 #pragma warning disable CA1716 // Identifiers should not match keywords (as IScriptControl.Error)
         Error Error { get; }
 #pragma warning restore CA1716
+
+        /// <summary>
+        /// All the errors of the most recent CompileCode, RunGlobalCode or CallProcedure (empty if there was none), each with its VBScript line,
+        /// column and description, in the order of the lines; Error (the error found first) is one of them. CompileCode finds the errors of the
+        /// script one after another: after an error it translates the script again without that line, up to 20 errors - a line that has an
+        /// error already ends the search (issue #409)
+        /// </summary>
+        IReadOnlyList<Error> Errors { get; }
     }
 
     /// <summary>

@@ -86,6 +86,25 @@ namespace Skrypton.ScriptControlSupport
         internal static CompiledScript Compile(string key, CompiledScriptSource source, IHostCodeLoadContextHostService? codeLoadContextService = null)
         {
             ScriptControlConfiguration config = source.Configuration;
+            string programName = "CompiledScript_" + key.Substring(0, 16);
+            if (config.TempEnabled)
+                config.TempFileWriteAllText("CompiledScript", programName + ".vbs", source.ScriptContent);
+
+            ScriptControlClass.ScriptTranslationIssuesCollector translationIssues = new ScriptControlClass.ScriptTranslationIssuesCollector();
+            string csCode = Translate(source, translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures);
+            if (config.TempEnabled)
+                config.TempFileWriteAllText("CompiledScript", programName + ".cs", csCode);
+
+            CodeLoadContext asmctx = RoslynScriptControl.CompileCSharpProgram(config, programName, codeNumber: ScriptControlClass.NextExecNumber(), csCode, config.NoWarn, codeLoadContextService)!;
+            return new CompiledScript(key, source, asmctx, csCode, sourceLineMap, procedures!, new Dictionary<string, int>(translationIssues._undeclaredNames, StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Parse and translate the script to C# (no compilation) - an error of the script is raised with its line
+        /// </summary>
+        internal static string Translate(CompiledScriptSource source, ScriptControlClass.ScriptTranslationIssuesCollector translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures)
+        {
+            ScriptControlConfiguration config = source.Configuration;
             NonNullImmutableList<string> externalDependencies = source.ExternalObjectNames.ToNonNullImmutableList();
             List<ExternalMemberMethodInfo> externalMemberMethods = new List<ExternalMemberMethodInfo>();
             foreach (KeyValuePair<string, string[]> objectMembers in source.ExternalObjectMembers)
@@ -100,12 +119,7 @@ namespace Skrypton.ScriptControlSupport
                 System.Diagnostics.Trace.WriteLine(warningMessageText, "Skrypton");
             }));
 
-            string programName = "CompiledScript_" + key.Substring(0, 16);
-            if (config.TempEnabled)
-                config.TempFileWriteAllText("CompiledScript", programName + ".vbs", source.ScriptContent);
-
-            ScriptControlClass.ScriptTranslationIssuesCollector translationIssues = new ScriptControlClass.ScriptTranslationIssuesCollector();
-            ScriptControlProcedures? procedures = null;
+            ScriptControlProcedures? parsedProcedures = null;
             string csCode = DefaultTranslator.TranslateCoreWithSourceLineMap(
                 source.Culture,
                 source.ScriptContent,
@@ -114,13 +128,10 @@ namespace Skrypton.ScriptControlSupport
                 OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 DefaultTranslator.CreateTranslatorOptions(Skrypton.CSharpWriter.CodeTranslation.BlockTranslators.OuterScopeBlockTranslator.OutputTypeOptions.Executable, config._translationSuppression, translationIssues, config.UndeclaredVariablesAreErrors),
                 warningLogger,
-                out IReadOnlyDictionary<int, int> sourceLineMap,
-                parsedBlocks => procedures = ScriptControlProcedures.FromBlocks(parsedBlocks));
-            if (config.TempEnabled)
-                config.TempFileWriteAllText("CompiledScript", programName + ".cs", csCode);
-
-            CodeLoadContext asmctx = RoslynScriptControl.CompileCSharpProgram(config, programName, codeNumber: ScriptControlClass.NextExecNumber(), csCode, config.NoWarn, codeLoadContextService)!;
-            return new CompiledScript(key, source, asmctx, csCode, sourceLineMap, procedures!, new Dictionary<string, int>(translationIssues._undeclaredNames, StringComparer.OrdinalIgnoreCase));
+                out sourceLineMap,
+                parsedBlocks => parsedProcedures = ScriptControlProcedures.FromBlocks(parsedBlocks));
+            procedures = parsedProcedures;
+            return csCode;
         }
     }
 }

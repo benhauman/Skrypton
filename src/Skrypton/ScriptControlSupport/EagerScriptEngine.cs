@@ -88,7 +88,7 @@ namespace Skrypton.ScriptControlSupport
         public CompiledCodeHandle CompileCode()
         {
             Expect(Phase.Code, nameof(CompileCode));
-            _error.Clear();
+            ClearErrors();
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             foreach ((string name, Type type, bool addMembers) in _declarations)
@@ -113,6 +113,7 @@ namespace Skrypton.ScriptControlSupport
             catch (Exception e)
             {
                 _error.SetFrom(e, null, null, _code);
+                CollectFurtherCompileErrors(source);
                 throw;
             }
             // one reference for the engine (released by Dispose) and one for the handle
@@ -169,7 +170,7 @@ namespace Skrypton.ScriptControlSupport
         public void RunGlobalCode(CancellationToken cancellationToken)
         {
             Expect(Phase.Sealed, nameof(RunGlobalCode));
-            _error.Clear();
+            ClearErrors();
             StartRun(cancellationToken);
         }
 
@@ -183,7 +184,7 @@ namespace Skrypton.ScriptControlSupport
                 throw OutOfOrder(nameof(CallProcedure));
             if (!ContainsProcedure(name))
                 throw new ArgumentException($"The script has no Sub or Function '{name}'", nameof(name));
-            _error.Clear();
+            ClearErrors();
             if (_phase == Phase.Sealed)
                 StartRun(cancellationToken); // the global code runs once, before the first procedure
             CompiledScript script = _entry!.Script.Value;
@@ -199,6 +200,52 @@ namespace Skrypton.ScriptControlSupport
         }
 
         public Error Error => _error;
+
+        private readonly List<Error> _furtherErrors = new List<Error>();
+
+        public IReadOnlyList<Error> Errors => (_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
+
+        private void ClearErrors()
+        {
+            _error.Clear();
+            _furtherErrors.Clear();
+        }
+
+        /// <summary>
+        /// The most errors of the script that CompileCode reports (issue #409)
+        /// </summary>
+        internal const int MaximumCompileErrors = 20;
+
+        /// <summary>
+        /// The errors after the first one (Error): the script is translated again without the line of the previous error (an empty line - the lines
+        /// keep their numbers) until it translates or MaximumCompileErrors are found. The errors come in the order the parser meets them (an End
+        /// Function of a Sub before the unclosed If above it); a line that has an error already, or an error without a line, ends the search. Only
+        /// the translation runs (no compilation, no assembly).
+        /// </summary>
+        private void CollectFurtherCompileErrors(CompiledScriptSource source)
+        {
+            string[] lines = (_code ?? "").Replace("\r\n", "\n").Split('\n');
+            int lastLine = _error.Line;
+            while ((lastLine > 0) && (lastLine <= lines.Length) && (_furtherErrors.Count + 1 < MaximumCompileErrors))
+            {
+                lines[lastLine - 1] = "";
+                string code = string.Join("\r\n", lines);
+                try
+                {
+                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _);
+                    return; // the rest translates
+                }
+                catch (Exception e) when (!(e is OutOfMemoryException)) // the translation raises the error of the script as various exceptions
+                {
+                    var error = new ScriptControlError();
+                    error.SetFrom(e, null, null, code);
+                    if ((error.Line == _error.Line) || _furtherErrors.Any(f => f.Line == error.Line))
+                        return;
+                    _furtherErrors.Add(error);
+                    lastLine = error.Line;
+                }
+            }
+        }
 
         public void Dispose()
         {

@@ -244,6 +244,58 @@ namespace Skrypton.Tests.Issues
             Assert.AreEqual(4, engine.Error.Line, "line 1 is the comment of the test");
         }
 
+        /// <summary>
+        /// CompileCode finds the errors of the script one after another (issue #409): the If without End If (line 3), the Sub without its End Sub
+        /// (line 6) and the End Function of that Sub (line 8) - in the order of the lines; Error is the one the parser met first (line 8)
+        /// </summary>
+        [TestMethod]
+        public void CompileCodeReportsTheErrorsOfTheScript()
+        {
+            string code = Script("Dim x\r\nIf x = 1 Then\r\n  x = 2\r\n' End If missing\r\nSub S\r\n  x = 1\r\nEnd Function\r\n");
+            using IEagerScriptEngine engine = CreateEngine();
+            engine.SetCode(code);
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { 3, 6, 8 }, engine.Errors.Select(e => e.Line).ToArray(), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
+            Assert.AreEqual(8, engine.Error.Line, "Error is the error found first, as before");
+            Assert.Contains(engine.Error, engine.Errors);
+            Assert.IsTrue(engine.Errors.All(e => e.Source == "Microsoft VBScript compilation error"));
+        }
+
+        [TestMethod]
+        public void CompileCodeReportsIndependentErrorsWithTheirLinesAndColumns()
+        {
+            string code = Script("Dim x\r\n123\r\nx = 1\r\nx = 2 : (x)\r\nx = 3\r\n\"abc\"\r\n");
+            using IEagerScriptEngine engine = CreateEngine();
+            engine.SetCode(code);
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "3:1", "5:9", "7:1" }, engine.Errors.Select(e => e.Line + ":" + (e.Column + 1)).ToArray());
+            Assert.IsTrue(engine.Errors.All(e => (e.Number == 1024) && (e.Description == "Expected statement")));
+        }
+
+        [TestMethod]
+        public void CompileCodeReportsAtMostTwentyErrors()
+        {
+            string code = Script(string.Concat(Enumerable.Repeat("123\r\n", 30)));
+            using IEagerScriptEngine engine = CreateEngine();
+            engine.SetCode(code);
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            Assert.HasCount(20, engine.Errors);
+        }
+
+        [TestMethod]
+        public void ErrorsIsEmptyWithoutAnErrorAndTheRunErrorOtherwise()
+        {
+            string code = Script("Function Divide(a)\r\n    Divide = a / 0\r\nEnd Function\r\n");
+            using IEagerScriptEngine engine = CreateEngine();
+            engine.SetCode(code);
+            engine.CompileCode().Dispose();
+            Assert.IsEmpty(engine.Errors);
+            engine.RunGlobalCode();
+            Assert.Throws<Exception>(() => engine.CallProcedure("Divide", 1));
+            Assert.HasCount(1, engine.Errors);
+            Assert.AreEqual(11, engine.Errors[0].Number);
+        }
+
         [TestMethod]
         public void AReleasedVersionIsCompiledAgain()
         {
