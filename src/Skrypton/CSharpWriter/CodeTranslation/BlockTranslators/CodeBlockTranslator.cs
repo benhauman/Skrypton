@@ -1101,6 +1101,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             LogUndeclaredVariables(undeclaredVariables, block, scopeAccessInformation);
 
             var coreContent = translatedStatementContentDetails.TranslatedContent + ";";
+            if ((statementBlock.Tokens.First() is BuiltInValueToken constant) && !(statementBlock.Tokens.Skip(1).FirstOrDefault() is MemberAccessorOrDecimalPointToken)) // not Err.Raise
+            {
+                // a constant as a statement (vbCrLf, vbCrLf 1) is called: Type mismatch: 'vbCrLf' when it runs, as VBScript - it was C# that did not
+                // compile (CS0201 - issue #407; the values True / Nothing / ... are "Expected statement" in the parser)
+                coreContent = $"{_supportRefName.Name}.RAISEERROR(new {typeof(TypeMismatchException).FullName}({("'" + constant.Content + "'").ToLiteral()}));";
+            }
             if (!scopeAccessInformation.MayRequireErrorWrapping(block))
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText, coreContent, indentationDepth, statementBlock.Tokens.First().LineIndex));
