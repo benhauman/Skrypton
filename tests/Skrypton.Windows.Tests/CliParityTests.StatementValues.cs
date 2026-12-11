@@ -71,6 +71,48 @@ namespace Skrypton.Windows.Tests
         public void ConditionsAndLoopValuesAsCscript(string script) => AssertSameOutputAsCscript(script);
 
         /// <summary>
+        /// The names of Dim / Private / Public / ReDim and the constants of Const are checked as cscript (issue #422 T4): "Expected identifier",
+        /// "Expected integer constant" (a dimension of Dim), "Expected '('" (ReDim), "Expected '='" (Const) - they compiled ("Dim a,") or failed
+        /// with a message of Skrypton; the output must be cscript's
+        /// </summary>
+        [TestMethod]
+        [DataRow("Dim a,")]
+        [DataRow("Dim a, , b")]
+        [DataRow("Dim , a")]
+        [DataRow("Dim 1")]
+        [DataRow("Dim")]
+        [DataRow("Dim a b")]
+        [DataRow("Dim a.b")]
+        [DataRow("Dim a() b")]
+        [DataRow("Dim a(")]
+        [DataRow("Dim a(1")]
+        [DataRow("Dim a(1,)")]
+        [DataRow("Dim a(,1)")]
+        [DataRow("Dim a(x)")]
+        [DataRow("Dim a(1 2)")]
+        [DataRow("Private a,")]
+        [DataRow("Public 1")]
+        [DataRow("Class C\r\n    Private a,\r\nEnd Class")]
+        [DataRow("Sub S\r\n    ReDim a(1,)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim a(1 2)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim a(1 +)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim a,\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim a()\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim a(\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    ReDim Preserve a(1), \r\nEnd Sub")]
+        [DataRow("Const c 1")]
+        [DataRow("Const c")]
+        [DataRow("Const c =")]
+        [DataRow("Const c = 1 +")]
+        [DataRow("Const c = 1 2")]
+        [DataRow("Const = 1")]
+        [DataRow("Const 1 = 2")]
+        [DataRow("Const c = 1,")]
+        [DataRow("Const c = 1, d")]
+        [DataRow("Dim a, b(2), c(1, 2), d() ' a comment\r\nReDim d(b(0) + 1, 2)\r\nConst x = 1, y = (2), z = \"s\" ' a comment\r\nClass C\r\n    Private p, q(3)\r\n    Public r\r\nEnd Class\r\nWScript.Echo UBound(d, 1), x, y, z")] // valid
+        public void DeclarationsAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
         /// Runs the script with cscript and with the CLI: the output (a compilation error with its position, or what the script writes) must be the same
         /// </summary>
         private static void AssertSameOutputAsCscript(string script)

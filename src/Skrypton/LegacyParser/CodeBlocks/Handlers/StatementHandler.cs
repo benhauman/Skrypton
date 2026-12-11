@@ -306,6 +306,17 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         internal const string ExpectedTo = "Expected 'To'";
 
         /// <summary>
+        /// The message of a name that is missing in a declaration (VBScript error 1010): "Dim a,", "Const = 1"
+        /// </summary>
+        internal const string ExpectedIdentifier = "Expected identifier";
+
+        /// <summary>
+        /// A name of a declaration (Dim, Const): a word that is not an operator ("And", "Mod"), or a name in square brackets
+        /// </summary>
+        internal static bool IsIdentifier(IToken token) =>
+            (token is AtomToken) && !(token is OperatorToken) && (token.Content.Length > 0) && (char.IsLetter(token.Content[0]) || (token.Content[0] == '['));
+
+        /// <summary>
         /// The checks of an expression of a statement (the condition of If / ElseIf / While / Do / Loop, a value of For / Select Case / Case), as
         /// cscript (issue #422 T4): a value that is missing is "Syntax error" ("If 1 + Then", "For i = 1 To", "While") - end is the token after the
         /// expression (Then, To, the end of the statement); two values next to each other are adjacentMessage ("If a b Then": "Expected 'Then'"),

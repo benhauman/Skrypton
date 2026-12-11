@@ -105,6 +105,17 @@ namespace Skrypton.LegacyParser.CodeBlocks
         }
 
         /// <summary>
+        /// The token at index unless the statement has ended there (the end of the statement, a comment or no more tokens)
+        /// </summary>
+        private protected static IToken? TokenOfTheStatement(List<IToken> tokens, int index) =>
+            ((index < tokens.Count) && !(tokens[index] is AbstractEndOfStatementToken) && !(tokens[index] is CommentToken)) ? tokens[index] : null;
+
+        /// <summary>
+        /// The token at index (a token of the statement or its end), null after the last token
+        /// </summary>
+        private protected static IToken? EndOrToken(List<IToken> tokens, int index) => (index < tokens.Count) ? tokens[index] : null;
+
+        /// <summary>
         /// Try to match AtomToken pattern - if there are insufficient tokens to match, or if a
         /// non-AtomToken is encountered, return false. Only rase exceptions if null tokens are
         /// found in the stream, the stream is null, the "values" array is null or empty of the
