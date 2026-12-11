@@ -102,11 +102,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
         private static bool HasValue(BuiltInValueToken builtIn, NumericValueToken number)
         {
-            // the constants of VBScript (VBScriptConstants, as the translation of a built-in value)
-            System.Reflection.PropertyInfo? constant = typeof(Skrypton.RuntimeSupport.VBScriptConstants).GetProperty(builtIn.Content, System.Reflection.BindingFlags.IgnoreCase | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            object? value = constant?.GetValue(null);
-            return (value != null) && (value is IConvertible) && !(value is string) && !(value is bool)
-                && (Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture) == number.Value);
+            // the numeric constants of VBScript (VBScriptConstants, as the translation of a built-in value)
+            return Skrypton.RuntimeSupport.VBScriptConstants.Numbers.TryGetValue(builtIn.Content, out int value) && (value == number.Value);
         }
     }
 }

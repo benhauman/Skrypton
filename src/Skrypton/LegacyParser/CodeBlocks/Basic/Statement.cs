@@ -28,7 +28,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
             if (!Enum.IsDefined(typeof(CallPrefixOptions), callPrefix))
                 throw new ArgumentOutOfRangeException(nameof(callPrefix));
 
-            Tokens = tokens.ToList().AsReadOnly();
+            Tokens = RecoverableCompilationErrors.WithTheAssumedOperators(tokens).ToList().AsReadOnly(); // "x = 1 2" after its error was recorded (issue #422 F20)
             if (!Tokens.Any())
                 throw new ArgumentException("Statements must contain at least one token");
             if (!Tokens.Any())
@@ -393,10 +393,12 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                         if (bracketDepth != 0)
                             throw new InvalidOperationException("Invalid content - mismatched brackets ending on line " + (lineIndexForInsertedCloseBrace + 1));
                         var remainingTokensAfterBracketedContent = remainingTokens.Skip(bracketedContent.Count).ToArray();
-                        if (remainingTokensAfterBracketedContent.Length != 0 && (remainingTokensAfterBracketedContent.First() is MemberAccessorOrDecimalPointToken))
+                        if (remainingTokensAfterBracketedContent.Length != 0
+                            && ((remainingTokensAfterBracketedContent.First() is MemberAccessorOrDecimalPointToken) || (remainingTokensAfterBracketedContent.First() is OpenBrace)))
                         {
                             // If there is a member accessor (a ".") after the bracketed content, then the brackets were a necessary part of a value-returning
-                            // function call and not the "optional" brackets which mean that an argument was being forced to be passed ByVal.
+                            // function call and not the "optional" brackets which mean that an argument was being forced to be passed ByVal. Brackets after
+                            // them as well: the call is of the value - "o(1)(2) & 3" calls o(1) with the argument "(2) & 3", as VBScript does (issue #422 F19)
                             firstItemTokens.AddRange(bracketedContent);
                             tokenIndex = firstItemTokens.Count - 1;
                             continue;

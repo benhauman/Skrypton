@@ -94,6 +94,24 @@ namespace Skrypton.Tests.Issues
             CollectionAssert.AreEqual(new[] { "2:6 1017", "4:11 1013", "7:14 1025" }, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
         }
 
+        /// <summary>
+        /// Two literals next to each other are recorded at the second one ("Expected end of statement") and the translation goes on - the recovered
+        /// statement failed again later with a message of the translator (issue #422 F20)
+        /// </summary>
+        [TestMethod]
+        [DataRow("Dim x\r\nx = 1 2\r\nx = 3 : 4", new[] { "2:7 1025", "3:9 1024" })]
+        [DataRow("Dim x\r\nx = \"s\" 2", new[] { "2:9 1025" })]
+        [DataRow("Dim x\r\nx = (1 2) * 3", new[] { "2:8 1006" })]
+        [DataRow("Dim x\r\nx = 1 2 3\r\nx = 1 a", new[] { "2:7 1025", "3:7 1025" })]
+        [DataRow("Sub f(a)\r\nEnd Sub\r\nf 1 2\r\nf 1, \"s\" 2.5", new[] { "3:5 1025", "4:10 1025" })]
+        [DataRow("Dim x\r\nIf 1 2 Then\r\nEnd If\r\nFor x = 1 2 To 3\r\nNext\r\nDo\r\nLoop While 1 2", new[] { "2:6 1017", "4:11 1013", "7:14 1025" })]
+        public void TwoLiteralsNextToEachOtherAreRecordedOnce(string body, string[] expected)
+        {
+            using IEagerScriptEngine engine = CreateEngine(body);
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(expected, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Description)));
+        }
+
         [TestMethod]
         public void AScriptWithoutErrorsStillCompiles()
         {

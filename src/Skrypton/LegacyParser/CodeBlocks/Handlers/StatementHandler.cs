@@ -254,6 +254,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         {
             int depth = 0;
             bool argumentsStarted = !isCallStatement;
+            bool recorded = false;
             for (int index = 0; index < expressionTokens.Count; index++)
             {
                 IToken token = expressionTokens[index];
@@ -282,6 +283,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 }
                 if (token.GetColumnIndex() < 0)
                     continue; // a token that a rewrite created: no position to report
+                if (recorded)
+                {
+                    RecoverableCompilationErrors.AssumeAnOperatorBefore(token); // "x = 1 2 3": the error of the line is recorded
+                    continue;
+                }
                 SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : adjacentMessage));
                 int start = index - 1;
                 while ((start > 0) && IsWord(expressionTokens[start - 1]) && IsWord(expressionTokens[start]))
@@ -289,9 +295,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if (IsName(expressionTokens[index - 1]) && IsName(token))
                     RecordSplitName(adjacent, expressionTokens, start);
                 CompilationErrorLine.WithPosition(adjacent, token);
-                if (recoverable && RecoverableCompilationErrors.TryRecord(adjacent))
-                    return; // the parse goes on with the statement as it is (issue #422 T3c)
-                throw adjacent;
+                if (!recoverable || !RecoverableCompilationErrors.TryRecord(adjacent))
+                    throw adjacent;
+                // the parse goes on (issue #422 T3c), with an operator assumed before the value: "1 2" does not fail again later (issue #422 F20)
+                recorded = true;
+                RecoverableCompilationErrors.AssumeAnOperatorBefore(token);
             }
         }
 
