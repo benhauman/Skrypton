@@ -47,7 +47,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             else
             {
                 tokens.RemoveAt(0); // Remove WHILE / UNTIL
-                conditionStatement = ExtractConditionFromTokens(tokens);
+                conditionStatement = ExtractConditionFromTokens(tokens, adjacentMessage: null); // "Do While a b": b starts the next statement in cscript
             }
 
             // If the token was a WHILE or UNTIL and we extracted a pre-condition following it, then the next token must be an end-of-statement. If there was
@@ -83,7 +83,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     if (doWhile || doUntil)
                     {
                         tokens.RemoveAt(0); // Remove WHILE / UNTIL
-                        conditionStatement = ExtractConditionFromTokens(tokens);
+                        conditionStatement = ExtractConditionFromTokens(tokens, StatementHandler.ExpectedEndOfStatement); // "Loop While a b"
                     }
                 }
             }
@@ -102,7 +102,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             return new DoBlock(conditionStatement!, hasPreCondition, doUntil, supportsExit, blockContent, lineIndexOfStartOfConstruct);
         }
 
-        private static CodeExpression ExtractConditionFromTokens(List<IToken> tokens)
+        private static CodeExpression ExtractConditionFromTokens(List<IToken> tokens, string? adjacentMessage)
         {
             if (tokens == null)
                 throw new ArgumentNullException(nameof(tokens));
@@ -120,6 +120,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 tokensInCondition.Add(tokenCondition);
                 tokens.RemoveAt(0);
             }
+
+            // a value that is missing is "Syntax error" ("Do Until", "Loop While a +" - issue #422 T4)
+            StatementHandler.ThrowIfTheExpressionIsInvalid(tokensInCondition, (tokens.Count > 0) ? tokens[0] : null, adjacentMessage);
             return new CodeExpression(tokensInCondition);
         }
     }

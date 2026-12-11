@@ -109,10 +109,24 @@ namespace Skrypton.ScriptControlSupport
             if (error is Skrypton.LegacyParser.SourceProcessingException)
             {
                 // two values next to each other in an expression (x = s essi on(..)): 1025, inside brackets 1006, as VBScript (issue #422 T3d)
-                if (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement)
-                    Number = 1025;
-                else if (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace)
-                    Number = 1006;
+                // a condition without Then 1017, a For without To 1013 (issue #422 T4)
+                switch (error.Message)
+                {
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement:
+                        Number = 1025;
+                        break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace:
+                        Number = 1006;
+                        break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedThen:
+                        Number = 1017;
+                        break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedTo:
+                        Number = 1013;
+                        break;
+                    default:
+                        break;
+                }
             }
             if ((error is Skrypton.LegacyParser.SourceProcessingException) && (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals) && (Line > 0))
             {
