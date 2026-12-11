@@ -245,6 +245,7 @@ namespace Skrypton.CSharpWriter
         {
             try
             {
+                using IDisposable raised = Skrypton.LegacyParser.RecoverableCompilationErrors.Suspend(); // its errors must be raised, not recorded for the script
                 TranslateExecutable(culture, code, Array.Empty<string>(), Array.Empty<ExternalMemberMethodInfo>(), Array.Empty<string>(), undeclaredVariablesAreErrors: false);
                 return true;
             }

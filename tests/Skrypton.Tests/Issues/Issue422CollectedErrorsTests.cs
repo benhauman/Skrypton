@@ -1,0 +1,60 @@
+#nullable enable
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Skrypton.ScriptControlSupport;
+
+namespace Skrypton.Tests.Issues
+{
+    /// <summary>
+    /// https://github.com/benhauman/Skrypton/issues/422 T3c - the translation records the errors that it can go on after (Set without "=", two values
+    /// next to each other, a redefined name) and CompileCode reports them all from one translation; only after a fatal error is the script
+    /// translated again without that line
+    /// </summary>
+    [TestClass]
+    public sealed class Issue422CollectedErrorsTests : TestBase
+    {
+        private IEagerScriptEngine CreateEngine(string body)
+        {
+            IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            engine.SetCode(body + "\r\n' " + Guid.NewGuid().ToString("N")); // a new version every time (the comment last: the lines keep their numbers)
+            return engine;
+        }
+
+        private static string[] Positions(IEagerScriptEngine engine) => engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Number).ToArray();
+
+        /// <summary>
+        /// A redefined name at a Sub line is recorded and the translation goes on - the Sub line is not blanked, so its End Sub is no error of its own
+        /// (it was "3:1 1002 ... End Sub" after the Sub line was blanked)
+        /// </summary>
+        [TestMethod]
+        public void ARedefinedNameAtASubLineDoesNotMakeItsEndSubAnError()
+        {
+            using IEagerScriptEngine engine = CreateEngine("Dim A\r\nSub A()\r\nEnd Sub\r\nDim x\r\nx = 1 : 42");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "2:5 1041", "5:9 1024" }, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
+        }
+
+        [TestMethod]
+        public void TheRecoverableErrorsOfAScriptAreFoundInOneTranslation()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Dim oMailRequest, session, x, a, b, q\r\n" +
+                "Set oMa ilRequest = session\r\n" +
+                "x = a b\r\n" +
+                "Dim q\r\n" +
+                "Set x = s essi on(1)");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "2:9 1011", "3:7 1025", "4:5 1041", "5:11 1025" }, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
+            Assert.AreEqual(2, engine.Error.Line, "Error is the first one");
+        }
+
+        [TestMethod]
+        public void AScriptWithoutErrorsStillCompiles()
+        {
+            using IEagerScriptEngine engine = CreateEngine("Dim x, a, b\r\nx = a + b\r\nSet x = Nothing");
+            engine.CompileCode().Dispose();
+            Assert.IsEmpty(engine.Errors);
+        }
+    }
+}

@@ -222,7 +222,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 // the error is at the declaration which redefines the name (issue #268)
                 NameToken redefinition = constStatement.Values.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
-                throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                NameRedefinedException redefined = CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                if (!RecoverableCompilationErrors.TryRecord(redefined))
+                    throw redefined;
+                return translationResult; // the translation goes on without this declaration (issue #422 T3c)
             }
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
@@ -325,7 +328,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 // the error is at the declaration which redefines the name (issue #268)
                 NameToken redefinition = explicitVariableDeclarationBlock.Variables.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
-                throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                NameRedefinedException redefined = CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                if (!RecoverableCompilationErrors.TryRecord(redefined))
+                    throw redefined;
+                return translationResult; // the translation goes on without this declaration (issue #422 T3c)
             }
 
             // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288). The error
@@ -341,7 +347,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 if (procedureOrClassName != null)
                 {
                     NameToken redefinition = (procedureOrClassName.LineIndex > variableName.LineIndex) ? procedureOrClassName : variableName;
-                    throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                    NameRedefinedException redefined = CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
+                    if (!RecoverableCompilationErrors.TryRecord(redefined))
+                        throw redefined;
+                    return translationResult; // the translation goes on without this declaration (issue #422 T3c)
                 }
             }
 

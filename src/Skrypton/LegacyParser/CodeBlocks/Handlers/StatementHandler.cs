@@ -173,10 +173,14 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 expectedEquals.Data[ExpectedEqualsAtDataKey] = unexpected?.Content ?? "";
                 if ((targetLength == 1) && (unexpected is NameToken))
                     RecordSplitName(expectedEquals, initialTokens, 0); // "Set oMa ilRequest =": the fix removes the space (issue #422 T3d)
-                if (unexpected != null)
-                    throw CompilationErrorLine.WithPosition(expectedEquals, unexpected);
                 IToken last = initialTokens.LastOrDefault() ?? firstTokenAsKeyword!;
-                throw (last.GetColumnIndex() >= 0) ? CompilationErrorLine.WithPosition(expectedEquals, last, columnOffset: last.Content.Length) : expectedEquals; // "Set x": after x
+                if (unexpected != null)
+                    CompilationErrorLine.WithPosition(expectedEquals, unexpected);
+                else if (last.GetColumnIndex() >= 0)
+                    CompilationErrorLine.WithPosition(expectedEquals, last, columnOffset: last.Content.Length); // "Set x": after x
+                if (!RecoverableCompilationErrors.TryRecord(expectedEquals))
+                    throw expectedEquals;
+                // the parse goes on with the statement as a call (issue #422 T3c)
             }
             return new Statement(
                 valueToSetTokens,
@@ -249,7 +253,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     start--;
                 if (IsName(expressionTokens[index - 1]) && IsName(token))
                     RecordSplitName(adjacent, expressionTokens, start);
-                throw CompilationErrorLine.WithPosition(adjacent, token);
+                CompilationErrorLine.WithPosition(adjacent, token);
+                if (RecoverableCompilationErrors.TryRecord(adjacent))
+                    return; // the parse goes on with the statement as it is (issue #422 T3c)
+                throw adjacent;
             }
         }
 

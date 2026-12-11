@@ -120,7 +120,12 @@ namespace Skrypton.ScriptControlSupport
             }));
 
             ScriptControlProcedures? parsedProcedures = null;
-            string csCode = DefaultTranslator.TranslateCoreWithSourceLineMap(
+            // the errors that the translation goes on after are collected (issue #422 T3c): the first one is raised with the others attached
+            using IDisposable collection = Skrypton.LegacyParser.RecoverableCompilationErrors.Collect(out List<Exception> recorded);
+            string csCode;
+            try
+            {
+                csCode = DefaultTranslator.TranslateCoreWithSourceLineMap(
                 source.Culture,
                 source.ScriptContent,
                 externalDependencies,
@@ -130,6 +135,13 @@ namespace Skrypton.ScriptControlSupport
                 warningLogger,
                 out sourceLineMap,
                 parsedBlocks => parsedProcedures = ScriptControlProcedures.FromBlocks(parsedBlocks));
+            }
+            catch (Exception fatal) when ((recorded.Count > 0) && !(fatal is OutOfMemoryException))
+            {
+                throw Skrypton.LegacyParser.RecoverableCompilationErrors.WithFurtherErrors(recorded, fatal);
+            }
+            if (recorded.Count > 0)
+                throw Skrypton.LegacyParser.RecoverableCompilationErrors.WithFurtherErrors(recorded, null);
             procedures = parsedProcedures;
             return csCode;
         }
