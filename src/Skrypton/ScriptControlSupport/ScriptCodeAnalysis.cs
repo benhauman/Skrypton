@@ -15,17 +15,20 @@ namespace Skrypton.ScriptControlSupport
     /// - SKY201: a variable of a procedure (Dim) that is never used
     /// - SKY202: a Private Sub / Function / Property of a class that is never used (not Class_Initialize / Class_Terminate)
     /// - SKY203: the condition of an If / ElseIf that is always True or False (a literal: If True Then, If 0 Then)
+    /// - SKY204 (a Warning): a member of a host object that its declared type (IEagerScriptEngine.DeclareObject) does not have - error 438 when the
+    ///   line runs (issue #422 T7)
     /// </summary>
     internal static class ScriptCodeAnalysis
     {
         internal const string UnusedVariableCode = "SKY201";
         internal const string UnusedPrivateProcedureCode = "SKY202";
         internal const string ConstantConditionCode = "SKY203";
+        internal const string UnknownMemberCode = "SKY204";
 
         /// <summary>
         /// The hints of the script, in the order of the lines - none if the script can not be broken into tokens
         /// </summary>
-        internal static IReadOnlyList<Error> Analyze(CultureInfo culture, string script)
+        internal static IReadOnlyList<Error> Analyze(CultureInfo culture, string script, IReadOnlyDictionary<string, Type>? declaredObjects = null)
         {
             IToken[] tokens;
             try
@@ -42,6 +45,8 @@ namespace Skrypton.ScriptControlSupport
             hints.AddRange(UnusedVariables(statements, tokens, lines));
             hints.AddRange(UnusedPrivateProcedures(statements, tokens, lines));
             hints.AddRange(ConstantConditions(statements, lines));
+            if (declaredObjects != null)
+                hints.AddRange(UnknownMembersOfHostObjects(statements, lines, declaredObjects));
             return hints.OrderBy(h => h.Line).ThenBy(h => h.Column).ToList();
         }
 
@@ -288,11 +293,55 @@ namespace Skrypton.ScriptControlSupport
             return null;
         }
 
-        private static ScriptCodeHint Hint(string code, string description, IToken token, string[] lines, IReadOnlyList<ScriptFix> fixes)
+        /// <summary>
+        /// SKY204: "name.Member" of a host object whose declared type has no member of that name (a method, property or field, any case) - error 438 when
+        /// the line runs. Not for a late-bound type (object, a COM object, IReflect, dynamic) and not for a name that the script declares as well (a
+        /// variable, parameter, procedure, class or constant of its name hides the host object)
+        /// </summary>
+        private static IEnumerable<Error> UnknownMembersOfHostObjects(List<Statement> statements, string[] lines, IReadOnlyDictionary<string, Type> declaredObjects)
+        {
+            HashSet<string> declaredByTheScript = new HashSet<string>(
+                statements.Where(IsDeclaration).SelectMany(s => s.Tokens).OfType<NameToken>().Select(t => t.Content),
+                StringComparer.OrdinalIgnoreCase);
+            foreach (Statement statement in statements)
+            {
+                for (int index = 0; index + 2 < statement.Tokens.Length; index++)
+                {
+                    IToken target = statement.Tokens[index];
+                    if (!(target is NameToken) || !(statement.Tokens[index + 1] is MemberAccessorOrDecimalPointToken) || !(statement.Tokens[index + 2] is AtomToken member))
+                        continue;
+                    if ((index > 0) && (statement.Tokens[index - 1] is MemberAccessorOrDecimalPointToken))
+                        continue; // "x.o.M": a member of something else
+                    if (declaredByTheScript.Contains(target.Content) || !declaredObjects.TryGetValue(target.Content, out Type? type) || IsLateBound(type) || HasMember(type, member.Content) || (member.GetColumnIndex() < 0))
+                        continue;
+                    string typeName = declaredObjects.Keys.First(k => k.Equals(target.Content, StringComparison.OrdinalIgnoreCase));
+                    yield return Hint(UnknownMemberCode, $"'{member.Content}' is not a member of '{typeName}' ({type.Name}) - error 438 when the line runs", member, lines, Array.Empty<ScriptFix>(), ScriptDiagnosticSeverity.Warning);
+                }
+            }
+        }
+
+        private static bool IsDeclaration(Statement statement) =>
+            statement.IsWord(0, "DIM") || statement.IsWord(0, "REDIM") || statement.IsWord(0, "CONST") || statement.IsWord(0, "CLASS")
+            || ((statement.IsWord(0, "PUBLIC") || statement.IsWord(0, "PRIVATE")) && !(ProcedureNameIndex(statement) >= 0) && !statement.IsWord(1, "CONST")) // Public x, y
+            || statement.IsWord(1, "CONST") // Private Const x = 1
+            || (ProcedureNameIndex(statement) >= 0); // its name and its parameters
+
+        private static bool IsLateBound(Type type) =>
+            (type == typeof(object)) || type.IsCOMObject || typeof(System.Reflection.IReflect).IsAssignableFrom(type) || typeof(System.Dynamic.IDynamicMetaObjectProvider).IsAssignableFrom(type);
+
+        private static bool HasMember(Type type, string name)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.IgnoreCase | System.Reflection.BindingFlags.FlattenHierarchy;
+            return new[] { type }.Concat(type.GetInterfaces())
+                .Any(t => t.GetMember(name, System.Reflection.MemberTypes.Method | System.Reflection.MemberTypes.Property | System.Reflection.MemberTypes.Field, flags).Length > 0);
+        }
+
+        private static ScriptCodeHint Hint(string code, string description, IToken token, string[] lines, IReadOnlyList<ScriptFix> fixes, ScriptDiagnosticSeverity severity = ScriptDiagnosticSeverity.Hint)
         {
             int line = token.LineIndex;
             string text = ((line >= 1) && (line <= lines.Length)) ? lines[line - 1] : "";
-            return new ScriptCodeHint(code, description, line, token.GetColumnIndex(), token.Content.Length, text, fixes);
+            return new ScriptCodeHint(code, description, line, token.GetColumnIndex(), token.Content.Length, text, fixes, severity);
         }
     }
 }

@@ -14,9 +14,11 @@ namespace Skrypton.Tests.Issues
     [TestClass]
     public sealed class Issue422CodeAnalysisTests : TestBase
     {
-        private IEagerScriptEngine CreateEngine(string body, ScriptVerificationMode mode = ScriptVerificationMode.CollectAllIssues)
+        private IEagerScriptEngine CreateEngine(string body, ScriptVerificationMode mode = ScriptVerificationMode.CollectAllIssues, params (string Name, Type Type)[] hostObjects)
         {
             IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], treatWarningsAsErrors: false, undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            foreach ((string name, Type type) in hostObjects)
+                engine.DeclareObject(name, type);
             engine.VerificationMode = mode;
             engine.SetCode(body + "\r\n' " + Guid.NewGuid().ToString("N"));
             return engine;
@@ -113,6 +115,58 @@ namespace Skrypton.Tests.Issues
             foreach (ScriptTextEdit edit in fix.Edits)
                 lines[edit.Line - 1] = lines[edit.Line - 1].Remove(edit.Column, edit.Length).Insert(edit.Column, edit.NewText);
             Assert.AreEqual(expected, string.Join("\r\n", lines.Take(lines.Length - 1)));
+        }
+
+        /// <summary>
+        /// The contract of a host object (issue #422 T7)
+        /// </summary>
+        public interface ITypedHost
+        {
+            string Name { get; }
+
+            void Log(string text);
+        }
+
+        /// <summary>
+        /// Issue #422 T7: a member of a host object that its declared type does not have is a Warning (SKY204, error 438 when the line runs) - not for a
+        /// late-bound host object (object) and not when the script declares the name as well
+        /// </summary>
+        [TestMethod]
+        public void AMemberThatTheTypeOfAHostObjectDoesNotHaveIsAWarning()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "host.Log \"a\"\r\n" +
+                "x = host.Nme\r\n" +
+                "HOST.log host.NAME\r\n" +
+                "host.Save : late.Anything\r\n" +
+                "x = y.host.Missing",
+                ScriptVerificationMode.CollectAllIssues,
+                ("host", typeof(ITypedHost)),
+                ("late", typeof(object)));
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(new[]
+            {
+                "2:10 SKY204 Warning 'Nme' is not a member of 'host' (ITypedHost) - error 438 when the line runs",
+                "4:6 SKY204 Warning 'Save' is not a member of 'host' (ITypedHost) - error 438 when the line runs",
+            }, engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Code + " " + e.Severity + " " + e.Description).ToArray());
+        }
+
+        [TestMethod]
+        [DataRow("Sub S(host)\r\n    host.Save\r\nEnd Sub")]
+        [DataRow("Dim host\r\nhost.Save")]
+        [DataRow("Class host\r\nEnd Class")]
+        public void AHostObjectThatTheScriptDeclaresAsWellHasNoWarning(string body)
+        {
+            using IEagerScriptEngine engine = CreateEngine(body, ScriptVerificationMode.CollectAllIssues, ("host", typeof(ITypedHost)));
+            try
+            {
+                engine.CompileCode().Dispose();
+            }
+            catch (Exception e) when (engine.Error.Number != 0)
+            {
+                _ = e; // a name of the script and of a host object may be an error of its own
+            }
+            Assert.IsFalse(engine.Errors.Any(e => e.Code == "SKY204"), string.Join(" | ", engine.Errors.Select(e => e.Code + " " + e.Description)));
         }
 
         /// <summary>

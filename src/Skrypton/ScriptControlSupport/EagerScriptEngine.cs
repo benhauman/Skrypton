@@ -90,7 +90,7 @@ namespace Skrypton.ScriptControlSupport
             Expect(Phase.Code, nameof(CompileCode));
             ClearErrors();
             if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
-                _hints.AddRange(ScriptCodeAnalysis.Analyze(_culture, _code ?? "")); // the hints of the code analysis (issue #422 T6)
+                _hints.AddRange(ScriptCodeAnalysis.Analyze(_culture, _code ?? "", _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase))); // the hints of the code analysis (issue #422 T6), the members of the host objects (T7)
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             foreach ((string name, Type type, bool addMembers) in _declarations)
