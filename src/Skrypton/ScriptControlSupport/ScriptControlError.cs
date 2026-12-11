@@ -87,6 +87,8 @@ namespace Skrypton.ScriptControlSupport
                     }
                 }
             }
+            if (error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException)
+                Number = 1041; // Name redefined, as VBScript (issue #416)
             if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
             {
                 // "Name redefined" is reported at the name (Dim y, x: the column of x - issue #268)

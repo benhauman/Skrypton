@@ -18,6 +18,9 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class Node\r\nEnd Class\r\nDim node")]
         [DataRow("Sub S\r\nEnd Sub\r\nDim s")]
         [DataRow("Function F\r\nEnd Function\r\nDim a, f")]
+        [DataRow("Dim A\r\nSub A()\r\nEnd Sub")] // the redefinition is the Sub, not the Dim above it (issue #416)
+        [DataRow("Dim F\r\nFunction F()\r\nEnd Function")]
+        [DataRow("Dim Node\r\nClass Node\r\nEnd Class")]
         public void NameRedefinedAsCscript(string script)
         {
             string path = Path.Combine(Path.GetTempPath(), "skrypton_redefined_" + Guid.NewGuid().ToString("N") + ".vbs");
