@@ -14,16 +14,16 @@ namespace Skrypton.Tests.Issues
     public sealed class Issue422CSharpErrorLineTests : TestBase
     {
         /// <summary>
-        /// A Sub and a Property Get of a name in a class (valid VBScript, #422 F26) are two C# methods of the name (CS0111) - reported at the Property Get
+        /// A Sub with the name of its class (valid VBScript, #422 F29) is a C# member with the name of its type (CS0542) - reported at the Sub
         /// </summary>
         [TestMethod]
         public void AnErrorOfTheCSharpCompilerIsAtTheLineOfTheScript()
         {
             using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
-            engine.SetCode("Dim x\r\nClass C\r\n    Sub M\r\n    End Sub\r\n    Property Get M\r\n    End Property\r\nEnd Class\r\n' " + Guid.NewGuid().ToString("N"));
+            engine.SetCode("Dim x\r\nClass C\r\n    Sub C\r\n    End Sub\r\nEnd Class\r\n' " + Guid.NewGuid().ToString("N"));
             Assert.Throws<Exception>(() => engine.CompileCode());
-            Assert.AreEqual(5, engine.Error.Line, engine.Error.Description);
-            Assert.StartsWith("Compilation failed - CS0111: ", engine.Error.Description);
+            Assert.AreEqual(3, engine.Error.Line, engine.Error.Description);
+            Assert.StartsWith("Compilation failed - CS0542: ", engine.Error.Description);
         }
     }
 }

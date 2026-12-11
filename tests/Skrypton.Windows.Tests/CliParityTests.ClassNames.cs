@@ -36,5 +36,15 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class C\r\n    Public Property Get P\r\n    End Property\r\n    Function P\r\n    End Function\r\nEnd Class")]
         [DataRow("Sub A\r\n    WScript.Echo 1\r\nEnd Sub\r\nSub A\r\n    WScript.Echo 2\r\nEnd Sub\r\nClass C\r\n    Public Property Get P\r\n        P = 3\r\n    End Property\r\n    Public Property Let P(v)\r\n    End Property\r\n    Public Property Set P(v)\r\n    End Property\r\nEnd Class\r\nSub S\r\n    Const A = 4\r\n    WScript.Echo A\r\nEnd Sub\r\nA\r\nS\r\nWScript.Echo (New C).P")] // valid
         public void NameRedefinedByAClassProcedureOrConstAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
+        /// A Sub or Function of a class with a Property of its name after it is replaced by the Property (issue #422 F26) - it was a compilation error
+        /// of C# (CS0111); reading a Property Let / Set only (write-only) is 438, not 450 (issue #422 F27). The output must be cscript's
+        /// </summary>
+        [TestMethod]
+        [DataRow("Class C\r\n    Function M\r\n        WScript.Echo \"fn\"\r\n        M = 2\r\n    End Function\r\n    Property Get M\r\n        WScript.Echo \"get\"\r\n        M = 1\r\n    End Property\r\n    Property Let M(v)\r\n        WScript.Echo \"let \" & v\r\n    End Property\r\n    Sub T\r\n        M\r\n        x = M\r\n        WScript.Echo x\r\n    End Sub\r\nEnd Class\r\nDim o, x\r\nSet o = New C\r\no.M\r\nx = o.M\r\nWScript.Echo x\r\nCall o.M()\r\no.M = 5\r\no.T")]
+        [DataRow("Class C\r\n    Sub M\r\n        WScript.Echo \"sub\"\r\n    End Sub\r\n    Property Let M(v)\r\n        WScript.Echo \"let \" & v\r\n    End Property\r\nEnd Class\r\nDim o\r\nSet o = New C\r\no.M = 3\r\nOn Error Resume Next\r\no.M\r\nWScript.Echo Err.Number")]
+        [DataRow("Class C\r\n    Property Let M(v)\r\n    End Property\r\nEnd Class\r\nClass D\r\n    Property Get P(a)\r\n    End Property\r\n    Property Let M(v)\r\n    End Property\r\n    Property Let Q(a, v)\r\n    End Property\r\n    Sub S(a)\r\n    End Sub\r\nEnd Class\r\nDim o, d, x\r\nSet o = New C\r\nSet d = New D\r\nOn Error Resume Next\r\nx = o.M\r\nWScript.Echo Err.Number : Err.Clear\r\no.M\r\nWScript.Echo Err.Number : Err.Clear\r\no.M = 1\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.M\r\nWScript.Echo Err.Number : Err.Clear\r\nd.M\r\nWScript.Echo Err.Number : Err.Clear\r\nd.M = 1\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.Q(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nd.Q(1) = 2\r\nWScript.Echo Err.Number : Err.Clear\r\nd.S 1, 2\r\nWScript.Echo Err.Number")]
+        public void ProcedureAndPropertyOfANameInAClassAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
 }

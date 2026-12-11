@@ -176,6 +176,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
+        /// <summary>
+        /// A Sub or Function of a class with a Property of its name after it is replaced by that Property, as VBScript ("o.M" calls the Property Get,
+        /// with only a Property Let it is error 438) - it was two C# methods of the name, a compilation error of C# (CS0111 - issue #422 F26)
+        /// </summary>
+        private static bool IsReplacedByALaterProperty(AbstractFunctionBlock procedure, ScopeAccessInformation scopeAccessInformation)
+        {
+            return (scopeAccessInformation.ScopeDefiningParent is ClassBlock) && !(procedure is PropertyBlock)
+                && scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                    .SkipWhile(b => b != procedure)
+                    .OfType<PropertyBlock>()
+                    .Any(property => string.Equals(property.Name.Content, procedure.Name.Content, StringComparison.OrdinalIgnoreCase));
+        }
+
         protected TranslationResult? TryToTranslateClass(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             var classBlock = block as ClassBlock;
@@ -629,6 +642,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 return null;
             if (IsRedefinition(functionBlock, functionBlock.Name, scopeAccessInformation))
                 return translationResult; // the translation goes on without this procedure (issue #422 T3c)
+            if (IsReplacedByALaterProperty(functionBlock, scopeAccessInformation))
+                return translationResult;
 
             var codeBlockTranslator = new FunctionBlockTranslator(
                 _supportRefName,
