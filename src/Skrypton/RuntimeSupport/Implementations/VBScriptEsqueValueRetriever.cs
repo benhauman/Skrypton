@@ -1368,6 +1368,23 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// The global scope or a class of the translated script (compiled from it - the built-ins carry SourceClassName too, but they are in Skrypton)
         /// </summary>
+        /// <summary>
+        /// A Property Let / Set of a class of the script (a void method with the TranslatedProperty attribute): reading it ("x = o.M" of a write-only
+        /// property) is error 438, as VBScript - not 450 (issue #422 F27)
+        /// </summary>
+        private static bool IsPropertyLetOrSet(MethodInfo method) =>
+            (method.ReturnType == typeof(void)) && (method.GetCustomAttribute<Skrypton.RuntimeSupport.Attributes.TranslatedPropertyAttribute>() != null);
+
+        /// <summary>
+        /// A member of a class of the script that can be called or read: not a Property Let / Set only (a property without a getter)
+        /// </summary>
+        private static bool CanBeCalled(MemberInfo member) => member switch
+        {
+            MethodInfo method => !IsPropertyLetOrSet(method),
+            PropertyInfo property => property.CanRead,
+            _ => true,
+        };
+
         private static bool IsCodeOfTheScript(Type type)
         {
             return typeof(GlobalReferencesBase).IsAssignableFrom(type)
@@ -1624,7 +1641,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 // a member of a class of the script (with an indexed property: TranslatedPropertyIReflectImplementation) with another number of
                 // arguments ("o.F 1, 2", "o" of a default Property Get P(a)) is error 450, as with VBScript - it was 438 or a message of .NET (issue #422 F23)
                 bool ofTheScript = target is Skrypton.RuntimeSupport.Compat.TranslatedPropertyIReflectImplementation;
-                bool memberOfTheScript = ofTheScript && ((members.Length > 0) || (member != null));
+                bool memberOfTheScript = ofTheScript && (members.Any(CanBeCalled) || ((member != null) && CanBeCalled(member))); // not a Property Let / Set only: 438 (issue #422 F27)
                 // the default member of a class of the script without one ("x = o" without Set) is error 438, as with VBScript - "[DISPID=0]" of a
                 // .NET type without a default member was its ToString (a String - issue #422 F23)
                 if (ofTheScript && (optionalName == null) && !Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => GetDefaultGetMethods(targetType, count, allowPrivateAccess).Length > 0))
@@ -1751,7 +1768,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     }
 
                     // the member with another number of arguments: error 450, as with VBScript (F2(1) for Function F2(a, b) - issue #257)
-                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && GetNamedGetMethods(targetType, optionalName, count, allowPrivateAccess).Any()))
+                    if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && GetNamedGetMethods(targetType, optionalName, count, allowPrivateAccess).Any(method => !IsPropertyLetOrSet(method))))
                     {
                         return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
                     }
