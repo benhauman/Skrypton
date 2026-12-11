@@ -96,7 +96,46 @@ namespace Skrypton.Tests.Issues
                 "    Set oHLServer       = s essi on(\"serverconnection\")\r\n" +
                 "    Set oMailRequestXXX = session(\"mailrequest\")\r\n" +
                 "End Sub";
-            string[] fixed1 = new string[0];
+            (string result, string[] applied, Error? remaining) = AcceptPreferredFixes(script);
+            Assert.IsNull(remaining, "every error had a preferred fix: " + remaining?.Description);
+            CollectionAssert.AreEqual(new[] { "Remove the space: oMailRequest", "Remove the space: session", "Use oMailRequest" }, applied);
+            StringAssert.Contains(result, "    Set oMailRequest     = session(\"mailrequest\")");
+            StringAssert.Contains(result, "    Set oHLServer       = session(\"serverconnection\")");
+            StringAssert.Contains(result, "    Set oMailRequest = session(\"mailrequest\")");
+        }
+
+        /// <summary>
+        /// Not every error has a preferred fix: "auto fix" applies the safe ones and stops at the first error without one, which stays reported (the
+        /// script does not compile) - "x = a b" may as well be "x = a + b"
+        /// </summary>
+        [TestMethod]
+        public void AcceptingThePreferredFixesStopsAtAnErrorWithoutOne()
+        {
+            string script =
+                "Option Explicit\r\n" +
+                "Dim session, a, b, x\r\n" +
+                "Sub ProcessIn\r\n" +
+                "    Dim oMailRequest\r\n" +
+                "    Set oMa ilRequest = session(\"mailrequest\")\r\n" +
+                "    x = a b\r\n" +
+                "End Sub";
+            (string result, string[] applied, Error? remaining) = AcceptPreferredFixes(script);
+            CollectionAssert.AreEqual(new[] { "Remove the space: oMailRequest" }, applied, "the safe fix is applied");
+            StringAssert.Contains(result, "    Set oMailRequest = session(\"mailrequest\")");
+            Assert.IsNotNull(remaining, "the script does not compile");
+            Assert.AreEqual(1025, remaining.Number);
+            Assert.AreEqual(6, remaining.Line);
+            Assert.IsFalse(remaining.Fixes.Any(f => f.IsPreferred), "no preferred fix - the author decides");
+            StringAssert.Contains(result, "    x = a b", "the line without a fix is unchanged");
+        }
+
+        /// <summary>
+        /// "Auto fix": compile, apply the preferred fix of the error, compile again - until the script compiles or an error has no preferred fix (that
+        /// error is returned); each round must remove its error, so it ends
+        /// </summary>
+        private (string Script, string[] Applied, Error? Remaining) AcceptPreferredFixes(string script)
+        {
+            string[] applied = Array.Empty<string>();
             for (int round = 0; round < 10; round++)
             {
                 using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
@@ -104,21 +143,18 @@ namespace Skrypton.Tests.Issues
                 try
                 {
                     engine.CompileCode().Dispose();
-                    Assert.AreEqual(3, fixed1.Length, "three fixes were applied: " + string.Join(", ", fixed1));
-                    StringAssert.Contains(script, "    Set oMailRequest     = session(\"mailrequest\")");
-                    StringAssert.Contains(script, "    Set oHLServer       = session(\"serverconnection\")");
-                    StringAssert.Contains(script, "    Set oMailRequest = session(\"mailrequest\")");
-                    return;
+                    return (script, applied, null);
                 }
                 catch (Exception)
                 {
-                    ScriptFix preferred = engine.Error.Fixes.SingleOrDefault(f => f.IsPreferred)
-                        ?? throw new AssertFailedException($"no preferred fix for {engine.Error.Line}:{engine.Error.Column} {engine.Error.Description}");
+                    ScriptFix? preferred = engine.Error.Fixes.SingleOrDefault(f => f.IsPreferred);
+                    if (preferred == null)
+                        return (script, applied, engine.Error);
                     script = Apply(script, preferred);
-                    fixed1 = fixed1.Concat(new[] { preferred.Title }).ToArray();
+                    applied = applied.Concat(new[] { preferred.Title }).ToArray();
                 }
             }
-            Assert.Fail("the fixes did not converge");
+            throw new AssertFailedException("the fixes did not converge: " + string.Join(", ", applied));
         }
 
         [TestMethod]
