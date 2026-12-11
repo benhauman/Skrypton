@@ -35,6 +35,11 @@ namespace Skrypton.LegacyParser
         private const string LengthDataKey = "Skrypton.CompilationErrorLength";
 
         /// <summary>
+        /// The Data key of the code of a rule of Skrypton ("SKY102") - Error.Code; without it the code is the VBScript number
+        /// </summary>
+        internal const string CodeDataKey = "Skrypton.DiagnosticCode";
+
+        /// <summary>
         /// Records the 1-based line and the 0-based column of the token where the error is (issue #422 T2: the column of the token, not one searched
         /// again on the line) on a new exception and returns it (to throw it)
         /// </summary>

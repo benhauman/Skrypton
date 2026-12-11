@@ -46,6 +46,19 @@ namespace Skrypton.Tests.Issues
         }
 
         [TestMethod]
+        public void AnUndeclaredVariableInStrictModeIsAtItsNameWithItsSkryptonCode()
+        {
+            using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: true, mode: ScriptEngineMode.EagerScript));
+            engine.SetCode("' " + Guid.NewGuid().ToString("N") + "\r\nDim session\r\nSub ProcessIn\r\n    Dim oMailRequest\r\n    Set oMailRequestXXX = session\r\nEnd Sub\r\n");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            Assert.AreEqual(5, engine.Error.Line, "it was line 0");
+            Assert.AreEqual(8, engine.Error.Column, "oMailRequestXXX (0-based)");
+            Assert.AreEqual("oMailRequestXXX".Length, engine.Error.Length);
+            Assert.AreEqual("SKY102", engine.Error.Code);
+            Assert.AreEqual(ScriptDiagnosticStage.Translate, engine.Error.Stage);
+        }
+
+        [TestMethod]
         public void ARunErrorHasTheStageRun()
         {
             using IEagerScriptEngine engine = CreateEngine("Function Divide(a)\r\n    Divide = a / 0\r\nEnd Function\r\n");

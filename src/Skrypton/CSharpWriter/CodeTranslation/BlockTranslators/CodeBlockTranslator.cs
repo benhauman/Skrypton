@@ -820,7 +820,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     }
                     else
                     {
-                        throw new InvalidOperationException($"Error {errorKey}: Undeclared variable: '{undeclaredVariable.Content}' (line:{undeclaredVariable.LineIndex}) used by '{block?.GetType().Name}' in '{scopeName}'");
+                        // at the name (line and column) with its code, so that an editor can show it (issue #422 T3 - it was line 0)
+                        InvalidOperationException undeclared = new InvalidOperationException($"Error {errorKey}: Undeclared variable: '{undeclaredVariable.Content}' (line:{undeclaredVariable.LineIndex}) used by '{block?.GetType().Name}' in '{scopeName}'");
+                        undeclared.Data[CompilationErrorLine.CodeDataKey] = errorKey;
+                        throw CompilationErrorLine.WithPosition(undeclared, undeclaredVariable);
                     }
                 }
             }

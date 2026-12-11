@@ -30,7 +30,9 @@ namespace Skrypton.ScriptControlSupport
         /// </summary>
         public ScriptDiagnosticSeverity Severity => ScriptDiagnosticSeverity.Error;
 
-        public string Code => Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public string Code => _code ?? Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        private string? _code;
 
         public int Length { get; private set; }
 
@@ -48,6 +50,7 @@ namespace Skrypton.ScriptControlSupport
             Column = 0;
             Length = 0;
             Stage = ScriptDiagnosticStage.Parse;
+            _code = null;
         }
 
         /// <summary>
@@ -127,6 +130,7 @@ namespace Skrypton.ScriptControlSupport
                 Length = Skrypton.LegacyParser.CompilationErrorLine.GetLength(error);
             }
             Stage = GetStage(error, isCompilationError);
+            _code = error.Data[Skrypton.LegacyParser.CompilationErrorLine.CodeDataKey] as string; // a rule of Skrypton (SKY102), else the number
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
         }
 

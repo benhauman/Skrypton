@@ -282,8 +282,8 @@ namespace Skrypton.ScriptControlSupport
         ScriptDiagnosticSeverity Severity { get; }
 
         /// <summary>
-        /// The code: the VBScript error number as text ("1025") for an error of VBScript, "SKY" and a number for an analysis of Skrypton (Number is
-        /// 0 then) - stable, for help links, filters and translations of the message by the host
+        /// The code: the VBScript error number as text ("1025") for an error of VBScript, "SKY" and a number for a rule of Skrypton ("SKY102": an
+        /// undeclared variable in strict mode) - stable, for help links, filters and translations of the message by the host
         /// </summary>
         string Code { get; }
 
