@@ -230,11 +230,11 @@ namespace Skrypton.ScriptControlSupport
                     continue;
 
                 // The statement that this C# line belongs to started on the closest mapped line at or before it
-                int[] candidates = sourceLineMap.Keys.Where(l => l <= csLine).ToArray();
-                if (candidates.Length == 0)
+                int scriptLine = CompiledScript.ScriptLineOf(csLine, sourceLineMap);
+                if (scriptLine == 0)
                     continue;
                 csLineOfError = csLine;
-                return sourceLineMap[candidates.Max()];
+                return scriptLine;
             }
             return 0;
         }

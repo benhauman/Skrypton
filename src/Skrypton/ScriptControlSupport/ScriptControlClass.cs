@@ -453,8 +453,15 @@ namespace Skrypton.ScriptControlSupport
             Assembly programAssembly = CompiledProgramCache.GetOrAdd(cacheKey, () =>
             {
                 int execNumber = Interlocked.Increment(ref _lastExecNumber); // threadsafe
-                CodeLoadContext? asmctx = RoslynScriptControl.CompileCSharpProgram(_config, "TempScriptProgram", codeNumber: execNumber, csCode, _config.NoWarn);
-                return asmctx!.LoadedAssembly;
+                try
+                {
+                    CodeLoadContext? asmctx = RoslynScriptControl.CompileCSharpProgram(_config, "TempScriptProgram", codeNumber: execNumber, csCode, _config.NoWarn);
+                    return asmctx!.LoadedAssembly;
+                }
+                catch (CompilationFailedException e) when ((_lastSourceLineMap != null) && Skrypton.LegacyParser.CompilationErrorLine.Record(e, CompiledScript.ScriptLineOf(e.CSharpLine, _lastSourceLineMap)))
+                {
+                    throw; // (the filter records the line of the script and is false - issue #422 T5)
+                }
             });
             LastExecutedProgramAssembly = programAssembly;
             programAssemblyIfCompiled = programAssembly;
