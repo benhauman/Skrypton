@@ -255,7 +255,7 @@ namespace Skrypton.CSharpWriter
             }
         }
 
-        private static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)
+        internal static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)
         {
             // Break down content into String, Comment and UnprocessedContent tokens
             List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent);

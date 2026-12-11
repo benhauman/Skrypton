@@ -102,7 +102,9 @@ namespace Skrypton.ScriptControlSupport
         /// column and description, in the order of the lines; Error (the error found first) is one of them. CompileCode finds the errors of the
         /// script one after another: after an error it translates the script again without that line, up to 20 errors - a line that has an
         /// error already ends the search (issue #409). Each entry has its Severity, Code, Length (of the token) and Stage, so that an editor can
-        /// underline it (issue #422)
+        /// underline it (issue #422). With CollectAllIssues CompileCode adds the hints of the code analysis (Severity Hint, Stage Analysis, Number 0,
+        /// Code SKY2nn: an unused variable or private procedure, a condition that is always True or False - issue #422 T6), also when the script
+        /// compiles; hints do not make CompileCode fail
         /// </summary>
         IReadOnlyList<Error> Errors { get; }
     }

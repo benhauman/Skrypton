@@ -89,6 +89,8 @@ namespace Skrypton.ScriptControlSupport
         {
             Expect(Phase.Code, nameof(CompileCode));
             ClearErrors();
+            if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
+                _hints.AddRange(ScriptCodeAnalysis.Analyze(_culture, _code ?? "")); // the hints of the code analysis (issue #422 T6)
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             foreach ((string name, Type type, bool addMembers) in _declarations)
@@ -219,12 +221,15 @@ namespace Skrypton.ScriptControlSupport
 
         private readonly List<Error> _furtherErrors = new List<Error>();
 
-        public IReadOnlyList<Error> Errors => (_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
+        private readonly List<Error> _hints = new List<Error>();
+
+        public IReadOnlyList<Error> Errors => ((_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors)).Concat(_hints).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
 
         private void ClearErrors()
         {
             _error.Clear();
             _furtherErrors.Clear();
+            _hints.Clear();
         }
 
         /// <summary>
