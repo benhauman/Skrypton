@@ -158,6 +158,20 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     isSetStatement ? ValueSetTypeOptions.Set : ValueSetTypeOptions.Let
                 );
             }
+
+            // Set without an assignment ("Set oMa ilRequest = session(...)" - a name with a space in it) is "Expected '='" (1011) in VBScript,
+            // at the token after the target - it was a call of the first name with the rest as its argument, so it compiled (issue #420)
+            if (isSetStatement)
+            {
+                int targetLength = 1;
+                while ((targetLength < initialTokens.Count) && IsAssignmentTarget(initialTokens.Take(targetLength + 1).ToList()))
+                    targetLength++;
+                IToken? unexpected = (targetLength < initialTokens.Count) ? initialTokens[targetLength] : null;
+                int lineIndex = (unexpected ?? initialTokens.LastOrDefault() ?? firstTokenAsKeyword!).LineIndex;
+                SourceProcessingException expectedEquals = new SourceProcessingException(new SourceProcessingError(lineIndex, ExpectedEquals));
+                expectedEquals.Data[ExpectedEqualsAtDataKey] = unexpected?.Content ?? "";
+                throw expectedEquals;
+            }
             return new Statement(
                 valueToSetTokens,
                 hasCallPrefix ? Statement.CallPrefixOptions.Present : Statement.CallPrefixOptions.Absent
@@ -195,6 +209,16 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             }
             return true;
         }
+
+        /// <summary>
+        /// The message of a Set statement without "=" (VBScript error 1011)
+        /// </summary>
+        internal const string ExpectedEquals = "Expected '='";
+
+        /// <summary>
+        /// The Data key of the exception "Expected '='": the token where the "=" was expected (empty at the end of the statement) - for the column
+        /// </summary>
+        internal const string ExpectedEqualsAtDataKey = "Skrypton.ExpectedEqualsAt";
 
         private static readonly string[] ValuesOfTheLanguage = { "TRUE", "FALSE", "NOTHING", "EMPTY", "NULL" };
 
