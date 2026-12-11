@@ -88,6 +88,19 @@ namespace Skrypton.Windows.Tests
             Assert.AreEqual(1, redefined.Length);
             Assert.AreEqual(ScriptDiagnosticStage.Translate, redefined.Stage);
             Assert.ThrowsExactly<InvalidOperationException>(() => engine.RunGlobalCode(), "the phases of the engine");
+
+            // the fixes are copied to the host too (issue #422 T3d)
+            using IEagerScriptEngine split = domain.CreateEngine(CultureInfo.InvariantCulture, Options);
+            split.SetCode("Dim oMailRequest\r\nSet oMa ilRequest = Nothing\r\n");
+            Assert.ThrowsExactly<IsolatedScriptException>(() => split.CompileCode());
+            ScriptFix fix = split.Error.Fixes.Single();
+            Assert.AreEqual("Remove the space: oMailRequest", fix.Title);
+            Assert.IsTrue(fix.IsPreferred);
+            ScriptTextEdit edit = fix.Edits.Single();
+            Assert.AreEqual(2, edit.Line);
+            Assert.AreEqual(4, edit.Column);
+            Assert.AreEqual("oMa ilRequest".Length, edit.Length);
+            Assert.AreEqual("oMailRequest", edit.NewText);
         }
 
         [TestMethod]

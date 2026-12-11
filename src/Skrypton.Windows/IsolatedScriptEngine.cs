@@ -235,6 +235,9 @@ namespace Skrypton.Windows
                 Code = (string?)values[9] ?? "";
                 Length = (int)values[10]!;
                 Stage = (ScriptDiagnosticStage)(int)values[11]!;
+                Fixes = ((object?[])values[12]!).Cast<object?[]>()
+                    .Select(fix => new ScriptFix((string)fix[0]!, (bool)fix[1]!, ((object?[])fix[2]!).Cast<object?[]>().Select(edit => new ScriptTextEdit((int)edit[0]!, (int)edit[1]!, (int)edit[2]!, (string)edit[3]!)).ToArray()))
+                    .ToArray();
             }
 
             public int Number { get; private set; }
@@ -249,6 +252,7 @@ namespace Skrypton.Windows
             public string Code { get; private set; } = "";
             public int Length { get; private set; }
             public ScriptDiagnosticStage Stage { get; private set; }
+            public IReadOnlyList<ScriptFix> Fixes { get; private set; } = Array.Empty<ScriptFix>();
 
             public void Clear()
             {
@@ -264,6 +268,7 @@ namespace Skrypton.Windows
                 Code = "";
                 Length = 0;
                 Stage = ScriptDiagnosticStage.Parse;
+                Fixes = Array.Empty<ScriptFix>();
             }
         }
 

@@ -296,6 +296,12 @@ namespace Skrypton.ScriptControlSupport
         /// The stage that found it
         /// </summary>
         ScriptDiagnosticStage Stage { get; }
+
+        /// <summary>
+        /// The fixes that Skrypton proposes (empty if there is no safe one) - text edits that a script editor can offer as "fix" / "auto fix" (issue
+        /// #422 T3d)
+        /// </summary>
+        System.Collections.Generic.IReadOnlyList<ScriptFix> Fixes { get; }
     }
     //[ComImport]
     //[Guid("70841C73-067D-11D0-95D8-00A02463AB28")]

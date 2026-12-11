@@ -74,7 +74,7 @@ namespace Skrypton.Windows
         /// <summary>
         /// The positions of the reply of an engine channel: the failure (null, or the type name and the message of the exception), the result, the
         /// arguments (ByRef arguments of CallProcedure changed), the Error and the Errors of the engine (each: Number, Source, Description, HelpFile,
-        /// HelpContext, Text, Line, Column, Severity, Code, Length, Stage). The result of CompileCode: the key, Reused, the procedures and the channel of the version.
+        /// HelpContext, Text, Line, Column, Severity, Code, Length, Stage, Fixes: each Title, IsPreferred, Edits - Line, Column, Length, NewText). The result of CompileCode: the key, Reused, the procedures and the channel of the version.
         /// </summary>
         internal static class Reply
         {
@@ -207,7 +207,7 @@ namespace Skrypton.Windows
                 }
             }
 
-            private static object?[] ToValues(Error error) => new object?[] { error.Number, error.Source, error.Description, error.HelpFile, error.HelpContext, error.Text, error.Line, error.Column, (int)error.Severity, error.Code, error.Length, (int)error.Stage };
+            private static object?[] ToValues(Error error) => new object?[] { error.Number, error.Source, error.Description, error.HelpFile, error.HelpContext, error.Text, error.Line, error.Column, (int)error.Severity, error.Code, error.Length, (int)error.Stage, error.Fixes.Select(fix => new object?[] { fix.Title, fix.IsPreferred, fix.Edits.Select(edit => new object?[] { edit.Line, edit.Column, edit.Length, edit.NewText }).ToArray() }).ToArray() };
         }
 
         /// <summary>
