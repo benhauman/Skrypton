@@ -27,6 +27,14 @@ namespace Skrypton.Windows.Tests
         public void OperatorAfterTheTargetOfACallAsCscript(string script) => AssertSameOutputAsCscript(script);
 
         /// <summary>
+        /// Brackets after the brackets of the target of a call statement: the value of the target is called with them - "o(1)(2) &amp; 3" calls o(1)
+        /// with the argument "(2) &amp; 3" (issue #422 F19); it failed to translate ("Expressions with more than three segments are invalid")
+        /// </summary>
+        [TestMethod]
+        [DataRow("Class C\r\n    Public Default Function F(a)\r\n        WScript.Echo \"F \" & a\r\n        Set F = Me\r\n    End Function\r\nEnd Class\r\nDim o\r\nSet o = New C\r\no(1)(2)\r\no(1)(2) & 3\r\no(1)(2)(3)\r\no(1)(2).F 4\r\no(1)(2).F(5)(6) + 1\r\nCall o(1)(7)\r\nWScript.Echo \"ok\"")]
+        public void CallOfTheValueOfACallAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
         /// The conditions of If / ElseIf / While / Do / Loop and the values of For / Select Case / Case are checked as the expression of an assignment
         /// (issue #422 T4): a value that is missing is "Syntax error"; a condition without Then, or with two values next to each other, is "Expected
         /// 'Then'" - an If found the Then of a later statement; a start value of For without To "Expected 'To'". They compiled or failed with an
