@@ -51,7 +51,7 @@ namespace Skrypton.LegacyParser
             if ((column >= 0) && !exception.Data.Contains(ColumnDataKey))
             {
                 exception.Data[ColumnDataKey] = column + columnOffset;
-                exception.Data[LengthDataKey] = (columnOffset == 0) ? token.Content.Length : 0; // after the token: no length
+                exception.Data[LengthDataKey] = ((columnOffset == 0) && !(token is Skrypton.LegacyParser.Tokens.Basic.AbstractEndOfStatementToken)) ? token.Content.Length : 0; // after the token, at the end of the statement: no length
             }
             return exception;
         }

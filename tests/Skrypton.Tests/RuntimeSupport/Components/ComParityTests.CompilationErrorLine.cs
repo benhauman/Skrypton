@@ -12,16 +12,16 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         /// its text - for errors of the tokenizer, the parser and the translation (issue #200)
         /// </summary>
         [TestMethod]
-        [DataRow("x = 1 * / 2")] // translation of the expression
+        [DataRow("x = 1 * / 2", 10)] // a missing operand: at the token, as cscript (issue #422 T4)
         [DataRow("q = (1 + 2")] // brackets
-        [DataRow("q = = 2")]
+        [DataRow("q = = 2", 6)]
         [DataRow("WScript.Echo (1")]
         [DataRow("Call")] // parser
         [DataRow("ReDim x(")]
         [DataRow("Exit For")] // translation of the block
         [DataRow("x = #99/99/99#")] // tokenizer
         [DataRow("x = \"abc")]
-        public void CompilationErrorReportsTheLineOfTheFailingStatement(string statement)
+        public void CompilationErrorReportsTheLineOfTheFailingStatement(string statement, int column = 2)
         {
             string script = "Dim x, q\r\n\r\nSub S\r\n  x = 1\r\n  " + statement + "\r\nEnd Sub\r\n";
             IScriptControl scriptengine = CreateScriptControlClass(CreateRuntimeHost(CreateTestHostServices()), VBScriptRuleConfiguration());
@@ -29,7 +29,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             Error error = scriptengine.Error!;
             Assert.AreEqual("Microsoft VBScript compilation error", error.Source);
             Assert.AreEqual(5, error.Line);
-            Assert.AreEqual(2, error.Column); // 0-based
+            Assert.AreEqual(column, error.Column); // 0-based: the statement, or the token where the error is
             Assert.AreEqual(statement, error.Text);
         }
     }

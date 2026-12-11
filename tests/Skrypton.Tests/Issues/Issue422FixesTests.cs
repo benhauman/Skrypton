@@ -64,6 +64,43 @@ namespace Skrypton.Tests.Issues
         }
 
         [TestMethod]
+        [DataRow("x = f(1, )", 9, 1, "x = f(1)")]
+        [DataRow("x = f(1,)", 8, 1, "x = f(1)")]
+        [DataRow("o.Method 1, 2,", 14, 0, "o.Method 1, 2")]
+        [DataRow("o.Method 1, 2,   ' a comment", 17, 0, "o.Method 1, 2   ' a comment")]
+        [DataRow("Call f(1, ) : x = 1", 10, 1, "Call f(1) : x = 1")]
+        public void AnEmptyLastArgumentProposesToRemoveTheComma(string line, int column, int length, string fixedLine)
+        {
+            // issue #422 T4: "Syntax error" where the argument was expected (the ")", the end of the statement), the fix is not preferred - an
+            // argument may be missing instead
+            Error error = CompileError("Dim x, o\r\nFunction f(a)\r\nEnd Function\r\n" + line);
+            Assert.AreEqual(1002, error.Number);
+            Assert.AreEqual("Syntax error", error.Description);
+            Assert.AreEqual(4, error.Line);
+            Assert.AreEqual(column, error.Column);
+            Assert.AreEqual(length, error.Length);
+            ScriptFix fix = error.Fixes.Single();
+            Assert.AreEqual("Remove the empty last argument", fix.Title);
+            Assert.IsFalse(fix.IsPreferred);
+            Assert.AreEqual(fixedLine, ApplyToLine(line, fix.Edits));
+        }
+
+        [TestMethod]
+        [DataRow("x = 1 &", 7)]
+        [DataRow("x = * 2", 4)]
+        [DataRow("x = (1, 2)", 6)]
+        public void AMissingOperandHasNoFix(string line, int column)
+        {
+            Error error = CompileError("Dim x\r\n" + line);
+            Assert.AreEqual(2, error.Line);
+            Assert.AreEqual(column, error.Column);
+            Assert.IsEmpty(error.Fixes, "the operand that is missing is not known");
+        }
+
+        private static string ApplyToLine(string line, System.Collections.Generic.IEnumerable<ScriptTextEdit> edits) =>
+            edits.OrderByDescending(e => e.Column).Aggregate(line, (text, edit) => text.Substring(0, edit.Column) + edit.NewText + text.Substring(edit.Column + edit.Length));
+
+        [TestMethod]
         public void AnUndefinedVariableProposesTheClosestNameOrADim()
         {
             const string script = "Option Explicit\r\nDim session\r\nSub ProcessIn\r\n    Dim oMailRequest\r\n    Set oMailRequestXXX = session\r\nEnd Sub";
