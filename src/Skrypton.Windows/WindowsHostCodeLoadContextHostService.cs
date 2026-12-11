@@ -1,9 +1,6 @@
 using System;
 using System.IO;
 using System.Reflection;
-#if !NETFRAMEWORK
-using System.Runtime.Loader;
-#endif
 using Skrypton.ScriptControlSupport;
 
 namespace Skrypton.Windows
@@ -63,20 +60,5 @@ namespace Skrypton.Windows
 #endif
             }
         }
-#if !NETFRAMEWORK
-
-        private sealed class CollectibleLoadContext : AssemblyLoadContext
-        {
-            // the dependencies of the program (Skrypton, the runtime) come from the load context that loaded Skrypton
-            private static readonly AssemblyLoadContext SkryptonLoadContext = GetLoadContext(typeof(IHostCodeLoadContext).Assembly) ?? Default;
-
-            public CollectibleLoadContext(string name)
-                : base(name, isCollectible: true)
-            {
-            }
-
-            protected override Assembly? Load(AssemblyName assemblyName) => SkryptonLoadContext.LoadFromAssemblyName(assemblyName);
-        }
-#endif
     }
 }

@@ -177,6 +177,50 @@ namespace Skrypton.ScriptControlSupport
 
         internal static CodeLoadContext? CompileCSharpProgram(ScriptControlConfiguration config, string programName, int codeNumber, string csCode, string[] nowarn, IHostCodeLoadContextHostService? codeLoadContextService = null)
         {
+            string codeName = $"InMemDynAsmKey{codeNumber}";
+            (byte[] assemblyBytes, byte[] pdbBytes) = EmitCSharpProgram(config, codeNumber, codeName, csCode, nowarn);
+            string tempFolderName = $"programName{codeNumber}";
+            string fileNameDll = $"{codeName}.dll";
+
+            Func<Assembly> asmLoad;
+            if (!string.IsNullOrEmpty(fileNameDll) && config.TempEnabled && !config.EnabledLoadFromDisk)
+            {
+                string dllFilePath = config.EnsureFilePathX(tempFolderName, fileNameDll);
+                if (!File.Exists(dllFilePath))
+                    throw new InvalidOperationException("generated program could not be found.");
+                System.Diagnostics.Trace.WriteLine("Load assembly from:" + dllFilePath, "Skrypton");
+                var asm = Assembly.LoadFile(dllFilePath); // this a dynamic assembly => do not use Assembly.Load(AssemblyName.GetAssemblyName(dllFilePath))!!! otherwise 'System.IO.FileNotFoundException'
+                asmLoad = () => asm;
+            }
+            else if (codeLoadContextService != null)
+            {
+                // a code load context of the host (issue #190): eg. a collectible AssemblyLoadContext, so that a retired version can be unloaded
+                return new CodeLoadContext(codeLoadContextService.Load(codeName, assemblyBytes, pdbBytes));
+            }
+            else
+            {
+                asmLoad = () => Assembly.Load(assemblyBytes, pdbBytes); // with symbols, so that stack traces have line numbers (used to report IScriptControl.Error.Line, see issue #47)
+            }
+            // return Assembly.Load(peStream.ToArray());
+            CodeLoadContext context = new CodeLoadContext(asmLoad());
+            //context.LoadedAssembly = context.LoadFromStream(new MemoryStream(assemblyBytes));
+            //context.LoadFromAssemblyPath
+            //return context;
+            //context.LoadedAssembly = Assembly.Load(assemblyBytes);
+
+            // var type = asm.GetType("MyClass1");
+            // var method = type.GetMethod("MyMethod1", BindingFlags.Public | BindingFlags.Static);
+            // var del = (Func<int, int>)method.CreateDelegate(typeof(Func<int, int>));
+            //
+            return context;
+        }
+
+        /// <summary>
+        /// Compile the translated program with Roslyn and emit it to memory (the image and its portable PDB) - nothing is loaded (issue #415). A
+        /// compile error raises a CompilationFailedException.
+        /// </summary>
+        internal static (byte[] Image, byte[] Symbols) EmitCSharpProgram(ScriptControlConfiguration config, int codeNumber, string codeName, string csCode, string[] nowarn)
+        {
             SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(csCode);
             MetadataReference[] references = GetCompilationReferences();
 
@@ -217,7 +261,6 @@ namespace Skrypton.ScriptControlSupport
                     specificDiagnosticOptions.Add(nowarnItem, ReportDiagnostic.Suppress);
                 }
             }
-            string codeName = $"InMemDynAsmKey{codeNumber}";
             string tempFolderName = $"programName{codeNumber}";
             string fileNameCsc = $"{codeName}.cs";
             string fileNameDll = $"{codeName}.dll";
@@ -241,7 +284,7 @@ namespace Skrypton.ScriptControlSupport
 
 
             CSharpCompilation compilation = CSharpCompilation.Create(
-                assemblyName: $"InMemDynAsmKey{codeNumber}",
+                assemblyName: codeName,
                 syntaxTrees: new[] { syntaxTree },
                 references: references,
                 options: options
@@ -311,37 +354,7 @@ namespace Skrypton.ScriptControlSupport
                 config.TempFileWriteAllBytes(tempFolderName, fileNamePdb, pdbBytes);
             }
 
-            Func<Assembly> asmLoad;
-            if (!string.IsNullOrEmpty(fileNameDll) && config.TempEnabled && !config.EnabledLoadFromDisk)
-            {
-                string dllFilePath = config.EnsureFilePathX(tempFolderName, fileNameDll);
-                if (!File.Exists(dllFilePath))
-                    throw new InvalidOperationException("generated program could not be found.");
-                System.Diagnostics.Trace.WriteLine("Load assembly from:" + dllFilePath, "Skrypton");
-                var asm = Assembly.LoadFile(dllFilePath); // this a dynamic assembly => do not use Assembly.Load(AssemblyName.GetAssemblyName(dllFilePath))!!! otherwise 'System.IO.FileNotFoundException'
-                asmLoad = () => asm;
-            }
-            else if (codeLoadContextService != null)
-            {
-                // a code load context of the host (issue #190): eg. a collectible AssemblyLoadContext, so that a retired version can be unloaded
-                return new CodeLoadContext(codeLoadContextService.Load(codeName, assemblyBytes, pdbBytes));
-            }
-            else
-            {
-                asmLoad = () => Assembly.Load(assemblyBytes, pdbBytes); // with symbols, so that stack traces have line numbers (used to report IScriptControl.Error.Line, see issue #47)
-            }
-            // return Assembly.Load(peStream.ToArray());
-            CodeLoadContext context = new CodeLoadContext(asmLoad());
-            //context.LoadedAssembly = context.LoadFromStream(new MemoryStream(assemblyBytes));
-            //context.LoadFromAssemblyPath
-            //return context;
-            //context.LoadedAssembly = Assembly.Load(assemblyBytes);
-
-            // var type = asm.GetType("MyClass1");
-            // var method = type.GetMethod("MyMethod1", BindingFlags.Public | BindingFlags.Static);
-            // var del = (Func<int, int>)method.CreateDelegate(typeof(Func<int, int>));
-            //
-            return context;
+            return (assemblyBytes, pdbBytes);
         }
     }
 
