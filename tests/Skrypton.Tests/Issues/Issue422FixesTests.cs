@@ -80,6 +80,47 @@ namespace Skrypton.Tests.Issues
             StringAssert.Contains(Apply(script, declare), "    Dim oMailRequestXXX\r\n    Set oMailRequestXXX = session");
         }
 
+        /// <summary>
+        /// Accepting every preferred fix ("auto fix") turns the script into one that compiles: each fix removes its error and adds none - the three
+        /// line-22 mistakes of the CNCIn script (a space in a name in a Set, a space in a name in an expression, a typing error with Option Explicit)
+        /// </summary>
+        [TestMethod]
+        public void AcceptingThePreferredFixesGivesAScriptThatCompiles()
+        {
+            string script =
+                "Option Explicit\r\n" +
+                "Dim session\r\n" +
+                "Sub ProcessIn\r\n" +
+                "    Dim oMailRequest, oHLServer\r\n" +
+                "    Set oMa ilRequest     = session(\"mailrequest\")\r\n" +
+                "    Set oHLServer       = s essi on(\"serverconnection\")\r\n" +
+                "    Set oMailRequestXXX = session(\"mailrequest\")\r\n" +
+                "End Sub";
+            string[] fixed1 = new string[0];
+            for (int round = 0; round < 10; round++)
+            {
+                using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+                engine.SetCode(script + "\r\n' " + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    engine.CompileCode().Dispose();
+                    Assert.AreEqual(3, fixed1.Length, "three fixes were applied: " + string.Join(", ", fixed1));
+                    StringAssert.Contains(script, "    Set oMailRequest     = session(\"mailrequest\")");
+                    StringAssert.Contains(script, "    Set oHLServer       = session(\"serverconnection\")");
+                    StringAssert.Contains(script, "    Set oMailRequest = session(\"mailrequest\")");
+                    return;
+                }
+                catch (Exception)
+                {
+                    ScriptFix preferred = engine.Error.Fixes.SingleOrDefault(f => f.IsPreferred)
+                        ?? throw new AssertFailedException($"no preferred fix for {engine.Error.Line}:{engine.Error.Column} {engine.Error.Description}");
+                    script = Apply(script, preferred);
+                    fixed1 = fixed1.Concat(new[] { preferred.Title }).ToArray();
+                }
+            }
+            Assert.Fail("the fixes did not converge");
+        }
+
         [TestMethod]
         public void AnErrorWithoutAFixHasNone()
         {
