@@ -29,5 +29,11 @@ namespace Skrypton.ScriptControlSupport
         /// Running the script (RunGlobalCode, CallProcedure)
         /// </summary>
         Run = 4,
+
+        /// <summary>
+        /// Analysing the code (only with CollectAllIssues): hints of unclean places - an unused variable or procedure, a condition that is always True or
+        /// False (issue #422 T6)
+        /// </summary>
+        Analysis = 5,
     }
 }

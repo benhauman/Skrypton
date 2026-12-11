@@ -1,0 +1,135 @@
+#nullable enable
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Skrypton.ScriptControlSupport;
+
+namespace Skrypton.Tests.Issues
+{
+    /// <summary>
+    /// https://github.com/benhauman/Skrypton/issues/422 T6 - CompileCode with CollectAllIssues adds the hints of the code analysis to Errors (Severity
+    /// Hint, Stage Analysis): an unused variable of a procedure (SKY201), an unused private procedure of a class (SKY202), a condition that is always True
+    /// or False (SKY203); the script still compiles
+    /// </summary>
+    [TestClass]
+    public sealed class Issue422CodeAnalysisTests : TestBase
+    {
+        private IEagerScriptEngine CreateEngine(string body, ScriptVerificationMode mode = ScriptVerificationMode.CollectAllIssues)
+        {
+            IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], treatWarningsAsErrors: false, undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            engine.VerificationMode = mode;
+            engine.SetCode(body + "\r\n' " + Guid.NewGuid().ToString("N"));
+            return engine;
+        }
+
+        private static string[] Hints(IEagerScriptEngine engine) =>
+            engine.Errors.Where(e => e.Severity == ScriptDiagnosticSeverity.Hint).Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Code + " " + e.Description).ToArray();
+
+        [TestMethod]
+        public void TheHintsOfAScriptThatCompiles()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Dim g\r\n" + // a variable of the script: no hint (the host or code of the run time may use it)
+                "Sub S(p)\r\n" +
+                "    Dim a, b, c(3)\r\n" +
+                "    b = p\r\n" +
+                "    If True Then b = 1\r\n" +
+                "End Sub\r\n" +
+                "Class C\r\n" +
+                "    Private Function Unused()\r\n" +
+                "        Unused = 1\r\n" +
+                "    End Function\r\n" +
+                "    Private Sub Used\r\n" +
+                "        If 0 Then\r\n" +
+                "        ElseIf False Then\r\n" +
+                "        End If\r\n" +
+                "    End Sub\r\n" +
+                "    Private Sub Class_Initialize\r\n" +
+                "        Used\r\n" +
+                "    End Sub\r\n" +
+                "End Class");
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(new[]
+            {
+                "3:9 SKY201 The variable 'a' is declared but never used",
+                "3:15 SKY201 The variable 'c' is declared but never used",
+                "5:8 SKY203 The condition is always True",
+                "8:22 SKY202 The private procedure 'Unused' is never used",
+                "12:12 SKY203 The condition is always False",
+                "13:16 SKY203 The condition is always False",
+            }, Hints(engine), string.Join(" | ", Hints(engine)));
+            Error hint = engine.Errors.First();
+            Assert.AreEqual(0, hint.Number);
+            Assert.AreEqual(ScriptDiagnosticStage.Analysis, hint.Stage);
+            Assert.AreEqual(1, hint.Length);
+            Assert.AreEqual("    Dim a, b, c(3)", hint.Text);
+        }
+
+        /// <summary>
+        /// A name that might be used is used: by any token of its procedure (a member of the With object, ReDim) or a string (Execute, GetRef)
+        /// </summary>
+        [TestMethod]
+        public void ANameThatMightBeUsedHasNoHint()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Sub S\r\n" +
+                "    Dim a, b, c, d\r\n" +
+                "    ReDim a(2)\r\n" +
+                "    Execute \"b = 1\"\r\n" +
+                "    WScript.Echo c\r\n" +
+                "    Set d = GetRef(\"M\")\r\n" +
+                "End Sub\r\n" +
+                "Class C\r\n" +
+                "    Private Sub M\r\n" +
+                "    End Sub\r\n" +
+                "    Private Property Get P\r\n" +
+                "    End Property\r\n" +
+                "    Private Property Let P(v)\r\n" +
+                "    End Property\r\n" +
+                "    Public Sub T\r\n" +
+                "        x = P\r\n" +
+                "    End Sub\r\n" +
+                "End Class");
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(Array.Empty<string>(), Hints(engine), string.Join(" | ", Hints(engine)));
+        }
+
+        /// <summary>
+        /// The fix of an unused variable removes it from its Dim - the whole statement if it is the only name
+        /// </summary>
+        [TestMethod]
+        [DataRow("Sub S\r\n    Dim a\r\nEnd Sub", "Sub S\r\n    \r\nEnd Sub")]
+        [DataRow("Sub S\r\n    Dim a, b\r\n    b = 1\r\nEnd Sub", "Sub S\r\n    Dim b\r\n    b = 1\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    Dim b, a(3) ' a comment\r\n    b = 1\r\nEnd Sub", "Sub S\r\n    Dim b ' a comment\r\n    b = 1\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    Dim b, a, c\r\n    b = c\r\nEnd Sub", "Sub S\r\n    Dim b, c\r\n    b = c\r\nEnd Sub")]
+        public void TheFixRemovesTheUnusedVariable(string body, string expected)
+        {
+            using IEagerScriptEngine engine = CreateEngine(body);
+            engine.CompileCode().Dispose();
+            Error hint = engine.Errors.Single();
+            Assert.AreEqual("SKY201", hint.Code);
+            ScriptFix fix = hint.Fixes.Single();
+            string[] lines = (body + "\r\n").Split(new[] { "\r\n" }, StringSplitOptions.None);
+            foreach (ScriptTextEdit edit in fix.Edits)
+                lines[edit.Line - 1] = lines[edit.Line - 1].Remove(edit.Column, edit.Length).Insert(edit.Column, edit.NewText);
+            Assert.AreEqual(expected, string.Join("\r\n", lines.Take(lines.Length - 1)));
+        }
+
+        /// <summary>
+        /// The hints are part of a verification only (FastFailOnFirstErrors, to execute a script, does not analyse it) and they come with the errors
+        /// </summary>
+        [TestMethod]
+        public void TheHintsAreOfAVerificationOnlyAndComeWithTheErrors()
+        {
+            using (IEagerScriptEngine fast = CreateEngine("Sub S\r\n    Dim a\r\nEnd Sub", ScriptVerificationMode.FastFailOnFirstErrors))
+            {
+                fast.CompileCode().Dispose();
+                Assert.IsEmpty(fast.Errors);
+            }
+            using IEagerScriptEngine engine = CreateEngine("Sub S\r\n    Dim a\r\n    x = 1 : 42\r\nEnd Sub");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "2:9 SKY201 Hint", "3:13 1024 Error" }, engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Code + " " + e.Severity).ToArray());
+            Assert.AreEqual(ScriptDiagnosticSeverity.Error, engine.Error.Severity, "Error is the error, not a hint");
+        }
+    }
+}
