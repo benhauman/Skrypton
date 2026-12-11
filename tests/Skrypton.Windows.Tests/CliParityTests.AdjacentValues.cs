@@ -20,6 +20,27 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim x\r\nx = 1 2")]
         [DataRow("Dim x, a\r\nx = \"s\" a")]
         [DataRow("Dim x, a\r\nx = a (1)")] // a call of a: no compilation error
+        [DataRow("Sub S\r\n    f a b\r\nEnd Sub")] // issue #422 T4: in the arguments of a call statement
+        [DataRow("Sub S\r\n    f 1 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f 1, a b\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f (1) 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f(1) 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    Call f a\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    Call f (1) 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    o.M \"a\", (1) 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    MsgBox \"a\" \"b\"\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f a(1) b\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    o .Method 1, 2\r\nEnd Sub")] // a "." after white space: a member of the With object
+        [DataRow("Sub S\r\n    o . Method 1, 2\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = o .Prop\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = o . Prop\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = o .5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = f(o .Prop)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    o.Item(1) .Method\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = o.Item(1) . P\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    With o : x = . P : End With\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    With o : . M : End With\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f \"a\" & \"b\", 2\r\n    f (1), 2\r\n    f (1) + 2\r\n    o. Method 1, 2\r\n    f Not a\r\n    With o : .M : x = .P : x = f( .P) : x = 1 + .P : End With\r\nEnd Sub")] // valid
         public void AdjacentValuesAsCscript(string script)
         {
             string path = Path.Combine(Path.GetTempPath(), "skrypton_adjacent_" + Guid.NewGuid().ToString("N") + ".vbs");

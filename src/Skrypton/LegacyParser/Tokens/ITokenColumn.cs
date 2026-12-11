@@ -43,8 +43,21 @@ namespace Skrypton.LegacyParser.Tokens
             int searchFrom = 0;
             foreach (IToken token in tokens)
             {
-                if (!(token is ITokenColumn column) || (token is AbstractEndOfStatementToken) || (token.LineIndex < 1) || (token.LineIndex > lines.Length))
+                if (!(token is ITokenColumn column) || (token.LineIndex < 1) || (token.LineIndex > lines.Length))
                     continue;
+                if (token is AbstractEndOfStatementToken)
+                {
+                    // the end of the statement of the token before it - on its line (the line index of an end before a comment may be the one where
+                    // the content before it started)
+                    if (currentLine > 0)
+                    {
+                        string current = lines[currentLine - 1];
+                        column.ColumnIndex = EndOfStatementColumn(current, searchFrom);
+                        if ((column.ColumnIndex >= 0) && (column.ColumnIndex < current.Length) && (current[column.ColumnIndex] == ':'))
+                            searchFrom = column.ColumnIndex + 1;
+                    }
+                    continue;
+                }
                 if (token.LineIndex != currentLine)
                 {
                     currentLine = token.LineIndex;
@@ -58,6 +71,21 @@ namespace Skrypton.LegacyParser.Tokens
                 column.ColumnIndex = index;
                 searchFrom = index + length;
             }
+        }
+
+        /// <summary>
+        /// The column where a statement ends, as cscript reports a missing value there ("f 1," - issue #422 T4): the ":" or the comment after the last
+        /// token, else the end of the line (after its trailing white space); -1 if there is other content
+        /// </summary>
+        private static int EndOfStatementColumn(string line, int searchFrom)
+        {
+            int index = Math.Min(searchFrom, line.Length);
+            while ((index < line.Length) && char.IsWhiteSpace(line[index]))
+                index++;
+            if (index == line.Length)
+                return index;
+            bool isRem = (string.Compare(line, index, "REM", 0, 3, StringComparison.OrdinalIgnoreCase) == 0) && ((index + 3 == line.Length) || char.IsWhiteSpace(line[index + 3]));
+            return ((line[index] == ':') || (line[index] == '\'') || isRem) ? index : -1;
         }
 
         /// <summary>

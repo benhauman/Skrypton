@@ -53,7 +53,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding
                 else
                     rebuiltTokens.Add(numbericValueToken);
             }
-            return rebuiltTokens.Select(t => (t is MemberAccessorOrDecimalPointToken mad) ? new MemberAccessorToken(mad.HasLeadingWhiteSpace, t.LineIndex) : t).ToArray();
+            return rebuiltTokens.Select(t => (t is MemberAccessorOrDecimalPointToken mad) ? new MemberAccessorToken(mad.HasLeadingWhiteSpace, t.LineIndex).WithColumnOf(t) : t).ToArray(); // the column of the "." (issue #422 T4)
         }
     }
 }

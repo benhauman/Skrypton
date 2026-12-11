@@ -12,6 +12,7 @@ namespace Skrypton.ScriptControlSupport
     /// <item>a name with a space in it (Set oMa ilRequest = .., x = s essi on(..)): remove the space - offered when the joined name is used elsewhere
     /// in the script, preferred then</item>
     /// <item>Variable is undefined (Option Explicit): the declared name that is closest (preferred when there is exactly one), or a Dim before the line</item>
+    /// <item>an empty last argument (x = f(1, )): remove the comma - not preferred, an argument may be missing instead</item>
     /// </list>
     /// </summary>
     internal static class ScriptFixes
@@ -34,6 +35,8 @@ namespace Skrypton.ScriptControlSupport
             List<ScriptFix> fixes = new List<ScriptFix>();
             if ((error.Data[SplitNameDataKey] is int[] range) && (range.Length == 2) && (range[0] >= 0) && (range[1] <= lines[line - 1].Length) && (range[0] < range[1]))
                 AddJoinFix(fixes, lines, line, range[0], range[1]);
+            if ((error.Data[Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.EmptyArgumentDataKey] is int[] comma) && (comma.Length == 2) && (comma[0] >= 0) && (comma[1] <= lines[line - 1].Length) && (comma[0] < comma[1]))
+                fixes.Add(new ScriptFix("Remove the empty last argument", isPreferred: false, new[] { new ScriptTextEdit(line, comma[0], comma[1] - comma[0], "") })); // issue #422 T4
             if ((error is Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException undefined) && (undefined.HostTarget != null))
                 AddUndefinedVariableFixes(fixes, lines, line, column, undefined.HostTarget);
             return fixes;

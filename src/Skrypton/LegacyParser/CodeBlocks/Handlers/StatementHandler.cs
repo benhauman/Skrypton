@@ -77,19 +77,21 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 }
             }
 
+            IToken? end = null;
             if (indexRemoveTo == -1)
             {
                 tokens.Clear();
             }
             else
             {
+                end = tokens[indexRemoveTo];
                 tokens.RemoveRange(0, indexRemoveTo + 1);
             }
 
-            return ReturnAppropriateStatement(tokensToExtract);
+            return ReturnAppropriateStatement(tokensToExtract, end);
         }
 
-        private static ICodeBlock ReturnAppropriateStatement(IEnumerable<IToken> tokens)
+        private static ICodeBlock ReturnAppropriateStatement(IEnumerable<IToken> tokens, IToken? end)
         {
             var hasCallPrefix = false;
             var isSetStatement = false;
@@ -150,8 +152,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // If we encountered a "=" which caused a switch from value-to-set tokens to codeExpression-to-set-value-to tokens then this
             // must be a ValueSettingStatement. Otherwise, it's a non-value-setting statement, all of the tokens for which will be
             // in the valueToSet set.
+            ThrowIfAValueIsMissing(valueToSetTokens, startsWithAValue: false, inExpressionContent ? null : end);
             if (inExpressionContent)
             {
+                ThrowIfAValueIsMissing(expressionTokens, startsWithAValue: true, end);
                 ThrowIfTwoOperandsAreAdjacent(expressionTokens);
                 return new ValueSettingStatement(
                     new CodeExpression(valueToSetTokens),
@@ -181,6 +185,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if (!RecoverableCompilationErrors.TryRecord(expectedEquals))
                     throw expectedEquals;
                 // the parse goes on with the statement as a call (issue #422 T3c)
+            }
+            else
+            {
+                ThrowIfTwoOperandsAreAdjacent(valueToSetTokens, isCallStatement: !hasCallPrefix); // "f a b", "o .M 1" (issue #422 T4)
             }
             return new Statement(
                 valueToSetTokens,
@@ -235,18 +243,44 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// on(..)"), is a compilation error in VBScript, at the second value: "Expected end of statement" (1025), inside brackets "Expected ')'"
         /// (1006) - it was read as a call of the first name, so it compiled (issue #422 T3d). A name before an opening bracket is a call ("x = a (b)").
         /// </summary>
-        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens)
+        /// <remarks>
+        /// Issue #422 T4: a "." with white space before it starts a member of the With object (".P") - a value: "x = o .P" is two values; a "." of a
+        /// With member with white space after it (". P") is "Syntax error" at the name. In a call statement without brackets (isCallStatement) the
+        /// first value after the name of the procedure starts its arguments ("f a", "o .M", "f (1)"); two values next to each other in the arguments
+        /// are the error ("f a b", "f 1, a b", "o .M 1"), and so is a value after the brackets of the target ("f(1) 2", "o.Item(1) .M").
+        /// </remarks>
+        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens, bool isCallStatement = false)
         {
             int depth = 0;
+            bool argumentsStarted = !isCallStatement;
             for (int index = 0; index < expressionTokens.Count; index++)
             {
                 IToken token = expressionTokens[index];
+                IToken? previous = (index == 0) ? null : expressionTokens[index - 1];
+                bool afterAName = (depth == 0) && ((previous is NameToken) || (previous is BuiltInFunctionToken) || (previous is BuiltInValueToken)); // "vbCrLf 1": a call (Type mismatch when it runs)
+                if ((token is OpenBrace) && !argumentsStarted && afterAName && IsAfterWhiteSpace(previous!, token))
+                    argumentsStarted = true; // "f (1)": the brackets of the argument, not of the call
                 if (token is OpenBrace)
                     depth++;
                 else if (token is CloseBrace)
                     depth--;
-                if ((index == 0) || !EndsAValue(expressionTokens[index - 1]) || !StartsAValue(token) || (token.GetColumnIndex() < 0))
+                bool startsAWithMember = (token is MemberAccessorOrDecimalPointToken) && ((previous == null) || IsWithMember(previous, token) || !EndsAValue(previous));
+                bool isAdjacent = (previous != null) && EndsAValue(previous) && argumentsStarted; // "x = o . P": reported below, at the "."
+                if (startsAWithMember && !isAdjacent && (index + 1 < expressionTokens.Count) && IsAfterWhiteSpace(token, expressionTokens[index + 1]))
+                {
+                    // ". P": a member of the With object with white space after the "." (the "." of "o. P" is after a name - valid)
+                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, SyntaxError));
+                    throw CompilationErrorLine.WithPosition(syntaxError, expressionTokens[index + 1]);
+                }
+                if ((previous == null) || !EndsAValue(previous) || !(StartsAValue(token) || IsWithMember(previous, token)))
                     continue;
+                if (!argumentsStarted && (depth == 0) && afterAName)
+                {
+                    argumentsStarted = true; // "f a", "o .M": the first argument of the call
+                    continue;
+                }
+                if (token.GetColumnIndex() < 0)
+                    continue; // a token that a rewrite created: no position to report
                 SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : ExpectedEndOfStatement));
                 int start = index - 1;
                 while ((start > 0) && IsWord(expressionTokens[start - 1]) && IsWord(expressionTokens[start]))
@@ -258,6 +292,166 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     return; // the parse goes on with the statement as it is (issue #422 T3c)
                 throw adjacent;
             }
+        }
+
+        /// <summary>
+        /// The message of a value that is missing (VBScript error 1002): "f 1,", "x = f(1, )", "x = 1 &", "x = * 2"
+        /// </summary>
+        internal const string SyntaxError = "Syntax error";
+
+        /// <summary>
+        /// The Data key of a fix that removes text: int[] { start column, end column } (0-based, end exclusive) on the line of the error - the comma of
+        /// an empty last argument
+        /// </summary>
+        internal const string EmptyArgumentDataKey = "Skrypton.EmptyArgument";
+
+        /// <summary>
+        /// What the token before the current one leaves the expression expecting
+        /// </summary>
+        private enum ValueExpectation
+        {
+            Unknown = 0,
+
+            /// <summary>
+            /// After a name, a value or ")" - anything may follow
+            /// </summary>
+            None = 1,
+
+            /// <summary>
+            /// The start of an expression or of a bracket: a value, an unary operator or (a call) ")" / "," - not a binary operator
+            /// </summary>
+            Start = 2,
+
+            /// <summary>
+            /// After an operator: a value or an unary operator
+            /// </summary>
+            Operand = 3,
+
+            /// <summary>
+            /// After ",": an argument, or "," (an empty argument in the middle) - not ")" or the end of the statement
+            /// </summary>
+            Argument = 4,
+        }
+
+        /// <summary>
+        /// A value that is missing is a compilation error of VBScript, "Syntax error" (1002), at the token where the value was expected - they were
+        /// translated (an empty last argument) or failed later without the position of the error (issue #422 T4): an empty last argument ("f 1,",
+        /// "x = f(1, )" - at the ")" or where the statement ends), an operator without its right operand ("x = 1 &", "x = Not", "x = 1 + * 2"), a binary
+        /// operator without its left operand ("x = * 2", "x = (& 2)"). A "," in brackets that are not the arguments of a call or an index ("x = (1, 2)")
+        /// is "Expected ')'" (1006) at the ",". Only tokens of the script (with a column) are reported, not tokens that a rewrite created.
+        /// </summary>
+        private static void ThrowIfAValueIsMissing(List<IToken> tokens, bool startsWithAValue, IToken? end)
+        {
+            ValueExpectation expectation = startsWithAValue ? ValueExpectation.Start : ValueExpectation.None;
+            Stack<bool> groupings = new Stack<bool>(); // per open bracket: is it a grouping "(1 + 2)", not the brackets of a call or an index
+            IToken? previous = null;
+            for (int index = 0; index <= tokens.Count; index++)
+            {
+                bool isEnd = index == tokens.Count;
+                if (isEnd && (end == null))
+                    return;
+                IToken token = isEnd ? end! : tokens[index];
+                bool isCloseBrace = token is CloseBrace;
+                if (IsAValueMissing(expectation, token, isEnd, previous))
+                {
+                    ThrowMissing(SyntaxError, token, previous, isEnd, tokens);
+                    return;
+                }
+                if (isEnd)
+                    return;
+                if ((token is ArgumentSeparatorToken) && (groupings.Count > 0) && groupings.Peek())
+                {
+                    ThrowMissing(ExpectedCloseBrace, token, null, false, tokens);
+                    return;
+                }
+                if (token is OpenBrace)
+                {
+                    groupings.Push(!((previous is NameToken) || (previous is BuiltInFunctionToken) || (previous is CloseBrace)));
+                    expectation = ValueExpectation.Start;
+                }
+                else if (isCloseBrace)
+                {
+                    if (groupings.Count > 0)
+                        groupings.Pop();
+                    expectation = ValueExpectation.None;
+                }
+                else if (token is ArgumentSeparatorToken)
+                {
+                    expectation = ValueExpectation.Argument;
+                }
+                else if (token is OperatorToken)
+                {
+                    expectation = ValueExpectation.Operand;
+                }
+                else
+                {
+                    expectation = ValueExpectation.None;
+                }
+                previous = token;
+            }
+        }
+
+        private static bool IsAValueMissing(ValueExpectation expectation, IToken token, bool isEnd, IToken? previous)
+        {
+            switch (expectation)
+            {
+                case ValueExpectation.Operand:
+                    return isEnd || (token is CloseBrace) || (token is ArgumentSeparatorToken) || IsBinaryOperator(token);
+                case ValueExpectation.Argument:
+                    return isEnd || (token is CloseBrace);
+                case ValueExpectation.Start:
+                    return IsBinaryOperator(token) || (isEnd && (previous == null)); // "x = * 2", "x ="
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// An operator that needs a value before it - all but "-", "+" and "Not"
+        /// </summary>
+        private static bool IsBinaryOperator(IToken token) =>
+            (token is OperatorToken) && (token.Content != "-") && (token.Content != "+") && !token.Content.Equals("NOT", StringComparison.OrdinalIgnoreCase);
+
+        private static void ThrowMissing(string message, IToken at, IToken? previous, bool isEnd, List<IToken> tokens)
+        {
+            IToken? last = tokens.LastOrDefault();
+            bool hasColumn = at.GetColumnIndex() >= 0;
+            if (!hasColumn && !(isEnd && (last != null) && (last.GetColumnIndex() >= 0)))
+                return; // a token that a rewrite created: no position to report
+            int lineIndex = (isEnd && (last != null)) ? last.LineIndex : at.LineIndex; // the line of the statement (an end before a comment may have another)
+            SourceProcessingException missing = new SourceProcessingException(new SourceProcessingError(lineIndex, message));
+            CompilationErrorLine.Record(missing, lineIndex);
+            if (hasColumn)
+                CompilationErrorLine.WithPosition(missing, at);
+            else
+                CompilationErrorLine.WithPosition(missing, last!, columnOffset: last!.Content.Length);
+            if ((previous is ArgumentSeparatorToken) && (previous.GetColumnIndex() >= 0))
+            {
+                // the fix removes the comma (up to a ")" after it): "x = f(1, )" -> "x = f(1)" - not preferred, an argument may be missing instead
+                int start = previous.GetColumnIndex();
+                int endColumn = ((at is CloseBrace) && hasColumn && (at.LineIndex == previous.LineIndex)) ? at.GetColumnIndex() : start + 1;
+                missing.Data[EmptyArgumentDataKey] = new[] { start, endColumn };
+            }
+            throw missing;
+        }
+
+        /// <summary>
+        /// A "." with white space before it: a member of the With object (".P"), not a member of the value before it
+        /// </summary>
+        private static bool IsWithMember(IToken? previous, IToken token) =>
+            (token is MemberAccessorOrDecimalPointToken dot) && (dot.HasLeadingWhiteSpace || ((previous != null) && IsAfterWhiteSpace(previous, token)));
+
+        /// <summary>
+        /// Is there white space between the two tokens of a line (both with their column)?
+        /// </summary>
+        private static bool IsAfterWhiteSpace(IToken previous, IToken token)
+        {
+            int previousColumn = previous.GetColumnIndex();
+            int column = token.GetColumnIndex();
+            if ((previousColumn < 0) || (column < 0) || (previous.LineIndex != token.LineIndex))
+                return false;
+            int length = (previous is StringToken) ? previous.Content.Replace("\"", "\"\"", StringComparison.Ordinal).Length + 2 : (previous is DateLiteralToken) ? previous.Content.Length + 2 : previous.Content.Length;
+            return column > previousColumn + length;
         }
 
         private static bool IsName(IToken token) => (token is NameToken) && !(token is TargetCurrentClassToken);
