@@ -133,6 +133,15 @@ namespace Skrypton.ScriptControlSupport
                     case Skrypton.LegacyParser.CodeBlocks.Handlers.DimHandler.ExpectedOpenBrace:
                         Number = 1005;
                         break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.MultipleDefaults: // issue #422 F30
+                        Number = 1052;
+                        break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultMustBePublic:
+                        Number = 1057;
+                        break;
+                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultOnlyOnPropertyGet:
+                        Number = 1058;
+                        break;
                     default:
                         break;
                 }

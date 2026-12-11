@@ -29,6 +29,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             tokens.RemoveRange(0, 3);
 
             // Get function content
+            RecordASecondDefault(tokens);
             var codeBlockHandler = new CodeBlockHandler(["END", "CLASS"]);
             var functionContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
@@ -45,6 +46,42 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             }
 
             return new ClassBlock(new NameToken(false, classNameToken.ContentUpperX(), classNameToken.LineIndex), functionContent);
+        }
+
+        /// <summary>
+        /// A second "Public Default" member of the class (up to its End Class) is "Cannot have multiple default property/method in a Class" (1052) at
+        /// the keyword after its Default, as cscript - it compiled (issue #422 F30). The structure is intact: the error is recorded where errors are
+        /// collected and the parse goes on
+        /// </summary>
+        private static void RecordASecondDefault(List<IToken> tokens)
+        {
+            bool defaultSeen = false;
+            bool atStatementStart = true;
+            for (int index = 0; index < tokens.Count; index++)
+            {
+                IToken token = tokens[index];
+                if (token is AbstractEndOfStatementToken)
+                {
+                    atStatementStart = true;
+                    continue;
+                }
+                bool isStatementStart = atStatementStart;
+                atStatementStart = false;
+                if (!isStatementStart || !(token is AtomToken))
+                    continue;
+                if (token.Content.Equals("END", StringComparison.OrdinalIgnoreCase) && (index + 1 < tokens.Count) && tokens[index + 1].Content.Equals("CLASS", StringComparison.OrdinalIgnoreCase))
+                    return;
+                if (!token.Content.Equals("PUBLIC", StringComparison.OrdinalIgnoreCase) || (index + 2 >= tokens.Count) || !tokens[index + 1].Content.Equals("DEFAULT", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (defaultSeen)
+                {
+                    SourceProcessingException multiple = StatementHandler.ErrorAt(FunctionHandler.MultipleDefaults, tokens[index + 2], tokens[index + 1]);
+                    if (!RecoverableCompilationErrors.TryRecord(multiple))
+                        throw multiple;
+                    return;
+                }
+                defaultSeen = true;
+            }
         }
     }
 }

@@ -112,6 +112,17 @@ namespace Skrypton.Tests.Issues
             CollectionAssert.AreEqual(expected, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Description)));
         }
 
+        /// <summary>
+        /// A second Default member of a class (1052, issue #422 F30) is recorded and the translation goes on
+        /// </summary>
+        [TestMethod]
+        public void ASecondDefaultMemberIsRecorded()
+        {
+            using IEagerScriptEngine engine = CreateEngine("Class C\r\n    Public Default Function F\r\n    End Function\r\n    Public Default Function G\r\n    End Function\r\nEnd Class\r\nDim x\r\nx = 1 : 42");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "4:20 1052", "8:9 1024" }, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Description)));
+        }
+
         [TestMethod]
         public void AScriptWithoutErrorsStillCompiles()
         {

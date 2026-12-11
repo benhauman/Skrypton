@@ -13,6 +13,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             Unknown,
 
             PublicSub,
+            PublicDefaultSub,
             PrivateSub,
 
             PublicFunction,
@@ -37,6 +38,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // - Sub
             { ["SUB"], BlockType.PublicSub },
             { ["PUBLIC", "SUB"], BlockType.PublicSub },
+            { ["PUBLIC", "DEFAULT", "SUB"], BlockType.PublicDefaultSub }, // a default Sub ("o" calls it - issue #422)
             { ["PRIVATE", "SUB"], BlockType.PrivateSub },
 
             // - Function
@@ -60,6 +62,36 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             { ["PRIVATE", "PROPERTY", "SET"], BlockType.PrivatePropertySet }
         };
         /// <summary>
+        /// The message of Default without Public (VBScript error 1057): "Default Function F" (at Default), "Private Default Function F" (at Function)
+        /// </summary>
+        internal const string DefaultMustBePublic = "'Default' specification must also specify 'Public'";
+
+        /// <summary>
+        /// The message of Default on a Property Let / Set (VBScript error 1058), at Let / Set
+        /// </summary>
+        internal const string DefaultOnlyOnPropertyGet = "'Default' specification can only be on Property Get";
+
+        /// <summary>
+        /// The message of a second Default member of a class (VBScript error 1052), at the keyword after its Default
+        /// </summary>
+        internal const string MultipleDefaults = "Cannot have multiple default property/method in a Class";
+
+        /// <summary>
+        /// Default without Public and Default on a Property Let / Set are compilation errors, as cscript (issue #422 F30) - they failed with a message of
+        /// Skrypton ("Expected end of statement", "Encountered must-handle keyword")
+        /// </summary>
+        private static void ThrowIfTheDefaultIsInvalid(List<IToken> tokens)
+        {
+            bool IsWord(int index, string word) => (tokens.Count > index) && (tokens[index] is AtomToken) && tokens[index].Content.Equals(word, StringComparison.OrdinalIgnoreCase);
+            if (IsWord(0, "DEFAULT"))
+                throw StatementHandler.ErrorAt(DefaultMustBePublic, tokens[0], null);
+            if (IsWord(0, "PRIVATE") && IsWord(1, "DEFAULT"))
+                throw StatementHandler.ErrorAt(DefaultMustBePublic, (tokens.Count > 2) ? tokens[2] : null, tokens[1]);
+            if (IsWord(0, "PUBLIC") && IsWord(1, "DEFAULT") && IsWord(2, "PROPERTY") && (IsWord(3, "LET") || IsWord(3, "SET")))
+                throw StatementHandler.ErrorAt(DefaultOnlyOnPropertyGet, tokens[3], null);
+        }
+
+        /// <summary>
         /// The token list will be edited in-place as handlers are able to deal with the content, so the input list should expect to be mutated
         /// Note: This handles both FUNCTION and SUB blocks, since they are essentially the same
         /// </summary>
@@ -69,6 +101,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 throw new ArgumentNullException(nameof(tokens));
             if (tokens.Count == 0)
                 return null;
+
+            ThrowIfTheDefaultIsInvalid(tokens);
 
             bool match = false;
             int matchPatternLength = 0;
@@ -108,6 +142,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             switch (blockType)
             {
                 case BlockType.PublicSub:
+                case BlockType.PublicDefaultSub:
                 case BlockType.PrivateSub:
                     endSequences.Add(["END", "SUB"]);
                     break;
@@ -148,9 +183,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Return code block instance
             bool isDefault
                 = ((blockType == BlockType.PublicDefaultFunction)
+                || (blockType == BlockType.PublicDefaultSub)
                 || (blockType == BlockType.PublicDefaultPropertyGet));
 
             if ((blockType == BlockType.PublicSub)
+            || (blockType == BlockType.PublicDefaultSub)
             || (blockType == BlockType.PrivateSub))
                 return new SubBlock(isPublic, isDefault, new NameToken(false, funcNameToken.ContentUpperX(), funcNameToken.LineIndex), parameters, blockContent);
 
