@@ -273,6 +273,8 @@ namespace Skrypton.CSharpWriter
                 }
             }
 
+            // the column of each token on its line, for the position of an error (issue #422 T2)
+            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens);
             return NumberRebuilder.Rebuild(OperatorCombiner.Combine(atomTokens)).ToArray();
         }
 

@@ -222,7 +222,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 // the error is at the declaration which redefines the name (issue #268)
                 NameToken redefinition = constStatement.Values.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
-                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+                throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
             }
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
@@ -325,7 +325,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             {
                 // the error is at the declaration which redefines the name (issue #268)
                 NameToken redefinition = explicitVariableDeclarationBlock.Variables.First(v => _nameRewriter.AreNamesEquivalent(v.Name, firstVariableAlreadyDeclaredInTheCurrentScopeIfAny)).Name;
-                throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+                throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
             }
 
             // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288). The error
@@ -341,7 +341,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 if (procedureOrClassName != null)
                 {
                     NameToken redefinition = (procedureOrClassName.LineIndex > variableName.LineIndex) ? procedureOrClassName : variableName;
-                    throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+                    throw CompilationErrorLine.WithPosition(new NameRedefinedException(redefinition), redefinition);
                 }
             }
 

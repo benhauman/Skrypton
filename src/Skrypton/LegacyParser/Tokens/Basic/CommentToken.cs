@@ -3,7 +3,7 @@
 namespace Skrypton.LegacyParser.Tokens.Basic
 {
     [Serializable]
-    public class CommentToken : IToken
+    public class CommentToken : IToken, ITokenColumn
     {
         public CommentToken(string content, int lineIndex)
         {
@@ -29,5 +29,12 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         /// This will always be zero or greater
         /// </summary>
         public int LineIndex { get; private set; }
+
+        /// <summary>
+        /// The 0-based column of the token on its line in the script (-1 if unknown - a token that a rewrite created) - issue #422 T2
+        /// </summary>
+        int ITokenColumn.ColumnIndex { get => _columnIndex; set => _columnIndex = value; }
+
+        private int _columnIndex = -1;
     }
 }

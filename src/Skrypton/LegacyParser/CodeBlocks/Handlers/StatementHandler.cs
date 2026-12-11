@@ -29,7 +29,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // in VBScript: "Expected statement" (1024) with its line - it was translated to C# that does not compile (CS0201) or that ran (issue #407).
             // A name (x, vbCrLf, o.Member) is a call: an error when it runs, as VBScript.
             if (BeginsWithAValue(tokens[0]))
-                throw new SourceProcessingException(new SourceProcessingError(tokens[0].LineIndex, "Expected statement"));
+                throw CompilationErrorLine.WithPosition(new SourceProcessingException(new SourceProcessingError(tokens[0].LineIndex, "Expected statement")), tokens[0]);
 
             int indexRemoveTo = -1;
             List<IToken> tokensToExtract = new List<IToken>();
@@ -170,7 +170,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 int lineIndex = (unexpected ?? initialTokens.LastOrDefault() ?? firstTokenAsKeyword!).LineIndex;
                 SourceProcessingException expectedEquals = new SourceProcessingException(new SourceProcessingError(lineIndex, ExpectedEquals));
                 expectedEquals.Data[ExpectedEqualsAtDataKey] = unexpected?.Content ?? "";
-                throw expectedEquals;
+                if (unexpected != null)
+                    throw CompilationErrorLine.WithPosition(expectedEquals, unexpected);
+                IToken last = initialTokens.LastOrDefault() ?? firstTokenAsKeyword!;
+                throw (last.GetColumnIndex() >= 0) ? CompilationErrorLine.WithPosition(expectedEquals, last, columnOffset: last.Content.Length) : expectedEquals; // "Set x": after x
             }
             return new Statement(
                 valueToSetTokens,

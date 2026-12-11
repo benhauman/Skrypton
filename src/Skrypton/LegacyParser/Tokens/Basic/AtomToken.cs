@@ -14,7 +14,7 @@ namespace Skrypton.LegacyParser.Tokens.Basic
     /// </summary>
     [Serializable]
     [DataContract(Namespace = "http://vbs")]
-    public abstract class AtomToken : IToken
+    public abstract class AtomToken : IToken, ITokenColumn
     {
         // =======================================================================================
         // CLASS INITIALISATION - INTERNAL
@@ -412,6 +412,13 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         /// This will always be zero or greater
         /// </summary>
         [DataMember] public int LineIndex { get; private set; }
+
+        /// <summary>
+        /// The 0-based column of the token on its line in the script (-1 if unknown - a token that a rewrite created) - issue #422 T2
+        /// </summary>
+        int ITokenColumn.ColumnIndex { get => _columnIndex; set => _columnIndex = value; }
+
+        private int _columnIndex = -1;
 
         /// <summary>
         /// Does this AtomContent describe a reserved VBScript keyword or operator?

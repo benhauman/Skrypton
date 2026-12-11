@@ -164,7 +164,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             {
                 //IToken? recognisedType = NameToken.TryToGetAsRecognisedType(nameToken.ContentUpperX(), false, nameToken.LineIndex);
                 //bool skipRecognition = (recognisedType != null) && (recognisedType is BuiltInFunctionToken binFun) && binFun.ContentUpperX().UpperText == "SPACE";
-                return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex), null);
+                return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex).WithColumnOf(nameToken), null);
             }
 
             // Ensure next token and last token are "(" and ")"
@@ -176,7 +176,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // If there were only three tokens, we're all done!
             if (tokens.Count == 3)
             {
-                return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex), new List<CodeExpression>());
+                return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex).WithColumnOf(nameToken), new List<CodeExpression>());
             }
 
             // Use base.getEntryList to be flexible and grab dimension declarations
@@ -188,7 +188,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 dimensions.Add(new CodeExpression(dimStatement));
             }
 
-            return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex), dimensions);
+            return new DimVariable(new NameToken(false, nameToken.ContentUpperX(), nameToken.LineIndex).WithColumnOf(nameToken), dimensions);
         }
     }
 }

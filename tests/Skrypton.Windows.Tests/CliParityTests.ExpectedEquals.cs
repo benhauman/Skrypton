@@ -17,6 +17,7 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim x\r\nSet x")]
         [DataRow("Dim o\r\nSet o.Item(1) q = Nothing")]
         [DataRow("Dim a\r\nWScript.Echo 1 : Set a  b = Nothing")]
+        [DataRow("Dim s : s = \"Set s\" : Set s")] // after the last token, not after a "Set s" in a string (issue #422 T2)
         public void SetWithoutEqualsAsCscript(string script)
         {
             string path = Path.Combine(Path.GetTempPath(), "skrypton_expected_equals_" + Guid.NewGuid().ToString("N") + ".vbs");

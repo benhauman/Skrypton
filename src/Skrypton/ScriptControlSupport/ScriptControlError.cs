@@ -107,6 +107,8 @@ namespace Skrypton.ScriptControlSupport
                 if (name.Success)
                     Column = name.Index;
             }
+            if (isCompilationError && (Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error) >= 0))
+                Column = Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error); // the column of the token where the error is (issue #422 T2)
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
         }
 

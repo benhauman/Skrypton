@@ -21,6 +21,9 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim A\r\nSub A()\r\nEnd Sub")] // the redefinition is the Sub, not the Dim above it (issue #416)
         [DataRow("Dim F\r\nFunction F()\r\nEnd Function")]
         [DataRow("Dim Node\r\nClass Node\r\nEnd Class")]
+        [DataRow("Dim x, y : Dim y")] // the column of the name token, not the first "y" on the line (issue #422 T2)
+        [DataRow("Dim yy, y : Dim y")]
+        [DataRow("Dim a : Dim b, a")]
         public void NameRedefinedAsCscript(string script)
         {
             string path = Path.Combine(Path.GetTempPath(), "skrypton_redefined_" + Guid.NewGuid().ToString("N") + ".vbs");
