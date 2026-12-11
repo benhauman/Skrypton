@@ -46,5 +46,21 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class C\r\n    Sub M\r\n        WScript.Echo \"sub\"\r\n    End Sub\r\n    Property Let M(v)\r\n        WScript.Echo \"let \" & v\r\n    End Property\r\nEnd Class\r\nDim o\r\nSet o = New C\r\no.M = 3\r\nOn Error Resume Next\r\no.M\r\nWScript.Echo Err.Number")]
         [DataRow("Class C\r\n    Property Let M(v)\r\n    End Property\r\nEnd Class\r\nClass D\r\n    Property Get P(a)\r\n    End Property\r\n    Property Let M(v)\r\n    End Property\r\n    Property Let Q(a, v)\r\n    End Property\r\n    Sub S(a)\r\n    End Sub\r\nEnd Class\r\nDim o, d, x\r\nSet o = New C\r\nSet d = New D\r\nOn Error Resume Next\r\nx = o.M\r\nWScript.Echo Err.Number : Err.Clear\r\no.M\r\nWScript.Echo Err.Number : Err.Clear\r\no.M = 1\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.M\r\nWScript.Echo Err.Number : Err.Clear\r\nd.M\r\nWScript.Echo Err.Number : Err.Clear\r\nd.M = 1\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.Q(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nd.Q(1) = 2\r\nWScript.Echo Err.Number : Err.Clear\r\nd.S 1, 2\r\nWScript.Echo Err.Number")]
         public void ProcedureAndPropertyOfANameInAClassAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
+        /// The Default members of a class as cscript (issue #422 F30, F31): a second one is "Cannot have multiple default property/method in a Class" (1052),
+        /// Default without Public "'Default' specification must also specify 'Public'" (1057), on a Property Let / Set "'Default' specification can only be
+        /// on Property Get" (1058) - the second compiled, the others failed with a message of Skrypton; a Default Sub is valid ("o" calls it - it was
+        /// "Expected end of statement")
+        /// </summary>
+        [TestMethod]
+        [DataRow("Class C\r\n    Public Default Function F\r\n    End Function\r\n    Public Default Property Get P\r\n    End Property\r\nEnd Class")]
+        [DataRow("Class C\r\n    Public Default Function F\r\n    End Function\r\n    Public  Default   Sub S\r\n    End Sub\r\nEnd Class")]
+        [DataRow("Class C\r\n    Public Default Property Let P(v)\r\n    End Property\r\nEnd Class")]
+        [DataRow("Class C\r\n    Public Default Property Set P(v)\r\n    End Property\r\nEnd Class")]
+        [DataRow("Class C\r\n    Private Default Function F\r\n    End Function\r\nEnd Class")]
+        [DataRow("Class C\r\n    Default Function F\r\n    End Function\r\nEnd Class")]
+        [DataRow("Class C\r\n    Public Default Sub S(a)\r\n        WScript.Echo \"s\" & a\r\n    End Sub\r\nEnd Class\r\nClass D\r\n    Public Default Property Get P\r\n        P = 1\r\n    End Property\r\n    Public Property Let P(v)\r\n    End Property\r\nEnd Class\r\nDim o, x\r\nSet o = New C\r\no 1\r\no(2)\r\nCall o(3)\r\nWScript.Echo (New D)")] // valid
+        public void DefaultMembersOfAClassAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
 }
