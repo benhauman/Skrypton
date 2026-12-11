@@ -141,11 +141,48 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             return (block is BlankLine) ? translationResult.Add(new TranslatedStatement(TranslatedStatementKind.Unknown, lineIndexOfStatementStartInSource: 0)) : null;
         }
 
+        /// <summary>
+        /// A Class, Sub, Function, Property or Const with the name of a Class, Sub, Function or Const declared before it in the scope is "Name
+        /// redefined" (1041) at its name, as VBScript (issue #422 F25): a Class with the name of anything, a Const and a procedure; in a class a Sub
+        /// or Function with the name of a procedure before it (a Property may have the name of one) - two Subs / Functions of a name in the script
+        /// are valid (the later one is called). It compiled or failed with a message of the C# compiler. True: the error is recorded (the declaration is left out)
+        /// </summary>
+        private static bool IsRedefinition(ICodeBlock block, NameToken name, ScopeAccessInformation scopeAccessInformation)
+        {
+            bool inAClass = scopeAccessInformation.ScopeDefiningParent is ClassBlock;
+            bool redefines = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
+                .TakeWhile(b => b != block)
+                .Any(earlier => DeclaredNames(earlier).Any(n => string.Equals(n.Content, name.Content, StringComparison.OrdinalIgnoreCase)) && Clash(earlier, block, inAClass));
+            if (!redefines)
+                return false;
+            NameRedefinedException redefined = CompilationErrorLine.WithPosition(new NameRedefinedException(name), name);
+            if (!RecoverableCompilationErrors.TryRecord(redefined))
+                throw redefined;
+            return true;
+
+            static IEnumerable<NameToken> DeclaredNames(ICodeBlock declaration) => declaration switch
+            {
+                ClassBlock c => new[] { c.Name },
+                AbstractFunctionBlock f => new[] { f.Name },
+                ConstStatement c => c.Values.Select(v => v.Name),
+                _ => Enumerable.Empty<NameToken>(),
+            };
+
+            static bool Clash(ICodeBlock earlier, ICodeBlock later, bool inAClass)
+            {
+                if ((earlier is AbstractFunctionBlock) && (later is AbstractFunctionBlock))
+                    return inAClass && !(later is PropertyBlock); // a Property after a procedure of its name is valid in VBScript
+                return true;
+            }
+        }
+
         protected TranslationResult? TryToTranslateClass(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             var classBlock = block as ClassBlock;
             if (classBlock == null)
                 return null;
+            if (IsRedefinition(classBlock, classBlock.Name, scopeAccessInformation))
+                return translationResult; // the translation goes on without this class (issue #422 T3c)
 
             var codeBlockTranslator = new ClassBlockTranslator(
                 _supportRefName,
@@ -227,6 +264,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     throw redefined;
                 return translationResult; // the translation goes on without this declaration (issue #422 T3c)
             }
+            if (constStatement.Values.Any(v => IsRedefinition(constStatement, v.Name, scopeAccessInformation))) // a Class / Sub / Function before it (issue #422 F25)
+                return translationResult;
 
             // The CONST value-setting statements need to inserted at the top of the TranslationResult since a CONST is effectively hoisted (WITH its value) to the top of
             // its current scope. Note that this won't result in it being inserted before the explicit variable declarations, which is good. To illustrate:
@@ -588,6 +627,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             var functionBlock = block as AbstractFunctionBlock;
             if (functionBlock == null)
                 return null;
+            if (IsRedefinition(functionBlock, functionBlock.Name, scopeAccessInformation))
+                return translationResult; // the translation goes on without this procedure (issue #422 T3c)
 
             var codeBlockTranslator = new FunctionBlockTranslator(
                 _supportRefName,
