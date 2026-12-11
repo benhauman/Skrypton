@@ -780,6 +780,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         return TranslateAsDirectSupportFunctionCall(supportFunctionDetails, callExpressionSegment.Arguments, scopeAccessInformation);
                     }
 
+                    // a wrong number of arguments fails when the call runs (450, below) - but an empty argument (InStr(, s)) is a syntax error of VBScript
+                    if (callExpressionSegment.Arguments.Any(argument => argument.Segments.Any(segment => segment is MissingValueExpressionSegment)))
+                    {
+                        throw new ArgumentException($"Syntax error: an empty argument of {targetBuiltInFunction.Content}");
+                    }
+
                     return TranslateCallExpressionSegment(
                         new DoNotRenameNameToken(_supportRefName.Name.ToUpperX(), firstMemberAccessToken.LineIndex),
                         rewrittenMemberAccessTokens,
@@ -1007,11 +1013,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 }
             }
 
-            if (binFun != null)
-            {
-                throw new NotImplementedException($"public x {builtInFunctionToken.Content}({desiredNumberOfArguments})");
-            }
 
+            // A built-in function called with a number of arguments that it does not take (CreateObject()) is not a compile error: VBScript raises 450
+            // "Wrong number of arguments" when the call runs (issue #422) - the late-bound call below fails then.
             // If a match was found for the name but not the desired number of arguments then return a result with null "desiredNumberOfArgumentsMatchedAgainst"
             // and "returnTypeIfKnown" values (it doesn't matter which of the names we select - for cases where they vary by case, which is not expected but not
             // impossible - so just return the first matched support function name)
@@ -2376,7 +2380,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             // If this is a function of property then we can't consider it for this shortcut
             string rewrittenName = _nameRewriter.GetMemberAccessTokenName(onlyMemberAccessTokenAsName);
             DeclaredReferenceDetails? targetReferenceDetailsIfAvailable = scopeAccessInformation.TryToGetDeclaredReferenceDetails(onlyMemberAccessTokenAsName, _nameRewriter);
-            if ((targetReferenceDetailsIfAvailable == null) || (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.ExternalDependency))
+            if ((targetReferenceDetailsIfAvailable == null) && (scopeAccessInformation.ScopeDefiningParent.Scope == ScopeLocationOptions.WithinFunctionOrPropertyOrWith))
+            {
+                // an undeclared name in a procedure is a local variable of it (declared at its top, as GetNameOfTargetContainerIfAnyRequired does) - it
+                // was "_env.name", which does not exist, so the program did not compile (Sub T / se / End Sub - issue #422); calling it is Type mismatch
+            }
+            else if ((targetReferenceDetailsIfAvailable == null) || (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.ExternalDependency))
             {
                 rewrittenName = _envRefName.Name + "." + rewrittenName;
             }
