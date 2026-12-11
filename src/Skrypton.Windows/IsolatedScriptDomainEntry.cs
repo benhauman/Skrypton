@@ -62,6 +62,8 @@ namespace Skrypton.Windows
             internal const string RunGlobalCode = nameof(RunGlobalCode);
             internal const string CallProcedure = nameof(CallProcedure);
             internal const string Cancel = nameof(Cancel);
+            internal const string GetVerificationMode = nameof(GetVerificationMode);
+            internal const string SetVerificationMode = nameof(SetVerificationMode);
             internal const string GetExecutionTimeLimit = nameof(GetExecutionTimeLimit);
             internal const string SetExecutionTimeLimit = nameof(SetExecutionTimeLimit);
             internal const string Dispose = nameof(Dispose);
@@ -170,6 +172,11 @@ namespace Skrypton.Windows
                         });
                     case Operations.CallProcedure:
                         return Cancellable((long)arguments[2]!, token => _engine.CallProcedure((string)arguments[0]!, token, (object?[])arguments[1]!));
+                    case Operations.GetVerificationMode:
+                        return (int)_engine.VerificationMode;
+                    case Operations.SetVerificationMode:
+                        _engine.VerificationMode = (ScriptVerificationMode)(int)arguments[0]!;
+                        return null;
                     case Operations.GetExecutionTimeLimit:
                         return _engine.ExecutionTimeLimit;
                     case Operations.SetExecutionTimeLimit:

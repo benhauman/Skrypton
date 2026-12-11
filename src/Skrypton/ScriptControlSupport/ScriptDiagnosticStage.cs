@@ -6,23 +6,28 @@ namespace Skrypton.ScriptControlSupport
     public enum ScriptDiagnosticStage
     {
         /// <summary>
+        /// Not set (an Error without a script error)
+        /// </summary>
+        Unknown = 0,
+
+        /// <summary>
         /// Breaking the script into statements (syntax)
         /// </summary>
-        Parse = 0,
+        Parse = 1,
 
         /// <summary>
         /// Translating the statements (names, declarations, statements that are only a value)
         /// </summary>
-        Translate = 1,
+        Translate = 2,
 
         /// <summary>
         /// Compiling the translated program (a C# error - a statement that Skrypton can not translate yet)
         /// </summary>
-        Compile = 2,
+        Compile = 3,
 
         /// <summary>
         /// Running the script (RunGlobalCode, CallProcedure)
         /// </summary>
-        Run = 3,
+        Run = 4,
     }
 }

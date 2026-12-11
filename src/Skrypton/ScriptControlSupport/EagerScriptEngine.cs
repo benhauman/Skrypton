@@ -108,12 +108,13 @@ namespace Skrypton.ScriptControlSupport
             bool reused;
             try
             {
-                entry = EagerScriptCache.Acquire(key, () => CompiledScript.Compile(key, source, codeLoadContextService), out reused);
+                entry = EagerScriptCache.Acquire(key, () => CompiledScript.Compile(key, source, codeLoadContextService, collectsErrors: VerificationMode == ScriptVerificationMode.CollectAllIssues), out reused);
             }
             catch (Exception e)
             {
                 _error.SetFrom(e, null, null, _code);
-                CollectFurtherCompileErrors(source, e);
+                if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
+                    CollectFurtherCompileErrors(source, e); // FastFailOnFirstErrors stops at the first error (issue #422)
                 throw;
             }
             // one reference for the engine (released by Dispose) and one for the handle
@@ -153,6 +154,21 @@ namespace Skrypton.ScriptControlSupport
             ExpectCompiled(nameof(ContainsProcedure));
             return _entry!.Script.Value.Procedures.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
+
+        public ScriptVerificationMode VerificationMode
+        {
+            get => _verificationMode;
+            set
+            {
+                if ((value == ScriptVerificationMode.Unknown) || !Enum.IsDefined(typeof(ScriptVerificationMode), value))
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                if ((_phase != Phase.Declare) && (_phase != Phase.Code))
+                    throw OutOfOrder(nameof(VerificationMode));
+                _verificationMode = value;
+            }
+        }
+
+        private ScriptVerificationMode _verificationMode = ScriptVerificationMode.FastFailOnFirstErrors;
 
         public TimeSpan ExecutionTimeLimit
         {
@@ -232,7 +248,7 @@ namespace Skrypton.ScriptControlSupport
                 string code = string.Join("\r\n", lines);
                 try
                 {
-                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _);
+                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _, collectsErrors: true);
                     return; // the rest translates
                 }
                 catch (Exception e) when (!(e is OutOfMemoryException)) // the translation raises the error of the script as various exceptions

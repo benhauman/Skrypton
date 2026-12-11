@@ -83,7 +83,7 @@ namespace Skrypton.ScriptControlSupport
         /// <summary>
         /// Parse, translate and compile the whole script (the parse of the translation also gives the procedures)
         /// </summary>
-        internal static CompiledScript Compile(string key, CompiledScriptSource source, IHostCodeLoadContextHostService? codeLoadContextService = null)
+        internal static CompiledScript Compile(string key, CompiledScriptSource source, IHostCodeLoadContextHostService? codeLoadContextService = null, bool collectsErrors = false)
         {
             ScriptControlConfiguration config = source.Configuration;
             string programName = "CompiledScript_" + key.Substring(0, 16);
@@ -91,7 +91,7 @@ namespace Skrypton.ScriptControlSupport
                 config.TempFileWriteAllText("CompiledScript", programName + ".vbs", source.ScriptContent);
 
             ScriptControlClass.ScriptTranslationIssuesCollector translationIssues = new ScriptControlClass.ScriptTranslationIssuesCollector();
-            string csCode = Translate(source, translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures);
+            string csCode = Translate(source, translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures, collectsErrors);
             if (config.TempEnabled)
                 config.TempFileWriteAllText("CompiledScript", programName + ".cs", csCode);
 
@@ -102,7 +102,7 @@ namespace Skrypton.ScriptControlSupport
         /// <summary>
         /// Parse and translate the script to C# (no compilation) - an error of the script is raised with its line
         /// </summary>
-        internal static string Translate(CompiledScriptSource source, ScriptControlClass.ScriptTranslationIssuesCollector translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures)
+        internal static string Translate(CompiledScriptSource source, ScriptControlClass.ScriptTranslationIssuesCollector translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures, bool collectsErrors = false)
         {
             ScriptControlConfiguration config = source.Configuration;
             NonNullImmutableList<string> externalDependencies = source.ExternalObjectNames.ToNonNullImmutableList();
@@ -120,8 +120,10 @@ namespace Skrypton.ScriptControlSupport
             }));
 
             ScriptControlProcedures? parsedProcedures = null;
-            // the errors that the translation goes on after are collected (issue #422 T3c): the first one is raised with the others attached
-            using IDisposable collection = Skrypton.LegacyParser.RecoverableCompilationErrors.Collect(out List<Exception> recorded);
+            // CollectAllIssues: the errors that the translation goes on after are collected (issue #422 T3c) - the first one is raised with the others
+            // attached; otherwise (FastFailOnFirstErrors) the first error is raised
+            List<Exception> recorded = new List<Exception>();
+            using IDisposable collection = collectsErrors ? Skrypton.LegacyParser.RecoverableCompilationErrors.Collect(out recorded) : Skrypton.LegacyParser.RecoverableCompilationErrors.Suspend();
             string csCode;
             try
             {

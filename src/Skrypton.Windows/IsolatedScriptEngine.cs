@@ -82,6 +82,12 @@ namespace Skrypton.Windows
             return reply[Reply.Result];
         }
 
+        public ScriptVerificationMode VerificationMode
+        {
+            get => (ScriptVerificationMode)(int)Call(Operations.GetVerificationMode)!;
+            set => Call(Operations.SetVerificationMode, (int)value);
+        }
+
         public TimeSpan ExecutionTimeLimit
         {
             get => (TimeSpan)Call(Operations.GetExecutionTimeLimit)!;
@@ -267,7 +273,7 @@ namespace Skrypton.Windows
                 Severity = ScriptDiagnosticSeverity.Error;
                 Code = "";
                 Length = 0;
-                Stage = ScriptDiagnosticStage.Parse;
+                Stage = ScriptDiagnosticStage.Unknown;
                 Fixes = Array.Empty<ScriptFix>();
             }
         }

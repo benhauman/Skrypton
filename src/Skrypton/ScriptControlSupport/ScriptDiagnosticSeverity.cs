@@ -5,8 +5,13 @@ namespace Skrypton.ScriptControlSupport
     /// </summary>
     public enum ScriptDiagnosticSeverity
     {
-        Error = 0,
-        Warning = 1,
-        Hint = 2,
+        /// <summary>
+        /// Not set
+        /// </summary>
+        Unknown = 0,
+
+        Error = 1,
+        Warning = 2,
+        Hint = 3,
     }
 }

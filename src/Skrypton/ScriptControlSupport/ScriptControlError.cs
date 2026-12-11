@@ -51,7 +51,7 @@ namespace Skrypton.ScriptControlSupport
             Line = 0;
             Column = 0;
             Length = 0;
-            Stage = ScriptDiagnosticStage.Parse;
+            Stage = ScriptDiagnosticStage.Unknown;
             _code = null;
             Fixes = Array.Empty<ScriptFix>();
         }

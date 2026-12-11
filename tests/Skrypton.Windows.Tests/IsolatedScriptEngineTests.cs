@@ -76,6 +76,7 @@ namespace Skrypton.Windows.Tests
         {
             using IsolatedScriptDomain domain = CreateDomain();
             using IEagerScriptEngine engine = domain.CreateEngine(CultureInfo.InvariantCulture, Options);
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues; // forwarded into the domain (issue #422)
             engine.SetCode("Dim A\r\nDim A\r\nDim x\r\nx = 1 : 42\r\n");
             IsolatedScriptException exception = Assert.ThrowsExactly<IsolatedScriptException>(() => engine.CompileCode());
             StringAssert.StartsWith(exception.ExceptionTypeName, "Skrypton.");

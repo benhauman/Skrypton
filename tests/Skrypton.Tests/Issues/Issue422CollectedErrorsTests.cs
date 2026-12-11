@@ -17,8 +17,34 @@ namespace Skrypton.Tests.Issues
         private IEagerScriptEngine CreateEngine(string body)
         {
             IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues;
             engine.SetCode(body + "\r\n' " + Guid.NewGuid().ToString("N")); // a new version every time (the comment last: the lines keep their numbers)
             return engine;
+        }
+
+        /// <summary>
+        /// The default (FastFailOnFirstErrors, to execute a script) stops at the first error - no further translation
+        /// </summary>
+        [TestMethod]
+        public void FastFailStopsAtTheFirstError()
+        {
+            using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            Assert.AreEqual(ScriptVerificationMode.FastFailOnFirstErrors, engine.VerificationMode, "the default");
+            engine.SetCode("Dim x, a, b\r\nx = a b\r\nx = 1 : 42\r\n' " + Guid.NewGuid().ToString("N"));
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            Assert.HasCount(1, engine.Errors);
+            Assert.AreEqual(2, engine.Error.Line);
+        }
+
+        [TestMethod]
+        public void TheVerificationModeIsSetBeforeCompileCode()
+        {
+            using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => engine.VerificationMode = ScriptVerificationMode.Unknown);
+            engine.SetCode("Dim x\r\n' " + Guid.NewGuid().ToString("N"));
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues;
+            engine.CompileCode().Dispose();
+            Assert.ThrowsExactly<InvalidOperationException>(() => engine.VerificationMode = ScriptVerificationMode.FastFailOnFirstErrors);
         }
 
         private static string[] Positions(IEagerScriptEngine engine) => engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Number).ToArray();
