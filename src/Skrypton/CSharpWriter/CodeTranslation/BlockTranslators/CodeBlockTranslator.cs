@@ -328,17 +328,22 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
             }
 
-            // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288)
+            // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288). The error
+            // is at the later of the two declarations: the variable, or the Sub, Function or Class declared after it (Dim A ... Sub A - issue #416)
             NameToken[] procedureAndClassNames = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
                 .Select(b => (b as AbstractFunctionBlock)?.Name ?? (b as ClassBlock)?.Name)
                 .Where(name => name != null)
                 .Select(name => name!)
                 .ToArray();
-            NameToken? procedureOrClassRedefinition = explicitVariableDeclarationBlock.Variables
-                .Select(v => v.Name)
-                .FirstOrDefault(variableName => procedureAndClassNames.Any(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase))); // not the name rewriter: it records the casing of what it compares
-            if (procedureOrClassRedefinition != null)
-                throw CompilationErrorLine.WithLine(new NameRedefinedException(procedureOrClassRedefinition), procedureOrClassRedefinition.LineIndex);
+            foreach (NameToken variableName in explicitVariableDeclarationBlock.Variables.Select(v => v.Name))
+            {
+                NameToken? procedureOrClassName = procedureAndClassNames.FirstOrDefault(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase)); // not the name rewriter: it records the casing of what it compares
+                if (procedureOrClassName != null)
+                {
+                    NameToken redefinition = (procedureOrClassName.LineIndex > variableName.LineIndex) ? procedureOrClassName : variableName;
+                    throw CompilationErrorLine.WithLine(new NameRedefinedException(redefinition), redefinition.LineIndex);
+                }
+            }
 
             return translationResult.AddExplicitVariableDeclarations(
                 explicitVariableDeclarationBlock.Variables.Cast<ConstantNonNegativeArrayDimensionDimVariable>().Select(v => new VariableDeclaration(
