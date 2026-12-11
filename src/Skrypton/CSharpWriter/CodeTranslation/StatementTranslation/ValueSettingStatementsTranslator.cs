@@ -348,7 +348,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     // properties are an exception, they are a weird hybrid of a function and a settable reference and VBScript allows them - "p() = 1" is
                     // acceptable within a class where "p" is a settable property.
                     bool invalidZeroArgumentBracketsArePresent;
-                    if (callExpressionSegment!.ZeroArgumentBracketsPresence != CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)
+                    if (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Class)
+                    {
+                        // the name of a class as the target ("N = 1", "Set N = New N") is error 501 (Illegal assignment) when the line runs, a member of it
+                        // ("N.V = 1") 500 (Variable is undefined), with arguments ("N(1) = 2") 13, as VBScript - it was a translation error (issue #422 F24)
+                        invalidZeroArgumentBracketsArePresent = false;
+                        targetAccessorName = TranslateIntoClassNameErrorRaise(scopeAccessInformation, targetAccessor, (optionalMemberAccessor != null)
+                            ? typeof(VariableIsUndefinedException)
+                            : ((arguments.Length > 0) || (callExpressionSegment!.ZeroArgumentBracketsPresence == CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)) ? typeof(TypeMismatchException) : typeof(IllegalAssignmentException));
+                    }
+                    else if (callExpressionSegment!.ZeroArgumentBracketsPresence != CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)
                     {
                         invalidZeroArgumentBracketsArePresent = false;
                     }
@@ -365,7 +374,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         (scopeAccessInformation.ParentReturnValueNameIfAny != null) &&
                         targetAccessorName == _nameRewriter.GetMemberAccessTokenName(scopeAccessInformation.ScopeDefiningParent.Name)
                     );
-                    if (invalidZeroArgumentBracketsArePresent)
+                    if (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Class)
+                    {
+                        // (the error of the name of a class - see above)
+                    }
+                    else if (invalidZeroArgumentBracketsArePresent)
                     {
                         targetAccessorName = TranslateIntoErrorRaise(typeof(TypeMismatchException), TranslateIntoErrorTextMessage(targetAccessor, null));
                     }
@@ -713,6 +726,18 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 throw new ArgumentException("Null target.Content value");
             return additionalInfo != null ? ("'" + target.Content + $"' (line {target.LineIndex}) : " + additionalInfo).ToLiteral() : ("'" + target.Content).ToLiteral();
         }
+        /// <summary>
+        /// The raise of an error of the name of a class used as a variable (issue #422 F24) - with the name as the class declares it ("Illegal
+        /// assignment: 'Nx'" for "nX = 1", as VBScript)
+        /// </summary>
+        private string TranslateIntoClassNameErrorRaise(ScopeAccessInformation scopeAccessInformation, IToken target, Type exceptionClass)
+        {
+            string name = scopeAccessInformation.Classes.FirstOrDefault(c => string.Equals(c.Content, target.Content, StringComparison.OrdinalIgnoreCase))?.Content ?? target.Content;
+            if (exceptionClass == typeof(VariableIsUndefinedException))
+                return $"{_supportRefName.Name}.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.RAISEERROR)}(new {exceptionClass.FullName}({name.ToLiteral()}, {target.LineIndex}))";
+            return TranslateIntoErrorRaise(exceptionClass, ("'" + name + "'").ToLiteral());
+        }
+
         private string TranslateIntoErrorRaise(Type exceptionClass, string contentLiteral)
         {
             if (exceptionClass == null)

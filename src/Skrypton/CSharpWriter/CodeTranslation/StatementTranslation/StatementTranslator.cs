@@ -882,7 +882,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             {
                 if (targetReferenceDetails.ReferenceType == ReferenceTypeOptions.Class)
                 {
-                    throw new ArgumentException("Invalid CallExpressionSegment, target is a Class (\"" + target.Content + "\") - not an instance of a class but the class itself");
+                    // the name of a class as a value ("x = N", "N.V = 1", "TypeName(N)") is error 500 (Variable is undefined) when the line runs, as
+                    // VBScript - it was a translation error (issue #422 F24)
+                    return TranslateClassNameAsValue(target, scopeAccessInformation, isTypeMismatch: (memberAccessors.Length == 0) && (ReferenceEquals(callExpressionSegment, _statementCall) || (callExpressionSegment.Arguments.Count > 0) || (callExpressionSegment.ZeroArgumentBracketsPresence == CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)));
                 }
 
                 if ((targetReferenceDetails.ReferenceType == ReferenceTypeOptions.Function) || (targetReferenceDetails.ReferenceType == ReferenceTypeOptions.Property))
@@ -2151,6 +2153,23 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             );
         }
 
+        /// <summary>
+        /// The name of a class as a value is error 500 (Variable is undefined) when the line runs, a call statement of it ("N", "N 1") 13 (Type
+        /// mismatch), with the name as the class declares it, as VBScript - it was a translation error (issue #422 F24)
+        /// </summary>
+        private TranslatedStatementContentDetailsWithContentType TranslateClassNameAsValue(AtomToken target, ScopeAccessInformation scopeAccessInformation, bool isTypeMismatch)
+        {
+            string name = scopeAccessInformation.Classes.FirstOrDefault(c => string.Equals(c.Content, target.Content, StringComparison.OrdinalIgnoreCase))?.Content ?? target.Content;
+            string exception = isTypeMismatch
+                ? $"{typeof(TypeMismatchException).FullName}({("'" + name + "'").ToLiteral()})"
+                : $"{typeof(VariableIsUndefinedException).FullName}({name.ToLiteral()}, {target.LineIndex})";
+            return new TranslatedStatementContentDetailsWithContentType(TranslatedStatementContentDetailsKind.DorRaiseError,
+                $"{_supportRefName.Name}.RAISEERROR(new {exception})",
+                ExpressionReturnTypeOptions.Reference,
+                new NonNullImmutableList<NameToken>()
+            );
+        }
+
         private TranslatedStatementContentDetailsWithContentType TranslateRuntimeErrorExpressionSegment(RuntimeErrorExpressionSegment runtimeErrorExpressionSegment)
         {
             if (runtimeErrorExpressionSegment == null)
@@ -2395,7 +2414,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             else// if (targetReferenceDetailsIfAvailable != null)
             {
                 if ((targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Function)
-                || (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Property))
+                || (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Property)
+                || (targetReferenceDetailsIfAvailable.ReferenceType == ReferenceTypeOptions.Class)) // "N" of a class N: Type mismatch (issue #422 F24)
                 {
                     return null;
                 }
