@@ -8,25 +8,28 @@ namespace Skrypton.ScriptControlSupport
     /// <summary>
     /// A compiled version of an IEagerScriptEngine script (issue #190), returned by CompileCode. It creates engines of the version without passing
     /// the code again and is thread-safe. Dispose it to retire the version: once the last engine created from it is disposed too, the version is
-    /// released (on .NET its code load context is unloaded, on the .NET Framework only the reference goes).
+    /// released (on .NET its code load context is unloaded, on the .NET Framework only the reference goes). The version is that of EagerScriptEngine
+    /// (the process-wide cache) or any other ICompiledCodeVersion (eg. the version of an IsolatedScriptEngine in its domain - issue #419).
     /// </summary>
     public sealed class CompiledCodeHandle : IDisposable
     {
         private readonly object _lock = new object();
-        private EagerScriptCache.Entry? _entry; // null once disposed, so that a disposed handle does not keep the program
-        private readonly CultureInfo _culture;
-        private readonly ScriptEngineConfiguration _configuration;
-        private readonly IReadOnlyDictionary<string, Type> _declaredObjects;
+        private ICompiledCodeVersion? _version; // null once disposed, so that a disposed handle does not keep the program
 
         internal CompiledCodeHandle(EagerScriptCache.Entry entry, bool reused, CultureInfo culture, ScriptEngineConfiguration configuration, IReadOnlyDictionary<string, Type> declaredObjects)
+            : this(new CachedVersion(entry, reused, culture, configuration, declaredObjects))
         {
-            _entry = entry;
-            Key = entry.Key;
-            Procedures = entry.Script.Value.Procedures;
-            Reused = reused;
-            _culture = culture;
-            _configuration = configuration;
-            _declaredObjects = declaredObjects;
+        }
+
+        /// <summary>
+        /// A handle of a compiled version of another engine than EagerScriptEngine (issue #419)
+        /// </summary>
+        public CompiledCodeHandle(ICompiledCodeVersion version)
+        {
+            _version = version ?? throw new ArgumentNullException(nameof(version));
+            Key = version.Key;
+            Reused = version.Reused;
+            Procedures = version.Procedures;
         }
 
         /// <summary>
@@ -51,25 +54,55 @@ namespace Skrypton.ScriptControlSupport
         {
             if (runtimeHost == null) throw new ArgumentNullException(nameof(runtimeHost));
             if (runtimeLogger == null) throw new ArgumentNullException(nameof(runtimeLogger));
-            EagerScriptCache.Entry entry;
             lock (_lock)
             {
-                entry = _entry ?? throw new ObjectDisposedException(nameof(CompiledCodeHandle));
-                EagerScriptCache.AddReference(entry);
+                return (_version ?? throw new ObjectDisposedException(nameof(CompiledCodeHandle))).CreateEngine(runtimeHost, runtimeLogger);
             }
-            return new EagerScriptEngine(runtimeHost, runtimeLogger, _culture, _configuration, entry, _declaredObjects);
         }
 
         public void Dispose()
         {
-            EagerScriptCache.Entry? entry;
+            ICompiledCodeVersion? version;
             lock (_lock)
             {
-                entry = _entry;
-                _entry = null;
+                version = _version;
+                _version = null;
             }
-            if (entry != null)
-                EagerScriptCache.Release(entry);
+            version?.Release();
+        }
+
+        /// <summary>
+        /// The version of the process-wide cache (EagerScriptCache) - each engine created from it holds a reference of the entry
+        /// </summary>
+        private sealed class CachedVersion : ICompiledCodeVersion
+        {
+            private readonly EagerScriptCache.Entry _entry;
+            private readonly CultureInfo _culture;
+            private readonly ScriptEngineConfiguration _configuration;
+            private readonly IReadOnlyDictionary<string, Type> _declaredObjects;
+
+            public CachedVersion(EagerScriptCache.Entry entry, bool reused, CultureInfo culture, ScriptEngineConfiguration configuration, IReadOnlyDictionary<string, Type> declaredObjects)
+            {
+                _entry = entry;
+                Reused = reused;
+                _culture = culture;
+                _configuration = configuration;
+                _declaredObjects = declaredObjects;
+            }
+
+            public string Key => _entry.Key;
+
+            public bool Reused { get; }
+
+            public Procedures Procedures => _entry.Script.Value.Procedures;
+
+            public IEagerScriptEngine CreateEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger)
+            {
+                EagerScriptCache.AddReference(_entry);
+                return new EagerScriptEngine(runtimeHost, runtimeLogger, _culture, _configuration, _entry, _declaredObjects);
+            }
+
+            public void Release() => EagerScriptCache.Release(_entry);
         }
     }
 }

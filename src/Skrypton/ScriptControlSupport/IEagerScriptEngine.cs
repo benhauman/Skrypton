@@ -40,17 +40,6 @@ namespace Skrypton.ScriptControlSupport
         CompiledCodeHandle CompileCode();
 
         /// <summary>
-        /// Phase 3 without sealing (issue #415): the same translation and Roslyn compilation as CompileCode (the same references, options and
-        /// declared objects), for a host that verifies a script at design time. The program is emitted to memory only: it is not loaded into the
-        /// AppDomain of the host and not cached, so a long-running process does not grow with every verified version. With an
-        /// IHostCodeVerificationHostService (Skrypton.Windows registers one) the program is also loaded and checked in a context of its own - an
-        /// AppDomain on the .NET Framework, a collectible AssemblyLoadContext on .NET - that is unloaded after the check; no script code runs.
-        /// Returns the errors (as Errors, empty when the script compiles) instead of raising them; Error and Errors describe them. The engine stays
-        /// in phase 3: VerifyCode can be called again, or CompileCode.
-        /// </summary>
-        IReadOnlyList<Error> VerifyCode();
-
-        /// <summary>
         /// Phase 4: the instance of a declared host object for this run (before the first RunGlobalCode / CallProcedure) - it must be an instance
         /// of the declared type
         /// </summary>
