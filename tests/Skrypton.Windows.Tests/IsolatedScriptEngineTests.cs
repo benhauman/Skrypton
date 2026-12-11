@@ -82,6 +82,11 @@ namespace Skrypton.Windows.Tests
             CollectionAssert.AreEqual(new[] { "2:1041", "4:1024" }, engine.Errors.Select(e => e.Line + ":" + e.Number).ToArray(), string.Join(" | ", engine.Errors.Select(e => e.Line + ":" + e.Number + " " + e.Description)));
             Assert.AreEqual(4, engine.Error.Line, "Error is the error found first (the parser meets the statement 42 before the translation)");
             Assert.AreEqual("Microsoft VBScript compilation error", engine.Error.Source);
+            Error redefined = engine.Errors.First();
+            Assert.AreEqual("1041", redefined.Code, "Severity, Code, Length and Stage are copied to the host (issue #422 T3)");
+            Assert.AreEqual(ScriptDiagnosticSeverity.Error, redefined.Severity);
+            Assert.AreEqual(1, redefined.Length);
+            Assert.AreEqual(ScriptDiagnosticStage.Translate, redefined.Stage);
             Assert.ThrowsExactly<InvalidOperationException>(() => engine.RunGlobalCode(), "the phases of the engine");
         }
 

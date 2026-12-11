@@ -32,6 +32,7 @@ namespace Skrypton.LegacyParser
         }
 
         private const string ColumnDataKey = "Skrypton.CompilationErrorColumn";
+        private const string LengthDataKey = "Skrypton.CompilationErrorLength";
 
         /// <summary>
         /// Records the 1-based line and the 0-based column of the token where the error is (issue #422 T2: the column of the token, not one searched
@@ -43,7 +44,10 @@ namespace Skrypton.LegacyParser
             Record(exception, token.LineIndex);
             int column = Skrypton.LegacyParser.Tokens.TokenColumns.GetColumnIndex(token);
             if ((column >= 0) && !exception.Data.Contains(ColumnDataKey))
+            {
                 exception.Data[ColumnDataKey] = column + columnOffset;
+                exception.Data[LengthDataKey] = (columnOffset == 0) ? token.Content.Length : 0; // after the token: no length
+            }
             return exception;
         }
 
@@ -51,6 +55,11 @@ namespace Skrypton.LegacyParser
         /// The recorded 0-based column, -1 if there is none
         /// </summary>
         internal static int GetColumn(Exception exception) => (exception.Data[ColumnDataKey] is int column) ? column : -1;
+
+        /// <summary>
+        /// The recorded length of the token, 0 if there is none
+        /// </summary>
+        internal static int GetLength(Exception exception) => (exception.Data[LengthDataKey] is int length) ? length : 0;
 
         /// <summary>
         /// The recorded 1-based line, 0 if there is none

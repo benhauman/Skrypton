@@ -25,6 +25,17 @@ namespace Skrypton.ScriptControlSupport
         public int Line { get; private set; }
         public int Column { get; private set; }
 
+        /// <summary>
+        /// An error of the script (compiling or running it) - warnings and hints are other diagnostics
+        /// </summary>
+        public ScriptDiagnosticSeverity Severity => ScriptDiagnosticSeverity.Error;
+
+        public string Code => Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        public int Length { get; private set; }
+
+        public ScriptDiagnosticStage Stage { get; private set; }
+
         public void Clear()
         {
             Number = 0;
@@ -35,6 +46,8 @@ namespace Skrypton.ScriptControlSupport
             Text = "";
             Line = 0;
             Column = 0;
+            Length = 0;
+            Stage = ScriptDiagnosticStage.Parse;
         }
 
         /// <summary>
@@ -107,9 +120,27 @@ namespace Skrypton.ScriptControlSupport
                 if (name.Success)
                     Column = name.Index;
             }
+            Length = 0;
             if (isCompilationError && (Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error) >= 0))
+            {
                 Column = Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error); // the column of the token where the error is (issue #422 T2)
+                Length = Skrypton.LegacyParser.CompilationErrorLine.GetLength(error);
+            }
+            Stage = GetStage(error, isCompilationError);
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
+        }
+
+        /// <summary>
+        /// The stage that raised the error: a run, the parser (SourceProcessingException), the C# compiler (CompilationFailedException) or the
+        /// translation (issue #422 T3)
+        /// </summary>
+        private static ScriptDiagnosticStage GetStage(Exception error, bool isCompilationError)
+        {
+            if (!isCompilationError)
+                return ScriptDiagnosticStage.Run;
+            if (error is Skrypton.LegacyParser.SourceProcessingException)
+                return ScriptDiagnosticStage.Parse;
+            return (error is CompilationFailedException) ? ScriptDiagnosticStage.Compile : ScriptDiagnosticStage.Translate;
         }
 
         private static Exception Unwrap(Exception exception)

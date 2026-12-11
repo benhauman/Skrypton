@@ -275,6 +275,27 @@ namespace Skrypton.ScriptControlSupport
 #pragma warning restore CA1715 // Identifiers should have correct prefix
 #pragma warning restore CA1716 // Identifiers should not match keywords
     {
+        /// <summary>
+        /// Error (the script does not compile or the run failed), Warning (it compiles but fails when the line runs), Hint (an unclean place) -
+        /// so that IEagerScriptEngine.Errors lists the errors, warnings and hints of a verification (issue #422 T3)
+        /// </summary>
+        ScriptDiagnosticSeverity Severity { get; }
+
+        /// <summary>
+        /// The code: the VBScript error number as text ("1025") for an error of VBScript, "SKY" and a number for an analysis of Skrypton (Number is
+        /// 0 then) - stable, for help links, filters and translations of the message by the host
+        /// </summary>
+        string Code { get; }
+
+        /// <summary>
+        /// The number of characters from Column that the error is about (the token) - 0 if unknown
+        /// </summary>
+        int Length { get; }
+
+        /// <summary>
+        /// The stage that found it
+        /// </summary>
+        ScriptDiagnosticStage Stage { get; }
     }
     //[ComImport]
     //[Guid("70841C73-067D-11D0-95D8-00A02463AB28")]
