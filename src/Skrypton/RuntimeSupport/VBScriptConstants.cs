@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace Skrypton.RuntimeSupport
@@ -154,6 +155,89 @@ namespace Skrypton.RuntimeSupport
 
         public static Decimal MinCurrencyValue { get { return -922337203685477.5808m; } } // the range of a Currency (a 64-bit integer of 1/10000 - issue #235)
         public static Decimal MaxCurrencyValue { get { return 922337203685477.5807m; } }
+
+        /// <summary>
+        /// The numeric constants of VBScript by their name (case-insensitive), for the parser: a Const with the name and the value of a built-in
+        /// constant (Const vbTextCompare = 1 - issue #380)
+        /// </summary>
+        internal static IReadOnlyDictionary<string, int> Numbers { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            [nameof(vbEmpty)] = vbEmpty,
+            [nameof(vbNull)] = vbNull,
+            [nameof(vbInteger)] = vbInteger,
+            [nameof(vbLong)] = vbLong,
+            [nameof(vbSingle)] = vbSingle,
+            [nameof(vbDouble)] = vbDouble,
+            [nameof(vbCurrency)] = vbCurrency,
+            [nameof(vbDate)] = vbDate,
+            [nameof(vbString)] = vbString,
+            [nameof(vbObject)] = vbObject,
+            [nameof(vbError)] = vbError,
+            [nameof(vbBoolean)] = vbBoolean,
+            [nameof(vbVariant)] = vbVariant,
+            [nameof(vbDataObject)] = vbDataObject,
+            [nameof(vbDecimal)] = vbDecimal,
+            [nameof(vbByte)] = vbByte,
+            [nameof(vbArray)] = vbArray,
+            [nameof(vbOKOnly)] = vbOKOnly,
+            [nameof(vbOKCancel)] = vbOKCancel,
+            [nameof(vbAbortRetryIgnore)] = vbAbortRetryIgnore,
+            [nameof(vbYesNoCancel)] = vbYesNoCancel,
+            [nameof(vbYesNo)] = vbYesNo,
+            [nameof(vbRetryCancel)] = vbRetryCancel,
+            [nameof(vbCritical)] = vbCritical,
+            [nameof(vbQuestion)] = vbQuestion,
+            [nameof(vbExclamation)] = vbExclamation,
+            [nameof(vbInformation)] = vbInformation,
+            [nameof(vbDefaultButton1)] = vbDefaultButton1,
+            [nameof(vbDefaultButton2)] = vbDefaultButton2,
+            [nameof(vbDefaultButton3)] = vbDefaultButton3,
+            [nameof(vbDefaultButton4)] = vbDefaultButton4,
+            [nameof(vbApplicationModal)] = vbApplicationModal,
+            [nameof(vbSystemModal)] = vbSystemModal,
+            [nameof(vbOK)] = vbOK,
+            [nameof(vbCancel)] = vbCancel,
+            [nameof(vbAbort)] = vbAbort,
+            [nameof(vbRetry)] = vbRetry,
+            [nameof(vbIgnore)] = vbIgnore,
+            [nameof(vbYes)] = vbYes,
+            [nameof(vbNo)] = vbNo,
+            [nameof(vbMsgBoxHelpButton)] = vbMsgBoxHelpButton,
+            [nameof(vbMsgBoxSetForeground)] = vbMsgBoxSetForeground,
+            [nameof(vbMsgBoxRight)] = vbMsgBoxRight,
+            [nameof(vbMsgBoxRtlReading)] = vbMsgBoxRtlReading,
+            [nameof(vbUseDefault)] = vbUseDefault,
+            [nameof(vbTrue)] = vbTrue,
+            [nameof(vbFalse)] = vbFalse,
+            [nameof(vbObjectError)] = vbObjectError,
+            [nameof(vbBinaryCompare)] = vbBinaryCompare,
+            [nameof(vbTextCompare)] = vbTextCompare,
+            [nameof(vbSunday)] = vbSunday,
+            [nameof(vbMonday)] = vbMonday,
+            [nameof(vbTuesday)] = vbTuesday,
+            [nameof(vbWednesday)] = vbWednesday,
+            [nameof(vbThursday)] = vbThursday,
+            [nameof(vbFriday)] = vbFriday,
+            [nameof(vbSaturday)] = vbSaturday,
+            [nameof(vbFirstJan1)] = vbFirstJan1,
+            [nameof(vbFirstFourDays)] = vbFirstFourDays,
+            [nameof(vbFirstFullWeek)] = vbFirstFullWeek,
+            [nameof(vbUseSystem)] = vbUseSystem,
+            [nameof(vbUseSystemDayOfWeek)] = vbUseSystemDayOfWeek,
+            [nameof(vbBlack)] = vbBlack,
+            [nameof(vbRed)] = vbRed,
+            [nameof(vbGreen)] = vbGreen,
+            [nameof(vbYellow)] = vbYellow,
+            [nameof(vbBlue)] = vbBlue,
+            [nameof(vbMagenta)] = vbMagenta,
+            [nameof(vbCyan)] = vbCyan,
+            [nameof(vbWhite)] = vbWhite,
+            [nameof(vbGeneralDate)] = vbGeneralDate,
+            [nameof(vbLongDate)] = vbLongDate,
+            [nameof(vbShortDate)] = vbShortDate,
+            [nameof(vbLongTime)] = vbLongTime,
+            [nameof(vbShortTime)] = vbShortTime,
+        };
     }
 
     public sealed class ScriptDispatchWrapper
