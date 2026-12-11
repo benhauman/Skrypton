@@ -289,7 +289,14 @@ namespace Skrypton.ScriptControlSupport
                 System.Diagnostics.Trace.WriteLine(errorsBuffer.ToString(), "Skrypton");
 
                 // In unit tests, you can fail like this:
-                throw new CompilationFailedException("Compilation failed." + Environment.NewLine + errorsBuffer.ToString());
+                // the first error of the C# compiler, with its line (mapped to the line of the script - issue #422 T5); all of them are traced above
+                Diagnostic[] errors = emitResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+                Diagnostic? firstError = errors.FirstOrDefault();
+                int csLine = (firstError != null) && firstError.Location.IsInSource ? firstError.Location.GetLineSpan().StartLinePosition.Line + 1 : 0;
+                string message = (firstError == null)
+                    ? "Compilation failed." + Environment.NewLine + errorsBuffer.ToString()
+                    : $"Compilation failed - {firstError.Id}: {firstError.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}" + ((errors.Length > 1) ? $" (and {errors.Length - 1} more errors of the C# compiler)" : "");
+                throw CompilationFailedException.AtLine(message, csLine);
                 // Or if using NUnit/xUnit:
                 // Assert.Fail("Compilation failed.");
             }

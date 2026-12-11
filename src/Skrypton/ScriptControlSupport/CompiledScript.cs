@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Skrypton.CSharpWriter;
 using Skrypton.CSharpWriter.CodeTranslation;
@@ -95,8 +96,26 @@ namespace Skrypton.ScriptControlSupport
             if (config.TempEnabled)
                 config.TempFileWriteAllText("CompiledScript", programName + ".cs", csCode);
 
-            CodeLoadContext asmctx = RoslynScriptControl.CompileCSharpProgram(config, programName, codeNumber: ScriptControlClass.NextExecNumber(), csCode, config.NoWarn, codeLoadContextService)!;
+            CodeLoadContext asmctx;
+            try
+            {
+                asmctx = RoslynScriptControl.CompileCSharpProgram(config, programName, codeNumber: ScriptControlClass.NextExecNumber(), csCode, config.NoWarn, codeLoadContextService)!;
+            }
+            catch (CompilationFailedException e) when (Skrypton.LegacyParser.CompilationErrorLine.Record(e, ScriptLineOf(e.CSharpLine, sourceLineMap)))
+            {
+                throw; // (the filter records the line of the script and is false)
+            }
             return new CompiledScript(key, source, asmctx, csCode, sourceLineMap, procedures!, new Dictionary<string, int>(translationIssues._undeclaredNames, StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// The line of the script of a line of the C# program: the statement that it belongs to started on the closest mapped line at or before it
+        /// (issue #422 T5: an error of the C# compiler is reported at the line of the script, not at line 0) - 0 if it is not known
+        /// </summary>
+        internal static int ScriptLineOf(int csLine, IReadOnlyDictionary<int, int> sourceLineMap)
+        {
+            int[] candidates = sourceLineMap.Keys.Where(l => l <= csLine).ToArray();
+            return ((csLine > 0) && (candidates.Length > 0)) ? sourceLineMap[candidates.Max()] : 0;
         }
 
         /// <summary>
