@@ -1,1 +1,1 @@
-_.CALLm0argp(this, _.CALLm0argp(this, _env.a, _.ARGS.Val((Int16)0)), _.ARGS.Ref(_env.b, v0 => { _env.b = v0; }))
+_.CALLm0argpStatement(this, _.CALLm0argp(this, _env.a, _.ARGS.Val((Int16)0)), _.ARGS.Ref(_env.b, v0 => { _env.b = v0; }))

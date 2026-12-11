@@ -1,1 +1,1 @@
-            _.CALLm0argp(this, _env.func, _.ARGS.Val(_.RAISEERROR(new TypeMismatchException("'[string: \"1\"]' is called like a function"))));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Val(_.RAISEERROR(new TypeMismatchException("'[string: \"1\"]' is called like a function"))));

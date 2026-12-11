@@ -306,20 +306,20 @@ namespace Skrypton.Tests.CSharpWriter.CodeTranslation.IntegrationTests
             get
             {
                 yield return new object[] { 1, "func x", @"
-            _.CALLm0argp(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }));
 " };
                 yield return new object[] { 2, "func (x)", @"
-            _.CALLm0argp(this, _env.func, _.ARGS.Val(_env.x));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Val(_env.x));
 " };
 
                 yield return new object[] { 3, "func x, y", @"
-            _.CALLm0argp(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }).Ref(_env.y, v2 => { _env.y = v2; }));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }).Ref(_env.y, v2 => { _env.y = v2; }));
 " };
                 yield return new object[] { 4, "func (x), y", @"
-            _.CALLm0argp(this, _env.func, _.ARGS.Val(_env.x).Ref(_env.y, v => { _env.y = v; }));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Val(_env.x).Ref(_env.y, v => { _env.y = v; }));
 " };
                 yield return new object[] { 5, "func x, (y)", @"
-            _.CALLm0argp(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }).Val(_env.y));
+            _.CALLm0argpStatement(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; }).Val(_env.y));
 " };
                 yield return new object[] { 6, "z = func(x)", @"
             _env.z = _.VAL(_.CALLm0argp(this, _env.func, _.ARGS.Ref(_env.x, v => { _env.x = v; })));

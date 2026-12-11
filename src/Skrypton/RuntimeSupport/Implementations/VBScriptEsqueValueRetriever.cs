@@ -1621,20 +1621,35 @@ namespace Skrypton.RuntimeSupport.Implementations
 
                 }
                 MethodInfo? ireflectInvokeMember = typeof(IReflect).GetMethod("InvokeMember");
+                // a member of a class of the script (with an indexed property: TranslatedPropertyIReflectImplementation) with another number of
+                // arguments ("o.F 1, 2", "o" of a default Property Get P(a)) is error 450, as with VBScript - it was 438 or a message of .NET (issue #422 F23)
+                bool ofTheScript = target is Skrypton.RuntimeSupport.Compat.TranslatedPropertyIReflectImplementation;
+                bool memberOfTheScript = ofTheScript && ((members.Length > 0) || (member != null));
+                // the default member of a class of the script without one ("x = o" without Set) is error 438, as with VBScript - "[DISPID=0]" of a
+                // .NET type without a default member was its ToString (a String - issue #422 F23)
+                if (ofTheScript && (optionalName == null) && !Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => GetDefaultGetMethods(targetType, count, allowPrivateAccess).Length > 0))
+                    throw new ObjectDoesNotSupportPropertyOrMemberException($"Missing default member for type '{targetType.FullName}.'", null);
                 Func<object, object?[], object> getterFunc = (invokeTarget, invokeArguments) =>
                 {
                     // The invoker is cached per target type, so it must call the call-time object's InvokeMember (an IReflect implementation may
                     // dispatch on "this" rather than on the target argument) - not the object that this invoker was generated for (see issue #41)
-                    return ((IReflect)invokeTarget).InvokeMember(
-                        reflectName ?? "[DISPID=0]", // IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
-                        invokeAttributes,
-                        binder: null,
-                        target: invokeTarget,
-                        args: invokeArguments,
-                        modifiers: null,
-                        culture: null,
-                        namedParameters: null
-                    );
+                    try
+                    {
+                        return ((IReflect)invokeTarget).InvokeMember(
+                            reflectName ?? "[DISPID=0]", // IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
+                            invokeAttributes,
+                            binder: null,
+                            target: invokeTarget,
+                            args: invokeArguments,
+                            modifiers: null,
+                            culture: null,
+                            namedParameters: null
+                        );
+                    }
+                    catch (Exception e) when ((ofTheScript && (e is TargetParameterCountException)) || (memberOfTheScript && (e is MissingMethodException)))
+                    {
+                        throw WrongNumberOfArguments();
+                    }
                 };
 
                 return new GetterInfo(getterFunc, $"IReflect::{optionalName}", member, usesIReflect: false); // IReflect

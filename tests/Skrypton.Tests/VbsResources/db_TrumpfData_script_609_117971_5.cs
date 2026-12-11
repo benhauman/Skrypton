@@ -3613,7 +3613,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v739 => { _env.hlContext = v739; }).Ref(_outer.obj, v740 => { _outer.obj = v740; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v739 => { _env.hlContext = v739; }).Ref(_outer.obj, v740 => { _outer.obj = v740; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v741 => { _outer.obj = v741; }));
@@ -3697,7 +3697,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v744 => { _env.hlContext = v744; }).Ref(_outer.obj, v745 => { _outer.obj = v745; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v744 => { _env.hlContext = v744; }).Ref(_outer.obj, v745 => { _outer.obj = v745; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v746 => { _outer.obj = v746; }));
@@ -3781,7 +3781,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v749 => { _env.hlContext = v749; }).Ref(_outer.obj, v750 => { _outer.obj = v750; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v749 => { _env.hlContext = v749; }).Ref(_outer.obj, v750 => { _outer.obj = v750; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v751 => { _outer.obj = v751; }));
@@ -3866,7 +3866,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v755 => { _env.hlContext = v755; }).Ref(_outer.obj, v756 => { _outer.obj = v756; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v755 => { _env.hlContext = v755; }).Ref(_outer.obj, v756 => { _outer.obj = v756; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v757 => { _outer.obj = v757; }));
@@ -3951,7 +3951,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v761 => { _env.hlContext = v761; }).Ref(_outer.obj, v762 => { _outer.obj = v762; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v761 => { _env.hlContext = v761; }).Ref(_outer.obj, v762 => { _outer.obj = v762; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v763 => { _outer.obj = v763; }));
@@ -4036,7 +4036,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v767 => { _env.hlContext = v767; }).Ref(_outer.obj, v768 => { _outer.obj = v768; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v767 => { _env.hlContext = v767; }).Ref(_outer.obj, v768 => { _outer.obj = v768; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v769 => { _outer.obj = v769; }));
@@ -4121,7 +4121,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v773 => { _env.hlContext = v773; }).Ref(_outer.obj, v774 => { _outer.obj = v774; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v773 => { _env.hlContext = v773; }).Ref(_outer.obj, v774 => { _outer.obj = v774; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v775 => { _outer.obj = v775; }));
@@ -4206,7 +4206,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v779 => { _env.hlContext = v779; }).Ref(_outer.obj, v780 => { _outer.obj = v780; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v779 => { _env.hlContext = v779; }).Ref(_outer.obj, v780 => { _outer.obj = v780; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v781 => { _outer.obj = v781; }));
@@ -4291,7 +4291,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v785 => { _env.hlContext = v785; }).Ref(_outer.obj, v786 => { _outer.obj = v786; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v785 => { _env.hlContext = v785; }).Ref(_outer.obj, v786 => { _outer.obj = v786; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v787 => { _outer.obj = v787; }));
@@ -4376,7 +4376,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v791 => { _env.hlContext = v791; }).Ref(_outer.obj, v792 => { _outer.obj = v792; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v791 => { _env.hlContext = v791; }).Ref(_outer.obj, v792 => { _outer.obj = v792; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v793 => { _outer.obj = v793; }));
@@ -4461,7 +4461,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v797 => { _env.hlContext = v797; }).Ref(_outer.obj, v798 => { _outer.obj = v798; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v797 => { _env.hlContext = v797; }).Ref(_outer.obj, v798 => { _outer.obj = v798; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v799 => { _outer.obj = v799; }));
@@ -4546,7 +4546,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v803 => { _env.hlContext = v803; }).Ref(_outer.obj, v804 => { _outer.obj = v804; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v803 => { _env.hlContext = v803; }).Ref(_outer.obj, v804 => { _outer.obj = v804; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v805 => { _outer.obj = v805; }));
@@ -4631,7 +4631,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v809 => { _env.hlContext = v809; }).Ref(_outer.obj, v810 => { _outer.obj = v810; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v809 => { _env.hlContext = v809; }).Ref(_outer.obj, v810 => { _outer.obj = v810; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v811 => { _outer.obj = v811; }));
@@ -4716,7 +4716,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v815 => { _env.hlContext = v815; }).Ref(_outer.obj, v816 => { _outer.obj = v816; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v815 => { _env.hlContext = v815; }).Ref(_outer.obj, v816 => { _outer.obj = v816; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v817 => { _outer.obj = v817; }));
@@ -4801,7 +4801,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v821 => { _env.hlContext = v821; }).Ref(_outer.obj, v822 => { _outer.obj = v822; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v821 => { _env.hlContext = v821; }).Ref(_outer.obj, v822 => { _outer.obj = v822; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v823 => { _outer.obj = v823; }));
@@ -4886,7 +4886,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v827 => { _env.hlContext = v827; }).Ref(_outer.obj, v828 => { _outer.obj = v828; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v827 => { _env.hlContext = v827; }).Ref(_outer.obj, v828 => { _outer.obj = v828; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v829 => { _outer.obj = v829; }));
@@ -4971,7 +4971,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v833 => { _env.hlContext = v833; }).Ref(_outer.obj, v834 => { _outer.obj = v834; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v833 => { _env.hlContext = v833; }).Ref(_outer.obj, v834 => { _outer.obj = v834; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v835 => { _outer.obj = v835; }));
@@ -5056,7 +5056,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v839 => { _env.hlContext = v839; }).Ref(_outer.obj, v840 => { _outer.obj = v840; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v839 => { _env.hlContext = v839; }).Ref(_outer.obj, v840 => { _outer.obj = v840; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v841 => { _outer.obj = v841; }));
@@ -5141,7 +5141,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v845 => { _env.hlContext = v845; }).Ref(_outer.obj, v846 => { _outer.obj = v846; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v845 => { _env.hlContext = v845; }).Ref(_outer.obj, v846 => { _outer.obj = v846; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v847 => { _outer.obj = v847; }));
@@ -5226,7 +5226,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v851 => { _env.hlContext = v851; }).Ref(_outer.obj, v852 => { _outer.obj = v852; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v851 => { _env.hlContext = v851; }).Ref(_outer.obj, v852 => { _outer.obj = v852; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v853 => { _outer.obj = v853; }));
@@ -5311,7 +5311,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v857 => { _env.hlContext = v857; }).Ref(_outer.obj, v858 => { _outer.obj = v858; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v857 => { _env.hlContext = v857; }).Ref(_outer.obj, v858 => { _outer.obj = v858; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v859 => { _outer.obj = v859; }));
@@ -5396,7 +5396,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v863 => { _env.hlContext = v863; }).Ref(_outer.obj, v864 => { _outer.obj = v864; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v863 => { _env.hlContext = v863; }).Ref(_outer.obj, v864 => { _outer.obj = v864; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v865 => { _outer.obj = v865; }));
@@ -5481,7 +5481,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v869 => { _env.hlContext = v869; }).Ref(_outer.obj, v870 => { _outer.obj = v870; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v869 => { _env.hlContext = v869; }).Ref(_outer.obj, v870 => { _outer.obj = v870; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v871 => { _outer.obj = v871; }));
@@ -5566,7 +5566,7 @@ namespace TranslatedProgram
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argp(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v875 => { _env.hlContext = v875; }).Ref(_outer.obj, v876 => { _outer.obj = v876; }));
+                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v875 => { _env.hlContext = v875; }).Ref(_outer.obj, v876 => { _outer.obj = v876; }));
                                                 _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
                                             _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v877 => { _outer.obj = v877; }));
