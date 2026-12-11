@@ -89,7 +89,18 @@ namespace Skrypton.ScriptControlSupport
         {
             Expect(Phase.Code, nameof(CompileCode));
             ClearErrors();
-            CompiledScriptSource source = CreateSource(out Dictionary<string, Type> declaredObjects);
+            Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            foreach ((string name, Type type, bool addMembers) in _declarations)
+            {
+                // as IScriptControl.AddObject with AddMembers, but from the declared type (there is no instance)
+                string[] methods = addMembers
+                    ? type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => m.DeclaringType != typeof(object)).Select(m => m.Name).Distinct().ToArray()
+                    : Array.Empty<string>();
+                if (methods.Length > 0)
+                    members.Add(name, methods);
+            }
+            CompiledScriptSource source = new CompiledScriptSource(_code!, _culture, _configuration, declaredObjects.Keys.ToArray(), members);
             string key = GetKey(source);
             IHostCodeLoadContextHostService? codeLoadContextService = _runtimeHost.TryGetRuntimeHostService<IHostCodeLoadContextHostService>();
 
@@ -111,42 +122,6 @@ namespace Skrypton.ScriptControlSupport
             _declaredObjects = declaredObjects;
             _phase = Phase.Sealed;
             return new CompiledCodeHandle(entry, reused, _culture, _configuration, declaredObjects);
-        }
-
-        public IReadOnlyList<Error> VerifyCode()
-        {
-            Expect(Phase.Code, nameof(VerifyCode));
-            ClearErrors();
-            CompiledScriptSource source = CreateSource(out _);
-            try
-            {
-                CompiledScript.Verify(source, _runtimeHost.TryGetRuntimeHostService<IHostCodeVerificationHostService>());
-            }
-            catch (Exception e) when (!(e is OutOfMemoryException)) // the errors of the script, of the compilation and of the check are reported, not raised
-            {
-                _error.SetFrom(e, null, null, _code);
-                CollectFurtherCompileErrors(source);
-            }
-            return Errors;
-        }
-
-        /// <summary>
-        /// The source of CompileCode and VerifyCode: the code and the declared objects (with their members for addMembers)
-        /// </summary>
-        private CompiledScriptSource CreateSource(out Dictionary<string, Type> declaredObjects)
-        {
-            declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-            foreach ((string name, Type type, bool addMembers) in _declarations)
-            {
-                // as IScriptControl.AddObject with AddMembers, but from the declared type (there is no instance)
-                string[] methods = addMembers
-                    ? type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => m.DeclaringType != typeof(object)).Select(m => m.Name).Distinct().ToArray()
-                    : Array.Empty<string>();
-                if (methods.Length > 0)
-                    members.Add(name, methods);
-            }
-            return new CompiledScriptSource(_code!, _culture, _configuration, declaredObjects.Keys.ToArray(), members);
         }
 
         public void BindObject(string name, object instance)

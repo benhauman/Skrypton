@@ -164,11 +164,13 @@ namespace Skrypton.StageTwoParser.TokenCombining.OperatorCombinations
             if (token == null)
                 throw new ArgumentNullException(nameof(token));
 
+            // A unary "+" returns its operand unchanged in VBScript (TypeName(+"2") is "String") - so it is redundant where there is no left-hand
+            // side: after another operator ("1 * +1"), an opening bracket ("(+b) * c") or an argument separator ("f(1, +b)") - issue #422
             return (
                 (token is OperatorToken) &&
                 (token.Content == "+") &&
                 (previousTokenIfAny != null) &&
-                (previousTokenIfAny is OperatorToken)
+                ((previousTokenIfAny is OperatorToken) || (previousTokenIfAny is OpenBrace) || (previousTokenIfAny is ArgumentSeparatorToken))
             );
         }
     }

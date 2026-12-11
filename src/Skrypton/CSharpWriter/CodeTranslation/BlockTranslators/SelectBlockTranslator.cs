@@ -703,15 +703,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     );
                 }
 
-                return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.DotEqual,
-                    string.Format(CultureInfo.InvariantCulture,
-                        "{0}.EQish({1}, {2})",
-                        _supportRefName.Name,
-                        translatedTargetToCompareTo.TranslatedContent,
-                        evaluatedExpression.TranslatedContent
-                    ),
-                    evaluatedExpression.VariablesAccessed
-                );
+                // A further value of the case set is compared as in an expression (below): "Case 2, "1"" matches 1, "Case 2, s" (s = "1") and
+                // "Case 2, "x"" do not (no error), as cscript - it was a call of "EQish", which does not exist, so the program did not compile (issue #422)
             }
 
             // If the case value is a numeric literal then the target must be parseable as a number - TODO: Need to do the same for date literals too?

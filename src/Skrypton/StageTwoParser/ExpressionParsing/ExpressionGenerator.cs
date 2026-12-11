@@ -445,6 +445,34 @@ Part2: 'Close'
                 );
             }
 
+            // A NOT after another operator ("1 = Not y", "2 * Not 0 + 1", "a And Not b = c") applies to the rest of the expression up to the next
+            // operator that binds less tightly than NOT (And, Or, Xor, Eqv, Imp): "2 * Not 0 + 1" is "2 * (Not (0 + 1))", as VBScript (issue #422)
+            Tuple<OperationExpressionSegment, int>? notAfterAnOperator = operatorSegments.FirstOrDefault(s =>
+                s.Item1!.Token.Content.Equals("NOT", StringComparison.OrdinalIgnoreCase) && (s.Item2 > 0) && (segmentsArray[s.Item2 - 1] is OperationExpressionSegment)
+            );
+            if (notAfterAnOperator != null)
+            {
+                if (notAfterAnOperator.Item2 == (segmentsArray.Length - 1))
+                    throw new ArgumentException("Encountered NOT operator at end of codeExpression segment content - invalid");
+                int end = segmentsArray.Length;
+                for (int index = notAfterAnOperator.Item2 + 1; index < segmentsArray.Length; index++)
+                {
+                    if ((segmentsArray[index] is OperationExpressionSegment operation) && BindsLessTightlyThanNot(operation) && !(segmentsArray[index - 1] is OperationExpressionSegment))
+                    {
+                        end = index;
+                        break;
+                    }
+                }
+                // the NOT and its operand become one bracketed term - with the precedence of its own operators applied ("Not 0 + 1" is "Not (0 + 1)")
+                IExpressionSegment notTerm = WrapExpressionSegments(
+                    GetExpression(segmentsArray.Skip(notAfterAnOperator.Item2).Take(end - notAfterAnOperator.Item2).ToArray()).Segments,
+                    unwrapSingleBracketedTerm: false
+                );
+                return GetExpression(
+                    segmentsArray.Take(notAfterAnOperator.Item2).Concat(new[] { notTerm }).Concat(segmentsArray.Skip(end)).ToArray()
+                );
+            }
+
             // Next, check whether any NOT handling is required - this is only the case if the only operations are logical (boolean) operations
             // - This is to handle cases such as "a AND NOT b" where "NOT b" must be combined and then considered by the "a AND x" operation, in
             //   other cases, "NOT" takes lower precedence (eg. "NOT a IS Nothing" is dealt with by combining "a IS Nothing" and then applying
@@ -500,6 +528,10 @@ Part2: 'Close'
                 expressionSegmentsToGroup
             );
         }
+
+        private static readonly string[] OperatorsBindingLessTightlyThanNot = { "AND", "OR", "XOR", "EQV", "IMP" };
+
+        private static bool BindsLessTightlyThanNot(OperationExpressionSegment operation) => OperatorsBindingLessTightlyThanNot.Contains(operation.Token.Content.ToUpperInvariant());
 
         private static IExpressionSegment[] BracketOffTerms(IEnumerable<IExpressionSegment> segments, int index, int count)
         {

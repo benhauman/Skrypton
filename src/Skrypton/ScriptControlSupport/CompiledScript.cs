@@ -100,23 +100,6 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// The same translation and compilation as Compile, but the program is only emitted to memory - it is not loaded into the context of the
-        /// host and not cached (issue #415). With a verification service the program is checked in a code load context of its own, which the
-        /// service unloads. An error of the script, of the compilation or of the check is raised.
-        /// </summary>
-        internal static void Verify(CompiledScriptSource source, IHostCodeVerificationHostService? verificationService)
-        {
-            ScriptControlConfiguration config = source.Configuration;
-            string csCode = Translate(source, new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _);
-            int codeNumber = ScriptControlClass.NextExecNumber();
-            string codeName = "InMemDynAsmVerify" + codeNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            (byte[] image, byte[] symbols) = RoslynScriptControl.EmitCSharpProgram(config, codeNumber, codeName, csCode, config.NoWarn);
-            IReadOnlyList<string> problems = verificationService?.Verify(codeName, image, symbols) ?? Array.Empty<string>();
-            if (problems.Count > 0)
-                throw new CompilationFailedException("Verification failed." + Environment.NewLine + string.Join(Environment.NewLine, problems));
-        }
-
-        /// <summary>
         /// Parse and translate the script to C# (no compilation) - an error of the script is raised with its line
         /// </summary>
         internal static string Translate(CompiledScriptSource source, ScriptControlClass.ScriptTranslationIssuesCollector translationIssues, out IReadOnlyDictionary<int, int> sourceLineMap, out ScriptControlProcedures? procedures)

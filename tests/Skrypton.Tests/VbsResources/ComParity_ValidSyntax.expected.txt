@@ -1,0 +1,39 @@
+1 = Not y: False
+1 + Not 0: 0
+2 * Not 0 + 1: -4
+Not 0 = 0: False
+5 And Not 1: 4
+1 = Not 1 = 1: False
+1 Or Not 1 And 0: 1
+(+b) * 3: 6
+TypeName(+"2"): String
+TypeName(+True): Boolean
+TypeName(+Empty): Empty
+TypeName(+Null): Null
+1 + +b: 3
+-+b: -2
+  Twice Integer 4
+  Twice Integer 6
+  Twice Integer -4
+Case 2, strOne: no
+Case 2, "1": match
+Case 2, n: match
+Case 2, "x": no
+Case 2, e: no
+Case 2, Null: no
+Case 2, " 1": no
+Case 2, True: no
+Case -1 2, True: match
+undeclared name called in a Sub: 13 [Type mismatch]
+  no match
+Case 2, other (undeclared, in a Sub): 0 []
+Call (1): 13 [Type mismatch]
+Call 1: 13 [Type mismatch]
+Call "x": 13 [Type mismatch]
+  S ran
+Call (S): 0 []
+Call (c): 13 [Type mismatch]
+CreateObject(): 450 [Wrong number of arguments or invalid property assignment]
+Len(): 450 [Wrong number of arguments or invalid property assignment]
+Left("abc"): 450 [Wrong number of arguments or invalid property assignment]
+X X = Not y: 13 [Type mismatch]

@@ -308,9 +308,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                     // if it was an subtraction operation between two terms or if it was this case, where the minus sign is a negation of the second
                     // term, which is passed as an argument to the first term).
                     var isMinusSign = (token is OperatorToken) && (token.Content == "-");
+                    // a plus sign starts the first argument as well: "WScript.Echo +b" (the OperatorCombiner drops the unary "+" after the inserted bracket - issue #422)
+                    var isPlusSign = (token is OperatorToken) && (token.Content == "+");
                     // Not before the first argument starts it as well: "S Not y", "WScript.Echo Not a = b, 5" (issue #250)
                     var isNot = (token is LogicalOperatorToken) && token.Content.Equals("NOT", StringComparison.OrdinalIgnoreCase) && valueTokenTypes.Contains(firstItemTokens.Last().GetType());
-                    if (isMinusSign || isNot)
+                    if (isMinusSign || isPlusSign || isNot)
                     {
                         // Note: Having hit a minus sign here before an open brace means that the brackets must be absent around the arguments - eg.
                         //   F1 -1
@@ -339,6 +341,14 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                                     .Concat(remainingTokens.Skip(2))
                                     .ToArray();
                             }
+                        }
+                        if (isPlusSign && (remainingTokens.Length > 1))
+                        {
+                            // the unary "+" returns its operand unchanged: drop it - a number after it is not a numeric literal any more ("+1" in a
+                            // comparison), so it is wrapped as the OperatorCombiner does ("CInt(1)")
+                            remainingTokens = (remainingTokens[1] is NumericValueToken number)
+                                ? new IToken[] { new BuiltInFunctionToken(number.GetSafeWrapperFunctionName().ToUpperX(), number.LineIndex), new OpenBrace(number.LineIndex), number, new CloseBrace(number.LineIndex) }.Concat(remainingTokens.Skip(2)).ToArray()
+                                : remainingTokens.Skip(1).ToArray();
                         }
                         var lineIndexForInsertedOpenBrace = firstItemTokens.Last().LineIndex;
                         var lineIndexForInsertedCloseBrace = remainingTokens.Length != 0 ? remainingTokens.Last().LineIndex : lineIndexForInsertedOpenBrace;

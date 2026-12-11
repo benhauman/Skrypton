@@ -1077,6 +1077,18 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             if (statementBlock == null)
                 return null;
 
+            // Call with a value as its target (Call (1), Call 1, Call "x") compiles in VBScript and is Type mismatch when it runs - it was C# that did not
+            // compile (CS0201); Call (S) calls S, the brackets around the name are ignored (issue #422)
+            bool isCallOfAValue = false;
+            if (statementBlock.CallPrefix == Statement.CallPrefixOptions.Present)
+            {
+                Skrypton.LegacyParser.Tokens.IToken[] callTokens = statementBlock.Tokens.ToArray();
+                if ((callTokens.Length == 3) && (callTokens[0] is OpenBrace) && (callTokens[1] is NameToken) && (callTokens[2] is CloseBrace))
+                    statementBlock = new Statement(new[] { callTokens[1] }, Statement.CallPrefixOptions.Present);
+                else
+                    isCallOfAValue = (callTokens.Length > 0) && ((callTokens[0] is NumericValueToken) || (callTokens[0] is StringToken) || (callTokens[0] is DateLiteralToken) || (callTokens[0] is OpenBrace));
+            }
+
             var byRefArgumentIdentifier = new FuncByRefArgumentMapper(_nameRewriter, _tempNameGenerator, _logger);
             var byRefArgumentsToRewrite = byRefArgumentIdentifier.GetByRefArgumentsThatNeedRewriting(
                 statementBlock.ToStageTwoParserExpression(scopeAccessInformation, ExpressionReturnTypeOptions.None, _logger.Warning),
@@ -1112,6 +1124,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 // compile (CS0201 - issue #407; the values True / Nothing / ... are "Expected statement" in the parser)
                 coreContent = $"{_supportRefName.Name}.RAISEERROR(new {typeof(TypeMismatchException).FullName}({("'" + constant.Content + "'").ToLiteral()}));";
             }
+            else if (isCallOfAValue)
+                coreContent = $"{_supportRefName.Name}.RAISEERROR(new {typeof(TypeMismatchException).FullName}({"".ToLiteral()}));";
             if (!scopeAccessInformation.MayRequireErrorWrapping(block))
             {
                 translationResult = translationResult.Add(new TranslatedStatement(TranslatedStatementKind.RawText, coreContent, indentationDepth, statementBlock.Tokens.First().LineIndex));

@@ -87,6 +87,17 @@ namespace Skrypton.ScriptControlSupport
                     }
                 }
             }
+            if ((error is Skrypton.LegacyParser.SourceProcessingException) && (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals) && (Line > 0))
+            {
+                // Set without "=": error 1011, the column of the token where the "=" was expected (after the target of the statement - issue #420)
+                Number = 1011;
+                string sourceLine = GetSourceLine(scriptContent, Line);
+                string unexpected = (error.Data[Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEqualsAtDataKey] as string) ?? "";
+                Match target = Regex.Match(sourceLine.Substring(Math.Min(Column, sourceLine.Length)), @"^\s*(Set|Let)\s+[\w.]+(\([^)]*\))?\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                int after = Math.Min(Column, sourceLine.Length) + (target.Success ? target.Length : 0);
+                int at = (unexpected.Length > 0) ? sourceLine.IndexOf(unexpected, after, StringComparison.OrdinalIgnoreCase) : -1;
+                Column = (at >= 0) ? at : after;
+            }
             if (error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException)
                 Number = 1041; // Name redefined, as VBScript (issue #416)
             if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
