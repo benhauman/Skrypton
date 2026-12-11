@@ -45,6 +45,21 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding.States
                 : NoNumberContentYet.Instance;
         }
 
+        /// <summary>
+        /// Is there white space between the two tokens of a line (both with their column)? A "." with white space before or after it is not the
+        /// decimal point of a number: "x = 1 .5" and "x = 1. 5" are two values (VBScript error "Expected end of statement" - issue #422 T4)
+        /// </summary>
+        public static bool IsAfterWhiteSpace(IToken previous, IToken token)
+        {
+            if (previous == null)
+                throw new ArgumentNullException(nameof(previous));
+            if (token == null)
+                throw new ArgumentNullException(nameof(token));
+            int previousColumn = previous.GetColumnIndex();
+            int column = token.GetColumnIndex();
+            return (previousColumn >= 0) && (column >= 0) && (previous.LineIndex == token.LineIndex) && (column > previousColumn + previous.Content.Length);
+        }
+
         private static bool CouldPrecedeDecimalPointOrNegativeSign(IToken token)
         {
             if (token == null)

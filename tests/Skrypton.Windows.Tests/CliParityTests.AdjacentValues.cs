@@ -34,6 +34,13 @@ namespace Skrypton.Windows.Tests
         [DataRow("Sub S\r\n    x = o . Prop\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = o .5\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = f(o .Prop)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1 .5\r\nEnd Sub")] // a "." with white space around it is not the decimal point of the number (it was 1.5)
+        [DataRow("Sub S\r\n    x = 1 . 5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1. 5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1 .a\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f 1 .5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = . 5\r\nEnd Sub")] // "Expected identifier": a With member is a name
+        [DataRow("Dim x\r\nx = .5 + 1. + 2.25 - -.5 * (1.5)\r\nWScript.Echo x")] // valid
         [DataRow("Sub S\r\n    o.Item(1) .Method\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = o.Item(1) . P\r\nEnd Sub")]
         [DataRow("Sub S\r\n    With o : x = . P : End With\r\nEnd Sub")]

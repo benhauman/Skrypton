@@ -270,7 +270,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if (startsAWithMember && !isAdjacent && (index + 1 < expressionTokens.Count) && IsAfterWhiteSpace(token, expressionTokens[index + 1]))
                 {
                     // ". P": a member of the With object with white space after the "." (the "." of "o. P" is after a name - valid)
-                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, SyntaxError));
+                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, IsWord(expressionTokens[index + 1]) ? SyntaxError : ExpectedIdentifier)); // ". 5": not a name
                     throw CompilationErrorLine.WithPosition(syntaxError, expressionTokens[index + 1]);
                 }
                 if ((previous == null) || !EndsAValue(previous) || !(StartsAValue(token) || IsWithMember(previous, token)))
