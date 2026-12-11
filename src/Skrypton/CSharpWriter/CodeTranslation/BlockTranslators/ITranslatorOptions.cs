@@ -19,6 +19,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         bool UsesVBScriptRuleForUndeclaredVariables { get; }
 
         /// <summary>
+        /// The script has "Option Explicit" (OptionExplicitDetected) - an undeclared variable is VBScript's error 500 "Variable is undefined" with either
+        /// rule (issue #421)
+        /// </summary>
+        bool HasOptionExplicit { get; }
+
+        /// <summary>
         /// An undeclared variable with Option Explicit: the translation goes on and reports all of them at the end - the first one as VBScript
         /// ("Variable is undefined"), then all of them with their line and where (what to fix)
         /// </summary>
