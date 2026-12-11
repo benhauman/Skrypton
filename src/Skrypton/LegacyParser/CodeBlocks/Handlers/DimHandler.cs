@@ -32,6 +32,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             int tokensConsumed;
             if (!canBeHandled(tokens, out tokensConsumed, out dimType))
                 return null;
+            ThrowIfTheDeclarationIsInvalid(tokens, tokensConsumed, isReDim: (dimType == DimType.ReDim) || (dimType == DimType.ReDimPreserve));
             if (tokens.Count == tokensConsumed)
                 throw new ArgumentException("DimHandler recognises opening AtomToken(s), but there is no following content");
 
@@ -132,6 +133,102 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             tokensConsumed = 0;
             dimType = DimType.Unknown;
             return false;
+        }
+
+        /// <summary>
+        /// The message of a dimension of Dim that is not a number (VBScript error 1026): "Dim a(x)", "Dim a(1,)"
+        /// </summary>
+        internal const string ExpectedIntegerConstant = "Expected integer constant";
+
+        /// <summary>
+        /// The message of a ReDim without the brackets of the dimensions (VBScript error 1005): "ReDim a,"
+        /// </summary>
+        internal const string ExpectedOpenBrace = "Expected '('";
+
+        /// <summary>
+        /// The names of Dim / Private / Public / ReDim, as cscript (issue #422 T4) - they compiled ("Dim a,") or failed with a message of Skrypton:
+        /// a name is expected first and after each "," ("Expected identifier": "Dim a,", "Dim , a", "Dim 1"); after a name "(", "," or the end of the
+        /// statement ("Expected end of statement": "Dim a b", "Dim a.b"); the dimensions of Dim are numbers ("Expected integer constant": "Dim a(x)",
+        /// "Dim a(1,)", "Expected ')'": "Dim a(1 2)"); ReDim needs the brackets ("Expected '('": "ReDim a,"), its dimensions are expressions
+        /// ("ReDim a(1,)": "Syntax error"). A sign of a dimension ("Dim a(-1)") is left to the translation.
+        /// </summary>
+        private static void ThrowIfTheDeclarationIsInvalid(List<IToken> tokens, int start, bool isReDim)
+        {
+            int index = start;
+            while (true)
+            {
+                IToken? token = TokenOfTheStatement(tokens, index);
+                IToken previous = tokens[index - 1];
+                if ((token == null) || !StatementHandler.IsIdentifier(token))
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedIdentifier, EndOrToken(tokens, index), previous);
+                index++;
+                token = TokenOfTheStatement(tokens, index);
+                if (isReDim && !(token is OpenBrace))
+                    throw StatementHandler.ErrorAt(ExpectedOpenBrace, EndOrToken(tokens, index), tokens[index - 1]);
+                if (token is OpenBrace)
+                {
+                    int close = isReDim ? ReDimBounds(tokens, index) : DimBounds(tokens, index + 1);
+                    if (close < 0)
+                        return; // a sign of a dimension: left to the translation
+                    index = close + 1;
+                    token = TokenOfTheStatement(tokens, index);
+                }
+                if (token == null)
+                    return;
+                if (!(token is ArgumentSeparatorToken))
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedEndOfStatement, token, null);
+                index++;
+            }
+        }
+
+        /// <summary>
+        /// The dimensions of Dim from tokens[index] (after "("): numbers separated by "," - the index of the ")", -1 at a sign
+        /// </summary>
+        private static int DimBounds(List<IToken> tokens, int index)
+        {
+            IToken? token = TokenOfTheStatement(tokens, index);
+            if (token is CloseBrace)
+                return index; // "Dim a()"
+            while (true)
+            {
+                if ((token is OperatorToken) && ((token.Content == "-") || (token.Content == "+")))
+                    return -1;
+                if (!(token is NumericValueToken))
+                    throw StatementHandler.ErrorAt(ExpectedIntegerConstant, EndOrToken(tokens, index), tokens[index - 1]);
+                index++;
+                token = TokenOfTheStatement(tokens, index);
+                if (token is CloseBrace)
+                    return index;
+                if (!(token is ArgumentSeparatorToken))
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedCloseBrace, EndOrToken(tokens, index), tokens[index - 1]);
+                index++;
+                token = TokenOfTheStatement(tokens, index);
+            }
+        }
+
+        /// <summary>
+        /// The dimensions of ReDim from the "(" at tokens[open]: expressions, checked as the arguments of a call - the index of the ")"
+        /// </summary>
+        private static int ReDimBounds(List<IToken> tokens, int open)
+        {
+            IToken? first = TokenOfTheStatement(tokens, open + 1);
+            if ((first == null) || (first is CloseBrace))
+                throw StatementHandler.ErrorAt(StatementHandler.SyntaxError, EndOrToken(tokens, open + 1), tokens[open]); // "ReDim x()", "ReDim x(": a dimension is missing
+            int depth = 0;
+            int index = open;
+            for (; TokenOfTheStatement(tokens, index) != null; index++)
+            {
+                if (tokens[index] is OpenBrace)
+                    depth++;
+                else if ((tokens[index] is CloseBrace) && (--depth == 0))
+                    break;
+            }
+            bool closed = TokenOfTheStatement(tokens, index) != null;
+            List<IToken> item = tokens.GetRange(open - 1, (closed ? index + 1 : index) - (open - 1)); // the name and its brackets
+            StatementHandler.ThrowIfTheExpressionIsInvalid(item, EndOrToken(tokens, closed ? index + 1 : index), StatementHandler.ExpectedEndOfStatement, recoverable: false);
+            if (!closed)
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedCloseBrace, EndOrToken(tokens, index), tokens[index - 1]); // "ReDim a(1"
+            return index;
         }
 
         internal enum DimType

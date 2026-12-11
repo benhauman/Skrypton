@@ -17,7 +17,7 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         [DataRow("q = = 2", 6)]
         [DataRow("WScript.Echo (1")]
         [DataRow("Call")] // parser
-        [DataRow("ReDim x(")]
+        [DataRow("ReDim x(", 10)] // at the end, as cscript (issue #422 T4)
         [DataRow("Exit For")] // translation of the block
         [DataRow("x = #99/99/99#")] // tokenizer
         [DataRow("x = \"abc")]

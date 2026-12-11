@@ -4,6 +4,7 @@ using Skrypton.LegacyParser.Tokens.Basic;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 {
@@ -44,6 +45,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             // Grab loop "base" (the collection to be looped through)
             List<IToken> loopSrc = getExpressionContent(tokens, 4);
+            StatementHandler.ThrowIfTheExpressionIsInvalid(loopSrc, TokenAt(tokens, 4 + loopSrc.Count), StatementHandler.ExpectedEndOfStatement); // "For Each a In", "For Each a In b 1" (issue #422 T4)
 
             // Removed process content (loopSrc tokens + FOR + EACH + loopVar + IN + end-of-statement)
             if (!isEndOfStatement(tokens, loopSrc.Count + 4))
@@ -74,11 +76,18 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Grab loop variable name
             var loopVarToken = tokens[1];
 
-            // Grab "from" codeExpression
+            // Grab "from" codeExpression - the values are checked as cscript (issue #422 T4): a value that is missing is "Syntax error" ("For i = To 2",
+            // "For i = 1 To", "Step" at the end), a start value without To or two values next to each other in it "Expected 'To'" ("For i = 1",
+            // "For i = 1 2 To 3"), two values in the end or the step value "Expected end of statement"
             List<IToken> loopFrom = getExpressionContent(tokens, 3, "TO");
+            IToken? afterFrom = TokenAt(tokens, 3 + loopFrom.Count);
+            StatementHandler.ThrowIfTheExpressionIsInvalid(loopFrom, afterFrom, StatementHandler.ExpectedTo);
+            if (!(afterFrom is AtomToken) || !afterFrom.Content.Equals("TO", StringComparison.OrdinalIgnoreCase))
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedTo, afterFrom, loopFrom.LastOrDefault() ?? tokens[2]);
 
             // Grab "to" codeExpression
             List<IToken> loopTo = getExpressionContent(tokens, 4 + loopFrom.Count, "STEP");
+            StatementHandler.ThrowIfTheExpressionIsInvalid(loopTo, TokenAt(tokens, 4 + loopFrom.Count + loopTo.Count), StatementHandler.ExpectedEndOfStatement);
 
             // Ensure we hit either end-of-statement or "STEP"??
             if (tokens.Count < 4 + loopFrom.Count + loopTo.Count)
@@ -92,6 +101,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             else
             {
                 stepExpr = getExpressionContent(tokens, 5 + loopFrom.Count + loopTo.Count);
+                StatementHandler.ThrowIfTheExpressionIsInvalid(stepExpr, TokenAt(tokens, 5 + loopFrom.Count + loopTo.Count + stepExpr.Count), StatementHandler.ExpectedEndOfStatement);
             }
 
             // Remove processed tokens then get block content
@@ -144,6 +154,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             }
             return exprTokens;
         }
+        private static IToken? TokenAt(List<IToken> tokens, int index) => (index < tokens.Count) ? tokens[index] : null;
+
         private static List<IToken> getExpressionContent(List<IToken> tokens, int offset)
         {
             return getExpressionContent(tokens, offset, null);

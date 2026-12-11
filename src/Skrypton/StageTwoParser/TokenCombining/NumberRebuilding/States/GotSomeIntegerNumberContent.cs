@@ -23,7 +23,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding.States
                 throw new ArgumentException("Null reference encountered in tokens set");
 
             // The only continuation possibility for the number is if a decimal point is reached
-            if (token.Is<MemberAccessorOrDecimalPointToken>())
+            if (token.Is<MemberAccessorOrDecimalPointToken>() && !CommonUtilities.IsAfterWhiteSpace(numberContent.Tokens.Last(), token)) // not "1 .5"
             {
                 return new TokenProcessResult(
                     numberContent.AddToken(token),

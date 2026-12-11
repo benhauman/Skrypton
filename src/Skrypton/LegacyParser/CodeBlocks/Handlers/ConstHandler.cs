@@ -21,6 +21,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             if (!withModifier && !checkAtomTokenPattern(tokens, "CONST", false))
                 return null;
 
+            ThrowIfTheDeclarationIsInvalid(tokens, withModifier ? 2 : 1);
             tokens.RemoveRange(0, withModifier ? 2 : 1); // Trim out the keyword(s) before trying to extract the values being set
             var values = new List<ConstStatement.ConstValueInitialisation>();
             while (true)
@@ -61,6 +62,42 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 tokens.RemoveAt(0); // Remove the separator and try to process the next value
             }
             return (values.Count == 0) ? new BlankLine() : new ConstStatement(values); // only built-in constants with their values: nothing to declare
+        }
+
+        /// <summary>
+        /// The constants of Const, as cscript (issue #422 T4) - they failed with a message of Skrypton: a name first and after each ","
+        /// ("Expected identifier": "Const = 1", "Const c = 1,"), "=" after the name ("Expected '='": "Const c 1", "Const c"), a value after "="
+        /// that is checked as the expression of an assignment ("Syntax error": "Const c =", "Const c = 1 +"; "Expected end of statement": "Const c =
+        /// 1 2")
+        /// </summary>
+        private static void ThrowIfTheDeclarationIsInvalid(List<IToken> tokens, int start)
+        {
+            int index = start;
+            while (true)
+            {
+                IToken? name = TokenOfTheStatement(tokens, index);
+                if ((name == null) || !StatementHandler.IsIdentifier(name))
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedIdentifier, EndOrToken(tokens, index), tokens[index - 1]);
+                index++;
+                IToken? equals = TokenOfTheStatement(tokens, index);
+                if (!(equals is OperatorToken) || (equals.Content != "="))
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedEquals, EndOrToken(tokens, index), name);
+                index++;
+                List<IToken> value = new List<IToken>();
+                int depth = 0;
+                for (IToken? token = TokenOfTheStatement(tokens, index); (token != null) && !((depth == 0) && (token is ArgumentSeparatorToken)); token = TokenOfTheStatement(tokens, ++index))
+                {
+                    if (token is OpenBrace)
+                        depth++;
+                    else if (token is CloseBrace)
+                        depth--;
+                    value.Add(token);
+                }
+                StatementHandler.ThrowIfTheExpressionIsInvalid(value, EndOrToken(tokens, index), StatementHandler.ExpectedEndOfStatement, recoverable: false);
+                if (TokenOfTheStatement(tokens, index) == null)
+                    return;
+                index++; // ","
+            }
         }
 
         private static bool HasValue(BuiltInValueToken builtIn, NumericValueToken number)

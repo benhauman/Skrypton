@@ -39,6 +39,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 IToken token = getToken(tokens, index, null);
                 if (isEndOfStatement(token))
                 {
+                    // a value that is missing is "Syntax error" ("Select Case", "Select Case a +" - issue #422 T4)
+                    StatementHandler.ThrowIfTheExpressionIsInvalid(expressionTokens, token, adjacentMessage: null);
+
                     // Remove codeExpression tokens (plus end-of-statement) from stream
                     tokens.RemoveRange(0, expressionTokens.Count + 1);
                     break;
@@ -143,6 +146,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                                 bracketDepth--;
                             if ((bracketDepth == 0) && (valueToken is ArgumentSeparatorToken))
                             {
+                                // a value that is missing is "Syntax error" where it was expected ("Case , 2", "Case 1, , 2", "Case 1 +", "Case Is > 1" -
+                                // Is is not a value of Case in VBScript - issue #422 T4)
+                                StatementHandler.ThrowIfTheExpressionIsInvalid(buffer, valueToken, adjacentMessage: null);
                                 exprValues.Add(buffer);
                                 buffer = new List<IToken>();
                             }
@@ -151,6 +157,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                                 buffer.Add(valueToken);
                             }
                         }
+                        StatementHandler.ThrowIfTheExpressionIsInvalid(buffer, (valueTokenCount < tokens.Count) ? tokens[valueTokenCount] : null, adjacentMessage: null); // "Case 1,"
                         exprValues.Add(buffer);
                         if (exprValues.Any(v => v.Count == 0))
                             throw new InvalidOperationException($"CASE block with an empty comparison value. Line:{tokens[0].LineIndex}");

@@ -188,6 +188,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             }
             else
             {
+                ThrowIfAnOperatorFollowsTheTarget(valueToSetTokens, hasCallPrefix); // "f & 1", "Call f(1) & 2" (issue #422 T4)
                 ThrowIfTwoOperandsAreAdjacent(valueToSetTokens, isCallStatement: !hasCallPrefix); // "f a b", "o .M 1" (issue #422 T4)
             }
             return new Statement(
@@ -249,7 +250,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// first value after the name of the procedure starts its arguments ("f a", "o .M", "f (1)"); two values next to each other in the arguments
         /// are the error ("f a b", "f 1, a b", "o .M 1"), and so is a value after the brackets of the target ("f(1) 2", "o.Item(1) .M").
         /// </remarks>
-        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens, bool isCallStatement = false)
+        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens, bool isCallStatement = false, string adjacentMessage = ExpectedEndOfStatement, bool recoverable = true)
         {
             int depth = 0;
             bool argumentsStarted = !isCallStatement;
@@ -269,7 +270,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if (startsAWithMember && !isAdjacent && (index + 1 < expressionTokens.Count) && IsAfterWhiteSpace(token, expressionTokens[index + 1]))
                 {
                     // ". P": a member of the With object with white space after the "." (the "." of "o. P" is after a name - valid)
-                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, SyntaxError));
+                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, IsWord(expressionTokens[index + 1]) ? SyntaxError : ExpectedIdentifier)); // ". 5": not a name
                     throw CompilationErrorLine.WithPosition(syntaxError, expressionTokens[index + 1]);
                 }
                 if ((previous == null) || !EndsAValue(previous) || !(StartsAValue(token) || IsWithMember(previous, token)))
@@ -281,16 +282,105 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 }
                 if (token.GetColumnIndex() < 0)
                     continue; // a token that a rewrite created: no position to report
-                SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : ExpectedEndOfStatement));
+                SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : adjacentMessage));
                 int start = index - 1;
                 while ((start > 0) && IsWord(expressionTokens[start - 1]) && IsWord(expressionTokens[start]))
                     start--;
                 if (IsName(expressionTokens[index - 1]) && IsName(token))
                     RecordSplitName(adjacent, expressionTokens, start);
                 CompilationErrorLine.WithPosition(adjacent, token);
-                if (RecoverableCompilationErrors.TryRecord(adjacent))
+                if (recoverable && RecoverableCompilationErrors.TryRecord(adjacent))
                     return; // the parse goes on with the statement as it is (issue #422 T3c)
                 throw adjacent;
+            }
+        }
+
+        /// <summary>
+        /// The message of a condition of If / ElseIf that does not end with Then (VBScript error 1017): "If a = 1", "If a b Then"
+        /// </summary>
+        internal const string ExpectedThen = "Expected 'Then'";
+
+        /// <summary>
+        /// The message of a start value of For that does not end with To (VBScript error 1013): "For i = 1", "For i = 1 2 To 3"
+        /// </summary>
+        internal const string ExpectedTo = "Expected 'To'";
+
+        /// <summary>
+        /// The message of a name that is missing in a declaration (VBScript error 1010): "Dim a,", "Const = 1"
+        /// </summary>
+        internal const string ExpectedIdentifier = "Expected identifier";
+
+        /// <summary>
+        /// A name of a declaration (Dim, Const): a word that is not an operator ("And", "Mod"), or a name in square brackets
+        /// </summary>
+        internal static bool IsIdentifier(IToken token) =>
+            (token is AtomToken) && !(token is OperatorToken) && (token.Content.Length > 0) && (char.IsLetter(token.Content[0]) || (token.Content[0] == '['));
+
+        /// <summary>
+        /// The checks of an expression of a statement (the condition of If / ElseIf / While / Do / Loop, a value of For / Select Case / Case), as
+        /// cscript (issue #422 T4): a value that is missing is "Syntax error" ("If 1 + Then", "For i = 1 To", "While") - end is the token after the
+        /// expression (Then, To, the end of the statement); two values next to each other are adjacentMessage ("If a b Then": "Expected 'Then'"),
+        /// inside brackets "Expected ')'" - null where cscript reads the second value as the start of the next statement ("While a b", "Do While a b").
+        /// Not recoverable: the error ends the condition (an If without Then).
+        /// </summary>
+        internal static void ThrowIfTheExpressionIsInvalid(List<IToken> tokens, IToken? end, string? adjacentMessage, bool recoverable = true)
+        {
+            ThrowIfAValueIsMissing(tokens, startsWithAValue: true, end);
+            if (adjacentMessage != null)
+                ThrowIfTwoOperandsAreAdjacent(tokens, adjacentMessage: adjacentMessage, recoverable: recoverable);
+        }
+
+        /// <summary>
+        /// A compilation error at a token of a statement, with its line and column - at the end of the statement (last: the last token before it) the
+        /// line of the last token, and after it when the end has no column
+        /// </summary>
+        internal static SourceProcessingException ErrorAt(string message, IToken? at, IToken? last)
+        {
+            int lineIndex = ((last != null) && ((at == null) || (at is AbstractEndOfStatementToken))) ? last.LineIndex : (at?.LineIndex ?? 0); // an end before a comment may have another line
+            SourceProcessingException error = new SourceProcessingException(new SourceProcessingError(lineIndex, message));
+            CompilationErrorLine.Record(error, lineIndex);
+            if ((at != null) && (at.GetColumnIndex() >= 0))
+                CompilationErrorLine.WithPosition(error, at);
+            else if ((last != null) && (last.GetColumnIndex() >= 0))
+                CompilationErrorLine.WithPosition(error, last, columnOffset: SourceLength(last));
+            return error;
+        }
+
+        /// <summary>
+        /// A binary operator after the target of a call statement, before its arguments: "Syntax error" at the operator ("f & 1", "o.M * 2", "Len &
+        /// 1" - not after brackets: "f(1) & 2" is the value of f(1) joined with 2, valid); with Call "Expected end of statement", also after brackets
+        /// ("Call f(1) & 2") - it was translated as a call with the operator in its argument (issue #422 T4)
+        /// </summary>
+        private static void ThrowIfAnOperatorFollowsTheTarget(List<IToken> tokens, bool hasCallPrefix)
+        {
+            int depth = 0;
+            for (int index = 0; index < tokens.Count; index++)
+            {
+                IToken token = tokens[index];
+                IToken? previous = (index == 0) ? null : tokens[index - 1];
+                if (token is OpenBrace)
+                {
+                    if ((depth == 0) && (previous != null) && IsAfterWhiteSpace(previous, token))
+                        return; // "f (1) & 2": the brackets of the argument
+                    depth++;
+                    continue;
+                }
+                if (token is CloseBrace)
+                {
+                    depth--;
+                    continue;
+                }
+                if (depth > 0)
+                    continue;
+                if ((token is MemberAccessorOrDecimalPointToken) && ((previous == null) || !IsWithMember(previous, token)))
+                    continue; // ".M" (a member of the With object), "o.M"
+                bool isTheName = (previous == null) || ((previous is MemberAccessorOrDecimalPointToken) && !(token is OperatorToken));
+                if (isTheName)
+                    continue;
+                bool afterAName = (previous is NameToken) || (previous is BuiltInFunctionToken) || (previous is BuiltInValueToken);
+                if (IsBinaryOperator(token) && (hasCallPrefix || afterAName) && (token.GetColumnIndex() >= 0))
+                    throw ErrorAt(hasCallPrefix ? ExpectedEndOfStatement : SyntaxError, token, null);
+                return; // the first token after the target
             }
         }
 
@@ -418,13 +508,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             bool hasColumn = at.GetColumnIndex() >= 0;
             if (!hasColumn && !(isEnd && (last != null) && (last.GetColumnIndex() >= 0)))
                 return; // a token that a rewrite created: no position to report
-            int lineIndex = (isEnd && (last != null)) ? last.LineIndex : at.LineIndex; // the line of the statement (an end before a comment may have another)
-            SourceProcessingException missing = new SourceProcessingException(new SourceProcessingError(lineIndex, message));
-            CompilationErrorLine.Record(missing, lineIndex);
-            if (hasColumn)
-                CompilationErrorLine.WithPosition(missing, at);
-            else
-                CompilationErrorLine.WithPosition(missing, last!, columnOffset: last!.Content.Length);
+            SourceProcessingException missing = ErrorAt(message, at, isEnd ? last : null);
             if ((previous is ArgumentSeparatorToken) && (previous.GetColumnIndex() >= 0))
             {
                 // the fix removes the comma (up to a ")" after it): "x = f(1, )" -> "x = f(1)" - not preferred, an argument may be missing instead
@@ -450,9 +534,14 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             int column = token.GetColumnIndex();
             if ((previousColumn < 0) || (column < 0) || (previous.LineIndex != token.LineIndex))
                 return false;
-            int length = (previous is StringToken) ? previous.Content.Replace("\"", "\"\"", StringComparison.Ordinal).Length + 2 : (previous is DateLiteralToken) ? previous.Content.Length + 2 : previous.Content.Length;
-            return column > previousColumn + length;
+            return column > previousColumn + SourceLength(previous);
         }
+
+        /// <summary>
+        /// The length of a token in the script: a string with its quotes (doubled inside), a date with its "#"s
+        /// </summary>
+        private static int SourceLength(IToken token) =>
+            (token is StringToken) ? token.Content.Replace("\"", "\"\"", StringComparison.Ordinal).Length + 2 : (token is DateLiteralToken) ? token.Content.Length + 2 : token.Content.Length;
 
         private static bool IsName(IToken token) => (token is NameToken) && !(token is TargetCurrentClassToken);
 

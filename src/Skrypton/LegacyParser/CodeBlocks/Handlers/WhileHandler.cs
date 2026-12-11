@@ -36,6 +36,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 // Add AtomTokens to list until find EndOfStatement
                 if (isEndOfStatement(tokens, 0))
                 {
+                    // a value that is missing is "Syntax error" ("While 1 +"); "While a b" is valid in cscript - b starts the next statement (issue #422 T4)
+                    StatementHandler.ThrowIfTheExpressionIsInvalid(tokensInCondition, tokens[0], adjacentMessage: null);
                     tokens.RemoveAt(0);
                     break;
                 }

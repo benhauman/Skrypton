@@ -75,6 +75,25 @@ namespace Skrypton.Tests.Issues
             Assert.AreEqual(2, engine.Error.Line, "Error is the first one");
         }
 
+        /// <summary>
+        /// Issue #422 T4: two values next to each other in a condition of If ("Expected 'Then'", 1017), in the start value of For ("Expected 'To'", 1013)
+        /// and in the condition of Loop While (1025) are recorded at the second value, and the translation goes on
+        /// </summary>
+        [TestMethod]
+        public void TheRecoverableErrorsOfConditionsAreFoundInOneTranslation()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Dim a, b, i\r\n" +
+                "If a b Then\r\n" +
+                "End If\r\n" +
+                "For i = a b To 3\r\n" +
+                "Next\r\n" +
+                "Do\r\n" +
+                "Loop While a b");
+            Assert.Throws<Exception>(() => engine.CompileCode());
+            CollectionAssert.AreEqual(new[] { "2:6 1017", "4:11 1013", "7:14 1025" }, Positions(engine), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
+        }
+
         [TestMethod]
         public void AScriptWithoutErrorsStillCompiles()
         {

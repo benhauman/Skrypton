@@ -1,6 +1,4 @@
 #nullable enable
-using System;
-using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Skrypton.Windows.Tests
@@ -36,37 +34,18 @@ namespace Skrypton.Windows.Tests
         [DataRow("Sub S\r\n    x = o . Prop\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = o .5\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = f(o .Prop)\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1 .5\r\nEnd Sub")] // a "." with white space around it is not the decimal point of the number (it was 1.5)
+        [DataRow("Sub S\r\n    x = 1 . 5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1. 5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = 1 .a\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    f 1 .5\r\nEnd Sub")]
+        [DataRow("Sub S\r\n    x = . 5\r\nEnd Sub")] // "Expected identifier": a With member is a name
+        [DataRow("Dim x\r\nx = .5 + 1. + 2.25 - -.5 * (1.5)\r\nWScript.Echo x")] // valid
         [DataRow("Sub S\r\n    o.Item(1) .Method\r\nEnd Sub")]
         [DataRow("Sub S\r\n    x = o.Item(1) . P\r\nEnd Sub")]
         [DataRow("Sub S\r\n    With o : x = . P : End With\r\nEnd Sub")]
         [DataRow("Sub S\r\n    With o : . M : End With\r\nEnd Sub")]
         [DataRow("Sub S\r\n    f \"a\" & \"b\", 2\r\n    f (1), 2\r\n    f (1) + 2\r\n    o. Method 1, 2\r\n    f Not a\r\n    With o : .M : x = .P : x = f( .P) : x = 1 + .P : End With\r\nEnd Sub")] // valid
-        public void AdjacentValuesAsCscript(string script)
-        {
-            string path = Path.Combine(Path.GetTempPath(), "skrypton_adjacent_" + Guid.NewGuid().ToString("N") + ".vbs");
-            File.WriteAllText(path, script + "\r\n");
-            try
-            {
-                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + path + "\"")
-                {
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                };
-                string expected;
-                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!)
-                {
-                    expected = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-                }
-                CliRunner.Result result = CliRunner.Run(new[] { path });
-                Assert.AreEqual(WithoutScriptPath(expected), WithoutScriptPath(result.StandardError + result.StandardOutput), script);
-            }
-            finally
-            {
-                File.Delete(path);
-            }
-        }
+        public void AdjacentValuesAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
 }

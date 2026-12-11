@@ -28,7 +28,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding.States
                 throw new InvalidOperationException("Encountered a MemberAccessorOrDecimalPointToken while part way through processing a decimal value - invalid content");
 
             // If we hit a numeric token, though, then things ARE going well and we can conclude the number search and incorporate the current token
-            if (token is NumericValueToken)
+            if ((token is NumericValueToken) && !CommonUtilities.IsAfterWhiteSpace(numberContent.Tokens.Last(), token)) // not "1. 5"
             {
                 var numbericValueToken = numberContent.AddToken(token).TryToExpressNumericValueTokenFromCurrentTokens();
                 if (numbericValueToken == null)

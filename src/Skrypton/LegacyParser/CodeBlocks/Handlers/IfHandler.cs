@@ -28,22 +28,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             if ((!(firstToken is AtomToken)) || (!firstToken.Content.Equals("IF", StringComparison.OrdinalIgnoreCase)))
                 return null;
 
-            // Find the matching "THEN" for the "IF"
-            List<IToken> expression = new List<IToken>();
-            int indexThen = -1;
-            for (int index = 0; index < tokens.Count; index++)
-            {
-                IToken token = tokens[index];
-                if ((token is AtomToken) && (token.Content.Equals("THEN", StringComparison.OrdinalIgnoreCase)))
-                {
-                    indexThen = index;
-                    break;
-                }
-                else
-                    expression.Add(token);
-            }
-            if (indexThen == -1)
-                throw new InvalidOperationException("IF statement not got matching THEN");
+            // Find the matching "THEN" for the "IF" (the condition is checked when it is taken - getConditionContent)
+            int indexThen = FindThen(tokens, 1, checkTheCondition: false);
 
             // Is next token an end-of-statement token or is it a one-line IF statement?
             if (indexThen == (tokens.Count - 1))
@@ -342,6 +328,34 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             return new IfBlock(ifContent);
         }
 
+        /// <summary>
+        /// The index of THEN of the IF / ELSEIF whose condition starts at tokens[start] - it must be in the same statement: a condition without THEN
+        /// is the compilation error "Expected 'Then'" at the token where the condition ends ("If a = 1", "If a = 1 x = 2": at x), as cscript (issue #422
+        /// T4); it found a THEN of a later statement. With checkTheCondition, a condition with THEN is checked too: "Syntax error" where a value is
+        /// missing ("If 1 + Then", "If f(1, ) Then"), "Expected 'Then'" at the second of two values next to each other ("If a b Then").
+        /// </summary>
+        private static int FindThen(List<IToken> tokens, int start, bool checkTheCondition)
+        {
+            List<IToken> condition = new List<IToken>();
+            int index = start;
+            for (; index < tokens.Count; index++)
+            {
+                IToken token = tokens[index];
+                if ((token is AtomToken) && token.Content.Equals("THEN", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (checkTheCondition)
+                        StatementHandler.ThrowIfTheExpressionIsInvalid(condition, token, StatementHandler.ExpectedThen);
+                    return index;
+                }
+                if ((token is AbstractEndOfStatementToken) || (token is CommentToken))
+                    break;
+                condition.Add(token);
+            }
+            IToken? end = (index < tokens.Count) ? tokens[index] : null;
+            StatementHandler.ThrowIfTheExpressionIsInvalid(condition, end, StatementHandler.ExpectedThen, recoverable: false);
+            throw StatementHandler.ErrorAt(StatementHandler.ExpectedThen, end, condition.LastOrDefault() ?? ((start > 0) ? tokens[start - 1] : null));
+        }
+
         private static void TrimTrailingSameLineEndOfStatement(List<IToken> tokens)
         {
             while ((tokens.Count > 0) && (tokens[tokens.Count - 1] is EndOfStatementSameLineToken))
@@ -361,20 +375,13 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 throw new ArgumentNullException(nameof(tokens));
 
             // Look for "THEN" token - only acceptable tokens are Atom or literal (String or Date)
-            int offsetThen = -1;
-            for (var index = 0; index < tokens.Count; index++)
+            int offsetThen = FindThen(tokens, 0, checkTheCondition: true);
+            for (var index = 0; index < offsetThen; index++)
             {
                 var token = tokens[index];
                 if ((!(token is AtomToken)) && (!(token is DateLiteralToken)) && (!(token is StringToken)))
                     throw new InvalidOperationException("Encountered invalid token looking for THEN content");
-                if ((token is AtomToken) && (token.Content.Equals("THEN", StringComparison.OrdinalIgnoreCase)))
-                {
-                    offsetThen = index;
-                    break;
-                }
             }
-            if (offsetThen == -1)
-                throw new InvalidOperationException("Invalid content: no THEN token for IF / ELSEIF");
 
             // Grab condition content
             var conditionTokens = getTokenListSection(tokens, 0, offsetThen);
