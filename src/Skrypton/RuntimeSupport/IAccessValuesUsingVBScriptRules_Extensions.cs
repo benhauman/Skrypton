@@ -304,6 +304,25 @@ namespace Skrypton.RuntimeSupport
 
             return source.CALL(context, target, [], argumentProviderBuilder.GetArgs(), line);
         }
+        /// <summary>
+        /// CALLm0argp of a call statement ("x(1)", "x 1", "Call x(1)"): a variable that holds an array is not called - error 13 (Type mismatch) after
+        /// the arguments are evaluated, as VBScript (it read the element - issue #422 F22); anything else is the CALL of CALLm0argp
+        /// </summary>
+        public static object? CALLm0argpStatement(this IAccessValuesUsingVBScriptRules source, object context, object target, IBuildCallArgumentProviders argumentProviderBuilder, [CallerLineNumber] int line = 0)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+            if (argumentProviderBuilder == null)
+                throw new ArgumentNullException(nameof(argumentProviderBuilder));
+
+            IProvideCallArguments arguments = argumentProviderBuilder.GetArgs();
+            if (target is Array)
+            {
+                _ = arguments.GetInitialValues();
+                throw new TypeMismatchException("a call statement of an array");
+            }
+            return source.CALL(context, target, [], arguments, line);
+        }
         public static object? CALLm1argp(this IAccessValuesUsingVBScriptRules source, object? context, object target, string member1, IBuildCallArgumentProviders argumentProviderBuilder)//, [CallerLineNumber] int line = 0)
         {
             if (source == null)

@@ -930,7 +930,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     callExpressionSegment.ZeroArgumentBracketsPresence,
                     scopeAccessInformation,
                     indexInCallSet: 0, // Since this is a single CallExpressionSegment the indexInCallSet value to pass is always zero
-                    targetIsKnownToBeBuiltInFunction: targetIsErrReference // Don't try to rewrite the target reference if it's the Err reference, we've already got it correct
+                    targetIsKnownToBeBuiltInFunction: targetIsErrReference, // Don't try to rewrite the target reference if it's the Err reference, we've already got it correct
+                    isStatementCall: ReferenceEquals(callExpressionSegment, _statementCall) // "x(1)" of an array is error 13 (issue #422 F22)
                 );
             }
             NameToken? targetNameToken = firstMemberAccessToken as NameToken;
@@ -1046,7 +1047,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             CallSetItemExpressionSegment.ArgumentBracketPresenceOptions? zeroArgumentBracketsPresence,
             ScopeAccessInformation scopeAccessInformation,
             int indexInCallSet,
-            bool targetIsKnownToBeBuiltInFunction)
+            bool targetIsKnownToBeBuiltInFunction,
+            bool isStatementCall = false)
         {
             if (target == null)
             {
@@ -1245,7 +1247,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             if (targetMemberAccessTokensArray.Length == 0 && argumentsArray.Length > 0 && zeroArgumentBracketsPresence == null)
             {
                 bool allArgsConfirmedToBeByVal = forceAllArgumentsToBeByVal || ArgumentsWouldBePassedByValBasedUponItsContent(argumentsArray, scopeAccessInformation, _nameRewriter);
-                callName = nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argp);
+                callName = isStatementCall ? nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argpStatement) : nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argp);
                 callNameResolved = true;
             }
             else if (targetMemberAccessTokensArray.Length == 0 && argumentsArray.Length == 0 && zeroArgumentBracketsPresence != CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)
@@ -1255,7 +1257,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             }
             else if (targetMemberAccessTokensArray.Length == 0 && argumentsArray.Length == 0 && zeroArgumentBracketsPresence == CallSetItemExpressionSegment.ArgumentBracketPresenceOptions.Present)
             {
-                callName = nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argp);
+                callName = isStatementCall ? nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argpStatement) : nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argp);
                 callNameResolved = true;
             }
             else if (targetMemberAccessTokensArray.Length == 0 && argumentsArray.Length == 1 && zeroArgumentBracketsPresence == null)
@@ -2065,7 +2067,8 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         callSetItemExpression.ZeroArgumentBracketsPresence,
                         scopeAccessInformation,
                         index,
-                        targetIsKnownToBeBuiltInFunction: false
+                        targetIsKnownToBeBuiltInFunction: false,
+                        isStatementCall: ReferenceEquals(callSetExpressionSegment, _statementCall) && (index == numberOfCallExpressions - 1) // "y(0)(1)" of an array in an array (issue #422 F22)
                     );
                 }
 
