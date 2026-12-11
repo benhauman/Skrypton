@@ -8,7 +8,7 @@ namespace Skrypton.LegacyParser.Tokens.Basic
     /// has not been broken down into its constituent parts yet
     /// </summary>
     [DebuggerDisplay("Ln:{LineIndex} UNPROCESSED:{Content}")]
-    public sealed class UnprocessedContentToken : IToken
+    public sealed class UnprocessedContentToken : IToken, ITokenColumn
     {
         public UnprocessedContentToken(string content, int lineIndex)
         {
@@ -36,5 +36,12 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         /// This will always be zero or greater
         /// </summary>
         public int LineIndex { get; }
+
+        /// <summary>
+        /// The 0-based column of the token on its line in the script (-1 if unknown - a token that a rewrite created) - issue #422 T2
+        /// </summary>
+        int ITokenColumn.ColumnIndex { get => _columnIndex; set => _columnIndex = value; }
+
+        private int _columnIndex = -1;
     }
 }

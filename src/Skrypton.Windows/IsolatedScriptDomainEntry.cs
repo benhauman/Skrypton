@@ -62,6 +62,8 @@ namespace Skrypton.Windows
             internal const string RunGlobalCode = nameof(RunGlobalCode);
             internal const string CallProcedure = nameof(CallProcedure);
             internal const string Cancel = nameof(Cancel);
+            internal const string GetVerificationMode = nameof(GetVerificationMode);
+            internal const string SetVerificationMode = nameof(SetVerificationMode);
             internal const string GetExecutionTimeLimit = nameof(GetExecutionTimeLimit);
             internal const string SetExecutionTimeLimit = nameof(SetExecutionTimeLimit);
             internal const string Dispose = nameof(Dispose);
@@ -74,7 +76,7 @@ namespace Skrypton.Windows
         /// <summary>
         /// The positions of the reply of an engine channel: the failure (null, or the type name and the message of the exception), the result, the
         /// arguments (ByRef arguments of CallProcedure changed), the Error and the Errors of the engine (each: Number, Source, Description, HelpFile,
-        /// HelpContext, Text, Line, Column). The result of CompileCode: the key, Reused, the procedures and the channel of the version.
+        /// HelpContext, Text, Line, Column, Severity, Code, Length, Stage, Fixes: each Title, IsPreferred, Edits - Line, Column, Length, NewText). The result of CompileCode: the key, Reused, the procedures and the channel of the version.
         /// </summary>
         internal static class Reply
         {
@@ -170,6 +172,11 @@ namespace Skrypton.Windows
                         });
                     case Operations.CallProcedure:
                         return Cancellable((long)arguments[2]!, token => _engine.CallProcedure((string)arguments[0]!, token, (object?[])arguments[1]!));
+                    case Operations.GetVerificationMode:
+                        return (int)_engine.VerificationMode;
+                    case Operations.SetVerificationMode:
+                        _engine.VerificationMode = (ScriptVerificationMode)(int)arguments[0]!;
+                        return null;
                     case Operations.GetExecutionTimeLimit:
                         return _engine.ExecutionTimeLimit;
                     case Operations.SetExecutionTimeLimit:
@@ -207,7 +214,7 @@ namespace Skrypton.Windows
                 }
             }
 
-            private static object?[] ToValues(Error error) => new object?[] { error.Number, error.Source, error.Description, error.HelpFile, error.HelpContext, error.Text, error.Line, error.Column };
+            private static object?[] ToValues(Error error) => new object?[] { error.Number, error.Source, error.Description, error.HelpFile, error.HelpContext, error.Text, error.Line, error.Column, (int)error.Severity, error.Code, error.Length, (int)error.Stage, error.Fixes.Select(fix => new object?[] { fix.Title, fix.IsPreferred, fix.Edits.Select(edit => new object?[] { edit.Line, edit.Column, edit.Length, edit.NewText }).ToArray() }).ToArray() };
         }
 
         /// <summary>

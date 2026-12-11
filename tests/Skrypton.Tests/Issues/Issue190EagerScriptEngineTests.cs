@@ -253,6 +253,7 @@ namespace Skrypton.Tests.Issues
         {
             string code = Script("Dim x\r\nIf x = 1 Then\r\n  x = 2\r\n' End If missing\r\nSub S\r\n  x = 1\r\nEnd Function\r\n");
             using IEagerScriptEngine engine = CreateEngine();
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues; // all the errors (issue #422)
             engine.SetCode(code);
             Assert.Throws<Exception>(() => engine.CompileCode());
             CollectionAssert.AreEqual(new[] { 3, 6, 8 }, engine.Errors.Select(e => e.Line).ToArray(), string.Join(" | ", engine.Errors.Select(e => e.Line + ": " + e.Description)));
@@ -266,6 +267,7 @@ namespace Skrypton.Tests.Issues
         {
             string code = Script("Dim x\r\n123\r\nx = 1\r\nx = 2 : (x)\r\nx = 3\r\n\"abc\"\r\n");
             using IEagerScriptEngine engine = CreateEngine();
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues; // all the errors (issue #422)
             engine.SetCode(code);
             Assert.Throws<Exception>(() => engine.CompileCode());
             CollectionAssert.AreEqual(new[] { "3:1", "5:9", "7:1" }, engine.Errors.Select(e => e.Line + ":" + (e.Column + 1)).ToArray());
@@ -277,6 +279,7 @@ namespace Skrypton.Tests.Issues
         {
             string code = Script(string.Concat(Enumerable.Repeat("123\r\n", 30)));
             using IEagerScriptEngine engine = CreateEngine();
+            engine.VerificationMode = ScriptVerificationMode.CollectAllIssues; // all the errors (issue #422)
             engine.SetCode(code);
             Assert.Throws<Exception>(() => engine.CompileCode());
             Assert.HasCount(20, engine.Errors);

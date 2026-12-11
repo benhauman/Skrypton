@@ -29,7 +29,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // in VBScript: "Expected statement" (1024) with its line - it was translated to C# that does not compile (CS0201) or that ran (issue #407).
             // A name (x, vbCrLf, o.Member) is a call: an error when it runs, as VBScript.
             if (BeginsWithAValue(tokens[0]))
-                throw new SourceProcessingException(new SourceProcessingError(tokens[0].LineIndex, "Expected statement"));
+                throw CompilationErrorLine.WithPosition(new SourceProcessingException(new SourceProcessingError(tokens[0].LineIndex, "Expected statement")), tokens[0]);
 
             int indexRemoveTo = -1;
             List<IToken> tokensToExtract = new List<IToken>();
@@ -152,6 +152,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // in the valueToSet set.
             if (inExpressionContent)
             {
+                ThrowIfTwoOperandsAreAdjacent(expressionTokens);
                 return new ValueSettingStatement(
                     new CodeExpression(valueToSetTokens),
                     new CodeExpression(expressionTokens),
@@ -170,7 +171,16 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 int lineIndex = (unexpected ?? initialTokens.LastOrDefault() ?? firstTokenAsKeyword!).LineIndex;
                 SourceProcessingException expectedEquals = new SourceProcessingException(new SourceProcessingError(lineIndex, ExpectedEquals));
                 expectedEquals.Data[ExpectedEqualsAtDataKey] = unexpected?.Content ?? "";
-                throw expectedEquals;
+                if ((targetLength == 1) && (unexpected is NameToken))
+                    RecordSplitName(expectedEquals, initialTokens, 0); // "Set oMa ilRequest =": the fix removes the space (issue #422 T3d)
+                IToken last = initialTokens.LastOrDefault() ?? firstTokenAsKeyword!;
+                if (unexpected != null)
+                    CompilationErrorLine.WithPosition(expectedEquals, unexpected);
+                else if (last.GetColumnIndex() >= 0)
+                    CompilationErrorLine.WithPosition(expectedEquals, last, columnOffset: last.Content.Length); // "Set x": after x
+                if (!RecoverableCompilationErrors.TryRecord(expectedEquals))
+                    throw expectedEquals;
+                // the parse goes on with the statement as a call (issue #422 T3c)
             }
             return new Statement(
                 valueToSetTokens,
@@ -208,6 +218,73 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 previous = (bracketCount == 0) || (token is OpenBrace) ? token : previous;
             }
             return true;
+        }
+
+        /// <summary>
+        /// The message of two values next to each other in an expression (VBScript error 1025): "x = a b", "Set o = s essi on(..)"
+        /// </summary>
+        internal const string ExpectedEndOfStatement = "Expected end of statement";
+
+        /// <summary>
+        /// The message of two values next to each other inside brackets (VBScript error 1006): "x = (a b)", "x = f(1, a b)"
+        /// </summary>
+        internal const string ExpectedCloseBrace = "Expected ')'";
+
+        /// <summary>
+        /// Two values next to each other in the expression of an assignment, without an operator between them (a name with a space in it: "x = s essi
+        /// on(..)"), is a compilation error in VBScript, at the second value: "Expected end of statement" (1025), inside brackets "Expected ')'"
+        /// (1006) - it was read as a call of the first name, so it compiled (issue #422 T3d). A name before an opening bracket is a call ("x = a (b)").
+        /// </summary>
+        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens)
+        {
+            int depth = 0;
+            for (int index = 0; index < expressionTokens.Count; index++)
+            {
+                IToken token = expressionTokens[index];
+                if (token is OpenBrace)
+                    depth++;
+                else if (token is CloseBrace)
+                    depth--;
+                if ((index == 0) || !EndsAValue(expressionTokens[index - 1]) || !StartsAValue(token) || (token.GetColumnIndex() < 0))
+                    continue;
+                SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : ExpectedEndOfStatement));
+                int start = index - 1;
+                while ((start > 0) && IsWord(expressionTokens[start - 1]) && IsWord(expressionTokens[start]))
+                    start--;
+                if (IsName(expressionTokens[index - 1]) && IsName(token))
+                    RecordSplitName(adjacent, expressionTokens, start);
+                CompilationErrorLine.WithPosition(adjacent, token);
+                if (RecoverableCompilationErrors.TryRecord(adjacent))
+                    return; // the parse goes on with the statement as it is (issue #422 T3c)
+                throw adjacent;
+            }
+        }
+
+        private static bool IsName(IToken token) => (token is NameToken) && !(token is TargetCurrentClassToken);
+
+        /// <summary>
+        /// A word of a split name - also a keyword ("s essi on": "on" is the keyword of On Error)
+        /// </summary>
+        private static bool IsWord(IToken token) => (token is AtomToken) && (token.Content.Length > 0) && char.IsLetter(token.Content[0]) && token.Content.All(c => char.IsLetterOrDigit(c) || (c == '_'));
+
+        private static bool EndsAValue(IToken token) =>
+            IsName(token) || (token is NumericValueToken) || (token is StringToken) || (token is DateLiteralToken) || (token is BuiltInValueToken) || (token is BuiltInFunctionToken) || (token is CloseBrace);
+
+        private static bool StartsAValue(IToken token) =>
+            IsName(token) || (token is NumericValueToken) || (token is StringToken) || (token is DateLiteralToken) || (token is BuiltInValueToken) || (token is BuiltInFunctionToken);
+
+        /// <summary>
+        /// The names next to each other from tokens[start] ("s essi on") - the range of the line that a fix replaces with the joined name
+        /// </summary>
+        private static void RecordSplitName(Exception exception, List<IToken> tokens, int start)
+        {
+            int end = start;
+            while ((end + 1 < tokens.Count) && IsWord(tokens[end + 1]) && (tokens[end + 1].LineIndex == tokens[start].LineIndex))
+                end++;
+            int startColumn = tokens[start].GetColumnIndex();
+            int endColumn = tokens[end].GetColumnIndex();
+            if ((end > start) && (startColumn >= 0) && (endColumn >= 0))
+                exception.Data[Skrypton.ScriptControlSupport.ScriptFixes.SplitNameDataKey] = new[] { startColumn, endColumn + tokens[end].Content.Length };
         }
 
         /// <summary>

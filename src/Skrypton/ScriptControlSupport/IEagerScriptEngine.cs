@@ -40,6 +40,13 @@ namespace Skrypton.ScriptControlSupport
         CompiledCodeHandle CompileCode();
 
         /// <summary>
+        /// How CompileCode reports the errors of the script (issue #422) - FastFailOnFirstErrors (the default, to execute the script): it stops at the
+        /// first error; CollectAllIssues (a script editor): it goes through the whole script and Errors lists all the issues (with their fixes). Set it in
+        /// phase 1 or 2.
+        /// </summary>
+        ScriptVerificationMode VerificationMode { get; set; }
+
+        /// <summary>
         /// Phase 4: the instance of a declared host object for this run (before the first RunGlobalCode / CallProcedure) - it must be an instance
         /// of the declared type
         /// </summary>
@@ -94,9 +101,31 @@ namespace Skrypton.ScriptControlSupport
         /// All the errors of the most recent CompileCode, RunGlobalCode or CallProcedure (empty if there was none), each with its VBScript line,
         /// column and description, in the order of the lines; Error (the error found first) is one of them. CompileCode finds the errors of the
         /// script one after another: after an error it translates the script again without that line, up to 20 errors - a line that has an
-        /// error already ends the search (issue #409)
+        /// error already ends the search (issue #409). Each entry has its Severity, Code, Length (of the token) and Stage, so that an editor can
+        /// underline it (issue #422)
         /// </summary>
         IReadOnlyList<Error> Errors { get; }
+    }
+
+    /// <summary>
+    /// How IEagerScriptEngine.CompileCode reports the errors of the script (issue #422)
+    /// </summary>
+    public enum ScriptVerificationMode
+    {
+        /// <summary>
+        /// Not set (not a valid mode)
+        /// </summary>
+        Unknown = 0,
+
+        /// <summary>
+        /// To execute the script: CompileCode stops at the first error (Error, Errors has that one) - the default
+        /// </summary>
+        FastFailOnFirstErrors = 1,
+
+        /// <summary>
+        /// For a script editor: CompileCode goes through the whole script and Errors lists all the issues, with their fixes
+        /// </summary>
+        CollectAllIssues = 2,
     }
 
     /// <summary>

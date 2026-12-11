@@ -82,6 +82,12 @@ namespace Skrypton.Windows
             return reply[Reply.Result];
         }
 
+        public ScriptVerificationMode VerificationMode
+        {
+            get => (ScriptVerificationMode)(int)Call(Operations.GetVerificationMode)!;
+            set => Call(Operations.SetVerificationMode, (int)value);
+        }
+
         public TimeSpan ExecutionTimeLimit
         {
             get => (TimeSpan)Call(Operations.GetExecutionTimeLimit)!;
@@ -211,7 +217,8 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// An Error of the engine in the domain, copied to the host (Number, Source, Description, HelpFile, HelpContext, Text, Line, Column)
+        /// An Error of the engine in the domain, copied to the host (Number, Source, Description, HelpFile, HelpContext, Text, Line, Column, Severity,
+        /// Code, Length, Stage)
         /// </summary>
         private sealed class IsolatedScriptError : Error
         {
@@ -230,6 +237,13 @@ namespace Skrypton.Windows
                 Text = (string?)values[5] ?? "";
                 Line = (int)values[6]!;
                 Column = (int)values[7]!;
+                Severity = (ScriptDiagnosticSeverity)(int)values[8]!;
+                Code = (string?)values[9] ?? "";
+                Length = (int)values[10]!;
+                Stage = (ScriptDiagnosticStage)(int)values[11]!;
+                Fixes = ((object?[])values[12]!).Cast<object?[]>()
+                    .Select(fix => new ScriptFix((string)fix[0]!, (bool)fix[1]!, ((object?[])fix[2]!).Cast<object?[]>().Select(edit => new ScriptTextEdit((int)edit[0]!, (int)edit[1]!, (int)edit[2]!, (string)edit[3]!)).ToArray()))
+                    .ToArray();
             }
 
             public int Number { get; private set; }
@@ -240,6 +254,11 @@ namespace Skrypton.Windows
             public string Text { get; private set; } = "";
             public int Line { get; private set; }
             public int Column { get; private set; }
+            public ScriptDiagnosticSeverity Severity { get; private set; }
+            public string Code { get; private set; } = "";
+            public int Length { get; private set; }
+            public ScriptDiagnosticStage Stage { get; private set; }
+            public IReadOnlyList<ScriptFix> Fixes { get; private set; } = Array.Empty<ScriptFix>();
 
             public void Clear()
             {
@@ -251,6 +270,11 @@ namespace Skrypton.Windows
                 Text = "";
                 Line = 0;
                 Column = 0;
+                Severity = ScriptDiagnosticSeverity.Error;
+                Code = "";
+                Length = 0;
+                Stage = ScriptDiagnosticStage.Unknown;
+                Fixes = Array.Empty<ScriptFix>();
             }
         }
 

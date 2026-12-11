@@ -25,6 +25,21 @@ namespace Skrypton.ScriptControlSupport
         public int Line { get; private set; }
         public int Column { get; private set; }
 
+        /// <summary>
+        /// An error of the script (compiling or running it) - warnings and hints are other diagnostics
+        /// </summary>
+        public ScriptDiagnosticSeverity Severity => ScriptDiagnosticSeverity.Error;
+
+        public string Code => _code ?? Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        private string? _code;
+
+        public int Length { get; private set; }
+
+        public ScriptDiagnosticStage Stage { get; private set; }
+
+        public IReadOnlyList<ScriptFix> Fixes { get; private set; } = Array.Empty<ScriptFix>();
+
         public void Clear()
         {
             Number = 0;
@@ -35,6 +50,10 @@ namespace Skrypton.ScriptControlSupport
             Text = "";
             Line = 0;
             Column = 0;
+            Length = 0;
+            Stage = ScriptDiagnosticStage.Unknown;
+            _code = null;
+            Fixes = Array.Empty<ScriptFix>();
         }
 
         /// <summary>
@@ -87,6 +106,14 @@ namespace Skrypton.ScriptControlSupport
                     }
                 }
             }
+            if (error is Skrypton.LegacyParser.SourceProcessingException)
+            {
+                // two values next to each other in an expression (x = s essi on(..)): 1025, inside brackets 1006, as VBScript (issue #422 T3d)
+                if (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement)
+                    Number = 1025;
+                else if (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace)
+                    Number = 1006;
+            }
             if ((error is Skrypton.LegacyParser.SourceProcessingException) && (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals) && (Line > 0))
             {
                 // Set without "=": error 1011, the column of the token where the "=" was expected (after the target of the statement - issue #420)
@@ -107,7 +134,29 @@ namespace Skrypton.ScriptControlSupport
                 if (name.Success)
                     Column = name.Index;
             }
+            Length = 0;
+            if (isCompilationError && (Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error) >= 0))
+            {
+                Column = Skrypton.LegacyParser.CompilationErrorLine.GetColumn(error); // the column of the token where the error is (issue #422 T2)
+                Length = Skrypton.LegacyParser.CompilationErrorLine.GetLength(error);
+            }
+            Stage = GetStage(error, isCompilationError);
+            _code = error.Data[Skrypton.LegacyParser.CompilationErrorLine.CodeDataKey] as string; // a rule of Skrypton (SKY102), else the number
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
+            Fixes = (isCompilationError || (error is Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException)) ? ScriptFixes.For(error, scriptContent, Line, Column) : Array.Empty<ScriptFix>(); // issue #422 T3d
+        }
+
+        /// <summary>
+        /// The stage that raised the error: a run, the parser (SourceProcessingException), the C# compiler (CompilationFailedException) or the
+        /// translation (issue #422 T3)
+        /// </summary>
+        private static ScriptDiagnosticStage GetStage(Exception error, bool isCompilationError)
+        {
+            if (!isCompilationError)
+                return ScriptDiagnosticStage.Run;
+            if (error is Skrypton.LegacyParser.SourceProcessingException)
+                return ScriptDiagnosticStage.Parse;
+            return (error is CompilationFailedException) ? ScriptDiagnosticStage.Compile : ScriptDiagnosticStage.Translate;
         }
 
         private static Exception Unwrap(Exception exception)

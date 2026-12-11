@@ -245,6 +245,7 @@ namespace Skrypton.CSharpWriter
         {
             try
             {
+                using IDisposable raised = Skrypton.LegacyParser.RecoverableCompilationErrors.Suspend(); // its errors must be raised, not recorded for the script
                 TranslateExecutable(culture, code, Array.Empty<string>(), Array.Empty<ExternalMemberMethodInfo>(), Array.Empty<string>(), undeclaredVariablesAreErrors: false);
                 return true;
             }
@@ -273,6 +274,8 @@ namespace Skrypton.CSharpWriter
                 }
             }
 
+            // the column of each token on its line, for the position of an error (issue #422 T2)
+            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens);
             return NumberRebuilder.Rebuild(OperatorCombiner.Combine(atomTokens)).ToArray();
         }
 

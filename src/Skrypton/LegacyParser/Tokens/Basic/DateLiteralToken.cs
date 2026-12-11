@@ -12,7 +12,7 @@ namespace Skrypton.LegacyParser.Tokens.Basic
     /// VBScript interpreter validating dates when the script is first read and raising a syntax error if any date literal is invalid.
     /// </summary>
     [Serializable]
-    public class DateLiteralToken : IToken
+    public class DateLiteralToken : IToken, ITokenColumn
     {
         public DateLiteralToken(string content, int lineIndex, CultureInfo culture)
         {
@@ -65,6 +65,13 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         /// This will always be zero or greater
         /// </summary>
         public int LineIndex { get; private set; }
+
+        /// <summary>
+        /// The 0-based column of the token on its line in the script (-1 if unknown - a token that a rewrite created) - issue #422 T2
+        /// </summary>
+        int ITokenColumn.ColumnIndex { get => _columnIndex; set => _columnIndex = value; }
+
+        private int _columnIndex = -1;
 
         public bool RequiresRuntimeValidation { get; private set; }
 

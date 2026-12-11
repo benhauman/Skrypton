@@ -108,12 +108,13 @@ namespace Skrypton.ScriptControlSupport
             bool reused;
             try
             {
-                entry = EagerScriptCache.Acquire(key, () => CompiledScript.Compile(key, source, codeLoadContextService), out reused);
+                entry = EagerScriptCache.Acquire(key, () => CompiledScript.Compile(key, source, codeLoadContextService, collectsErrors: VerificationMode == ScriptVerificationMode.CollectAllIssues), out reused);
             }
             catch (Exception e)
             {
                 _error.SetFrom(e, null, null, _code);
-                CollectFurtherCompileErrors(source);
+                if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
+                    CollectFurtherCompileErrors(source, e); // FastFailOnFirstErrors stops at the first error (issue #422)
                 throw;
             }
             // one reference for the engine (released by Dispose) and one for the handle
@@ -153,6 +154,21 @@ namespace Skrypton.ScriptControlSupport
             ExpectCompiled(nameof(ContainsProcedure));
             return _entry!.Script.Value.Procedures.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
+
+        public ScriptVerificationMode VerificationMode
+        {
+            get => _verificationMode;
+            set
+            {
+                if ((value == ScriptVerificationMode.Unknown) || !Enum.IsDefined(typeof(ScriptVerificationMode), value))
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                if ((_phase != Phase.Declare) && (_phase != Phase.Code))
+                    throw OutOfOrder(nameof(VerificationMode));
+                _verificationMode = value;
+            }
+        }
+
+        private ScriptVerificationMode _verificationMode = ScriptVerificationMode.FastFailOnFirstErrors;
 
         public TimeSpan ExecutionTimeLimit
         {
@@ -217,34 +233,53 @@ namespace Skrypton.ScriptControlSupport
         internal const int MaximumCompileErrors = 20;
 
         /// <summary>
-        /// The errors after the first one (Error): the script is translated again without the line of the previous error (an empty line - the lines
-        /// keep their numbers) until it translates or MaximumCompileErrors are found. The errors come in the order the parser meets them (an End
-        /// Function of a Sub before the unclosed If above it); a line that has an error already, or an error without a line, ends the search. Only
-        /// the translation runs (no compilation, no assembly).
+        /// The errors after the first one (Error): the translation records the errors that it can go on after (issue #422 T3c) - they come with the
+        /// first one; after a fatal error the script is translated again without the line of that error (an empty line - the lines keep their
+        /// numbers) until it translates or MaximumCompileErrors are found. The errors come in the order the parser meets them; a fatal error on a line
+        /// that has an error already, or without a line, ends the search. Only the translation runs (no compilation, no assembly).
         /// </summary>
-        private void CollectFurtherCompileErrors(CompiledScriptSource source)
+        private void CollectFurtherCompileErrors(CompiledScriptSource source, Exception first)
         {
             string[] lines = (_code ?? "").Replace("\r\n", "\n").Split('\n');
-            int lastLine = _error.Line;
-            while ((lastLine > 0) && (lastLine <= lines.Length) && (_furtherErrors.Count + 1 < MaximumCompileErrors))
+            int fatalLine = AddFurtherErrors(first, _code ?? "");
+            while ((fatalLine > 0) && (fatalLine <= lines.Length) && (_furtherErrors.Count + 1 < MaximumCompileErrors))
             {
-                lines[lastLine - 1] = "";
+                lines[fatalLine - 1] = "";
                 string code = string.Join("\r\n", lines);
                 try
                 {
-                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _);
+                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _, collectsErrors: true);
                     return; // the rest translates
                 }
                 catch (Exception e) when (!(e is OutOfMemoryException)) // the translation raises the error of the script as various exceptions
                 {
-                    var error = new ScriptControlError();
-                    error.SetFrom(e, null, null, code);
-                    if ((error.Line == _error.Line) || _furtherErrors.Any(f => f.Line == error.Line))
+                    int known = _furtherErrors.Count;
+                    int nextFatalLine = AddFurtherErrors(e, code);
+                    if ((_furtherErrors.Count == known) || (nextFatalLine == fatalLine))
                         return;
-                    _furtherErrors.Add(error);
-                    lastLine = error.Line;
+                    fatalLine = nextFatalLine;
                 }
             }
+        }
+
+        /// <summary>
+        /// Add the errors of a translation (the raised one and the ones recorded with it) that are not known yet - the line of its fatal error (one
+        /// that the translation could not go on after), 0 if there is none
+        /// </summary>
+        private int AddFurtherErrors(Exception raised, string code)
+        {
+            int fatalLine = 0;
+            foreach (Exception error in Skrypton.LegacyParser.RecoverableCompilationErrors.AllOf(raised))
+            {
+                ScriptControlError entry = new ScriptControlError();
+                entry.SetFrom(error, null, null, code);
+                if (!Skrypton.LegacyParser.RecoverableCompilationErrors.IsRecoverable(error))
+                    fatalLine = entry.Line;
+                bool known = new[] { _error }.Concat(_furtherErrors).Any(e => (e.Line == entry.Line) && (e.Column == entry.Column) && (e.Number == entry.Number));
+                if (!known && (_furtherErrors.Count + 1 < MaximumCompileErrors))
+                    _furtherErrors.Add(entry);
+            }
+            return fatalLine;
         }
 
         public void Dispose()

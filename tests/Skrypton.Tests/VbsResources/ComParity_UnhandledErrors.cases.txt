@@ -72,3 +72,6 @@ vbCrLf
 (1, 1) Microsoft VBScript runtime error: Type mismatch: 'vbCrLf'
 vbCrLf 1
 (1, 1) Microsoft VBScript runtime error: Type mismatch: 'vbCrLf'
+# The column of the token where the error is, not the start of the statement (issue #422 T2): a statement after the values of a Case
+Select Case 1 : Case 1 2 : End Select
+(1, 24) Microsoft VBScript compilation error: Expected statement
