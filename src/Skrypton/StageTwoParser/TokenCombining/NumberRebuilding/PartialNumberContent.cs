@@ -41,7 +41,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding
             else if ((Tokens.Skip(1).Any()) && (combinedTokenContent == "-2147483648"))
                 combinedTokenContent += ".0"; // VBScript negates the literal 2147483648, a Double (&H80000000 is the Long -2147483648) - issue #241
             if (double.TryParse(combinedTokenContent, out value))
-                return new NumericValueToken(combinedTokenContent.ToUpperX(), Tokens.First().LineIndex);
+                return new NumericValueToken(combinedTokenContent.ToUpperX(), Tokens.First().LineIndex).WithColumnOf(Tokens.First()); // the column of its first token (issue #422 T4)
             return null;
         }
 

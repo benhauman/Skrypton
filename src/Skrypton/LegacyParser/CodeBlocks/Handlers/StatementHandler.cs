@@ -186,6 +186,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     throw expectedEquals;
                 // the parse goes on with the statement as a call (issue #422 T3c)
             }
+            else
+            {
+                ThrowIfTwoOperandsAreAdjacent(valueToSetTokens, isCallStatement: !hasCallPrefix); // "f a b", "o .M 1" (issue #422 T4)
+            }
             return new Statement(
                 valueToSetTokens,
                 hasCallPrefix ? Statement.CallPrefixOptions.Present : Statement.CallPrefixOptions.Absent
@@ -239,18 +243,44 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// on(..)"), is a compilation error in VBScript, at the second value: "Expected end of statement" (1025), inside brackets "Expected ')'"
         /// (1006) - it was read as a call of the first name, so it compiled (issue #422 T3d). A name before an opening bracket is a call ("x = a (b)").
         /// </summary>
-        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens)
+        /// <remarks>
+        /// Issue #422 T4: a "." with white space before it starts a member of the With object (".P") - a value: "x = o .P" is two values; a "." of a
+        /// With member with white space after it (". P") is "Syntax error" at the name. In a call statement without brackets (isCallStatement) the
+        /// first value after the name of the procedure starts its arguments ("f a", "o .M", "f (1)"); two values next to each other in the arguments
+        /// are the error ("f a b", "f 1, a b", "o .M 1"), and so is a value after the brackets of the target ("f(1) 2", "o.Item(1) .M").
+        /// </remarks>
+        private static void ThrowIfTwoOperandsAreAdjacent(List<IToken> expressionTokens, bool isCallStatement = false)
         {
             int depth = 0;
+            bool argumentsStarted = !isCallStatement;
             for (int index = 0; index < expressionTokens.Count; index++)
             {
                 IToken token = expressionTokens[index];
+                IToken? previous = (index == 0) ? null : expressionTokens[index - 1];
+                bool afterAName = (depth == 0) && ((previous is NameToken) || (previous is BuiltInFunctionToken) || (previous is BuiltInValueToken)); // "vbCrLf 1": a call (Type mismatch when it runs)
+                if ((token is OpenBrace) && !argumentsStarted && afterAName && IsAfterWhiteSpace(previous!, token))
+                    argumentsStarted = true; // "f (1)": the brackets of the argument, not of the call
                 if (token is OpenBrace)
                     depth++;
                 else if (token is CloseBrace)
                     depth--;
-                if ((index == 0) || !EndsAValue(expressionTokens[index - 1]) || !StartsAValue(token) || (token.GetColumnIndex() < 0))
+                bool startsAWithMember = (token is MemberAccessorOrDecimalPointToken) && ((previous == null) || IsWithMember(previous, token) || !EndsAValue(previous));
+                bool isAdjacent = (previous != null) && EndsAValue(previous) && argumentsStarted; // "x = o . P": reported below, at the "."
+                if (startsAWithMember && !isAdjacent && (index + 1 < expressionTokens.Count) && IsAfterWhiteSpace(token, expressionTokens[index + 1]))
+                {
+                    // ". P": a member of the With object with white space after the "." (the "." of "o. P" is after a name - valid)
+                    SourceProcessingException syntaxError = new SourceProcessingException(new SourceProcessingError(token.LineIndex, SyntaxError));
+                    throw CompilationErrorLine.WithPosition(syntaxError, expressionTokens[index + 1]);
+                }
+                if ((previous == null) || !EndsAValue(previous) || !(StartsAValue(token) || IsWithMember(previous, token)))
                     continue;
+                if (!argumentsStarted && (depth == 0) && afterAName)
+                {
+                    argumentsStarted = true; // "f a", "o .M": the first argument of the call
+                    continue;
+                }
+                if (token.GetColumnIndex() < 0)
+                    continue; // a token that a rewrite created: no position to report
                 SourceProcessingException adjacent = new SourceProcessingException(new SourceProcessingError(token.LineIndex, (depth > 0) ? ExpectedCloseBrace : ExpectedEndOfStatement));
                 int start = index - 1;
                 while ((start > 0) && IsWord(expressionTokens[start - 1]) && IsWord(expressionTokens[start]))
@@ -403,6 +433,25 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 missing.Data[EmptyArgumentDataKey] = new[] { start, endColumn };
             }
             throw missing;
+        }
+
+        /// <summary>
+        /// A "." with white space before it: a member of the With object (".P"), not a member of the value before it
+        /// </summary>
+        private static bool IsWithMember(IToken? previous, IToken token) =>
+            (token is MemberAccessorOrDecimalPointToken dot) && (dot.HasLeadingWhiteSpace || ((previous != null) && IsAfterWhiteSpace(previous, token)));
+
+        /// <summary>
+        /// Is there white space between the two tokens of a line (both with their column)?
+        /// </summary>
+        private static bool IsAfterWhiteSpace(IToken previous, IToken token)
+        {
+            int previousColumn = previous.GetColumnIndex();
+            int column = token.GetColumnIndex();
+            if ((previousColumn < 0) || (column < 0) || (previous.LineIndex != token.LineIndex))
+                return false;
+            int length = (previous is StringToken) ? previous.Content.Replace("\"", "\"\"", StringComparison.Ordinal).Length + 2 : (previous is DateLiteralToken) ? previous.Content.Length + 2 : previous.Content.Length;
+            return column > previousColumn + length;
         }
 
         private static bool IsName(IToken token) => (token is NameToken) && !(token is TargetCurrentClassToken);
