@@ -189,6 +189,78 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         // Arithmetic operators
         public object ADD(object l, object r) { return _arithmeticHandler.ADD(l, r); }
+
+        public object OPN(string op, object l, object r, string? leftName, string? rightName, string? leftConversion, string? rightConversion)
+        {
+            try
+            {
+                object left = Converted(l, leftConversion);
+                object right = Converted(r, rightConversion);
+                return op switch
+                {
+                    "POW" => POW(left, right),
+                    "DIV" => DIV(left, right),
+                    "MULT" => MULT(left, right),
+                    "INTDIV" => INTDIV(left, right),
+                    "MOD" => MOD(left, right),
+                    "ADD" => ADD(left, right),
+                    "SUBT" => SUBT(left, right),
+                    "AND" => AND(left, right),
+                    "OR" => OR(left, right),
+                    "XOR" => XOR(left, right),
+                    "EQV" => EQV(left, right),
+                    "IMP" => IMP(left, right),
+                    "EQ" => EQ(left, right),
+                    "NOTEQ" => NOTEQ(left, right),
+                    "LT" => LT(left, right),
+                    "GT" => GT(left, right),
+                    "LTE" => LTE(left, right),
+                    "GTE" => GTE(left, right),
+                    _ => throw new ArgumentOutOfRangeException(nameof(op), op)
+                };
+            }
+            catch (SpecificVBScriptException e) when (NameTheOperand(e, l, leftName) || NameTheOperand(e, r, rightName))
+            {
+                throw; // never: NameTheOperand only names the operand of the error (false)
+            }
+        }
+
+        public object OPN1(string op, object o, string name)
+        {
+            try
+            {
+                return op switch
+                {
+                    "NOT" => NOT(o),
+                    "SUBT" => SUBT(o),
+                    _ => throw new ArgumentOutOfRangeException(nameof(op), op)
+                };
+            }
+            catch (SpecificVBScriptException e) when (NameTheOperand(e, o, name))
+            {
+                throw; // never: NameTheOperand only names the operand of the error (false)
+            }
+        }
+
+        private object Converted(object value, string? conversion) => conversion switch
+        {
+            null => value,
+            "NUM" => _valueRetriever.NullableNUM(value),
+            "DATE" => _valueRetriever.NullableDATE(value),
+            "STR" => _valueRetriever.NullableSTR(value),
+            _ => throw new ArgumentOutOfRangeException(nameof(conversion), conversion)
+        };
+
+        /// <summary>
+        /// A Type mismatch that names the value of the operand (its value text) names the variable instead, as VBScript in a procedure (issue #422
+        /// D5-B) - always false (an exception filter: the exception goes on as it is)
+        /// </summary>
+        private static bool NameTheOperand(SpecificVBScriptException error, object operand, string? name)
+        {
+            if ((name != null) && (error is TypeMismatchException) && (error.HostTarget != null) && (error.HostTarget == VBScriptEsqueValueRetriever.ValueTextOf(operand)))
+                error.HostTarget = name;
+            return false;
+        }
         public object SUBT(object o) { return _arithmeticHandler.SUBT(o); }
         public object SUBT(object l, object r) { return _arithmeticHandler.SUBT(l, r); }
         public object MULT(object l, object r) { return _arithmeticHandler.MULT(l, r); }
@@ -3312,7 +3384,35 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public object? CALL(object? context, object target, IReadOnlyCollection<string> members, IProvideCallArguments argumentProvider, [CallerLineNumber] int line = 0)
         {
-            return _valueRetriever.CALL(context, target, members, argumentProvider, line);// ?? VBScriptConstants.Nothing;
+            try
+            {
+                return _valueRetriever.CALL(context, target, members, argumentProvider, line);// ?? VBScriptConstants.Nothing;
+            }
+            catch (Exception e) when (NameTheMemberWithItsVariable(e, target, members))
+            {
+                throw; // never: NameTheMemberWithItsVariable only names the member of the error (false)
+            }
+        }
+
+        // the target of the last member access and its name (NnO) - the variable that VBScript names with the member in error 438 / 450
+        private object? _lastNamedTarget;
+        private string? _lastTargetName;
+
+        /// <summary>
+        /// Error 438 / 450 of the member of a variable that VBScript names ("Object doesn't support this property or method: 'p.NoSuch'", "Wrong
+        /// number of arguments or invalid property assignment: 'l.M'" - a variable of a procedure, an undeclared name - issue #422 D5-B): the member
+        /// with the name of its variable - always false (an exception filter: the exception goes on as it is)
+        /// </summary>
+        private bool NameTheMemberWithItsVariable(Exception error, object target, IReadOnlyCollection<string> members)
+        {
+            if ((members == null) || (members.Count != 1) || (_lastTargetName == null) || !ReferenceEquals(target, _lastNamedTarget))
+                return false;
+            string member = members.First();
+            if ((error is CustomException custom) && (custom.ErrorNumber == 450) && string.Equals(custom.HostTarget, member, StringComparison.OrdinalIgnoreCase))
+                custom.HostTarget = _lastTargetName + "." + custom.HostTarget;
+            else if ((error.Data[VBScriptErrorInfo.MemberNameDataKey] is string name) && string.Equals(name, member, StringComparison.OrdinalIgnoreCase))
+                error.Data[VBScriptErrorInfo.MemberNameDataKey] = _lastTargetName + "." + name;
+            return false;
         }
         public void SET(object? context, object target, string? optionalMemberAccessor, IProvideCallArguments argumentProvider, object? valueToSetTo)
         {
@@ -3395,10 +3495,15 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// </summary>
         public object NnO(object? targetInstance, string? targetName)
         {
+            _lastNamedTarget = targetInstance;
+            _lastTargetName = targetName;
             if (targetInstance == null)
                 throw ObjectRequiredException.ForScriptTarget(targetName ?? "", $"Empty '{targetName ?? "(global)"}' is not an object");
             if ((targetName != null) && (targetInstance is ScriptDispatchWrapper wrapper) && (wrapper.WrappedObject == null))
                 return new ScriptDispatchWrapper(null, targetName); // Nothing, with the name for the error that a member access raises
+            // a value that is not an object (l = 1 : l.Foo) is error 424 with the name of the variable, as VBScript - not its value (issue #422 D5-B)
+            if ((targetName != null) && ((targetInstance is string) || (targetInstance is DBNull) || (targetInstance is DateTime) || targetInstance.GetType().IsPrimitive || (targetInstance is decimal)))
+                throw ObjectRequiredException.ForScriptTarget(targetName, $"'{targetName}' is not an object");
             return targetInstance;
         }
     }

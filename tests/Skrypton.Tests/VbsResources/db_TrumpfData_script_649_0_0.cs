@@ -109,14 +109,14 @@ namespace TranslatedProgram
                 }
             }
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(MailSender), "")))
+            if (_.IF(_.OPN("NOTEQ", MailSender, "", "MailSender", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(Email, "Email"), "SenderMail", _.VAL(MailSender));
             }
             _.SETm1a0(this, _.NnO(Email, "Email"), "To", _.VAL(Receiver));
             _.SETm1a0(this, _.NnO(Email, "Email"), "Subject", _.VAL(Subject));
             _.SETm1a0(this, _.NnO(Email, "Email"), "Body", _.VAL(body));
-            if (_.IF(_.NOTEQ(_.NullableSTR(CC), "")))
+            if (_.IF(_.OPN("NOTEQ", CC, "", "CC", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(Email, "Email"), "CC", _.VAL(CC));
             }
@@ -129,7 +129,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object language = null;
             language = _.VAL(_.CALLm1v5(this, _.NnO(hlCaller, "hlCaller"), "GetValue", "PersonGeneral.Language", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(language), "LanguageGerman")))
+            if (_.IF(_.OPN("EQ", language, "LanguageGerman", "language", null, "STR", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(Survey, "Survey"), "SetValue", "CaseGeneral.Subject", (Int16)0, (Int16)0, (Int16)0, "Umfrage zur Service-Leistung ihres Support-Teams");
             }
@@ -168,7 +168,7 @@ namespace TranslatedProgram
             }
             finally { hlCase = hlCase_vref; hlContext = hlContext_vref; }
             MailRequest = _.VAL(_.CALLm1v5(this, _.NnO(hlCase, "hlCase"), "GetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.AND(_.EQ(_.NullableSTR(MailRequest), "DefaultNotificationEmail"), _.EQ(_.NullableNUM(SUIDx), (Int16)1))))
+            if (_.IF(_.AND(_.OPN("EQ", MailRequest, "DefaultNotificationEmail", "MailRequest", null, "STR", null), _.OPN("EQ", SUIDx, (Int16)1, "SUIDx", null, "NUM", null))))
             {
                 strCRLF = _.CONCAT(_.CHR((Int16)13), _.CHR((Int16)10));
                 refnumber = _.VAL(_.CALLm1v5(this, _.NnO(hlCase, "hlCase"), "GetValue", "CASEINFO.REFERENCENUMBER", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
@@ -179,9 +179,9 @@ namespace TranslatedProgram
                 PersonAddress = "Dear Mrs./Ms. or Mr.,";
                 language = _.VAL(_.CALLm1v5(this, _.NnO(hlCaller, "hlCaller"), "GetValue", "PersonGeneral.Language", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-                if (_.IF(_.EQ(_.NullableSTR(language), "LanguageGerman")))
+                if (_.IF(_.OPN("EQ", language, "LanguageGerman", "language", null, "STR", null)))
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Herr/Frau";
                     }
@@ -219,7 +219,7 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Mrs./Ms./Mr.";
                     }
@@ -261,7 +261,7 @@ namespace TranslatedProgram
                 //Ermittle die Emailadresse des Anfragers
                 //Detect email adress of requester
                 Emailadress = _.VAL(_.CALLm1v5(this, _.NnO(hlCaller, "hlCaller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                if (_.IF(_.EQ(_.NullableSTR(Emailadress), "")))
+                if (_.IF(_.OPN("EQ", Emailadress, "", "Emailadress", null, "STR", null)))
                 {
                     Emailadress = "Username@yourcompany.com";
                     Subject = "Diese EMail konnte nicht zugestellt werden";
@@ -328,7 +328,7 @@ namespace TranslatedProgram
             _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(newTask, "newTask"), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(Team, v12 => { Team = v12; }));
 
             hasContent = _.VAL(_.CALLm1v3(this, _.NnO(hlObj, "hlObj"), "HasContent", "TaskDesignWorkflow.TaskWorkflow_CA", (Int16)0, (Int16)0));
-            if (_.IF(_.NOTEQ(_.NullableNUM(hasContent), (Int16)0)))
+            if (_.IF(_.OPN("NOTEQ", hasContent, (Int16)0, "hasContent", null, "NUM", null)))
             {
                 subjectWF = _.VAL(_.CALLm1v5(this, _.NnO(hlObj, "hlObj"), "GetValue", "TaskDesignWorkflow.FlagWorkflowSubject", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(newTask, "newTask"), "SetValue", _.ARGS.Val("TaskDesignWorkflow.FlagWorkflowSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(subjectWF, v13 => { subjectWF = v13; }));
@@ -368,7 +368,7 @@ namespace TranslatedProgram
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(newTask, "newTask"), "AddItemEx", _.ARGS.Val((Int16)0).Ref(Asset, v23 => { Asset = v23; }).Val((Int16)0).Val((Int16)131));
             }
             refnumber = _.VAL(_.CALLm1v5(this, _.NnO(hlObj, "hlObj"), "GetValue", "CASEINFO.REFERENCENUMBER", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableNUM(LangID), (Int16)7)))
+            if (_.IF(_.OPN("EQ", LangID, (Int16)7, "LangID", null, "NUM", null)))
             {
                 Description = _.CONCAT(Description, VBScriptConstants.vbNewLine, VBScriptConstants.vbNewLine, "[Diese Aufgabe wurde automatisch durch den Systemtask mit der Bezugsnummer '", refnumber, " erstellt.]");
             }
@@ -425,7 +425,7 @@ namespace TranslatedProgram
             //End If
             //Alt - Ende
             //Neu - Anfang
-            if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "0")))
+            if (_.IF(_.OPN("EQ", recurrenceEndType, "0", "recurrenceEndType", null, "STR", null)))
             {
                 object SysTaskBeginnDate_vref2 = SysTaskBeginnDate;
                 try
@@ -437,7 +437,7 @@ namespace TranslatedProgram
             }
             else
             {
-                if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "2")))
+                if (_.IF(_.OPN("EQ", recurrenceEndType, "2", "recurrenceEndType", null, "STR", null)))
                 {
                     object SysTaskEndDate_vref = SysTaskEndDate;
                     try
@@ -519,7 +519,7 @@ namespace TranslatedProgram
             //End If
             //Alt - Ende
             //Neu - Anfang
-            if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "0")))
+            if (_.IF(_.OPN("EQ", recurrenceEndType, "0", "recurrenceEndType", null, "STR", null)))
             {
                 object SysTaskBeginnDate_vref3 = SysTaskBeginnDate;
                 try
@@ -531,7 +531,7 @@ namespace TranslatedProgram
             }
             else
             {
-                if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "2")))
+                if (_.IF(_.OPN("EQ", recurrenceEndType, "2", "recurrenceEndType", null, "STR", null)))
                 {
                     object SysTaskEndDate_vref2 = SysTaskEndDate;
                     try
@@ -612,7 +612,7 @@ namespace TranslatedProgram
             //End If
             //Alt - Ende
             //Neu - Anfang
-            if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "0")))
+            if (_.IF(_.OPN("EQ", recurrenceEndType, "0", "recurrenceEndType", null, "STR", null)))
             {
                 object SysTaskBeginnDate_vref5 = SysTaskBeginnDate;
                 try
@@ -624,7 +624,7 @@ namespace TranslatedProgram
             }
             else
             {
-                if (_.IF(_.EQ(_.NullableSTR(recurrenceEndType), "2")))
+                if (_.IF(_.OPN("EQ", recurrenceEndType, "2", "recurrenceEndType", null, "STR", null)))
                 {
                     object SysTaskEndDate_vref3 = SysTaskEndDate;
                     try
@@ -717,7 +717,7 @@ namespace TranslatedProgram
 
             //Wenn kein Datum angegebene wurde, muss eine Fehlermeldung angezeigt werden.
             //If no date was entered, show an error message.
-            if (_.IF(_.EQ(_.NullableSTR(SysTaskBeginnDate), "")))
+            if (_.IF(_.OPN("EQ", SysTaskBeginnDate, "", "SysTaskBeginnDate", null, "STR", null)))
             {
                 errCode = "#ERR_TSKMNT_002";
             }
@@ -749,7 +749,7 @@ namespace TranslatedProgram
             objDefname = _.VAL(_.CALLm1argp(this, _.NnO(hlObj, "hlObj"), "GetType", _.ARGS.ForceBrackets()));
             aliasname = _.CONCAT("NewCI", objDefname);
             NewChangeObj = _.VAL(_.CALLm1v5(this, _.NnO(hlObj, "hlObj"), "GetValue", "TrumpfAssetGeneral.DataToSAPAMChange", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.OR(_.EQ(_.NullableSTR(NewChangeObj), "0"), _.EQ(_.NullableSTR(NewChangeObj), ""))))
+            if (_.IF(_.OR(_.OPN("EQ", NewChangeObj, "0", "NewChangeObj", null, "STR", null), _.OPN("EQ", NewChangeObj, "", "NewChangeObj", null, "STR", null))))
             {
                 aliasname = _.VAL(aliasname);
             }
@@ -854,7 +854,7 @@ namespace TranslatedProgram
             finally { hlContext = hlContext_vref14; }
 
             // Save to File
-            if (_.IF(_.OR(_.EQ(_.NullableSTR(NewChangeObj), "0"), _.EQ(_.NullableSTR(NewChangeObj), ""))))
+            if (_.IF(_.OR(_.OPN("EQ", NewChangeObj, "0", "NewChangeObj", null, "STR", null), _.OPN("EQ", NewChangeObj, "", "NewChangeObj", null, "STR", null))))
             {
                 Filename = _.CONCAT("\\\\srvditz1\\pi_intern\\helpline\\HELPLINE_out\\c11\\hlnew", objDefname, "_", _.CALLm1v0(this, _.NnO(hlObj, "hlObj"), "GetID"), ".xml");
             }

@@ -88,7 +88,7 @@ namespace TranslatedProgram
 
                 rewritten_group = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonGeneral.Group", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-                if (_.IF(_.OR(_.EQ(_.NullableSTR(rewritten_group), "GroupMainova"), _.EQ(_.NullableSTR(rewritten_group), "GroupHolding"))))
+                if (_.IF(_.OR(_.OPN("EQ", rewritten_group, "GroupMainova", "group", null, "STR", null), _.OPN("EQ", rewritten_group, "GroupHolding", "group", null, "STR", null))))
                 {
                     xvIdentifier = "X";
                 }

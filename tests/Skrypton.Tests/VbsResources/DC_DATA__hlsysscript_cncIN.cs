@@ -127,7 +127,7 @@ namespace TranslatedProgram
                         }
                         else
                         {
-                            if (_.IF(_.EQ(adhocMail, true)))
+                            if (_.IF(_.OPN("EQ", adhocMail, true, "adhocMail", null, null, null)))
                             {
                                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "CreateAdhocCase", _.ARGS.Ref(oMailRequest, v13 => { oMailRequest = v13; }));
                             }
@@ -433,15 +433,15 @@ namespace TranslatedProgram
             refNum = "";
 
             startPos = _.VAL(_.INSTR((Int16)1, subject, "[#", (Int16)1));
-            if (_.IF(_.GT(_.NullableNUM(startPos), (Int16)0)))
+            if (_.IF(_.OPN("GT", startPos, (Int16)0, "startPos", null, "NUM", null)))
             {
-                startPos = _.ADD(startPos, (Int16)2); // skip "[#"
+                startPos = _.OPN("ADD", startPos, (Int16)2, "startPos", null, null, null); // skip "[#"
 
                 endPos = _.VAL(_.INSTR(startPos, subject, "]", (Int16)1));
 
-                if (_.IF(_.GT(_.NullableNUM(endPos), (Int16)0)))
+                if (_.IF(_.OPN("GT", endPos, (Int16)0, "endPos", null, "NUM", null)))
                 {
-                    refNum = _.VAL(_.MID(subject, startPos, _.SUBT(endPos, startPos)));
+                    refNum = _.VAL(_.MID(subject, startPos, _.OPN("SUBT", endPos, startPos, "endPos", "startPos", null, null)));
                 }
             }
 

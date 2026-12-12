@@ -244,7 +244,7 @@ namespace Skrypton.RuntimeSupport.Components
                             // a method of the component with another number of arguments (d.Add 1, d.Exists()) is error 450, as with VBScript - it was
                             // "Parameter count mismatch" of .NET (issue #422 F33)
                             if (mtd.GetParameters().Length != (args?.Length ?? 0))
-                                throw new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
+                                throw new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "") { HostTarget = mtd.Name }; // the member ('Add' - issue #422 D5-B)
                             return mtd.Invoke(target ?? this, args);
                         }
                     }
@@ -273,6 +273,10 @@ namespace Skrypton.RuntimeSupport.Components
                         }
                     }
                 }
+                // a member that the component does not have: 438 with its name, as VBScript ("Object doesn't support this property or method:
+                // 'NoSuch'" - issue #422 D5-B)
+                if ((name != "[DISPID=0]") && !ex.Data.Contains(Exceptions.VBScriptErrorInfo.MemberNameDataKey) && (_type.GetMember(name, BindingFlagsVBScript).Length == 0))
+                    ex.Data[Exceptions.VBScriptErrorInfo.MemberNameDataKey] = name;
                 throw;
             }
         }

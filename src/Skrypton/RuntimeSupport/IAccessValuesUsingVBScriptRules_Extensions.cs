@@ -321,6 +321,13 @@ namespace Skrypton.RuntimeSupport
                 _ = arguments.GetInitialValues();
                 throw new TypeMismatchException("a call statement of an array");
             }
+            // a value with brackets and no arguments ("s()", "Call n()" of a String / a number) is not called: Type mismatch, as VBScript - it ran
+            // without an error (issue #422 D5-B)
+            if ((target is string) || (target is DBNull) || (target is DateTime) || (target is decimal) || (target is ValueType value && value.GetType().IsPrimitive))
+            {
+                if (arguments.GetInitialValues().Length == 0)
+                    throw new TypeMismatchException("a call statement of a value");
+            }
             return source.CALL(context, target, [], arguments, line);
         }
         public static object? CALLm1argp(this IAccessValuesUsingVBScriptRules source, object? context, object target, string member1, IBuildCallArgumentProviders argumentProviderBuilder)//, [CallerLineNumber] int line = 0)

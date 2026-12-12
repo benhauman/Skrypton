@@ -134,7 +134,7 @@ namespace TranslatedProgram
 
             // 2011-08-09 DWR: Get populated read-only Booking Requirement data From GetSharedObject, then translate into a local copy we can edit
             // (since some methods in here try to mess about with properties on it)
-            objBookingRequirement = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetSharedObject", "BookingRequirement"));
+            objBookingRequirement = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetSharedObject", "BookingRequirement"));
             objBookingRequirement = _.OBJ(_.CALLm1argp(this, _outer, "GetEditableBookingRequirement", _.ARGS.Ref(objBookingRequirement, v => { objBookingRequirement = v; })));
 
             dStart = _.VAL(_.CALLm1v0(this, _.NnO(objBookingRequirement, "objBookingRequirement"), "VisitDate"));
@@ -158,7 +158,7 @@ namespace TranslatedProgram
             // Try to pull requirement info from Request
             iStayNum = (Int16)1;
             iThisReqmnt = (Int16)0;
-            var enumerationContent = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, null), "Form")).GetEnumerator();
+            var enumerationContent = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, "Request"), "Form")).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -191,7 +191,7 @@ namespace TranslatedProgram
 
                     strUnitName = _.VAL(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("name_", strTemp))));
                     strAvailClassId = _.VAL(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("availclass_", strTemp))));
-                    if (_.IF(_.GT(_.NullableNUM(iUnitQty), (Int16)0)))
+                    if (_.IF(_.OPN("GT", iUnitQty, (Int16)0, "iUnitQty", null, "NUM", null)))
                     {
                         var loopEnd = _.NUM(iUnitQty);
                         var loopStart = _.NUM((Int16)1, loopEnd);
@@ -200,7 +200,7 @@ namespace TranslatedProgram
                             for (i = loopStart; _.StrictLTE(i, loopEnd); i = _.ADD(i, (Int16)1))
                             {
                                 _.CHECKABORT();
-                                iThisReqmnt = _.ADD(iThisReqmnt, (Int16)1);
+                                iThisReqmnt = _.OPN("ADD", iThisReqmnt, (Int16)1, "iThisReqmnt", null, null, null);
                                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_RenderNewReq_AvailCal", _.ARGS.Ref(intBookingType, v7 => { intBookingType = v7; }).Ref(iUnitKey, v8 => { iUnitKey = v8; }).Ref(strUnitName, v9 => { strUnitName = v9; }).Ref(iUnitMinOccupancy, v10 => { iUnitMinOccupancy = v10; }).Ref(iUnitMaxCapacity, v11 => { iUnitMaxCapacity = v11; }).Ref(strAvailClassId, v12 => { strAvailClassId = v12; }).Ref(iStayNum, v13 => { iStayNum = v13; }).Ref(iThisReqmnt, v14 => { iThisReqmnt = v14; }).Ref(pO, v15 => { pO = v15; }));
                             }
                         }
@@ -208,7 +208,7 @@ namespace TranslatedProgram
                         {
                             i = loopStart;
                         }
-                        if (_.IF(_.GT(_.NullableNUM(iLinkedUnitKey), (Int16)0)))
+                        if (_.IF(_.OPN("GT", iLinkedUnitKey, (Int16)0, "iLinkedUnitKey", null, "NUM", null)))
                         {
                             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"linked_", iUnitKey, "\"  value=\"", iLinkedUnitKey, "\" />"));
                         }
@@ -217,7 +217,7 @@ namespace TranslatedProgram
             }
 
             // If successfully received requirement data, complete form - otherwise render error
-            if (_.IF(_.GT(_.NullableNUM(iThisReqmnt), (Int16)0)))
+            if (_.IF(_.OPN("GT", iThisReqmnt, (Int16)0, "iThisReqmnt", null, "NUM", null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"availcal\" value=\"", _.CALLm0argp(this, _outer.Request, _.ARGS.Val("availcal")), "\" />"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "write", _.CONCAT("<input type=\"hidden\" name=\"_nStays\" value=\"", iStayNum, "\" />"));
@@ -233,13 +233,13 @@ namespace TranslatedProgram
             }
             else
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/nounitsselectederror", "<h2>Error</h2><p class=\"error\">No units selected. Please click on the back button to return to the previous page and select the units you wish to book.</p>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/nounitsselectederror", "<h2>Error</h2><p class=\"error\">No units selected. Please click on the back button to return to the previous page and select the units you wish to book.</p>"));
             }
 
             // Close "staySelection" div and form
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</form>");
-            if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ChildPricing")))
+            if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ChildPricing")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<script type=\"text/javascript\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "NewMind.ETWP.Booking.UnitSelectionChildPricingGuests.Init();");
@@ -331,7 +331,7 @@ namespace TranslatedProgram
 
             // Legacy rendering uses different form class for bookings that leave the site (we render them
             // all the same when VB Polling is enabled, though)
-            if (_.IF(_.EQ(intBookingType, _outer.BOOKING_Redirect)))
+            if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_Redirect, "intBookingType", null, null, null)))
             {
                 strFormClass = "FrmUnitOptionsExt";
             }
@@ -345,24 +345,24 @@ namespace TranslatedProgram
             // - If IS external, branch off differently (VB Polling goes to a separate switcher stage, non-
             //   VB-Polling will redirect to the other site).
             // While we're here, retrieve POST url (secure for checkout, standard otherwise)
-            if (_.IF(_.OR(_.EQ(intBookingType, _outer.BOOKING_Local), _.EQ(intBookingType, _outer.BOOKING_Eviivo))))
+            if (_.IF(_.OR(_.OPN("EQ", intBookingType, _outer.BOOKING_Local, "intBookingType", null, null, null), _.OPN("EQ", intBookingType, _outer.BOOKING_Eviivo, "intBookingType", null, null, null))))
             {
                 strNextStage = "checkout";
                 strPostUrl = _.CONCAT(_.CALLm1v1(this, _outer, "GetPostUrl", true), "/", strNextStage);
             }
-            else if (_.IF(_.EQ(intBookingType, _outer.BOOKING_Redirect)))
+            else if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_Redirect, "intBookingType", null, null, null)))
             {
                 //strNextStage = "redirect"
                 strNextStage = "checkout";
                 //This should stay as "checkout" until 1.4 is updated to recognise "redirect" stage
-                strPostUrl = _.VAL(_.CALLm2v1(this, _.NnO(_outer.Page, null), "PageInfo", "GetUrlFromPageID", "EXTBOOKPROMPT"));
+                strPostUrl = _.VAL(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "PageInfo", "GetUrlFromPageID", "EXTBOOKPROMPT"));
                 if (_.IF(_.ISNULL(strPostUrl)))
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "RenderBookingInfoForm: Unable to locate page EXTBOOKPROMPT, default to current page - is this correct behaviour??");
-                    strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, null), "URL", "Real"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "RenderBookingInfoForm: Unable to locate page EXTBOOKPROMPT, default to current page - is this correct behaviour??");
+                    strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "URL", "Real"));
                 }
             }
-            else if (_.IF(_.EQ(intBookingType, _outer.BOOKING_PollingRedirect)))
+            else if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_PollingRedirect, "intBookingType", null, null, null)))
             {
                 // 2014-06-19 DWR: We have historically used the SupplierEviivoName for the URL segment, although it used to be labelled strSupplierName since
                 // the values were getting set incorrectly. SupplierEviivoName seems like the most appropriate option since it will be a text-friendly string
@@ -376,7 +376,7 @@ namespace TranslatedProgram
             }
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<form action=\"", strPostUrl, "\" "));
-            if (_.IF(_.AND(_.NOT(_outer.IsVBPollingEnabled), _.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "FlexibleRange")), (Int16)0))))
+            if (_.IF(_.AND(_.OPN1("NOT", _outer.IsVBPollingEnabled, "IsVBPollingEnabled"), _.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "FlexibleRange")), (Int16)0))))
             {
                 // Can't have ids when VB Polling enabled as we might be rendering out multiple of these forms.
                 // 2008-11-10 DWR: This is similarly the case for fuzzy searching. I don't we have any working
@@ -386,7 +386,7 @@ namespace TranslatedProgram
             }
 
             //#MJ's Reasoning -	In order for us to jump to unit selection in a tab it must have a name, however only the first form should have this
-            if (_.IF(_.NOT(_outer.bFormRendered)))
+            if (_.IF(_.OPN1("NOT", _outer.bFormRendered, "bFormRendered")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "name=\"FrmUnitOptions\" ");
                 _outer.bFormRendered = true;
@@ -399,16 +399,16 @@ namespace TranslatedProgram
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"stage\" value=\"", strNextStage, "\" />"));
 
             // Need to override market source if viewing site via widget
-            if (_.IF(_.CALLm1v0(this, _.NnO(_outer.Page, null), "WidgetView")))
+            if (_.IF(_.CALLm1v0(this, _.NnO(_outer.Page, "Page"), "WidgetView")))
             {
-                if (_.IF(_.EQ(intBookingType, _outer.BOOKING_Redirect)))
+                if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_Redirect, "intBookingType", null, null, null)))
                 {
                     // External bookings visit a preliminary redirect page first, which we want to be decluttered when in a widget
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"widget_marketsource\" value=\"", _.CALLm1v0(this, _.NnO(_outer.Page, null), "WidgetMarketSource"), "\" />"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"widget_marketsource\" value=\"", _.CALLm1v0(this, _.NnO(_outer.Page, "Page"), "WidgetMarketSource"), "\" />"));
                 }
                 else
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm1v0(this, _.NnO(_outer.Page, null), "WidgetMarketSource"), "\" />"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm1v0(this, _.NnO(_outer.Page, "Page"), "WidgetMarketSource"), "\" />"));
                 }
                 //this hidden field is to tell the checkout that weve come from a widget, and not a failed checkout validation
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<input type=\"hidden\" name=\"widget\" value=\"1\" />");
@@ -416,7 +416,7 @@ namespace TranslatedProgram
 
             // None of this applies to VB Polling, even if it IS an external booking - we go to an
             // interim stage before leaving the site
-            if (_.IF(_.EQ(intBookingType, _outer.BOOKING_Redirect)))
+            if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_Redirect, "intBookingType", null, null, null)))
             {
                 // NB: In "Conference Booking" mode (where OfferKey <> 0), we need to set the "channel" and "msource"
                 //     values to different values (for msource, if there is no "ConfBookingMarketSourceID" set, it will
@@ -430,19 +430,19 @@ namespace TranslatedProgram
                 {
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"channel\" value=\"", _.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "ConfBookingChannel"), "\" />"));
                 }
-                if (_.IF(_.NOT(_.CALLm1v0(this, _.NnO(_outer.Page, null), "WidgetView"))))
+                if (_.IF(_.NOT(_.CALLm1v0(this, _.NnO(_outer.Page, "Page"), "WidgetView"))))
                 {
                     //Neeed to set market source override if redirecting to external site unless set above due to widgetview
-                    if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "Offer")), (Int16)0), _.EQ(_.NullableSTR(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "ConfBookingMarketSourceID")), ""))))
+                    if (_.IF(_.OR(_.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "Offer")), (Int16)0), _.EQ(_.NullableSTR(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "ConfBookingMarketSourceID")), ""))))
                     {
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "MarketSourceID"), "\" />"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "MarketSourceID"), "\" />"));
                     }
                     else
                     {
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "ConfBookingMarketSourceID"), "\" />"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"msource\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "ConfBookingMarketSourceID"), "\" />"));
                     }
                 }
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"bookchannel\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ChannelID"), "\" />"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"bookchannel\" value=\"", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ChannelID"), "\" />"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"reposturl\" value=\"", _outer.strExtBookUrl, "\" />"));
                 // 2009-09-21 DWR: New field to pass in so that the receiving site recognises booking as having
                 // come from another site (so it can update appropriate Provider Stats)
@@ -450,12 +450,12 @@ namespace TranslatedProgram
             }
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"product\" value=\"", intProdKey, "\" />"));
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"isostartdate\" value=\"", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ISODate", _.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "VisitDate")), "\" />"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"isostartdate\" value=\"", _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ISODate", _.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "VisitDate")), "\" />"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"nights\" value=\"", _.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "Nights"), "\" />"));
 
             // We need all this when using VB Polling, even it it is an external booking, as we aren't
             // going to leave the site yet (there's an interim stage)
-            if (_.IF(_.NOTEQ(intBookingType, _outer.BOOKING_Redirect)))
+            if (_.IF(_.OPN("NOTEQ", intBookingType, _outer.BOOKING_Redirect, "intBookingType", null, null, null)))
             {
                 // NB: "package" parameter removed - it's now passed as "offer", and only when
                 // customer is going for a "Conference Booking" discount product.
@@ -466,7 +466,7 @@ namespace TranslatedProgram
                 // form out and use the actual StartDate / NumNights combination that the fuzzy results
                 // offered. So we just pass these to the checkout stage, and set "fuzzy" to zero.
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<input type=\"hidden\" name=\"fuzzy\" value=\"0\" />");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"lng\" value=\"", _.CALLm2v0(this, _.NnO(_outer.Page, null), "Language", "LanguageCultureKey"), "\" />"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"lng\" value=\"", _.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "Language", "LanguageCultureKey"), "\" />"));
 
                 // NB: OfferKey is required for products in the "Conference Booking" functionality as
                 // it lets the checkout object know that we should be looking for the product on the
@@ -479,13 +479,13 @@ namespace TranslatedProgram
                 // Pass in the current convert-to-currency value (this will have been held in the session
                 // up to this point, but we may be about to leave the site when this form is posted, so
                 // will need to send the value as a hidden input instead of relying on session)
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"CurrencyConvertTo\" value=\"", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Money", "GetCurrencyCodeOverride", _.CALLm2v0(this, _.NnO(_outer.Page, null), "Site", "LCCurrencyKey")), "\" />"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"CurrencyConvertTo\" value=\"", _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Money", "GetCurrencyCodeOverride", _.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "Site", "LCCurrencyKey")), "\" />"));
             }
 
             // If we're dealing with a VB Polling External Supplier, write out the Supplier id, name and
             // deep-link-quality as well (this is the number of rooms that the supplier can handle in
             // deep-linking situations)
-            if (_.IF(_.EQ(intBookingType, _outer.BOOKING_PollingRedirect)))
+            if (_.IF(_.OPN("EQ", intBookingType, _outer.BOOKING_PollingRedirect, "intBookingType", null, null, null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"SupplierId\" value=\"", strSupplierId, "\" />"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"SupplierName\" value=\"", strSupplierName, "\" />"));
@@ -539,7 +539,7 @@ namespace TranslatedProgram
             object objAccoSearchRequirement_vref = objAccoSearchRequirement;
             try
             {
-                dictKeyValues = _.OBJ(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Booking", "GenerateRequirementKeyValueData", _.ARGS.Ref(objAccoSearchRequirement_vref, v24 => { objAccoSearchRequirement_vref = v24; })));
+                dictKeyValues = _.OBJ(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Booking", "GenerateRequirementKeyValueData", _.ARGS.Ref(objAccoSearchRequirement_vref, v24 => { objAccoSearchRequirement_vref = v24; })));
             }
             finally { objAccoSearchRequirement = objAccoSearchRequirement_vref; }
             //create an array to hold our formatted data in which is the same size of the dictionary
@@ -565,7 +565,7 @@ namespace TranslatedProgram
                 {
                     _.SETm0a1(this, _.NnO(aryFormattedData, "aryFormattedData"), i, _.CONCAT("<input type=\"hidden\" name=\"", key, "\" value=\"", _.CALLm1argp(this, _.NnO(dictKeyValues, "dictKeyValues"), "Item", _.ARGS.Ref(key, v25 => { key = v25; })), "\" />", VBScriptConstants.vbCrLf));
                 }
-                i = _.ADD(i, (Int16)1);
+                i = _.OPN("ADD", i, (Int16)1, "i", null, null, null);
             }
             //return our array as a string using an & as the joining character
             GenerateRequirementFormData_retVal = _.JOIN(aryFormattedData);
@@ -580,11 +580,11 @@ namespace TranslatedProgram
 
             if (_.IF(bSecure))
             {
-                strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, null), "Site", "SecureHostName"));
+                strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "Site", "SecureHostName"));
             }
             else
             {
-                strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, null), "URL", "FullHostName"));
+                strPostUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "URL", "FullHostName"));
             }
             while (_.IF(_.EQ(_.NullableSTR(_.RIGHT(strPostUrl, (Int16)1)), "/")))
             {
@@ -592,11 +592,11 @@ namespace TranslatedProgram
                 strPostUrl = _.VAL(_.LEFT(strPostUrl, _.SUBT(_.LEN(strPostUrl), (Int16)1)));
             }
 
-            strUrl = _.VAL(_.CALLm2v1(this, _.NnO(_outer.Page, null), "PageInfo", "GetUrlFromPageID", "BOOKONLINE"));
+            strUrl = _.VAL(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "PageInfo", "GetUrlFromPageID", "BOOKONLINE"));
             if (_.IF(_.ISNULL(strUrl)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "GetPostUrl: Unable to locate page BOOKONLINE, default to current page - is this correct behaviour??");
-                strUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, null), "URL", "Real"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "GetPostUrl: Unable to locate page BOOKONLINE, default to current page - is this correct behaviour??");
+                strUrl = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "URL", "Real"));
             }
 
             if (_.IF(_.NOTEQ(_.NullableSTR(_.LEFT(strUrl, (Int16)1)), "/")))
@@ -634,7 +634,7 @@ namespace TranslatedProgram
             object strGuests = null;
             // on first ever call [aiThisReqmnt]=1, on subsequent calls we must close previous [pnStayReqmnt] and [pnStayReqmntRslts] DIVs
 
-            if (_.IF(_.GT(_.NullableNUM(aiThisReqmnt), (Int16)1)))
+            if (_.IF(_.OPN("GT", aiThisReqmnt, (Int16)1, "aiThisReqmnt", null, "NUM", null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div></div>");
             }
@@ -648,25 +648,25 @@ namespace TranslatedProgram
             }
             finally { asAvailClassId = asAvailClassId_vref; }
 
-            if (_.IF(_.OR(_.EQ(_.NullableNUM(iUnitMinOccupancy), (Int16)0), _.EQ(_.NullableSTR(iUnitMinOccupancy), ""))))
+            if (_.IF(_.OR(_.OPN("EQ", iUnitMinOccupancy, (Int16)0, "iUnitMinOccupancy", null, "NUM", null), _.OPN("EQ", iUnitMinOccupancy, "", "iUnitMinOccupancy", null, "STR", null))))
             {
                 iUnitMinOccupancy = (Int16)1;
             }
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<div Class=\"pnStayReqmntGuests\">", VBScriptConstants.vbCrLf));
-            if (_.IF(_.EQ(iUnitMaxCapacity, iUnitMinOccupancy)))
+            if (_.IF(_.OPN("EQ", iUnitMaxCapacity, iUnitMinOccupancy, "iUnitMaxCapacity", "iUnitMinOccupancy", null, null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("For ", iUnitMaxCapacity, " guests <input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "\" value=\"", iUnitMaxCapacity, "\"/>"));
             }
             else
             {
-                strGuestsFor = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/for", "for"));
+                strGuestsFor = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/for", "for"));
                 //alas child pricing is different
-                if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ChildPricing")))
+                if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ChildPricing")))
                 {
 
-                    strAdultsTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/adults/selecttitle", "Please specify the number of adults in this room."));
-                    strAdults = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/adults/adult(s)", "adult(s)"));
+                    strAdultsTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/adults/selecttitle", "Please specify the number of adults in this room."));
+                    strAdults = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/adults/adult(s)", "adult(s)"));
 
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(strGuestsFor, " <select class=\"adults\" name=\"roomReq_", aiThisReqmnt, "_adults\" title=\"", strAdultsTitle, "\"> "));
                     var loopEnd2 = _.NUM(iUnitMaxCapacity);
@@ -685,12 +685,12 @@ namespace TranslatedProgram
                     }
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("</select> ", strAdults));
 
-                    strChildrenTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/children/selecttitle", "Please specify the number of children in this room."));
-                    strChildren = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/children/children", "children"));
-                    strGuestsAnd = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "and", "and"));
+                    strChildrenTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/children/selecttitle", "Please specify the number of children in this room."));
+                    strChildren = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/children/children", "children"));
+                    strGuestsAnd = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "and", "and"));
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(" ", strGuestsAnd, " <select class=\"children\" name=\"roomReq_", aiThisReqmnt, "_children\" title=\"", strChildrenTitle, "\"> "));
 
-                    var loopEnd3 = _.NUM(_.SUBT(iUnitMaxCapacity, (Int16)1));
+                    var loopEnd3 = _.NUM(_.OPN("SUBT", iUnitMaxCapacity, (Int16)1, "iUnitMaxCapacity", null, null, null));
                     var loopStart3 = _.NUM((Int16)0, loopEnd3, (Int16)1);
                     if (_.StrictLTE(loopStart3, loopEnd3))
                     {
@@ -709,7 +709,7 @@ namespace TranslatedProgram
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", "<span class=\"label childrenageslabel\">Child Ages</span>");
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", "<span class=\"field childrenagesfield\">");
 
-                    var loopEnd4 = _.NUM(_.SUBT(iUnitMaxCapacity, (Int16)1));
+                    var loopEnd4 = _.NUM(_.OPN("SUBT", iUnitMaxCapacity, (Int16)1, "iUnitMaxCapacity", null, null, null));
                     var loopStart4 = _.NUM((Int16)0, loopEnd4, (Int16)1);
                     if (_.StrictLTE(loopStart4, loopEnd4))
                     {
@@ -717,7 +717,7 @@ namespace TranslatedProgram
                         {
                             _.CHECKABORT();
                             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", "<span class=\"childageWrapper\">");
-                            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", _.CONCAT(VBScriptConstants.vbTab, "<span class=\"label childagelabel\">Child Age ", _.ADD(iCount, (Int16)1), "</span>"));
+                            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", _.CONCAT(VBScriptConstants.vbTab, "<span class=\"label childagelabel\">Child Age ", _.OPN("ADD", iCount, (Int16)1, "iCount", null, null, null), "</span>"));
                             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "WriteLine", _.CONCAT(VBScriptConstants.vbTab, "<span class=\"field childagefield\">"));
                             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<select class=\"\" name=\"roomReq_", aiThisReqmnt, "_children_childage", iCount, "\">"));
                             for (iGuest = (Int16)0; _.StrictLTE(iGuest, 18); iGuest = _.ADD(iGuest, (Int16)1))
@@ -738,8 +738,8 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    strGuestsTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/selecttitle", "Please specify the number of guests in this room."));
-                    strGuests = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guestrequirement/guest(s)", "guest(s)"));
+                    strGuestsTitle = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/selecttitle", "Please specify the number of guests in this room."));
+                    strGuests = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guestrequirement/guest(s)", "guest(s)"));
 
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(strGuestsFor, " <select name=\"roomReq_", aiThisReqmnt, "\" title=\"", strGuestsTitle, "\"> "));
                     var loopEnd5 = _.NUM(iUnitMaxCapacity);
@@ -761,7 +761,7 @@ namespace TranslatedProgram
             }
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("</div>", VBScriptConstants.vbCrLf));
 
-            if (_.IF(_.EQ(_.NullableSTR(intBookingType), "ticketing")))
+            if (_.IF(_.OPN("EQ", intBookingType, "ticketing", "intBookingType", null, "STR", null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"unit_", iUnitKey, "\"  value=\"", aiThisReqmnt, "\" />"));
             }
@@ -784,10 +784,10 @@ namespace TranslatedProgram
             object aryAvailStaysKeys = null;
 
             strClassMonth = "MonthWrapper";
-            if (_.IF(_.NOT(bStarted)))
+            if (_.IF(_.OPN1("NOT", bStarted, "bStarted")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<div class=\"CalendarsWrapper\">");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<div class=\"instruction\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/instruction", "Please select an available stay from the calendars below. Clicking on a highlighted start day for a stay will show the stay details such as the units available, price, etc."), "</div>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<div class=\"instruction\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/instruction", "Please select an available stay from the calendars below. Clicking on a highlighted start day for a stay will show the stay details such as the units available, price, etc."), "</div>"));
                 strClassMonth = _.CONCAT(strClassMonth, " currentmonth");
             }
             else
@@ -815,7 +815,7 @@ namespace TranslatedProgram
 
             // using a global count so we can track how many calendars have been added to the stringbuilder for the prev/next buttons
             // doing this now because of the recursive nature of this function
-            _outer.g_iNumberOfCalendarsRendered = _.ADD(_outer.g_iNumberOfCalendarsRendered, (Int16)1);
+            _outer.g_iNumberOfCalendarsRendered = _.OPN("ADD", _outer.g_iNumberOfCalendarsRendered, (Int16)1, "g_iNumberOfCalendarsRendered", null, null, null);
 
             //Check if we have stays left and render then as another calendar
             if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(objDictAvaiStays, "objDictAvaiStays"), "Count")), (Int16)0)))
@@ -892,34 +892,34 @@ namespace TranslatedProgram
             object k = null;
 
             iWeekStartDay = (Int16)1; //Monday
-            iWeekDayCalStart = _.MOD(_.ADD(iWeekStartDay, (Int16)1), (Int16)7);
-            iWeekDayCalEnd = _.MOD(iWeekStartDay, (Int16)7);
+            iWeekDayCalStart = _.MOD(_.OPN("ADD", iWeekStartDay, (Int16)1, "iWeekStartDay", null, null, null), (Int16)7);
+            iWeekDayCalEnd = _.OPN("MOD", iWeekStartDay, (Int16)7, "iWeekStartDay", null, null, null);
 
-            dCalStart = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.ARGS.Ref(dFirstDayOfMonth, v41 => { dFirstDayOfMonth = v41; })));
-            dCalEnd = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetLastDateOfMonth", _.ARGS.Ref(dFirstDayOfMonth, v42 => { dFirstDayOfMonth = v42; })));
-            strThisMonthYear = _.CONCAT(_.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "GetMonthNameAbbr", _.MONTH(dCalStart)), " ", _.YEAR(dCalStart));
-            strTableSummary = _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/availabilitycalendarfor", "Availability calendar for"), " ", strThisMonthYear);
+            dCalStart = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.ARGS.Ref(dFirstDayOfMonth, v41 => { dFirstDayOfMonth = v41; })));
+            dCalEnd = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetLastDateOfMonth", _.ARGS.Ref(dFirstDayOfMonth, v42 => { dFirstDayOfMonth = v42; })));
+            strThisMonthYear = _.CONCAT(_.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "GetMonthNameAbbr", _.MONTH(dCalStart)), " ", _.YEAR(dCalStart));
+            strTableSummary = _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/availabilitycalendarfor", "Availability calendar for"), " ", strThisMonthYear);
 
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<div id=\"Cal_", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStart, v43 => { dCalStart = v43; })), "\" class=\"", strWrapperClass, "\">"));
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<table id=\"Tbl_", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStart, v44 => { dCalStart = v44; })), "\" class=\"availabilityCalendar\" summary=\"", strTableSummary, "\" >"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<div id=\"Cal_", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStart, v43 => { dCalStart = v43; })), "\" class=\"", strWrapperClass, "\">"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<table id=\"Tbl_", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStart, v44 => { dCalStart = v44; })), "\" class=\"availabilityCalendar\" summary=\"", strTableSummary, "\" >"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<thead>");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<tr>");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<th colspan=\"8\">", strThisMonthYear, "</th>"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "</tr>");
 
             strHeaderCellClass = "";
-            var loopEnd6 = _.NUM(_.ADD(iWeekStartDay, (Int16)6));
+            var loopEnd6 = _.NUM(_.OPN("ADD", iWeekStartDay, (Int16)6, "iWeekStartDay", null, null, null));
             var loopStart6 = _.NUM(iWeekStartDay, loopEnd6, (Int16)1);
             if (_.StrictLTE(loopStart6, loopEnd6))
             {
                 for (i = loopStart6; _.StrictLTE(i, loopEnd6); i = _.ADD(i, (Int16)1))
                 {
                     _.CHECKABORT();
-                    if (_.IF(_.OR(_.EQ(_.NullableNUM(_.MOD(i, (Int16)7)), (Int16)6), _.EQ(_.NullableNUM(_.MOD(i, (Int16)7)), (Int16)0))))
+                    if (_.IF(_.OR(_.EQ(_.NullableNUM(_.OPN("MOD", i, (Int16)7, "i", null, null, null)), (Int16)6), _.EQ(_.NullableNUM(_.OPN("MOD", i, (Int16)7, "i", null, null, null)), (Int16)0))))
                     {
                         strHeaderCellClass = " class=\"we\"";
                     }
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<th", strHeaderCellClass, ">", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "GetDayNameAbbr", _.WEEKDAY(_.MOD(_.ADD(i, (Int16)1), (Int16)7))), "</th>"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<th", strHeaderCellClass, ">", _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "GetDayNameAbbr", _.WEEKDAY(_.MOD(_.OPN("ADD", i, (Int16)1, "i", null, null, null), (Int16)7))), "</th>"));
                 }
             }
             else
@@ -948,8 +948,8 @@ namespace TranslatedProgram
 
                     if (_.IF(bFirstCell))
                     {
-                        iPrePadding = _.VAL(_.DATEDIFF("d", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetFirstDateOfWeek", _.ARGS.Val(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.ARGS.Ref(dCalStart, v45 => { dCalStart = v45; }))).Ref(iWeekDayCalStart, v46 => { iWeekDayCalStart = v46; })), dCalStart));
-                        if (_.IF(_.GT(_.NullableNUM(iPrePadding), (Int16)0)))
+                        iPrePadding = _.VAL(_.DATEDIFF("d", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetFirstDateOfWeek", _.ARGS.Val(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.ARGS.Ref(dCalStart, v45 => { dCalStart = v45; }))).Ref(iWeekDayCalStart, v46 => { iWeekDayCalStart = v46; })), dCalStart));
+                        if (_.IF(_.OPN("GT", iPrePadding, (Int16)0, "iPrePadding", null, "NUM", null)))
                         {
                             var loopEnd8 = _.NUM(iPrePadding);
                             var loopStart8 = _.NUM((Int16)1, loopEnd8);
@@ -959,7 +959,7 @@ namespace TranslatedProgram
                                 {
                                     _.CHECKABORT();
                                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<td></td>");
-                                    iCellCount = _.ADD(iCellCount, (Int16)1);
+                                    iCellCount = _.OPN("ADD", iCellCount, (Int16)1, "iCellCount", null, null, null);
                                 }
                             }
                             else
@@ -987,7 +987,7 @@ namespace TranslatedProgram
                         }
                     }
 
-                    if (_.IF(_.LT(dDate, _.DATE()))) //date is in the past
+                    if (_.IF(_.OPN("LT", dDate, _.DATE(), "dDate", null, null, null))) //date is in the past
                     {
 
                         strDayCellClass = "p";
@@ -1004,14 +1004,14 @@ namespace TranslatedProgram
                             if (_.IF(bStayIndicative))
                             {
                                 strDayCellClass = "i";
-                                strAvailType = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/unconfirmedavailability", "Unconfirmed Availability"));
-                                strIndicativeIcon = _.CONCAT("<img src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/icons/indicative", "/images/icon_indicative.gif"), "\" alt=\"", strAvailType, "\" class=\"icon\"/>");
+                                strAvailType = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/unconfirmedavailability", "Unconfirmed Availability"));
+                                strIndicativeIcon = _.CONCAT("<img src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/icons/indicative", "/images/icon_indicative.gif"), "\" alt=\"", strAvailType, "\" class=\"icon\"/>");
                             }
                             else
                             {
                                 strDayCellClass = "a";
-                                strAvailType = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/confirmedavailability", "Confirmed Availability"));
-                                strIndicativeIcon = _.CONCAT("<img src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/icons/allocated", "/images/icon_allocated.gif"), "\" alt=\"", strAvailType, "\" class=\"icon\"/>");
+                                strAvailType = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/confirmedavailability", "Confirmed Availability"));
+                                strIndicativeIcon = _.CONCAT("<img src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/icons/allocated", "/images/icon_allocated.gif"), "\" alt=\"", strAvailType, "\" class=\"icon\"/>");
                             }
 
                             strDisplayText = _.CONCAT("<a href=\"#stay_", strStayNumber, "\" class=\"calavailstay\" id=\"stay_", strStayNumber, "\">", _.DAY(dDate), "</a>", strIndicativeIcon);
@@ -1027,9 +1027,9 @@ namespace TranslatedProgram
 
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", _.CONCAT("<td class=\"", strDayCellClass, "\"><div>", strDisplayText, "</div></td>"));
 
-                    iCellCount = _.ADD(iCellCount, (Int16)1);
+                    iCellCount = _.OPN("ADD", iCellCount, (Int16)1, "iCellCount", null, null, null);
 
-                    if (_.IF(_.EQ(dDate, dCalEnd)))
+                    if (_.IF(_.OPN("EQ", dDate, dCalEnd, "dDate", "dCalEnd", null, null)))
                     {
                         bLastCell = true;
                     }
@@ -1037,8 +1037,8 @@ namespace TranslatedProgram
                     // This is for when the last day of the month is not the last day of the week and empty cells are put in place to fill the calendar days
                     if (_.IF(bLastCell))
                     {
-                        iPostPadding = _.VAL(_.DATEDIFF("d", dCalEnd, _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetLastDateOfWeek", _.ARGS.Ref(dCalEnd, v48 => { dCalEnd = v48; }).Ref(iWeekDayCalEnd, v49 => { iWeekDayCalEnd = v49; }))));
-                        if (_.IF(_.AND(_.GT(_.NullableNUM(iPostPadding), (Int16)0), _.LT(_.NullableNUM(iPostPadding), (Int16)7))))
+                        iPostPadding = _.VAL(_.DATEDIFF("d", dCalEnd, _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetLastDateOfWeek", _.ARGS.Ref(dCalEnd, v48 => { dCalEnd = v48; }).Ref(iWeekDayCalEnd, v49 => { iWeekDayCalEnd = v49; }))));
+                        if (_.IF(_.AND(_.OPN("GT", iPostPadding, (Int16)0, "iPostPadding", null, "NUM", null), _.OPN("LT", iPostPadding, (Int16)7, "iPostPadding", null, "NUM", null))))
                         {
                             var loopEnd9 = _.NUM(iPostPadding);
                             var loopStart9 = _.NUM((Int16)1, loopEnd9);
@@ -1048,7 +1048,7 @@ namespace TranslatedProgram
                                 {
                                     _.CHECKABORT();
                                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "<td></td>");
-                                    iCellCount = _.ADD(iCellCount, (Int16)1);
+                                    iCellCount = _.OPN("ADD", iCellCount, (Int16)1, "iCellCount", null, null, null);
                                 }
                             }
                             else
@@ -1060,7 +1060,7 @@ namespace TranslatedProgram
                         bFirstCell = true;
                     }
 
-                    if (_.IF(_.EQ(_.NullableNUM(_.MOD(iCellCount, (Int16)7)), (Int16)0)))
+                    if (_.IF(_.EQ(_.NullableNUM(_.OPN("MOD", iCellCount, (Int16)7, "iCellCount", null, null, null)), (Int16)0)))
                     {
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sbCalendars, "sbCalendars"), "AppendLine", "</tr>");
                     }
@@ -1084,7 +1084,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object BookingUI_RenderAvailCalKey_retVal = null;
             object strCalKey = null;
-            strCalKey = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/calkey", ""));
+            strCalKey = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/calkey", ""));
             if (_.IF(_.NOTEQ(_.NullableSTR(_.TRIM(strCalKey)), "")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sb, "sb"), "AppendLine", _.CONCAT("<div class=\"CalKey\">", strCalKey, "</div>"));
@@ -1109,19 +1109,19 @@ namespace TranslatedProgram
             iPositiveMonthAdjustment = (Int16)1;
             // The previous month link has to go back by however many months are already showing, i.e. Jul & Aug are shown
             // dStart = 01/08/2011 (Aug) and we need to display Jun & Jul so we need to jump back 2 months to June.
-            iNegativeMonthAdjustment = _.SUBT(_outer.g_iNumberOfCalendarsRendered);
+            iNegativeMonthAdjustment = _.OPN1("SUBT", _outer.g_iNumberOfCalendarsRendered, "g_iNumberOfCalendarsRendered");
 
-            if (_.IF(_.EQ(_.NullableNUM(_outer.g_iNumberOfCalendarsRendered), (Int16)0)))
+            if (_.IF(_.OPN("EQ", _outer.g_iNumberOfCalendarsRendered, (Int16)0, "g_iNumberOfCalendarsRendered", null, "NUM", null)))
             {
                 // If we have no rendered calendars we still need the link to go back by 1 month
                 iNegativeMonthAdjustment = (Int16)(-1);
             }
 
-            dCalStartPrev = _.VAL(_.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.DATEADD("m", iNegativeMonthAdjustment, dStart)));
-            strTitlePrev = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/previousmonth", "&lt;&lt; Previous Month"));
+            dCalStartPrev = _.VAL(_.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.DATEADD("m", iNegativeMonthAdjustment, dStart)));
+            strTitlePrev = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/previousmonth", "&lt;&lt; Previous Month"));
 
-            dCalStartNext = _.VAL(_.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.DATEADD("m", iPositiveMonthAdjustment, dStart)));
-            strTitleNext = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/availcalendar/nextmonth", "Next Month &gt;&gt;"));
+            dCalStartNext = _.VAL(_.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetFirstDateOfMonth", _.DATEADD("m", iPositiveMonthAdjustment, dStart)));
+            strTitleNext = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/availcalendar/nextmonth", "Next Month &gt;&gt;"));
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sb, "sb"), "AppendLine", "<div class=\"CalNavLinks\">");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(sb, "sb"), "AppendLine", _.CALLm1argp(this, _outer, "BookingUI_RenderAvailCalLink", _.ARGS.Ref(dCalStartPrev, v50 => { dCalStartPrev = v50; }).Ref(strTitlePrev, v51 => { strTitlePrev = v51; }).Val("prev")));
@@ -1141,7 +1141,7 @@ namespace TranslatedProgram
 
             bFound = false;
 
-            var enumerationContent3 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, null), "QueryString")).GetEnumerator();
+            var enumerationContent3 = _.ENUMERABLE(_.CALLm1v0(this, _.NnO(_outer.Request, "Request"), "QueryString")).GetEnumerator();
             while (true)
             {
                 _.CHECKABORT();
@@ -1151,30 +1151,30 @@ namespace TranslatedProgram
                     break;
                 }
                 itm = enumerationContent3.Current;
-                if (_.IF(_.EQ(_.NullableSTR(itm), "isostartdate")))
+                if (_.IF(_.OPN("EQ", itm, "isostartdate", "itm", null, "STR", null)))
                 {
                     //reset date
                     object dCalStartDate_vref = dCalStartDate;
                     try
                     {
-                        sValue = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStartDate_vref, v54 => { dCalStartDate_vref = v54; })));
+                        sValue = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStartDate_vref, v54 => { dCalStartDate_vref = v54; })));
                     }
                     finally { dCalStartDate = dCalStartDate_vref; }
                     bFound = true;
                 }
                 else
                 {
-                    sValue = _.VAL(_.CALLm1argp(this, _.NnO(_outer.Request, null), "QueryString", _.ARGS.Ref(itm, v55 => { itm = v55; })));
+                    sValue = _.VAL(_.CALLm1argp(this, _.NnO(_outer.Request, "Request"), "QueryString", _.ARGS.Ref(itm, v55 => { itm = v55; })));
                 }
-                strLink = _.CONCAT(strLink, "&amp;", itm, "=", _.CALLm1argp(this, _.NnO(_outer.Server, null), "UrlEncode", _.ARGS.Ref(sValue, v56 => { sValue = v56; })));
+                strLink = _.CONCAT(strLink, "&amp;", itm, "=", _.CALLm1argp(this, _.NnO(_outer.Server, "Server"), "UrlEncode", _.ARGS.Ref(sValue, v56 => { sValue = v56; })));
             }
 
-            if (_.IF(_.NOT(bFound)))
+            if (_.IF(_.OPN1("NOT", bFound, "bFound")))
             {
                 object dCalStartDate_vref2 = dCalStartDate;
                 try
                 {
-                    strLink = _.CONCAT(strLink, "&amp;isostartdate=", _.CALLm1v1(this, _.NnO(_outer.Server, null), "UrlEncode", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStartDate_vref2, v57 => { dCalStartDate_vref2 = v57; }))));
+                    strLink = _.CONCAT(strLink, "&amp;isostartdate=", _.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "UrlEncode", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ISODate", _.ARGS.Ref(dCalStartDate_vref2, v57 => { dCalStartDate_vref2 = v57; }))));
                 }
                 finally { dCalStartDate = dCalStartDate_vref2; }
             }
@@ -1241,7 +1241,7 @@ namespace TranslatedProgram
             intProdKey = _.VAL(_.CALLm1v0(this, _.NnO(objData, "objData"), "Product_Key"));
             bIsTeleBooking = _.VAL(_.CALLm1v0(this, _.NnO(objData, "objData"), "IsOnTeleBookingChannel"));
 
-            objDictAvaiStays = _.OBJ(_.CALLm1v1(this, _.NnO(_outer.Server, null), "CreateObject", "Scripting.Dictionary"));
+            objDictAvaiStays = _.OBJ(_.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "CreateObject", "Scripting.Dictionary"));
 
             // Quick situation assertion
             if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingType")), "accommodation")))
@@ -1257,7 +1257,7 @@ namespace TranslatedProgram
             objFuzzyStayOptions = _.OBJ(_.CALLm1argp(this, _.NnO(objAvail, "objAvail"), "GetUniqueFuzzyCombinations", _.ARGS.ForceBrackets()));
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "Count")), (Int16)0)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "objAvail.GetUniqueFuzzyCombinations reported zero stay options");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "objAvail.GetUniqueFuzzyCombinations reported zero stay options");
                 bNoResults = true;
             }
             else
@@ -1277,7 +1277,7 @@ namespace TranslatedProgram
                         objSuppliersForStay = _.OBJ(_.CALLm1v2(this, _.NnO(objAvail, "objAvail"), "GetSupplierUnitDataForStay", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
                         if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "Count")), (Int16)0)))
                         {
-                            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", _.CONCAT("Stay (", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), ") reported zero suppliers"));
+                            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", _.CONCAT("Stay (", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), ") reported zero suppliers"));
                             bNoResults = true;
                         }
                         else
@@ -1292,7 +1292,7 @@ namespace TranslatedProgram
                                     objSupplier = _.OBJ(_.CALLm1argp(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "GetItem", _.ARGS.Ref(intIndexSupplier, v59 => { intIndexSupplier = v59; })));
                                     if (_.IF(_.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objSupplier, "objSupplier"), "Units", "Count")), (Int16)0)))
                                     {
-                                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", _.CONCAT("Supplier ", _.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "Name"), " for Stay (", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), ") reported zero units"));
+                                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", _.CONCAT("Supplier ", _.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "Name"), " for Stay (", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), ") reported zero units"));
                                         bNoResults = true;
                                     }
                                 }
@@ -1351,7 +1351,7 @@ namespace TranslatedProgram
                             sStayNo = _.CONCAT(sStayNo, "-", intIndex);
 
                             bStayIndicative = _.CBOOL(_.CALLm0argp(this, aryStay, _.ARGS.Val((Int16)1)));
-                            if (_.IF(_.AND(_.NOT(bStayIndicative), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative"))))
+                            if (_.IF(_.AND(_.OPN1("NOT", bStayIndicative, "bStayIndicative"), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative"))))
                             {
                                 bStayIndicative = _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative"));
                             }
@@ -1360,7 +1360,7 @@ namespace TranslatedProgram
                         }
                         else
                         {
-                            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(objDictAvaiStays, "objDictAvaiStays"), "Add", _.CONCAT("sd_", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.CONCAT(_.ADD(intIndex, (Int16)1), "_", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative")));
+                            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(objDictAvaiStays, "objDictAvaiStays"), "Add", _.CONCAT("sd_", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.CONCAT(_.OPN("ADD", intIndex, (Int16)1, "intIndex", null, null, null), "_", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Indicative")));
                         }
 
                     }
@@ -1382,13 +1382,13 @@ namespace TranslatedProgram
                 {
                     _.CHECKABORT();
                     // 2010-11-03 TB: Stay numbers are 1-based so add 1 to zero-based index
-                    iStayNum = _.ADD(intIndex, (Int16)1);
+                    iStayNum = _.OPN("ADD", intIndex, (Int16)1, "intIndex", null, null, null);
 
                     objFuzzyStay = _.OBJ(_.CALLm1argp(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "GetItem", _.ARGS.Ref(intIndex, v66 => { intIndex = v66; })));
 
                     // 2010-01-29 DWR: Need to use DateValue here since dStartNight might be a string
                     // which will cause the comparison to fail when they represent the same date
-                    bPreciseMatch = _.AND(_.EQ(_.DATEVALUE(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.DATEVALUE(dStartNight)), _.EQ(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), iNights));
+                    bPreciseMatch = _.AND(_.EQ(_.DATEVALUE(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.DATEVALUE(dStartNight)), _.OPN("EQ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), iNights, null, "iNights", null, null));
 
                     // 2010-01-29 DWR: In cases where we have a precise match and we're not rendering a calendar
                     // then we want to just display that stay and get out! If we DON'T have a precise match and
@@ -1396,7 +1396,7 @@ namespace TranslatedProgram
                     // side script juggle them. If we ARE rendering the calendar then we want to display ALL
                     // stays - regardless of whether we have a precise match - because the calendar relies
                     // on the data being in the markup for it to swap around.
-                    if (_.IF(_.OR(_outer.bRenderAsCalendar, _.NOT(bPreciseMatch))))
+                    if (_.IF(_.OPN("OR", _outer.bRenderAsCalendar, _.OPN1("NOT", bPreciseMatch, "bPreciseMatch"), "bRenderAsCalendar", null, null, null)))
                     {
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<div class=\"PollingFuzzySetWrapper\" id=\"stay_", iStayNum, "\">"));
                     }
@@ -1405,7 +1405,7 @@ namespace TranslatedProgram
                     // we get the rest via a partial render request and the data is returned as JSON
                     // ready for manipulation and insertion by javascript
                     // this is done to avoid large amounts of HTML being rendered and then hidden
-                    if (_.IF(_.NOT(bRenderedInitialStay)))
+                    if (_.IF(_.OPN1("NOT", bRenderedInitialStay, "bRenderedInitialStay")))
                     {
                         object objRenderSettings_vref5 = objRenderSettings;
                         try
@@ -1422,7 +1422,7 @@ namespace TranslatedProgram
 
                     // Close the wrapper for the current stay date/length result set
                     // 2010-01-29: See earlier comment about this..
-                    if (_.IF(_.OR(_outer.bRenderAsCalendar, _.NOT(bPreciseMatch))))
+                    if (_.IF(_.OPN("OR", _outer.bRenderAsCalendar, _.OPN1("NOT", bPreciseMatch, "bPreciseMatch"), "bRenderAsCalendar", null, null, null)))
                     {
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
                     }
@@ -1430,7 +1430,7 @@ namespace TranslatedProgram
                     // If these options were a perfect match, drop out
                     // 2010-01-29 DWR: Unless we're rendering the calendar! In this case client-side javascript
                     // will look after showing one fuzzy stay at a time, but it needs all data present.
-                    if (_.IF(_.AND(bPreciseMatch, _.NOT(_outer.bRenderAsCalendar))))
+                    if (_.IF(_.OPN("AND", bPreciseMatch, _.OPN1("NOT", _outer.bRenderAsCalendar, "bRenderAsCalendar"), "bPreciseMatch", null, null, null)))
                     {
                         break;
                     }
@@ -1445,21 +1445,21 @@ namespace TranslatedProgram
             if (_.IF(_outer.bRenderAsCalendar))
             {
 
-                ReqDictTemp = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "RequestDict"));
+                ReqDictTemp = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "RequestDict"));
                 _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "ForceAdd", "AsyncAction", "unitselection");
-                _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "ForceAdd", "PartialRenderControlList", _.CALLm1v0(this, _.NnO(_outer.Context, null), "PageControlKey"));
+                _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "ForceAdd", "PartialRenderControlList", _.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "PageControlKey"));
                 _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "ForceAdd", "Silent", "1");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "Remove", "Debug");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "Remove", "PartialRenderType");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(ReqDictTemp, "ReqDictTemp"), "Remove", "Trace");
 
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", "BookingUI_StayMain_Polling: Render available stays as calendars - start");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", "BookingUI_StayMain_Polling: Render available stays as calendars - start");
                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_RenderAvailCal", _.ARGS.Ref(pO, v72 => { pO = v72; }).Ref(objDictAvaiStays, v73 => { objDictAvaiStays = v73; }).Val(false));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", "BookingUI_StayMain_Polling: Render available stays as calendars - end");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", "BookingUI_StayMain_Polling: Render available stays as calendars - end");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<script type=\"text/javascript\">");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("NewMind.ETWP.ControlData[", _.CALLm1v0(this, _.NnO(_outer.Context, null), "PageControlKey"), "] = { "));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("NewMind.ETWP.ControlData[", _.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "PageControlKey"), "] = { "));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "UnitSelPartialRenderLink: '");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v1(this, _.NnO(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsJSON"), null), "EscapeJSON", _.CONCAT("?", _.CALLm1v0(this, _.NnO(ReqDictTemp, "ReqDictTemp"), "Querystring"))));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v1(this, _.NnO(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsJSON"), null), "EscapeJSON", _.CONCAT("?", _.CALLm1v0(this, _.NnO(ReqDictTemp, "ReqDictTemp"), "Querystring"))));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "'");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " };");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "NewMind.ETWP.Booking.InitUnitSel();");
@@ -1478,7 +1478,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object RenderNotRequiredDateWarning_retVal = null;
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p class=\"fuzzyWarning\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/notrequireddates", "Sorry, we don't have any availability for the dates you requested. These are the nearest available dates for your room and duration requirements."), "</p>"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p class=\"fuzzyWarning\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/notrequireddates", "Sorry, we don't have any availability for the dates you requested. These are the nearest available dates for your room and duration requirements."), "</p>"));
             return RenderNotRequiredDateWarning_retVal;
         }
         public object RenderStay(ref object objFuzzyStay, ref object objAvail, ref object intIndex, ref object objRenderSettings, ref object bIsTeleBooking, object strProductBookingWebIfAny, object strEviivoIdIfAny, object objAllUnits)
@@ -1532,7 +1532,7 @@ namespace TranslatedProgram
             intExtSuppliersShown = (Int16)0;
             bRenderedStaySummary = false;
 
-            bPreciseMatch = _.AND(_.EQ(_.DATEVALUE(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.DATEVALUE(dStartNight)), _.EQ(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), iNights));
+            bPreciseMatch = _.AND(_.EQ(_.DATEVALUE(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")), _.DATEVALUE(dStartNight)), _.OPN("EQ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights"), iNights, null, "iNights", null, null));
 
             var loopEnd14 = _.NUM(_.SUBT(_.CALLm1v0(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "Count"), (Int16)1));
             var loopStart14 = _.NUM((Int16)0, loopEnd14, (Int16)1);
@@ -1548,18 +1548,18 @@ namespace TranslatedProgram
                     {
                         bStayHasLocalAvail = true;
                     }
-                    bExternalSupplier = _.VAL(_.OR(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsExternal"), _.AND(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsRemote"), _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ForceExternal"))));
+                    bExternalSupplier = _.VAL(_.OR(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsExternal"), _.AND(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsRemote"), _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ForceExternal"))));
 
                     // Don't render FrontDesk if got local avail for this stay and not enabled ForceExternal
-                    bSkipSupplier = _.VAL(_.AND(bStayHasLocalAvail, _.AND(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsRemote"), _.NOT(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ForceExternal")))));
-                    if (_.IF(_.NOT(bSkipSupplier)))
+                    bSkipSupplier = _.VAL(_.OPN("AND", bStayHasLocalAvail, _.AND(_.CALLm1v0(this, _.NnO(objSupplier, "objSupplier"), "IsRemote"), _.NOT(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ForceExternal"))), "bStayHasLocalAvail", null, null, null));
+                    if (_.IF(_.OPN1("NOT", bSkipSupplier, "bSkipSupplier")))
                     {
 
                         // Don't bother rendering stay summary title if we've got a perfect match, as we
                         // won't be showing any fuzzy content if there's a spot-on option
-                        if (_.IF(_.AND(_.NOT(bPreciseMatch), _.NOT(bRenderedStaySummary))))
+                        if (_.IF(_.AND(_.OPN1("NOT", bPreciseMatch, "bPreciseMatch"), _.OPN1("NOT", bRenderedStaySummary, "bRenderedStaySummary"))))
                         {
-                            if (_.IF(_.NOT(_outer.bRenderAsCalendar)))
+                            if (_.IF(_.OPN1("NOT", _outer.bRenderAsCalendar, "bRenderAsCalendar")))
                             {
                                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_StaySummary", _.ARGS.Ref(dStartNight, v75 => { dStartNight = v75; }).Ref(iNights, v76 => { iNights = v76; }).Val(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")).Val(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")).Ref(pO, v77 => { pO = v77; }));
                             }
@@ -1600,7 +1600,7 @@ namespace TranslatedProgram
                             if (_.IF(_outer.IsExternalBooking))
                             {
                                 intBookingType = _.VAL(_outer.BOOKING_Redirect);
-                                _outer.strProductEstateID = _.VAL(_.CALLm1argp(this, _.NnO(_outer.DMS, null), "GetProductEstateID", _.ARGS.Ref(intProdKey, v78 => { intProdKey = v78; })));
+                                _outer.strProductEstateID = _.VAL(_.CALLm1argp(this, _.NnO(_outer.DMS, "DMS"), "GetProductEstateID", _.ARGS.Ref(intProdKey, v78 => { intProdKey = v78; })));
                                 _outer.strExtBookUrl = _.VAL(_.CALLm1argp(this, _outer, "GetExtBookUrlFromProductEstate", _.ARGS.Ref(_outer.strProductEstateID, v79 => { _outer.strProductEstateID = v79; })));
                             }
                             else
@@ -1624,7 +1624,7 @@ namespace TranslatedProgram
                             if (_.IF(_outer.IsExternalBooking))
                             {
                                 intBookingType = _.VAL(_outer.BOOKING_Redirect);
-                                _outer.strProductEstateID = _.VAL(_.CALLm1argp(this, _.NnO(_outer.DMS, null), "GetProductEstateID", _.ARGS.Ref(intProdKey, v80 => { intProdKey = v80; })));
+                                _outer.strProductEstateID = _.VAL(_.CALLm1argp(this, _.NnO(_outer.DMS, "DMS"), "GetProductEstateID", _.ARGS.Ref(intProdKey, v80 => { intProdKey = v80; })));
                                 _outer.strExtBookUrl = _.VAL(_.CALLm1argp(this, _outer, "GetExtBookUrlFromProductEstate", _.ARGS.Ref(_outer.strProductEstateID, v81 => { _outer.strProductEstateID = v81; })));
                             }
                             else
@@ -1645,15 +1645,15 @@ namespace TranslatedProgram
                             {
                                 strSupplierName = "Unnamed Supplier";
                             }
-                            else if (_.IF(_.EQ(_.NullableSTR(strSupplierLogo), "")))
+                            else if (_.IF(_.OPN("EQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
                             {
                                 // 2014-07-01 DWR: It's common for Eviivo to not return logo data for the Polling Providers so for most cases we take the Supplier Name (the
                                 // Eviivo version, rather than the "friendly" version that we maintain) and request the logo from ntop using it. For cases where Eviivo
                                 // results are treated as Polling results (see FogBugz 10386), we need a special case (the friendly name will always be "Eviivo" in
                                 // this case).
-                                if (_.IF(_.EQ(_.NullableSTR(strSupplierName), "Eviivo")))
+                                if (_.IF(_.OPN("EQ", strSupplierName, "Eviivo", "strSupplierName", null, "STR", null)))
                                 {
-                                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/unitselection/polling/eviivo", "/engine/shared_gfx/eviiopollingresult.jpg"));
+                                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/unitselection/polling/eviivo", "/engine/shared_gfx/eviiopollingresult.jpg"));
                                 }
                                 else
                                 {
@@ -1674,17 +1674,17 @@ namespace TranslatedProgram
                             strSupplierName = "";
                             if (_.IF(_outer.IsExternalBooking))
                             {
-                                strSupplierName = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", _outer.strProductEstateID, "/name"), ""));
+                                strSupplierName = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", _outer.strProductEstateID, "/name"), ""));
                             }
-                            if (_.IF(_.EQ(_.NullableSTR(strSupplierName), "")))
+                            if (_.IF(_.OPN("EQ", strSupplierName, "", "strSupplierName", null, "STR", null)))
                             {
                                 //#MJ -	the resource manage is the same for both main sites and channel sites
                                 //		therefore we can never use Page.Site.Name as an alternative value as this would be cached wrongly by the ResourceManager
                                 //		so try to pull one from there, if not fall back to the site name
-                                strSupplierName = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/polling/localsupplier/name", ""));
-                                if (_.IF(_.EQ(_.NullableSTR(strSupplierName), "")))
+                                strSupplierName = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/polling/localsupplier/name", ""));
+                                if (_.IF(_.OPN("EQ", strSupplierName, "", "strSupplierName", null, "STR", null)))
                                 {
-                                    strSupplierName = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, null), "Site", "Name"));
+                                    strSupplierName = _.VAL(_.CALLm2v0(this, _.NnO(_outer.Page, "Page"), "Site", "Name"));
                                 }
                             }
                             // - Supplier Logo
@@ -1750,7 +1750,7 @@ namespace TranslatedProgram
 
             pO = _.OBJ(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "OutputWriter"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnNoAvail\">");
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/noavailability", "<p>No availability for this product for the specified date. This may occur if the accommodation is booked prior to your arrival at this page.</p>"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/noavailability", "<p>No availability for this product for the specified date. This may occur if the accommodation is booked prior to your arrival at this page.</p>"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
 
             if (_.IF(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "RenderAsCalendar")))
@@ -1762,7 +1762,7 @@ namespace TranslatedProgram
                 //
                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_RenderCalendarMonth", _.ARGS.Ref(pO, v105 => { pO = v105; }).Val(_.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "VisitDate")).Val(_.CONCAT(strClassMonth, " currentmonth")));
                 //					' last day + 1 to get the first day of the next month for the calendar
-                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_RenderCalendarMonth", _.ARGS.Ref(pO, v106 => { pO = v106; }).Val(_.ADD(_.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "fn_GetLastDateOfMonth", _.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "VisitDate")), (Int16)1)).Val(_.CONCAT(strClassMonth, " nextmonth")));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_RenderCalendarMonth", _.ARGS.Ref(pO, v106 => { pO = v106; }).Val(_.ADD(_.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "fn_GetLastDateOfMonth", _.CALLm2v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement", "VisitDate")), (Int16)1)).Val(_.CONCAT(strClassMonth, " nextmonth")));
 
                 // global count used to track how many calendars have been added to the output for the prev/next buttons
                 _outer.g_iNumberOfCalendarsRendered = (Int16)2;
@@ -1808,7 +1808,7 @@ namespace TranslatedProgram
             objFuzzyStayOptions = _.OBJ(_.CALLm1argp(this, _.NnO(objAvail, "objAvail"), "GetUniqueFuzzyCombinations", _.ARGS.ForceBrackets()));
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "Count")), (Int16)0)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "objAvail.GetUniqueFuzzyCombinations reported zero stay options");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "objAvail.GetUniqueFuzzyCombinations reported zero stay options");
                 bNoResults = true;
             }
             else
@@ -1817,11 +1817,11 @@ namespace TranslatedProgram
                 // second (if we have both) - if there are multiple, it should always be the first one
                 // that we want
                 objFuzzyStay = _.OBJ(_.CALLm1v1(this, _.NnO(objFuzzyStayOptions, "objFuzzyStayOptions"), "GetItem", (Int16)0));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", _.CONCAT("BookingUI_StayMain_Legacy: Get data for stay - ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", _.CONCAT("BookingUI_StayMain_Legacy: Get data for stay - ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), ", ", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
                 objSuppliersForStay = _.OBJ(_.CALLm1v2(this, _.NnO(objAvail, "objAvail"), "GetSupplierUnitDataForStay", _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate"), _.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
                 if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(objSuppliersForStay, "objSuppliersForStay"), "Count")), (Int16)0)))
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "objAvail.GetSupplierUnitDataForStay reported zero suppliers");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "objAvail.GetSupplierUnitDataForStay reported zero suppliers");
                     bNoResults = true;
                 }
                 else
@@ -1915,7 +1915,7 @@ namespace TranslatedProgram
             //    > Units (list of integers)
             // - We're going to loop through the availability recordset, so must remember
             //   to return it back to the beginning when we're done
-            arrReqUnitOptions = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+            arrReqUnitOptions = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             var loopEnd15 = _.NUM(_.SUBT(_.CALLm2v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "Count"), (Int16)1));
             var loopStart15 = _.NUM((Int16)0, loopEnd15, (Int16)1);
             if (_.StrictLTE(loopStart15, loopEnd15))
@@ -1941,11 +1941,11 @@ namespace TranslatedProgram
             //       = list of ReqNo values that this may be
             //         a user selection for
             intUnitSel = (Int16)0;
-            arrReqUnitSelections = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+            arrReqUnitSelections = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             while (true)
             {
                 _.CHECKABORT();
-                intUnitSel = _.ADD(intUnitSel, (Int16)1);
+                intUnitSel = _.OPN("ADD", intUnitSel, (Int16)1, "intUnitSel", null, null, null);
                 if (_.IF(_.GT(_.NullableNUM(_.LEN(_.CALLm0argp(this, _outer.Request, _.ARGS.Val(_.CONCAT("URslt", intUnitSel))))), (Int16)0)))
                 {
                     _.CALLm1argp(_.STATEMENTCALL(this), _outer, "BookingUI_UnitSel_AddReqUnitSelection", _.ARGS.Ref(arrReqUnitSelections, v124 => { arrReqUnitSelections = v124; }).RefIfArray(_outer.Request, _.ARGS.Val(_.CONCAT("URslt", intUnitSel))).Ref(arrReqUnitOptions, v125 => { arrReqUnitOptions = v125; }));
@@ -1979,7 +1979,7 @@ namespace TranslatedProgram
             // Input list SHOULD be initialised as an empty list, but just in case..
             if (_.IF(_.OR(_.ISEMPTY(arrReqUnitOptions), _.ISNULL(arrReqUnitOptions))))
             {
-                arrReqUnitOptions = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+                arrReqUnitOptions = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             }
 
             // If we've already got list items, check whether we're still working on the same
@@ -1987,7 +1987,7 @@ namespace TranslatedProgram
             if (_.IF(_.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count")), (Int16)0)))
             {
                 objEntryPrev = _.OBJ(_.CALLm0argp(this, arrReqUnitOptions, _.ARGS.Val(_.SUBT(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count"), (Int16)1))));
-                if (_.IF(_.EQ(_.CALLm0argp(this, objEntryPrev, _.ARGS.Val("ReqNo")), intReqNo)))
+                if (_.IF(_.OPN("EQ", _.CALLm0argp(this, objEntryPrev, _.ARGS.Val("ReqNo")), intReqNo, null, "intReqNo", null, null)))
                 {
                     object intUnitKey_vref = intUnitKey;
                     try
@@ -2000,10 +2000,10 @@ namespace TranslatedProgram
             }
 
             // Need to create a new entry
-            objEntry = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsValueBag"));
+            objEntry = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsValueBag"));
             _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "ReqNo", _.VAL(intReqNo));
             _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "NumPeople", _.VAL(intNumPeople));
-            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "Units", _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList")));
+            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "Units", _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList")));
             object intUnitKey_vref2 = intUnitKey;
             try
             {
@@ -2040,7 +2040,7 @@ namespace TranslatedProgram
                 object arrReqUnitSelections_vref2 = arrReqUnitSelections;
                 try
                 {
-                    arrReqUnitSelections_vref2 = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+                    arrReqUnitSelections_vref2 = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
                 }
                 finally { arrReqUnitSelections = arrReqUnitSelections_vref2; }
             }
@@ -2088,17 +2088,17 @@ namespace TranslatedProgram
             _.STOPERRORTRAPPINGANDCLEARANYERROR(errOn);
 
             // Ensure values look reasonable
-            if (_.IF(_.OR(_.OR(_.OR(_.LTE(_.NullableNUM(intUnitKey), (Int16)0), _.LT(_.NullableNUM(intNumAdults), (Int16)0)), _.LT(_.NullableNUM(intNumChildren), (Int16)0)), _.LTE(_.NullableNUM(_.ADD(intNumAdults, intNumChildren)), (Int16)0))))
+            if (_.IF(_.OR(_.OR(_.OR(_.OPN("LTE", intUnitKey, (Int16)0, "intUnitKey", null, "NUM", null), _.OPN("LT", intNumAdults, (Int16)0, "intNumAdults", null, "NUM", null)), _.OPN("LT", intNumChildren, (Int16)0, "intNumChildren", null, "NUM", null)), _.LTE(_.NullableNUM(_.OPN("ADD", intNumAdults, intNumChildren, "intNumAdults", "intNumChildren", null, null)), (Int16)0))))
             {
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
                 return BookingUI_UnitSel_AddReqUnitSelection_retVal;
             }
 
             // Preparer new entry
-            objEntry = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsValueBag"));
-            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "NumPeople", _.ADD(intNumAdults, intNumChildren));
+            objEntry = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsValueBag"));
+            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "NumPeople", _.OPN("ADD", intNumAdults, intNumChildren, "intNumAdults", "intNumChildren", null, null));
             _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "UnitKey", _.VAL(intUnitKey));
-            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "PossReqNos", _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList")));
+            _.SETm0a1(this, _.NnO(objEntry, "objEntry"), "PossReqNos", _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList")));
 
             // Look through the unit options and look for possible requirement matches
             // - We've got a set of requirement / room options from the DMS and we've (possibly) got a
@@ -2205,7 +2205,7 @@ namespace TranslatedProgram
             //      maps Selection 1 -> Option 2
             //           Selection 2 -> Option 3
             //           Selection 3 -> Option 1
-            lsPermutations = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+            lsPermutations = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             var loopEnd17 = _.NUM(_.SUBT(_.CALLm1v0(this, _.NnO(arrReqUnitSelections, "arrReqUnitSelections"), "Count"), (Int16)1));
             var loopStart17 = _.NUM((Int16)0, loopEnd17, (Int16)1);
             if (_.StrictLTE(loopStart17, loopEnd17))
@@ -2238,7 +2238,7 @@ namespace TranslatedProgram
                         // We want to take our whatever permutation strings we have so far and expand
                         // them to include the possibilities for this ReqUnitSelection
                         // - Make a copy of lsPermutations thus far
-                        lsTemp = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+                        lsTemp = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
                         var loopEnd19 = _.NUM(_.SUBT(_.CALLm1v0(this, _.NnO(lsPermutations, "lsPermutations"), "Count"), (Int16)1));
                         var loopStart19 = _.NUM((Int16)0, loopEnd19, (Int16)1);
                         if (_.StrictLTE(loopStart19, loopEnd19))
@@ -2301,7 +2301,7 @@ namespace TranslatedProgram
                 {
                     _.CHECKABORT();
                     intScore = _.VAL(_.CALLm1argp(this, _outer, "BookingUI_UnitSel_ScoreUnitSelPermutation", _.ARGS.RefIfArray(lsPermutations, _.ARGS.Ref(intIndex, v142 => { intIndex = v142; }))));
-                    if (_.IF(_.GT(intScore, intBestScore)))
+                    if (_.IF(_.OPN("GT", intScore, intBestScore, "intScore", "intBestScore", null, null)))
                     {
                         intBestScore = _.VAL(intScore);
                         strBestPermutation = _.VAL(_.CALLm0argp(this, lsPermutations, _.ARGS.Ref(intIndex, v143 => { intIndex = v143; })));
@@ -2317,7 +2317,7 @@ namespace TranslatedProgram
             // option which don't have a selection matched to them)
             // - Start off with a full-size list (matching size of arrReqUnitOptions) with
             //   with all zero values
-            lsUnitKeys = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+            lsUnitKeys = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             var loopEnd23 = _.NUM(_.SUBT(_.CALLm1v0(this, _.NnO(arrReqUnitOptions, "arrReqUnitOptions"), "Count"), (Int16)1));
             var loopStart23 = _.NUM((Int16)0, loopEnd23, (Int16)1);
             if (_.StrictLTE(loopStart23, loopEnd23))
@@ -2375,7 +2375,7 @@ namespace TranslatedProgram
             // Determine a score for the Unit Selection / Option permutations calculated above.
             // Basically, give a score of one for each non-duplicated match.
 
-            lsReqNos = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "clsList"));
+            lsReqNos = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "clsList"));
             arrValues = _.SPLIT(strPermutation, ",");
             intScore = (Int16)0;
             var loopEnd25 = _.UBOUND(arrValues);
@@ -2387,7 +2387,7 @@ namespace TranslatedProgram
                     _.CHECKABORT();
                     if (_.IF(_.NOT(_.CALLm1argp(this, _.NnO(lsReqNos, "lsReqNos"), "Contains", _.ARGS.RefIfArray(arrValues, _.ARGS.Ref(intIndex, v147 => { intIndex = v147; }))))))
                     {
-                        intScore = _.ADD(intScore, (Int16)1);
+                        intScore = _.OPN("ADD", intScore, (Int16)1, "intScore", null, null, null);
                         _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(lsReqNos, "lsReqNos"), "Add", _.ARGS.RefIfArray(arrValues, _.ARGS.Ref(intIndex, v148 => { intIndex = v148; })));
                     }
                 }
@@ -2422,9 +2422,9 @@ namespace TranslatedProgram
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"StayCandidateList\">");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"StayCandidatesTtl\">");
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/flexiblesearchresults", "Flexible Search Results"), "</p>"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/flexiblesearchresults", "Flexible Search Results"), "</p>"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
-            if (_.IF(_.OR(_.NOTEQ(dtStayFirstNight, dtReqFirstNight), _.NOTEQ(iReqNights, iStayNights))))
+            if (_.IF(_.OR(_.OPN("NOTEQ", dtStayFirstNight, dtReqFirstNight, "dtStayFirstNight", "dtReqFirstNight", null, null), _.OPN("NOTEQ", iReqNights, iStayNights, "iReqnights", "iStayNights", null, null))))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"cell\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnStayTtl\">");
@@ -2482,7 +2482,7 @@ namespace TranslatedProgram
             // Ensure we've actually got some availability (we should if we've got here!)
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm2v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "Count")), (Int16)0)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "BookingUI_StayDetails: No units in objAvailEntry");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "BookingUI_StayDetails: No units in objAvailEntry");
                 return BookingUI_StayDetails_retVal;
             }
 
@@ -2505,7 +2505,7 @@ namespace TranslatedProgram
                     objUnit = _.OBJ(_.CALLm2argp(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "GetItem", _.ARGS.Ref(intIndexUnit, v160 => { intIndexUnit = v160; })));
 
                     iThisReqmnt = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqNo"));
-                    if (_.IF(_.GT(iThisReqmnt, iMaxRq)))
+                    if (_.IF(_.OPN("GT", iThisReqmnt, iMaxRq, "iThisReqmnt", "iMaxRq", null, null)))
                     {
                         // Moved on to next requirement, get key of pre-selected unit - iRemoteUnitKey
                         // will be zero if no selection has been passed in (applies to deep-linking)
@@ -2516,7 +2516,7 @@ namespace TranslatedProgram
                     // Check whether we're moving into a new requirement (if so, default to having
                     // the first unit appear selected) and render the "Room 1 - for 1 Guest"
                     // content
-                    if (_.IF(_.NOTEQ(iThisReqmnt, iLastReqmnt)))
+                    if (_.IF(_.OPN("NOTEQ", iThisReqmnt, iLastReqmnt, "iThisReqmnt", "iLastReqmnt", null, null)))
                     {
 
                         // If we've already got one of these containers open, close its tags
@@ -2539,15 +2539,15 @@ namespace TranslatedProgram
                     // unit appears selected (this only applies when iRemoteUnitKey is not zero, meaning that
                     // a unit selection exists - note: eviivo units always appear with unit key zero)
                     iUnitKey = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"));
-                    if (_.IF(_.NOTEQ(_.NullableNUM(iRemoteUnitKey), (Int16)0)))
+                    if (_.IF(_.OPN("NOTEQ", iRemoteUnitKey, (Int16)0, "iRemoteUnitKey", null, "NUM", null)))
                     {
-                        bSelected = _.VAL(_.EQ(iUnitKey, iRemoteUnitKey));
+                        bSelected = _.VAL(_.OPN("EQ", iUnitKey, iRemoteUnitKey, "iUnitKey", "iRemoteUnitKey", null, null));
                     }
 
                     // build up a list of invalid indicative or telephone booking
                     // units, this is used later by javascript when we have a mixture of allocated and indicative
                     // availability
-                    if (_.IF(_.OR(_.AND(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "Indicative"), _.NOT(bIndicativeValid)), bTeleBooking)))
+                    if (_.IF(_.OPN("OR", _.AND(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "Indicative"), _.OPN1("NOT", bIndicativeValid, "bIndicativeValid")), bTeleBooking, null, "bTeleBooking", null, null)))
                     {
                         bHasNonBookableUnits = true;
                         if (_.IF(_.GT(_.NullableNUM(_.LEN(strNonBookableUnits)), (Int16)0)))
@@ -2558,7 +2558,7 @@ namespace TranslatedProgram
                         //MJ - 	the stay num is no longer part of this data, it is part of each array's name
                         //		look at TB's other changes to see the reasoning behind this
                         strNonBookableUnits = _.CONCAT(strNonBookableUnits, iUnitKey);
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", _.CONCAT("strNonBookableUnits", strNonBookableUnits));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", _.CONCAT("strNonBookableUnits", strNonBookableUnits));
                     }
                     else
                     {
@@ -2597,7 +2597,7 @@ namespace TranslatedProgram
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<input type=\"hidden\" name=\"IsEviivoBooking\" value=\"yes\" />");
                 if (_.IF(_outer.IsExternalBooking))
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"eviivoconf\" value=\"", _.CLNG(_.CONCAT("0", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Integration_Eviivo_ConfigSet"))), "\" />"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"eviivoconf\" value=\"", _.CLNG(_.CONCAT("0", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Integration_Eviivo_ConfigSet"))), "\" />"));
                 }
             }
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
@@ -2610,9 +2610,9 @@ namespace TranslatedProgram
             // Product List or Detail Control, which would be better avoided. A much better solution is to enable VB Polling and avoid this legacy mechanism entirely.
             // Note: We could potentially render the button for Local Avail and not for Eviivo but I think that that's more confusing than helpful, particularly since
             // it's inconsistent with the Product List / Detail implementation (which bases its decision upon whether the Product has an Eviivo Id).
-            if (_.IF(_.AND(_.AND(_.NOT(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_EnablePolling")), _.NOTEQ(_.NullableSTR(_.TRIM(_.CONCAT("", strEviivoIdIfAny))), "")), _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Integration_Eviivo_ExtBooking_Enable"))))
+            if (_.IF(_.AND(_.AND(_.NOT(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_EnablePolling")), _.NOTEQ(_.NullableSTR(_.TRIM(_.CONCAT("", strEviivoIdIfAny))), "")), _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Integration_Eviivo_ExtBooking_Enable"))))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "Not rendering any Book buttons for Unit Selection since the legacy Eviivo External Booking configuration is enabled (the recommended alternative is to use the deep-link-supporting Eviivo External Booking configuration, this may be done by enabling VB Polling)");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "Not rendering any Book buttons for Unit Selection since the legacy Eviivo External Booking configuration is enabled (the recommended alternative is to use the deep-link-supporting Eviivo External Booking configuration, this may be done by enabling VB Polling)");
                 return BookingUI_StayDetails_retVal;
             }
 
@@ -2622,15 +2622,15 @@ namespace TranslatedProgram
             // website, but that is understood and how it works - see FogBugz 10367). I've tried to make the markup for this button reminiscent of
             // that in Product List and Detail to try to make any additional styling requirements as low as possible.
             strProductBookingWebIfAny = _.VAL(_.TRIM(_.CONCAT("", strProductBookingWebIfAny)));
-            if (_.IF(_.AND(_.AND(_.AND(bTeleBooking, _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_EnableByPhone")), _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_AllowOffSiteTelephoneBookings")), _.NOTEQ(_.NullableSTR(strProductBookingWebIfAny), ""))))
+            if (_.IF(_.AND(_.AND(_.OPN("AND", bTeleBooking, _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_EnableByPhone"), "bTeleBooking", null, null, null), _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_AllowOffSiteTelephoneBookings")), _.OPN("NOTEQ", strProductBookingWebIfAny, "", "strProductBookingWebIfAny", null, "STR", null))))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", "Since this is a Telephone Booking Product with a Booking Website and the 'Allow Offsite Booking Web Booking for Telephone Bookings' parameter is enabled, a button to the Booking Website is being rendered");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", "Since this is a Telephone Booking Product with a Booking Website and the 'Allow Offsite Booking Web Booking for Telephone Bookings' parameter is enabled, a button to the Booking Website is being rendered");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnStayButtons\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<p class=\"bookonline\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<a href=\"");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _.NnO(_outer.Server, null), "HtmlEncode", _.ARGS.Ref(strProductBookingWebIfAny, v177 => { strProductBookingWebIfAny = v177; })));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _.NnO(_outer.Server, "Server"), "HtmlEncode", _.ARGS.Ref(strProductBookingWebIfAny, v177 => { strProductBookingWebIfAny = v177; })));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "\"");
-                if (_.IF(_.OR(_.CALLm1v0(this, _.NnO(_outer.Page, null), "IsPartialRender"), _.EQ(_.NullableSTR(_.CALLm0argp(this, _outer.Request, _.ARGS.Val("PartialRenderType"))), "html"))))
+                if (_.IF(_.OR(_.CALLm1v0(this, _.NnO(_outer.Page, "Page"), "IsPartialRender"), _.EQ(_.NullableSTR(_.CALLm0argp(this, _outer.Request, _.ARGS.Val("PartialRenderType"))), "html"))))
                 {
                     // If in Partial Render then set target="_blank" instead of rel="external" (we only do the latter for strict adherence to standards and then
                     // use javascript to transform after rendering - when requesting additional content through javascript this transformation won't be performed
@@ -2646,17 +2646,17 @@ namespace TranslatedProgram
                 }
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " class=\"ProvClickCustom\" name=\"PROBWEBREF|");
                 // This is the "Provider Booking Website Referral" statistic, as required by the SharePoint document for FogBugz 10367
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _.NnO(_outer.Server, null), "HtmlEncode", _.ARGS.Ref(strChannel, v178 => { strChannel = v178; })));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _.NnO(_outer.Server, "Server"), "HtmlEncode", _.ARGS.Ref(strChannel, v178 => { strChannel = v178; })));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "|");
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.ARGS.Ref(intProductKey, v179 => { intProductKey = v179; }));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "\"");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", ">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<img src=\"");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/btn/book", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, null), "ImageDir"), "booking/book.gif")));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/btn/book", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "ImageDir"), "booking/book.gif")));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "\" alt=\"");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/btn/book", "Book"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/btn/book", "Book"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " (");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "productdetail/bookonline/opensinanewwindow", "opens in a new window"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "productdetail/bookonline/opensinanewwindow", "opens in a new window"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", ")\" ");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "/>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</a>");
@@ -2691,13 +2691,13 @@ namespace TranslatedProgram
 
                 // Render relevant offline booking message
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div id=\"pnTeleBook_PromptCall\">");
-                if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_EnableByPhone")))
+                if (_.IF(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_EnableByPhone")))
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/telebook/prompt", "One or more of the units you have selected must be booked via telephone. Please ring #bookingtelephone# to continue this booking."), "#bookingtelephone#", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_TelephoneNumber")), "</p>"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/telebook/prompt", "One or more of the units you have selected must be booked via telephone. Please ring #bookingtelephone# to continue this booking."), "#bookingtelephone#", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_TelephoneNumber")), "</p>"));
                 }
                 else
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/indtelebook/prompt", "Although available, some of the units you have selected cannot be booked online. Alternatively, select different units with online booking only."), "#bookingtelephone#", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_TelephoneNumber")), "</p>"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<p>", _.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/indtelebook/prompt", "Although available, some of the units you have selected cannot be booked online. Alternatively, select different units with online booking only."), "#bookingtelephone#", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_TelephoneNumber")), "</p>"));
                 }
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
             }
@@ -2716,9 +2716,9 @@ namespace TranslatedProgram
             {
                 // Get unit selection passed in (may be zero if invalid request was made)
                 // Note: lsRemoteUnitSelections has zero-based index, iReqNo is one-based
-                if (_.IF(_.AND(_.GTE(_.NullableNUM(iReqNo), (Int16)1), _.LTE(iReqNo, _.CALLm1v0(this, _.NnO(lsRemoteUnitSelections, "lsRemoteUnitSelections"), "Count")))))
+                if (_.IF(_.AND(_.OPN("GTE", iReqNo, (Int16)1, "iReqNo", null, "NUM", null), _.OPN("LTE", iReqNo, _.CALLm1v0(this, _.NnO(lsRemoteUnitSelections, "lsRemoteUnitSelections"), "Count"), "iReqNo", null, null, null))))
                 {
-                    BookingUI_GetPreSelectedUnitKey_retVal = _.VAL(_.CALLm0argp(this, lsRemoteUnitSelections, _.ARGS.Val(_.SUBT(iReqNo, (Int16)1))));
+                    BookingUI_GetPreSelectedUnitKey_retVal = _.VAL(_.CALLm0argp(this, lsRemoteUnitSelections, _.ARGS.Val(_.OPN("SUBT", iReqNo, (Int16)1, "iReqNo", null, null, null))));
                     return BookingUI_GetPreSelectedUnitKey_retVal;
                 }
             }
@@ -2749,7 +2749,7 @@ namespace TranslatedProgram
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " AvailExternal");
             }
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "\">");
-            if (_.IF(_.NOTEQ(_.NullableSTR(strSupplierLogo), "")))
+            if (_.IF(_.OPN("NOTEQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<img src=\"", strSupplierLogo, "\" alt=\"", strSupplierName, "\" />"));
             }
@@ -2766,25 +2766,25 @@ namespace TranslatedProgram
             strSupplierLogo = "";
             if (_.IF(_outer.IsExternalBooking))
             {
-                strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", strProductEstateID, "/logo"), ""));
-                if (_.IF(_.EQ(_.NullableSTR(strSupplierLogo), "")))
+                strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", strProductEstateID, "/logo"), ""));
+                if (_.IF(_.OPN("EQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
                 {
-                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", strProductEstateID, "/logo"), ""));
-                    if (_.IF(_.NOTEQ(_.NullableSTR(strSupplierLogo), "")))
+                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", _.CONCAT("bookonline/unitselection/polling/localsupplier/estate_", strProductEstateID, "/logo"), ""));
+                    if (_.IF(_.OPN("NOTEQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
                     {
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "Loaded estate scoped supplier logo from a deprecated location - please move it to the image resources language file");
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "Loaded estate scoped supplier logo from a deprecated location - please move it to the image resources language file");
                     }
                 }
             }
-            if (_.IF(_.EQ(_.NullableSTR(strSupplierLogo), "")))
+            if (_.IF(_.OPN("EQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
             {
-                strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/unitselection/polling/localsupplier/logo", ""));
-                if (_.IF(_.EQ(_.NullableSTR(strSupplierLogo), "")))
+                strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/unitselection/polling/localsupplier/logo", ""));
+                if (_.IF(_.OPN("EQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
                 {
-                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/polling/localsupplier/logo", ""));
-                    if (_.IF(_.NOTEQ(_.NullableSTR(strSupplierLogo), "")))
+                    strSupplierLogo = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/polling/localsupplier/logo", ""));
+                    if (_.IF(_.OPN("NOTEQ", strSupplierLogo, "", "strSupplierLogo", null, "STR", null)))
                     {
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", "Loaded estate scoped supplier logo from a deprecated location - please move it to the image resources language file");
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", "Loaded estate scoped supplier logo from a deprecated location - please move it to the image resources language file");
                     }
                 }
             }
@@ -2805,8 +2805,8 @@ namespace TranslatedProgram
             object iRight = null; /* Undeclared in source */
 
             // get current URL. Prepare [stay] variable to be appended to URL
-            sUrl = _.VAL(_.CALLm1v1(this, _.NnO(_outer.Request, null), "ServerVariables", "HTTP_X_REWRITE_URL"));
-            if (_.IF(_.GT(_.NullableNUM(aiStay), (Int16)0)))
+            sUrl = _.VAL(_.CALLm1v1(this, _.NnO(_outer.Request, "Request"), "ServerVariables", "HTTP_X_REWRITE_URL"));
+            if (_.IF(_.OPN("GT", aiStay, (Int16)0, "aiStay", null, "NUM", null)))
             {
                 sStay = _.CONCAT("&_stay=", aiStay);
             }
@@ -2817,12 +2817,12 @@ namespace TranslatedProgram
 
             // does URL already have stay variable? if so, remove it and return new URL
             iPos = _.VAL(_.INSTR(sUrl, "&_stay="));
-            if (_.IF(_.GT(_.NullableNUM(iPos), (Int16)0)))
+            if (_.IF(_.OPN("GT", iPos, (Int16)0, "iPos", null, "NUM", null)))
             {
-                sRight = _.VAL(_.MID(sUrl, _.ADD(iPos, (Int16)7)));
+                sRight = _.VAL(_.MID(sUrl, _.OPN("ADD", iPos, (Int16)7, "iPos", null, null, null)));
                 iRight = _.VAL(_.INSTR(sRight, "&"));
-                sUrl = _.VAL(_.LEFT(sUrl, _.SUBT(iPos, (Int16)1)));
-                if (_.IF(_.GT(_.NullableNUM(iRight), (Int16)0)))
+                sUrl = _.VAL(_.LEFT(sUrl, _.OPN("SUBT", iPos, (Int16)1, "iPos", null, null, null)));
+                if (_.IF(_.OPN("GT", iRight, (Int16)0, "iRight", null, "NUM", null)))
                 {
                     sUrl = _.CONCAT(sUrl, _.MID(sRight, iRight));
                 }
@@ -2846,13 +2846,13 @@ namespace TranslatedProgram
             // Render slightly differently if got a precise match
             // - Also render differently when VB Polling enabled, since we have to render
             //   more of these sections than otherwise
-            bExactMatch = _.VAL(_.AND(_.EQ(_.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "StartDate"), adtStartNight), _.EQ(_.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Nights"), aiReqNights)));
-            if (_.IF(_.OR(bExactMatch, _outer.IsVBPollingEnabled)))
+            bExactMatch = _.VAL(_.AND(_.OPN("EQ", _.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "StartDate"), adtStartNight, null, "adtStartNight", null, null), _.OPN("EQ", _.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Nights"), aiReqNights, null, "aiReqNights", null, null)));
+            if (_.IF(_.OPN("OR", bExactMatch, _outer.IsVBPollingEnabled, "bExactMatch", "IsVBPollingEnabled", null, null)))
             {
                 bPrecise = true;
                 sPostfix = "1";
             }
-            else if (_.IF(_.EQ(_.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Val("_stay")))), aiStayNum)))
+            else if (_.IF(_.OPN("EQ", _.CLNG(_.CONCAT("0", _.CALLm0argp(this, _outer.Request, _.ARGS.Val("_stay")))), aiStayNum, null, "aiStayNum", null, null)))
             {
                 sPostfix = "1";
             }
@@ -2862,21 +2862,21 @@ namespace TranslatedProgram
             }
 
             // If not exact match then render a warning as well as the date difference later
-            if (_.IF(_.NOT(bExactMatch)))
+            if (_.IF(_.OPN1("NOT", bExactMatch, "bExactMatch")))
             {
                 _.CALLm1argp(_.STATEMENTCALL(this), _outer, "RenderNotRequiredDateWarning", _.ARGS.Ref(pO, v182 => { pO = v182; }));
             }
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<div class=\"StayCandidateItem", sPostfix, "\">", VBScriptConstants.vbCrLf));
 
-            if (_.IF(_.NOT(bExactMatch)))
+            if (_.IF(_.OPN1("NOT", bExactMatch, "bExactMatch")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnStayTtl\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<p>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _outer, "BookingUI_StayTtl", _.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "StartDate"), _.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Nights")));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</p>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("</div>", VBScriptConstants.vbCrLf));
-                if (_.IF(_.NOT(_outer.bRenderAsCalendar)))
+                if (_.IF(_.OPN1("NOT", _outer.bRenderAsCalendar, "bRenderAsCalendar")))
                 {
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1argp(this, _outer, "BookingUI_StayDiff", _.ARGS.Ref(adtStartNight, v183 => { adtStartNight = v183; }).Val(_.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "StartDate")).Ref(aiReqNights, v184 => { aiReqNights = v184; }).Val(_.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Nights"))));
                 }
@@ -2892,13 +2892,13 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object BookingUI_StayTtl_retVal = null;
-            if (_.IF(_.EQ(_.NullableNUM(aiNights), (Int16)1)))
+            if (_.IF(_.OPN("EQ", aiNights, (Int16)1, "aiNights", null, "NUM", null)))
             {
-                BookingUI_StayTtl_retVal = _.CONCAT(aiNights, _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/nightstart", " night, start "), _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ShortDate", _.ARGS.Ref(adtFirstNight, v185 => { adtFirstNight = v185; })));
+                BookingUI_StayTtl_retVal = _.CONCAT(aiNights, _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/nightstart", " night, start "), _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ShortDate", _.ARGS.Ref(adtFirstNight, v185 => { adtFirstNight = v185; })));
                 return BookingUI_StayTtl_retVal;
             }
 
-            BookingUI_StayTtl_retVal = _.CONCAT(aiNights, _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/nightsfrom", " nights, from "), _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "ShortDate", _.ARGS.Ref(adtFirstNight, v186 => { adtFirstNight = v186; })), _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/to", " to "), _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Dates", "Shortdate", _.DATEADD("d", aiNights, adtFirstNight)));
+            BookingUI_StayTtl_retVal = _.CONCAT(aiNights, _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/nightsfrom", " nights, from "), _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "ShortDate", _.ARGS.Ref(adtFirstNight, v186 => { adtFirstNight = v186; })), _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/to", " to "), _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "Shortdate", _.DATEADD("d", aiNights, adtFirstNight)));
             return BookingUI_StayTtl_retVal;
         }
         // SUMMARY: describe difference between THIS DATE and REQUESTED stay date
@@ -2914,8 +2914,8 @@ namespace TranslatedProgram
             object iDurDiff = null;
 
             iDateDiff = _.VAL(_.DATEDIFF("d", adtReqDate, adtThisDate));
-            iDurDiff = _.SUBT(aiResultNights, aiReqNights);
-            BookingUI_StayDiff_retVal = _.CONCAT("<div class=\"pnStayDiff\">", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Booking", "Booking_MatchQual", _.ARGS.Val((Int16)0).Ref(iDateDiff, v187 => { iDateDiff = v187; }).Ref(iDurDiff, v188 => { iDurDiff = v188; }).Ref(aiReqNights, v189 => { aiReqNights = v189; }).Val((Int16)2)), "</div>", VBScriptConstants.vbCrLf);
+            iDurDiff = _.OPN("SUBT", aiResultNights, aiReqNights, "aiResultNights", "aiReqNights", null, null);
+            BookingUI_StayDiff_retVal = _.CONCAT("<div class=\"pnStayDiff\">", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Booking", "Booking_MatchQual", _.ARGS.Val((Int16)0).Ref(iDateDiff, v187 => { iDateDiff = v187; }).Ref(iDurDiff, v188 => { iDurDiff = v188; }).Ref(aiReqNights, v189 => { aiReqNights = v189; }).Val((Int16)2)), "</div>", VBScriptConstants.vbCrLf);
             return BookingUI_StayDiff_retVal;
         }
         // SUMMARY: render new requirement UI - WARNING: this doesn't close all of the elements it opens!
@@ -2939,15 +2939,15 @@ namespace TranslatedProgram
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<div class=\"pnStayReqmnt\">", VBScriptConstants.vbCrLf));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnStayReqmntTtl\">");
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/room", "Room"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/room", "Room"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " ");
             _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.ARGS.Ref(aiThisReqmnt, v190 => { aiThisReqmnt = v190; }));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " - ");
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/for", "for"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/for", "for"));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " ");
             _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.ARGS.Ref(iSz, v191 => { iSz = v191; }));
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " ");
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/guest(s)", "guest(s)"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/guest(s)", "guest(s)"));
 
             //#MJ -	We can only render our room requirement data based upon the recieved dat, not the requirement we passed in, as it may have been fulfilled in a different order
             //2012-03-29 NP: Here we render the requirements that are linked to the unit stay details in the response from the Avail Component
@@ -2957,15 +2957,15 @@ namespace TranslatedProgram
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"hidden\" name=\"roomReq_", aiThisReqmnt, "\" value=\"", iSz, "\" />"));
 
             //#MJ - need to check with Rich if we want to indicate who's going into what room
-            if (_.IF(_.AND(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ChildPricing"), _.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ChildrenRequirement")), (Int16)0))))
+            if (_.IF(_.AND(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ChildPricing"), _.GT(_.NullableNUM(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ChildrenRequirement")), (Int16)0))))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " - (");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<span class=\"ReqmntDetails\">");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "adults", "Adults"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "adults", "Adults"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", ": ");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "AdultsRequirement"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", " ");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "children", "Children"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "children", "Children"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", ": ");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ChildrenRequirement"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", ") ");
@@ -3029,7 +3029,7 @@ namespace TranslatedProgram
             mUnitStayTotal = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"));
             mUnitStayTotalPayableBasedOnGuidePrice = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayableBasedOnGuidePrice"));
             iNumNights = _.VAL(_.CALLm1v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Nights"));
-            mUnitPerNight = _.DIV(mUnitStayTotal, iNumNights);
+            mUnitPerNight = _.OPN("DIV", mUnitStayTotal, iNumNights, "mUnitStayTotal", "iNumNights", null, null);
             bPerPerson = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "Perperson"));
             iNumPeople = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "ReqSize"));
 
@@ -3048,7 +3048,7 @@ namespace TranslatedProgram
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"pnUnitOption\">");
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"radio\" name=\"unit_", aiStayNum, "_", aiThisReqmnt, "\" ", "id=\"", strIptId, "\" "));
-            if (_.IF(_.NOT(_outer.IsVBPollingEnabled)))
+            if (_.IF(_.OPN1("NOT", _outer.IsVBPollingEnabled, "IsVBPollingEnabled")))
             {
                 // Not sure this onclick is even required without VB Polling.. (?)
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "onclick=\"BookingUI_UnitSelect(this);\" ");
@@ -3081,27 +3081,27 @@ namespace TranslatedProgram
             //					pO.Write BookingUI_NicePrice(mUnitPerNight) & " " & Page.Resource("bookonline/unitselection/perroomunitpernight", "per room/unit per night") & ". "
             //				End If
 
-            if (_.IF(_.EQ(iDaysBreakfast, iNumNights)))
+            if (_.IF(_.OPN("EQ", iDaysBreakfast, iNumNights, "iDaysBreakfast", "iNumNights", null, null)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/breakfastincluded", "Breakfast included"), ". "));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/breakfastincluded", "Breakfast included"), ". "));
             }
-            else if (_.IF(_.GT(_.NullableNUM(iDaysBreakfast), (Int16)0)))
+            else if (_.IF(_.OPN("GT", iDaysBreakfast, (Int16)0, "iDaysBreakfast", null, "NUM", null)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/breakfastincludedon", "Breakfast included on "), iDaysBreakfast, " ", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/day(s)", "day(s)"), ". "));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/breakfastincludedon", "Breakfast included on "), iDaysBreakfast, " ", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/day(s)", "day(s)"), ". "));
             }
 
-            if (_.IF(_.LT(iNumPeople, _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"))))
+            if (_.IF(_.OPN("LT", iNumPeople, _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"), "iNumPeople", null, null, null)))
             {
                 if (_.IF(bPerPerson))
                 {
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<br />");
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/priceperpersonincludes", "Price Per Person includes"), " "));
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v1(this, _outer, "BookingUI_NicePrice", _.SUBT(mPersonPerNight, _.DIV(UnitCostPerPerson, iNumNights))));
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/minimumoccupancysupplement", " minimum occupancy supplement"), ". "));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/priceperpersonincludes", "Price Per Person includes"), " "));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CALLm1v1(this, _outer, "BookingUI_NicePrice", _.OPN("SUBT", mPersonPerNight, _.OPN("DIV", UnitCostPerPerson, iNumNights, "UnitCostPerPerson", "iNumNights", null, null), "mPersonPerNight", null, null, null)));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/minimumoccupancysupplement", " minimum occupancy supplement"), ". "));
                 }
                 else
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/minoccupancyof", "Min. occupancy of"), " ", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"), ". "));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/minoccupancyof", "Min. occupancy of"), " ", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"), ". "));
                 }
             }
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<div class=\"pnLinkedUnit\">", _.CALLm1argp(this, _outer, "BookingUI_LinkedUnitDesc", _.ARGS.Ref(objUnit, v194 => { objUnit = v194; }).Ref(objAllUnits, v195 => { objAllUnits = v195; })), "</div>"));
@@ -3112,16 +3112,16 @@ namespace TranslatedProgram
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<input type=\"hidden\" ");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("name=\"uxml_", aiStayNum, "_", aiThisReqmnt, "_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\" "));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("value=\"", _.CALLm1v1(this, _.NnO(_outer.Server, null), "HtmlEncode", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "EviivoMetaData")), "\" />"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("value=\"", _.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "HtmlEncode", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "EviivoMetaData")), "\" />"));
             }
 
             if (_.IF(bRenderMaximumUnitsAvailable))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div class=\"maxAvailUnits\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<p>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<span class=\"maxAvailUnitsLabelPrefix\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/maxiumunitsavailableprefix", "Only "), "</span>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<span class=\"maxAvailUnitsLabelPrefix\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/maxiumunitsavailableprefix", "Only "), "</span>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<span class=\"maxAvailUnitsValue\">", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MaximumQuantityAvailable"), "</span>"));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<span class=\"maxAvailUnitsLabelSuffix\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/maxiumunitsavailablesuffix", " Rooms Remaining"), "</span>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<span class=\"maxAvailUnitsLabelSuffix\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/maxiumunitsavailablesuffix", " Rooms Remaining"), "</span>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</p>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
             }
@@ -3154,14 +3154,14 @@ namespace TranslatedProgram
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("name=\"bookstay_", aiStayNum, "\" "));
 
             // Not using ids with VB Polling layout
-            if (_.IF(_.NOT(_outer.IsVBPollingEnabled)))
+            if (_.IF(_.OPN1("NOT", _outer.IsVBPollingEnabled, "IsVBPollingEnabled")))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("id=\"bookstay_", aiStayNum, "\" "));
             }
 
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("value=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/btn/book", "Book"), "\" "));
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/btn/book", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, null), "ImageDir"), "booking/book.gif")), "\" "));
-            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("alt=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/btn/book", "Book"), "\" />"));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("value=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/btn/book", "Book"), "\" "));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/btn/book", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "ImageDir"), "booking/book.gif")), "\" "));
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("alt=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/btn/book", "Book"), "\" />"));
 
             _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("</div>", VBScriptConstants.vbCrLf));
 
@@ -3188,7 +3188,7 @@ namespace TranslatedProgram
             }
 
             // If not telephone and not indicative, must be allocated
-            if (_.IF(_.NOT(abIndicative)))
+            if (_.IF(_.OPN1("NOT", abIndicative, "abIndicative")))
             {
                 BookingUI_AvailClassName_retVal = _.VAL(_.CALLm1v1(this, _outer, "BookingUI_AvailClassIcon", "ALLOC"));
                 return BookingUI_AvailClassName_retVal;
@@ -3236,7 +3236,7 @@ namespace TranslatedProgram
             //		sTxt=Page.Resource("bookonline/btn/submitbookingenquiry","Submit a Booking Enquiry")
             //End Select
 
-            sImg = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", _.CONCAT("bookonline/icons/", sIcon), _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, null), "ImageDir"), "booking/", sIcon, ".gif")));
+            sImg = _.VAL(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", _.CONCAT("bookonline/icons/", sIcon), _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "ImageDir"), "booking/", sIcon, ".gif")));
             BookingUI_AvailClassIcon_retVal = _.CONCAT("<img src=\"", sImg, "\" style=\"vertical-align:middle;\" alt=\"", sTxt, "\" />");
             return BookingUI_AvailClassIcon_retVal;
         }
@@ -3257,7 +3257,7 @@ namespace TranslatedProgram
             object amPrice_vref = amPrice;
             try
             {
-                strPrice = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Money", "MakePrice", _.ARGS.Ref(amPrice_vref, v196 => { amPrice_vref = v196; })));
+                strPrice = _.VAL(_.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Money", "MakePrice", _.ARGS.Ref(amPrice_vref, v196 => { amPrice_vref = v196; })));
             }
             finally { amPrice = amPrice_vref; }
 
@@ -3273,7 +3273,7 @@ namespace TranslatedProgram
             }
 
             // Return string ready for display
-            BookingUI_NicePrice_retVal = _.VAL(_.CALLm1argp(this, _.NnO(_outer.Server, null), "HTMLEncode", _.ARGS.Ref(strPrice, v197 => { strPrice = v197; })));
+            BookingUI_NicePrice_retVal = _.VAL(_.CALLm1argp(this, _.NnO(_outer.Server, "Server"), "HTMLEncode", _.ARGS.Ref(strPrice, v197 => { strPrice = v197; })));
             return BookingUI_NicePrice_retVal;
         }
         // ====================================================================================================
@@ -3293,7 +3293,7 @@ namespace TranslatedProgram
             // If either UnitName of LinkedUnitName absent, return blank
             sUnitName = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitName"));
             sLinkedUnitName = _.VAL(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "LinkUnitName"));
-            if (_.IF(_.OR(_.OR(_.OR(_.ISNULL(sUnitName), _.EQ(_.NullableSTR(sUnitName), "")), _.ISNULL(sLinkedUnitName)), _.EQ(_.NullableSTR(sLinkedUnitName), ""))))
+            if (_.IF(_.OR(_.OR(_.OR(_.ISNULL(sUnitName), _.OPN("EQ", sUnitName, "", "sUnitName", null, "STR", null)), _.ISNULL(sLinkedUnitName)), _.OPN("EQ", sLinkedUnitName, "", "sLinkedUnitName", null, "STR", null))))
             {
                 BookingUI_LinkedUnitDesc_retVal = "";
                 return BookingUI_LinkedUnitDesc_retVal;
@@ -3323,12 +3323,12 @@ namespace TranslatedProgram
             }
             if (_.IF(_.IS(objParentUnit, VBScriptConstants.Nothing)))
             {
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTraceWarning", _.CONCAT("Unable to locate parent unit (", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "LinkUnitKey"), ") for linked unit ", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey")));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTraceWarning", _.CONCAT("Unable to locate parent unit (", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "LinkUnitKey"), ") for linked unit ", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey")));
                 BookingUI_LinkedUnitDesc_retVal = "";
                 return BookingUI_LinkedUnitDesc_retVal;
             }
 
-            BookingUI_LinkedUnitDesc_retVal = _.REPLACE(_.REPLACE(_.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/alsosoldaswithpersoncapacity", "(<i>#linkedunitname#</i> sold as #unitname# with #linkunitsize# person capacity)"), "#linkedunitname#", sLinkedUnitName), "#unitname#", sUnitName), "#linkunitsize#", _.CALLm1v0(this, _.NnO(objParentUnit, "objParentUnit"), "Capacity"));
+            BookingUI_LinkedUnitDesc_retVal = _.REPLACE(_.REPLACE(_.REPLACE(_.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/alsosoldaswithpersoncapacity", "(<i>#linkedunitname#</i> sold as #unitname# with #linkunitsize# person capacity)"), "#linkedunitname#", sLinkedUnitName), "#unitname#", sUnitName), "#linkunitsize#", _.CALLm1v0(this, _.NnO(objParentUnit, "objParentUnit"), "Capacity"));
             return BookingUI_LinkedUnitDesc_retVal;
         }
         // ====================================================================================================
@@ -3349,22 +3349,22 @@ namespace TranslatedProgram
             if (_.IF(_.GT(_.NullableNUM(_.CALLm2v0(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "Count")), (Int16)0)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<div id=\"availabilityCalendarTableWrapper\">");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<h3>", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/ticketsavailable", "Tickets Available:"), "</h3>"));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<table id=\"availabilityCalendarTable\" summary=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/ticketsavailable", "Tickets Available"), "\" border=\"1\">"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<h3>", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/ticketsavailable", "Tickets Available:"), "</h3>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<table id=\"availabilityCalendarTable\" summary=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/ticketsavailable", "Tickets Available"), "\" border=\"1\">"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<thead>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<tr class=\"heading\">");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"unit\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/tickets", "Tickets"), "</th>"));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"select\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/selection", "Selection"), "</th>"));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"date\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/date", "Date"), "</th>"));
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"total\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/total", "Total"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"unit\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/tickets", "Tickets"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"select\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/selection", "Selection"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"date\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/date", "Date"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"total\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/total", "Total"), "</th>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</tr>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<tr>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<th></th>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"number\">", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/nooftickets", "No.Tickets"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"number\">", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/nooftickets", "No.Tickets"), "</th>"));
                 object adtStartNight_vref = adtStartNight;
                 try
                 {
-                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"staydate\">", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Dates", "NiceDateGuts", _.ARGS.Ref(adtStartNight_vref, v200 => { adtStartNight_vref = v200; }).Val(true).Val(true)), "</th>"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th class=\"staydate\">", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Dates", "NiceDateGuts", _.ARGS.Ref(adtStartNight_vref, v200 => { adtStartNight_vref = v200; }).Val(true).Val(true)), "</th>"));
                 }
                 finally { adtStartNight = adtStartNight_vref; }
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<th class=\"total\"></th>");
@@ -3382,7 +3382,7 @@ namespace TranslatedProgram
                         _.CHECKABORT();
                         objUnit = _.OBJ(_.CALLm2argp(this, _.NnO(objAvailEntry, "objAvailEntry"), "Units", "GetItem", _.ARGS.Ref(intIndexUnit, v201 => { intIndexUnit = v201; })));
 
-                        iSelectedQty = _.CLNG(_.CALLm1v1(this, _.NnO(_outer.Request, null), "Form", _.CONCAT("unit_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"))));
+                        iSelectedQty = _.CLNG(_.CALLm1v1(this, _.NnO(_outer.Request, "Request"), "Form", _.CONCAT("unit_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"))));
 
                         if (_.IF(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "PerPerson")))
                         {
@@ -3395,11 +3395,11 @@ namespace TranslatedProgram
 
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<tr id=\"row_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\">"));
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"unit\">", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitName"), "</td>"));
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"select\">", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Booking", "DrawSelectRange", _.ARGS.Val(_.CONCAT("unit_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"))).Val((Int16)0).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitCount")).Ref(iSelectedQty, v202 => { iSelectedQty = v202; })), "</td>"));
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"price\">", _.CALLm1v1(this, _.NnO(_outer.Server, null), "HTMLEncode", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Money", "MakePrice", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"))), "</td>"));
-                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"total\">", "<input type=\"hidden\" name=\"data_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\" id=\"data_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\" value=\"", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitCount"), ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"), ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitSize"), ",", strPriceBasis, ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), "\">", _.CALLm1v1(this, _.NnO(_outer.Server, null), "HTMLEncode", _.CALLm3v1(this, _.NnO(_outer.Page, null), "Functions", "Money", "MakePrice", _.MULT(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), iSelectedQty))), "</td>"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"select\">", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Booking", "DrawSelectRange", _.ARGS.Val(_.CONCAT("unit_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"))).Val((Int16)0).Val(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitCount")).Ref(iSelectedQty, v202 => { iSelectedQty = v202; })), "</td>"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"price\">", _.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "HTMLEncode", _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Money", "MakePrice", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"))), "</td>"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td class=\"total\">", "<input type=\"hidden\" name=\"data_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\" id=\"data_", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitKey"), "\" value=\"", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitCount"), ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "MinOcc"), ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "UnitSize"), ",", strPriceBasis, ",", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), "\">", _.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "HTMLEncode", _.CALLm3v1(this, _.NnO(_outer.Page, "Page"), "Functions", "Money", "MakePrice", _.OPN("MULT", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), iSelectedQty, null, "iSelectedQty", null, null))), "</td>"));
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</tr>");
-                        iTotal = _.ADD(iTotal, _.MULT(_.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), iSelectedQty));
+                        iTotal = _.OPN("ADD", iTotal, _.OPN("MULT", _.CALLm1v0(this, _.NnO(objUnit, "objUnit"), "StayTotalPayable"), iSelectedQty, null, "iSelectedQty", null, null), "iTotal", null, null, null);
 
                     }
                 }
@@ -3407,21 +3407,21 @@ namespace TranslatedProgram
                 {
                     intIndexUnit = loopStart29;
                 }
-                iSubTotal = _.ADD(iSubTotal, iTotal);
+                iSubTotal = _.OPN("ADD", iSubTotal, iTotal, "iSubTotal", "iTotal", null, null);
 
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</tbody>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</table>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</div>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<table id=\"availabilityTotals\" summary=\"Totals\" border=\"1\">");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<tr>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th>", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/unitselection/grandtotal", "Grand Total"), "</th>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<th>", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/unitselection/grandtotal", "Grand Total"), "</th>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "<noscript>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td><input type=\"image\" src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/unitselection/recalculate", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, null), "ImageDir"), "booking/bookrecalculate.gif")), "\" name=\"recalculate\" value=\"recalculate\" class=\"submit\"/></td>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td><input type=\"image\" src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/unitselection/recalculate", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "ImageDir"), "booking/bookrecalculate.gif")), "\" name=\"recalculate\" value=\"recalculate\" class=\"submit\"/></td>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</noscript>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td id=\"AvCalTotal\">", _.CALLm1v1(this, _.NnO(_outer.Server, null), "HTMLEncode", _.CALLm3argp(this, _.NnO(_outer.Page, null), "Functions", "Money", "MakePrice", _.ARGS.Ref(iSubTotal, v203 => { iSubTotal = v203; }))), "</td>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<td id=\"AvCalTotal\">", _.CALLm1v1(this, _.NnO(_outer.Server, "Server"), "HTMLEncode", _.CALLm3argp(this, _.NnO(_outer.Page, "Page"), "Functions", "Money", "MakePrice", _.ARGS.Ref(iSubTotal, v203 => { iSubTotal = v203; }))), "</td>"));
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</tr>");
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", "</table>");
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"image\" src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "ImageResource", "bookonline/btn/bookticketing", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, null), "ImageDir"), "booking/bookticketing.gif")), "\" name=\"bookit\" value=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/btn/book", "Book"), "\" alt=\"", _.CALLm1v2(this, _.NnO(_outer.Page, null), "Resource", "bookonline/btn/book", "Book"), "\" class=\"submit\"/>"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(pO, "pO"), "Write", _.CONCAT("<input type=\"image\" src=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "ImageResource", "bookonline/btn/bookticketing", _.CONCAT(_.CALLm1v0(this, _.NnO(_outer.Context, "Context"), "ImageDir"), "booking/bookticketing.gif")), "\" name=\"bookit\" value=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/btn/book", "Book"), "\" alt=\"", _.CALLm1v2(this, _.NnO(_outer.Page, "Page"), "Resource", "bookonline/btn/book", "Book"), "\" class=\"submit\"/>"));
             }
             return BookingUI_TicketsSummary_retVal;
         }
@@ -3442,7 +3442,7 @@ namespace TranslatedProgram
             object i = null;
             // 2009-02-13 DWR: Can't remove spaces from content here because estate ids can have
             // spaces in (eg. "Arun DC" in TSE)
-            aryExtBookEstate = _.SPLIT(_.REPLACE(_.TRIM(_.CONCAT("", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ExtBookEstateMapping"))), VBScriptConstants.vbCrLf, ""), ",");
+            aryExtBookEstate = _.SPLIT(_.REPLACE(_.TRIM(_.CONCAT("", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ExtBookEstateMapping"))), VBScriptConstants.vbCrLf, ""), ",");
             var loopEnd30 = _.NUM(_.SUBT(_.UBOUND(aryExtBookEstate), (Int16)1));
             var loopStart30 = _.NUM((Int16)0, loopEnd30, (Int16)2);
             if (_.StrictLTE(loopStart30, loopEnd30))
@@ -3452,11 +3452,11 @@ namespace TranslatedProgram
                     _.CHECKABORT();
                     if (_.IF(_.EQ(_.NullableSTR(_.UCASE(_.TRIM(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Ref(i, v204 => { i = v204; }))))), "DEFAULT")))
                     {
-                        strPostUrl_ExtDflt = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.ADD(i, (Int16)1))));
+                        strPostUrl_ExtDflt = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.OPN("ADD", i, (Int16)1, "i", null, null, null))));
                     }
                     else if (_.IF(_.EQ(_.UCASE(_.TRIM(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Ref(i, v205 => { i = v205; })))), _.UCASE(_.TRIM(asEstateID)))))
                     {
-                        strPostUrl_Ext = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.ADD(i, (Int16)1))));
+                        strPostUrl_Ext = _.VAL(_.CALLm0argp(this, aryExtBookEstate, _.ARGS.Val(_.OPN("ADD", i, (Int16)1, "i", null, null, null))));
                         break;
                     }
                 }
@@ -3466,15 +3466,15 @@ namespace TranslatedProgram
                 i = loopStart30;
             }
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(strPostUrl_Ext), "")))
+            if (_.IF(_.OPN("NOTEQ", strPostUrl_Ext, "", "strPostUrl_Ext", null, "STR", null)))
             {
                 GetExtBookUrlFromProductEstate_retVal = _.VAL(strPostUrl_Ext);
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", _.CONCAT("GetExtBookUrlFromProductEstate: Product Estate ID = ", asEstateID, ", External Book Url = ", strPostUrl_Ext));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", _.CONCAT("GetExtBookUrlFromProductEstate: Product Estate ID = ", asEstateID, ", External Book Url = ", strPostUrl_Ext));
             }
-            else if (_.IF(_.NOTEQ(_.NullableSTR(strPostUrl_ExtDflt), "")))
+            else if (_.IF(_.OPN("NOTEQ", strPostUrl_ExtDflt, "", "strPostUrl_ExtDflt", null, "STR", null)))
             {
                 GetExtBookUrlFromProductEstate_retVal = _.VAL(strPostUrl_ExtDflt);
-                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, null), "PrintTrace", _.CONCAT("GetExtBookUrlFromProductEstate: Product Estate ID = ", asEstateID, ", Using Default External Book Url = ", strPostUrl_ExtDflt));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.Page, "Page"), "PrintTrace", _.CONCAT("GetExtBookUrlFromProductEstate: Product Estate ID = ", asEstateID, ", Using Default External Book Url = ", strPostUrl_ExtDflt));
             }
             else
             {
@@ -3487,7 +3487,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object InitExternalBookingSettings_retVal = null;
-            if (_.IF(_.AND(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ForceExternal"), _.NOTEQ(_.NullableSTR(_.TRIM(_.CONCAT("", _.CALLm2v1(this, _.NnO(_outer.Page, null), "Site", "Params", "Booking_ExtBookEstateMapping")))), ""))))
+            if (_.IF(_.AND(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ForceExternal"), _.NOTEQ(_.NullableSTR(_.TRIM(_.CONCAT("", _.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Site", "Params", "Booking_ExtBookEstateMapping")))), ""))))
             {
                 _outer.IsExternalBooking = true;
             }
@@ -3508,7 +3508,7 @@ namespace TranslatedProgram
             object GetEditableBookingRequirement_retVal = null;
             object objBookingRequirementNew = null;
 
-            objBookingRequirementNew = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, null), "Functions", "GetNewObject", "BookingRequirement"));
+            objBookingRequirementNew = _.OBJ(_.CALLm2v1(this, _.NnO(_outer.Page, "Page"), "Functions", "GetNewObject", "BookingRequirement"));
             var with = _.OBJ(objBookingRequirementNew);
             _.SETm1a0(this, _.NnO(with, "with"), "VisitDate", _.VAL(_.CALLm1v0(this, _.NnO(objBookingRequirement, "objBookingRequirement"), "VisitDate")));
             _.SETm1a0(this, _.NnO(with, "with"), "Nights", _.VAL(_.CALLm1v0(this, _.NnO(objBookingRequirement, "objBookingRequirement"), "Nights")));
