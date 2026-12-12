@@ -49,13 +49,16 @@ namespace Skrypton.LegacyParser.Tokens.Basic
         }
 
         protected NameToken(StringUpper contentUpper, int lineIndex)
-            : this(contentUpper, WhiteSpaceBehaviourOptions.Disallow, lineIndex)
+            : this(contentUpper, IsInBrackets(contentUpper) ? WhiteSpaceBehaviourOptions.Allow : WhiteSpaceBehaviourOptions.Disallow, lineIndex) // "[a b]" (issue #422 F40)
         {
         }
 
         protected NameToken(StringUpper contentUpper, WhiteSpaceBehaviourOptions whiteSpaceBehaviour, int lineIndex) : base(contentUpper, whiteSpaceBehaviour, lineIndex)
         {
         }
+
+        private static bool IsInBrackets(StringUpper? contentUpper) =>
+            (contentUpper != null) && contentUpper.Original.StartsWith('[', StringComparison.Ordinal) && contentUpper.Original.EndsWith(']', StringComparison.Ordinal);
 
         public static int CompareNameTokens(NameToken x, NameToken y)
         {

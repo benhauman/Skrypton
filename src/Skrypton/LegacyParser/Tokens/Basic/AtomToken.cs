@@ -101,16 +101,17 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             if (lineIndex < 0)
                 throw new ArgumentOutOfRangeException(nameof(lineIndex), "must be zero or greater");
 
-            var recognisedType = TryToGetAsRecognisedType(contentUpper, hasLeadingWhiteSpace, lineIndex);
-            if (recognisedType != null)
-                return recognisedType;
-
+            // a name in square brackets first: it may have white space in it ("[a b]" - it was "Whitespace encountered in atomContent", issue #422 F40)
             if (contentUpper.Original.StartsWith('[', StringComparison.Ordinal))
             {
                 if (!contentUpper.Original.EndsWith(']', StringComparison.Ordinal))
                     throw new ArgumentException("If content starts with a square bracket then it must have a closing bracket to indicate an escaped-name variable");
                 return new EscapedNameToken(contentUpper, lineIndex);
             }
+
+            var recognisedType = TryToGetAsRecognisedType(contentUpper, hasLeadingWhiteSpace, lineIndex);
+            if (recognisedType != null)
+                return recognisedType;
 
             if (contentUpper.containsWhiteSpace())
                 throw new ArgumentException("Whitespace in an AtomToken - invalid");
@@ -128,6 +129,8 @@ namespace Skrypton.LegacyParser.Tokens.Basic
             if (contentUpper == null) throw new ArgumentNullException(nameof(contentUpper));
             if (lineIndex < 0)
                 throw new ArgumentOutOfRangeException(nameof(lineIndex), "must be zero or greater");
+            if (contentUpper.Original.StartsWith('[', StringComparison.Ordinal) && contentUpper.Original.EndsWith(']', StringComparison.Ordinal))
+                return null; // a name in square brackets is never a keyword ("[a b]", "[Len]" - issue #422 F40)
 
 
             if (contentUpper.Length == 1)

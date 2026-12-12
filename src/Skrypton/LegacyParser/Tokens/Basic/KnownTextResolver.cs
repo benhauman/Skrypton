@@ -695,7 +695,7 @@ internal static class KnownTextResolver
             }
         }
 
-        if (atomContent.containsWhiteSpace())
+        if (atomContent.containsWhiteSpace() && !atomContent.Original.StartsWith('[', StringComparison.Ordinal)) // a name in square brackets may have white space (issue #422 F40)
         {
             throw new ArgumentException("Whitespace encountered in atomContent - invalid");
         }
@@ -727,7 +727,7 @@ internal static class KnownTextResolver
             }
         }
 
-        if (atomContent.containsWhiteSpace())
+        if (atomContent.containsWhiteSpace() && !atomContent.Original.StartsWith('[', StringComparison.Ordinal)) // a name in square brackets may have white space (issue #422 F40)
         {
             throw new ArgumentException("Whitespace encountered in atomContent - invalid");
         }
