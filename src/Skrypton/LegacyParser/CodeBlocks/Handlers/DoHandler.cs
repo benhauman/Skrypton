@@ -21,8 +21,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Determine whether we've got a "DO", "DO WHILE" or "DO UNTIL"
             if (!checkAtomTokenPattern(tokens, "DO", false))
                 return null;
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             if (tokens.Count < 3)
-                throw new ArgumentException("Insufficient tokens - invalid");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedLoop, blockStart, null); // "Do" at the end: not closed
 
             var lineIndexOfStartOfConstruct = tokens[0].LineIndex;
             var preConditionStartToken = getToken(tokens, 1, new List<Type> { typeof(AtomToken), typeof(AbstractEndOfStatementToken) });
@@ -64,7 +65,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             var codeBlockHandler = new CodeBlockHandler(["LOOP"]);
             var blockContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedLoop, blockStart, null);
             tokens.RemoveAt(0); // Remove "LOOP"
 
             // Remove post-condition content (if any)

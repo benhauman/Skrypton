@@ -37,6 +37,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 if (checkAtomTokenPattern(tokens, matchPattern, false))
                 {
                     var lineIndexOfExit = tokens[0].LineIndex;
+                    IToken kindToken = tokens[1];
                     var requireAnEndOfStatementToken = (tokens.Count > matchPattern.Length);
                     if (requireAnEndOfStatementToken)
                     {
@@ -47,7 +48,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     tokens.RemoveRange(0, matchPattern.Length);
                     if (requireAnEndOfStatementToken)
                         tokens.RemoveRange(0, 1);
-                    return new ExitStatement(exitPair.ExitType, lineIndexOfExit);
+                    return new ExitStatement(exitPair.ExitType, lineIndexOfExit) { KindToken = kindToken };
                 }
             }
 

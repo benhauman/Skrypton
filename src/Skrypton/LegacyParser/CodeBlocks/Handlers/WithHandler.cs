@@ -21,8 +21,9 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             if (!checkAtomTokenPattern(tokens, "WITH", matchCase: false))
                 return null;
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             if (tokens.Count < 4)
-                throw new ArgumentException("Insufficient tokens - invalid");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null); // "With x" at the end: not closed
 
             // The WITH target will normally be a NameToken - eg. "WITH a" - but may also be wrapped in brackets - eg. "WITH (a)" - or may even
             // be another redirected reference (from an ancester WITH) - eg. "WITH .Item". We'll use the StatementHandler to determine what
@@ -46,7 +47,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             var codeBlockHandler = new CodeBlockHandler(["END", "WITH"]);
             var blockContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
 
             // Remove end sequence tokens
             tokens.RemoveRange(0, endSequenceMet.Length);

@@ -175,11 +175,18 @@ namespace Skrypton.LegacyParser.ContentBreaking
                     int indexString = index + 1;
                     while (true)
                     {
-                        chr = scriptContent.Substring(indexString, 1);
-                        if (chr == "\n")
+                        if ((indexString >= scriptContent.Length) || (scriptContent[indexString] == '\n'))
                         {
-                            throw CompilationErrorLine.WithLine(new InvalidOperationException("Encountered line return in string content around line " + lineIndexForStartOfContent), lineIndexForStartOfContent);
+                            // a string that is not closed on its line: "Unterminated string constant" (1033) at the end of the line, as VBScript - it was a
+                            // message of Skrypton (issue #422)
+                            int lineStart = scriptContent.LastIndexOf('\n', index) + 1;
+                            int lineEnd = ((indexString > 0) && (indexString <= scriptContent.Length) && (scriptContent[indexString - 1] == '\r')) ? indexString - 1 : indexString;
+                            throw CompilationErrorLine.WithColumn(
+                                new SourceProcessingException(new SourceProcessingError(lineIndexForStartOfContent, CodeBlocks.Handlers.StatementHandler.UnterminatedStringConstant)),
+                                lineIndexForStartOfContent,
+                                lineEnd - lineStart);
                         }
+                        chr = scriptContent.Substring(indexString, 1);
 
                         if (chr != "\"")
                         {

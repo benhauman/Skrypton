@@ -41,6 +41,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
         private static IfBlock ProcessMultiLine(List<IToken> tokens, int offsetToTHEN)
         {
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             // ======================================================================
             // Notes on multi-line If's:
             // ======================================================================
@@ -87,15 +88,23 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             string[]? endSequenceMet = ["IF"];
             List<IfBlock.IfBlockSegment> ifContent = new List<IfBlock.IfBlockSegment>();
             List<IToken>? conditionTokens = null;
+            int lineOfTheElse = -1; // the line of the Else (issue #422)
             while (true)
             {
                 // First loop, we'll match this as the initial "IF" statement so we can
                 // grab the content after it..
                 if (endSequenceMet == null)
-                    throw new InvalidOperationException("Didn't find end sequence!");
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
 
                 // Remove the last end sequence tokens (on the first loop, this will
                 // actually remove the initial "IF" token)
+                // an Else / ElseIf after the Else is "Must be first statement on the line" (1042) at it, as VBScript - it was a message of
+                // Skrypton (issue #422)
+                // (on a line of its own it is "Expected 'End'" at it - the If is not closed after its Else)
+                if ((endSequenceMet.Length == 1) && ifContent.Any(segment => segment is IfBlock.IfBlockElseSegment))
+                    throw StatementHandler.ErrorAt((tokens[0].LineIndex == lineOfTheElse) ? StatementHandler.MustBeFirstStatementOnTheLine : StatementHandler.ExpectedEnd, tokens[0], null);
+                if ((endSequenceMet.Length == 1) && endSequenceMet[0].Equals("ELSE", StringComparison.OrdinalIgnoreCase))
+                    lineOfTheElse = tokens[0].LineIndex;
                 tokens.RemoveRange(0, endSequenceMet.Length);
 
                 // The sequences that indicate further content are single-token ("IF",
@@ -123,7 +132,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 var codeBlockHandler = new CodeBlockHandler(endSequences);
                 var blockContent = codeBlockHandler.Process(tokens, out endSequenceMet);
                 if (endSequenceMet == null)
-                    throw new InvalidOperationException("Didn't find end sequence!");
+                    throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
 
                 // Record this content block
                 if (conditionTokens == null)

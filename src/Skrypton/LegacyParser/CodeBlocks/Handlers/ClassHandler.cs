@@ -21,6 +21,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Look for start of function declaration
             if (!checkAtomTokenPattern(tokens, "CLASS", false))
                 return null;
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
+            using IDisposable nesting = BlockNesting.EnterClass(blockStart); // a class in a procedure or a class is Syntax error (issue #422)
             StatementHandler.ThrowIfNotAName(tokens[1], tokens[0]); // "Class If" (issue #422 F38)
             if (!(tokens[1] is AtomToken))
                 return null;
@@ -34,7 +36,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             var codeBlockHandler = new CodeBlockHandler(["END", "CLASS"]);
             var functionContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find encounter end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
 
             // Remove end sequence tokens
             tokens.RemoveRange(0, endSequenceMet.Length);

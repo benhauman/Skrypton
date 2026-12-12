@@ -60,7 +60,17 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                             }
                             else
                             {
-                                throw new SourceProcessingException("Encountered must-handle keyword in statement content, this should have been handled by a previous AbstractBlockHandler: \"" + token.Content + "\", line " + (token.LineIndex + 1) + " (this often indicates a mismatched block terminator, such as an END SUB when an END FUNCTION was expected)");
+                                // a terminator without its block, as VBScript: "Loop" 1038, "Next" 1055, "End If" / "Wend" / "Case" / "Else" 1024 at the
+                                // keyword; a keyword inside a statement is "Expected end of statement" - it was a message of Skrypton (issue #422)
+                                string message = (index != 0)
+                                    ? ExpectedEndOfStatement
+                                    : atToken.ContentUpperX().UpperText switch
+                                    {
+                                        "LOOP" => LoopWithoutDo,
+                                        "NEXT" => UnexpectedNext,
+                                        _ => ExpectedStatement,
+                                    };
+                                throw ErrorAt(message, token, null);
                             }
                         }
                     }
@@ -238,6 +248,20 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// The message of two values next to each other inside brackets (VBScript error 1006): "x = (a b)", "x = f(1, a b)"
         /// </summary>
         internal const string ExpectedCloseBrace = "Expected ')'";
+
+        // The errors of the block structure, as VBScript (issue #422): a block that is not closed - If, Sub, Function, Class, Select, With 1014, Do 1019,
+        // For 1020, While 1018 (reported at the first token of the block); a terminator without its block - Loop 1038, Next 1055, End / Wend / Case /
+        // Else 1024 (Expected statement); a string that is not closed 1033; Exit outside of its block 1039; a second Else 1042
+        internal const string ExpectedEnd = "Expected 'End'";
+        internal const string ExpectedLoop = "Expected 'Loop'";
+        internal const string ExpectedNext = "Expected 'Next'";
+        internal const string ExpectedWend = "Expected 'Wend'";
+        internal const string LoopWithoutDo = "'loop' without 'do'";
+        internal const string UnexpectedNext = "Unexpected 'Next'";
+        internal const string ExpectedStatement = "Expected statement";
+        internal const string UnterminatedStringConstant = "Unterminated string constant";
+        internal const string InvalidExitStatement = "Invalid 'exit' statement";
+        internal const string MustBeFirstStatementOnTheLine = "Must be first statement on the line";
 
         /// <summary>
         /// Two values next to each other in the expression of an assignment, without an operator between them (a name with a space in it: "x = s essi

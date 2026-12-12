@@ -57,6 +57,22 @@ namespace Skrypton.LegacyParser
         }
 
         /// <summary>
+        /// Records the 1-based line and the 0-based column of a position without a token (the end of a line: a string that is not closed - issue #422)
+        /// on a new exception and returns it (to throw it)
+        /// </summary>
+        internal static TException WithColumn<TException>(TException exception, int lineIndex, int column)
+            where TException : Exception
+        {
+            Record(exception, lineIndex);
+            if ((column >= 0) && !exception.Data.Contains(ColumnDataKey))
+            {
+                exception.Data[ColumnDataKey] = column;
+                exception.Data[LengthDataKey] = 0;
+            }
+            return exception;
+        }
+
+        /// <summary>
         /// The recorded 0-based column, -1 if there is none
         /// </summary>
         internal static int GetColumn(Exception exception) => (exception.Data[ColumnDataKey] is int column) ? column : -1;

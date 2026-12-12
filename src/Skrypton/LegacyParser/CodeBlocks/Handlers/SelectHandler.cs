@@ -29,6 +29,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 return null;
             }
 
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             // Trim out "SELECT CASE" tokens
             tokens.RemoveRange(0, 2);
 
@@ -104,13 +105,20 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
                         break;
                     }
+                    else
+                    {
+                        throw StatementHandler.ErrorAt(StatementHandler.SyntaxError, token, null); // a statement before the first Case (issue #422)
+                    }
                 }
                 else
                 {
-                    throw new InvalidOperationException("Invalid token encountered in SELECT CASE block [" + token.GetType().ToString() + "]");
+                    // a statement before the first Case is "Syntax error", as VBScript - it was a message of Skrypton (issue #422)
+                    throw StatementHandler.ErrorAt(StatementHandler.SyntaxError, token, null);
                 }
             }
             tokens.RemoveRange(0, openingComments.Count + tokensIgnored.Count);
+            if (tokens.Count == 0)
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null); // no Case and no End Select: not closed (issue #422)
 
             // Unless we hit "END SELECT" straight away, process CASE blocks
             SelectBlock.CaseBlockElseSegment? caseElseContent = null;
@@ -170,7 +178,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     List<ICodeBlock> blockContent = codeBlockHandler.Process(tokens, out endSequenceMet);
                     if (endSequenceMet == null)
                     {
-                        throw new InvalidOperationException("Didn't find end sequence!");
+                        throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
                     }
 
                     // Add to CASE block list
