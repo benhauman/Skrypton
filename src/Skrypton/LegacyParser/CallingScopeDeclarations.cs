@@ -50,13 +50,19 @@ namespace Skrypton.LegacyParser
             if ((nesting > 0) || (statement.Count < 2) || !IsKeyword(statement[0], "DIM"))
                 return statement.ToArray();
 
+            // the statement is checked as VBScript checks it before it is removed - a name that is missing (Dim 1), a dimension that is not a number,
+            // two values next to each other, a name declared twice in the code (Name redefined): they ran without an error (issue #422 F51)
+            int lineIndex = statement[0].LineIndex;
+            CodeBlocks.CodeBlockHandler.RootBlock.Process(statement.Concat(new IToken[] { new EndOfStatementNewLineToken(lineIndex) }).ToList(), out string[]? _);
+
             // Dim a, b(3): "a" and "b" are declared in the scope; "ReDim b(3)" creates the array
             var arrays = new List<IToken>();
-            int lineIndex = statement[0].LineIndex;
             foreach (List<IToken> variable in SplitVariables(statement.Skip(1)))
             {
                 if (variable.Count == 0)
                     continue;
+                if (declaredNames.Contains(variable[0].Content, StringComparer.OrdinalIgnoreCase))
+                    throw CompilationErrorLine.WithPosition(new Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException((variable[0] as NameToken) ?? new NameToken(variable[0].Content, variable[0].LineIndex)), variable[0]);
                 declaredNames.Add(variable[0].Content);
                 bool hasDimensions = (variable.Count > 3) && (variable[1] is OpenBrace); // b(3) - not b() (a dynamic array: declared)
                 if (!hasDimensions)
