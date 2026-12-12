@@ -24,6 +24,21 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim a : a = 5 : a.Foo")]
         [DataRow("x = Array(1)(5)")]
         [DataRow("Err.Raise 5, \"MySrc\", \"My description\"")]
+        [DataRow("x = Right(\"a\", -1)")] // issue #422 F41: it was 'LEFT'
+        [DataRow("x = Left(\"a\", -1)")]
+        [DataRow("x = Chr(256)")]
+        [DataRow("x = InStr(0, \"a\", \"a\")")]
+        [DataRow("x = InStrRev(\"a\", \"a\", 0)")]
+        [DataRow("x = Asc(\"\")")]
+        [DataRow("x = Asc(Null)")]
+        [DataRow("x = AscW(\"\")")]
+        [DataRow("x = WeekdayName(0)")]
+        [DataRow("x = Escape(Null)")]
+        [DataRow("x = Unescape(Null)")]
+        [DataRow("x = CBool(\"abc\")")]
+        [DataRow("x = Chr(Null)")] // issue #422 F42: it was Chr(0)
+        [DataRow("x = Eval(\"1 +\")")] // issue #422 F43: it was a message of Skrypton
+        [DataRow("x = 2 * Eval(\"1 2\")")]
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");

@@ -556,14 +556,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             {
                 return 0;
             }
+            // Chr(Null) is error 94 and Chr("") error 13, as with VBScript - they were Chr(0) (issue #422 F42)
             if (value == DBNull.Value)
-            {
-                return 0;
-            }
-            if (value is string and "")
-            {
-                return 0;
-            }
+                throw new InvalidUseOfNullException("'Null'");
 
             object? valueX = _valueRetriever.VAL(value, exceptionMessageForInvalidContent);
             //return GetAsNumber<byte>(valueX, exceptionMessageForInvalidContent, Convert.ToByte);
@@ -590,7 +585,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 }
                 catch (System.OverflowException e) // for -0.6
                 {
-                    throw new InvalidProcedureCallOrArgumentException("'CHR'", e);
+                    throw new InvalidProcedureCallOrArgumentException("'Chr'", e);
                 }
             }
         }
@@ -879,7 +874,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         public object ROUND(object expression) => ROUNDCore(expression, 0);
         public object ROUND(object expression, object numDecimalPlaces)
         {
-            int nDecimals = GetAsNumber<int>(numDecimalPlaces, "'ROUND'", Convert.ToInt32);
+            int nDecimals = GetAsNumber<int>(numDecimalPlaces, "'Round'", Convert.ToInt32);
             return ROUNDCore(expression, nDecimals);
         }
         private object ROUNDCore(object value, int nDecimals)
@@ -949,14 +944,14 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             var valueSafe = _valueRetriever.VAL(value);
             if (valueSafe == null)
-                throw new InvalidProcedureCallOrArgumentException($"value is null. value:{value}");
+                throw new InvalidProcedureCallOrArgumentException("'Asc' (Empty)");
             if (valueSafe == DBNull.Value)
-                throw new InvalidUseOfNullException($"result is null. value:{valueSafe}");
+                throw new InvalidUseOfNullException("'Null'");
 
             string s = CSTR(valueSafe);
 #pragma warning disable CA1820 // Test for empty strings using string length
             if (VBScriptByteStrings.CharacterLength(s) == 0) // also a single byte (ChrB(65)) - issue #237
-                throw new InvalidProcedureCallOrArgumentException($"empty text is not supported. s:{s}");
+                throw new InvalidProcedureCallOrArgumentException("'Asc' (an empty string)");
 #pragma warning restore CA1820 // Test for empty strings using string length
 
             char characterValue = s[0];
@@ -966,14 +961,14 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             var valueSafe = _valueRetriever.VAL(value);
             if (valueSafe == null)
-                throw new InvalidProcedureCallOrArgumentException($"value is null. value:{value}");
+                throw new InvalidProcedureCallOrArgumentException("'AscW' (Empty)");
             if (valueSafe == DBNull.Value)
-                throw new InvalidUseOfNullException($"valueSafe is null");
+                throw new InvalidUseOfNullException("'Null'");
 
             string s = CSTR(valueSafe);
 #pragma warning disable CA1820 // Test for empty strings using string length
             if (VBScriptByteStrings.CharacterLength(s) == 0) // also a single byte (ChrB(65)) - issue #237
-                throw new InvalidProcedureCallOrArgumentException($"empty text is not supported. s:{s}");
+                throw new InvalidProcedureCallOrArgumentException("'AscW' (an empty string)");
 #pragma warning restore CA1820 // Test for empty strings using string length
 
             return (short)s[0];
@@ -984,13 +979,13 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Windows-1252 maps '€' (Unicode U+20AC = 8364) to a single byte 0x80. => cannot just cast 8364 to byte! => encode the character to bytes using Encoding!
             try
             {
-                byte b = CBYTECore(value, "'CHR'");
+                byte b = CBYTECore(value, "'Chr'");
                 char result = Windows1252.GetChars([b])[0]; // not Encoding.UTF8 for VBScript
                 return new string(result, 1);
             }
             catch (VBScriptOverflowException e)
             {
-                throw new InvalidProcedureCallOrArgumentException("'CHR'", e);
+                throw new InvalidProcedureCallOrArgumentException("'Chr'", e);
             }
         }
 
@@ -1069,12 +1064,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidUseOfNullException("startIndex may not be null");
             int startIndexInt = CLNG(startIndex, "'InStr'");
             if (startIndexInt <= 0)
-                throw new InvalidProcedureCallOrArgumentException("'INSTR' (startIndex must be a positive integer)");
+                throw new InvalidProcedureCallOrArgumentException("'InStr' (startIndex must be a positive integer)");
             if (compareMode == DBNull.Value)
                 throw new InvalidUseOfNullException("compareMode may not be null");
             int compareModeInt = CLNG(compareMode, "'InStr'");
             if ((compareModeInt != 0) && (compareModeInt != 1))
-                throw new InvalidProcedureCallOrArgumentException("'INSTR' (compareMode may only be 0 or 1)");
+                throw new InvalidProcedureCallOrArgumentException("'InStr' (compareMode may only be 0 or 1)");
 
             // Deal with null-ish special cases
             if ((valueToSearch == DBNull.Value) || (valueToSearchFor == DBNull.Value))
@@ -1118,12 +1113,12 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidUseOfNullException("startIndex may not be null");
             int startIndexInt = CLNG(startIndex, "'InStrRev'");
             if ((startIndexInt == 0) || (startIndexInt < -1))
-                throw new InvalidProcedureCallOrArgumentException("'INSTRREV' (startIndex must be a positive integer or -1)");
+                throw new InvalidProcedureCallOrArgumentException("'InStrRev' (startIndex must be a positive integer or -1)");
             if (compareMode == DBNull.Value)
                 throw new InvalidUseOfNullException("compareMode may not be null");
             int compareModeInt = CLNG(compareMode, "'InStrRev'");
             if ((compareModeInt != 0) && (compareModeInt != 1))
-                throw new InvalidProcedureCallOrArgumentException("'INSTRREV' (compareMode may only be 0 or 1)");
+                throw new InvalidProcedureCallOrArgumentException("'InStrRev' (compareMode may only be 0 or 1)");
 
             // Deal with null-ish special cases
             if ((valueToSearch == DBNull.Value) || (valueToSearchFor == DBNull.Value))
@@ -1190,7 +1185,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidUseOfNullException($"maxvalue is null. value:{value}, maxvalue:{maxLength}");
             int maxLengthInt = CLNG(maxLengthSafe, "'Left'");
             if (maxLengthInt < 0)
-                throw new InvalidProcedureCallOrArgumentException("'LEFT' (maxLength may not be a negative value)");
+                throw new InvalidProcedureCallOrArgumentException("'Left' (maxLength may not be a negative value)");
 
             // Deal with special cases
             if (valueSafe == null)
@@ -1228,7 +1223,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 throw new InvalidUseOfNullException($"maxvalue is null. value:{value}, maxvalue:{maxLength}");
             int maxLengthInt = CLNG(maxLengthSafe, "'Right'");
             if (maxLengthInt < 0)
-                throw new InvalidProcedureCallOrArgumentException("'LEFT' (maxLength may not be a negative value)");
+                throw new InvalidProcedureCallOrArgumentException("'Right' (maxLength may not be a negative value)");
 
             // Deal with special cases
             if (valueSafe == null)
@@ -1447,11 +1442,11 @@ namespace Skrypton.RuntimeSupport.Implementations
         private const string NonEscapedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@*_+-./";
         public object ESCAPE(object? value)
         {
-            value = _valueRetriever.VAL(value, "'ESCAPE'");
+            value = _valueRetriever.VAL(value, "'Escape'");
             if (value == null)
                 return "";
             else if (value == DBNull.Value)
-                throw new InvalidUseOfNullException("Escape / Unescape"); // error 94, as with VBScript (issue #242)
+                throw new InvalidUseOfNullException("'Escape'"); // error 94, as with VBScript (issue #242)
 
             string valueString = _valueRetriever.STR(value);
 #pragma warning disable CA1820 // Test for empty strings using string length
@@ -1493,11 +1488,11 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
         public object UNESCAPE(object? value)
         {
-            value = _valueRetriever.VAL(value, "'UNESCAPE'");
+            value = _valueRetriever.VAL(value, "'Unescape'");
             if (value == null)
                 return "";
             else if (value == DBNull.Value)
-                throw new InvalidUseOfNullException("Escape / Unescape"); // error 94, as with VBScript (issue #242)
+                throw new InvalidUseOfNullException("'Unescape'"); // error 94, as with VBScript (issue #242)
 
             string valueString = _valueRetriever.STR(value);
 #pragma warning disable CA1820 // Test for empty strings using string length
@@ -2253,7 +2248,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             int numericValue = CLNG(value, "'WeekdayName'");
             if ((numericValue < 1) || (numericValue > 7))
-                throw new InvalidProcedureCallOrArgumentException($"numericValue not in supported range. numericValue:{numericValue}");
+                throw new InvalidProcedureCallOrArgumentException($"'WeekdayName' ({numericValue} is not 1 to 7)");
 
             bool booleanAbbreviate = !(abbreviate is System.Reflection.Missing) && CBOOL(abbreviate, "'WeekdayName'"); // omitted: False (issue #284) // TODO: Ensure that this behaviour is correct (including errors) and ensure evaluate arguments in correct order
 
@@ -2473,6 +2468,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return null!;
             if ((callingScope == null) || (ScriptChunkRunner == null))
                 throw new NotImplementedException("Dynamic script evaluation. Code:" + value);
+            if ((value is string code) && string.IsNullOrWhiteSpace(code))
+                throw new SyntaxError("'Eval' (no expression)"); // Eval("") is error 1002, as with VBScript - it was 450 (issue #422 F43)
             return ScriptChunkRunner.Evaluate(this, callingScope, (value as string) ?? CSTR(value))!;
         }
 
