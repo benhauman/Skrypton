@@ -35,6 +35,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             if (!checkAtomTokenPattern(tokens, ["FOR", "EACH"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start FOR EACH");
+            StatementHandler.ThrowIfNotAName((tokens.Count > 2) ? tokens[2] : null, tokens[1]); // "For Each Sub In" (issue #422 F38)
             if (!checkAtomTokenPattern(tokens, 3, ["IN"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start have IN keyword");
             if (!(tokens[2] is AtomToken))
@@ -68,6 +69,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             if (!checkAtomTokenPattern(tokens, ["FOR"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start FOR EACH");
+            StatementHandler.ThrowIfNotAName((tokens.Count > 1) ? tokens[1] : null, tokens[0]); // "For If = 1" (issue #422 F38)
             if (!checkAtomTokenPattern(tokens, 2, ["="], false))
                 throw new ArgumentException("Invalid tokens - doesn't start have \"=\" comparison");
             if (!(tokens[2] is AtomToken))
