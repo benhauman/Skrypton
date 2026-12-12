@@ -1095,7 +1095,8 @@ namespace Skrypton.RuntimeSupport.Components
         [IsDefault]
         public T Item(object name)
         {
-            string key = Convert.ToString(name, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            // a key that is not a string (a number, a Boolean, Empty) is error 5, as scrrun (issue #422 T2)
+            string key = (name as string) ?? throw new InvalidProcedureCallOrArgumentException($"'Collection.Item' ({name} is not a name)");
             return _items.FirstOrDefault(i => string.Equals(_name(i), key, StringComparison.OrdinalIgnoreCase) || string.Equals(_path(i), key, StringComparison.OrdinalIgnoreCase))
                 ?? throw ((typeof(T) == typeof(IFile)) ? ScriptonFileSystemObject.FileNotFound(key) : ScriptonFileSystemObject.PathNotFound(key));
         }
