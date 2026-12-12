@@ -20,6 +20,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("HTMLDocument")] // TypeName(CreateObject("htmlfile")) (as with Windows VBScript)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(445)] // a property as a call statement ("doc.title") is 445 Object doesn't support this action (verified with cscript - issue #422 T5)
     internal sealed class ScriptonHtmlFile : ScriptonIReflectOnClrType
     {
         public const string ProgId = "htmlfile";

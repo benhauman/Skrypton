@@ -22,6 +22,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("WinHttpRequest")] // TypeName(CreateObject("WinHttp.WinHttpRequest.5.1")) (as with Windows VBScript)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(0)] // a property as a call statement ("r.ResponseBody") reads it, as WinHttp (verified with cscript - issue #422 T5)
     internal sealed class ScriptonWinHttpRequest : ScriptonIReflectOnClrType, IScriptEventSource
     {
         public const string ProgId = "WinHttp.WinHttpRequest.5.1";

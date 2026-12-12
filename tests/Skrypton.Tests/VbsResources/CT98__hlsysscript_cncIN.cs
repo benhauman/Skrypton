@@ -17,7 +17,7 @@ namespace TranslatedProgram
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
 
             //---------------------------------------------------------------------------------------- main ---
-            _.CALLm1v0(this, _outer, "ProcessIn");
+            _.CALLm1v0(_.STATEMENTCALL(this), _outer, "ProcessIn");
         }
     }
     public sealed class GlobalReferences : GlobalReferencesBaseT<EnvironmentReferences>
@@ -37,38 +37,38 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object mailRequest = null;
             object extendCaseSuccess = null;
-            _.CALLm1v1(this, _outer, "LogText", "ProcessRequestMail start.");
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "ProcessRequestMail start.");
 
             mailRequest = _.OBJ(_.CALLm0argp(this, _env.session, _.ARGS.Val("mailrequest")));
 
-            _.CALLm1v1(this, _outer, "LogText", _.CONCAT("mail subject: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "subject")));
-            _.CALLm1v1(this, _outer, "LogText", _.CONCAT("mail To: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To")));
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", _.CONCAT("mail subject: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "subject")));
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", _.CONCAT("mail To: ", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To")));
 
             if (_.IF(_.CALLm1v1(this, _outer, "IsAutoReplyMail", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"))))
             {
-                _.CALLm1v1(this, _outer, "LogText", "Out of Office AutoReply");
+                _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "Out of Office AutoReply");
                 return;
             }
 
             extendCaseSuccess = _.VAL(_.CALLm1v1(this, _outer, "TryExtendCase", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject")));
             if (_.IF(_.EQ(extendCaseSuccess, false)))
             {
-                _.CALLm1v1(this, _outer, "LogText", "Extend case failed. Start new process");
+                _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "Extend case failed. Start new process");
                 if (_.IF(_.CALLm1v1(this, _outer, "IsFMMail", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To"))))
                 {
-                    _.CALLm1v1(this, _outer, "StartNewFMWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _outer, "StartNewFMWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
                 }
                 else if (_.IF(_.CALLm1v1(this, _outer, "IsHRMail", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To"))))
                 {
-                    _.CALLm1v1(this, _outer, "StartNewHRWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _outer, "StartNewHRWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
                 }
                 else
                 {
-                    _.CALLm1v1(this, _outer, "StartNewWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _outer, "StartNewWorkflow", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject"));
                 }
             }
 
-            _.CALLm1v1(this, _outer, "LogText", "ProcessRequestMail end.");
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "ProcessRequestMail end.");
         }
         //--------------------------------------------------------------------------------------- IsAutoReplyMail ---
         public object IsAutoReplyMail(ref object mailSubject)
@@ -118,13 +118,13 @@ namespace TranslatedProgram
             finally { mailSubject = mailSubject_vref; }
             if (_.IF(_.GT(_.NullableNUM(_.LEN(refNumber)), (Int16)0)))
             {
-                _.CALLm1v1(this, _outer, "LogText", "RefNumber > 0");
+                _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "RefNumber > 0");
                 caseToExtend = _.OBJ(_.CALLm1argp(this, _.NnO(_env.session, null), "GetCaseByReferenceNumber", _.ARGS.Ref(refNumber, v2 => { refNumber = v2; })));
                 if (_.IF(_.CALLm1argp(this, _.NnO(_env.session, null), "CanExtendWorkflowCase", _.ARGS.Ref(caseToExtend, v3 => { caseToExtend = v3; }))))
                 {
-                    _.CALLm1v1(this, _outer, "LogText", "CanExtend");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "CanExtend");
                     reportText = _.VAL(_.CALLm1argp(this, _.NnO(_env.session, null), "DoExtendWorkflowCase", _.ARGS.Ref(caseToExtend, v4 => { caseToExtend = v4; })));
-                    _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v5 => { reportText = v5; }));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v5 => { reportText = v5; }));
                     retVal = true;
                 }
             }
@@ -157,7 +157,7 @@ namespace TranslatedProgram
             if (ifResult)
             {
                 reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "RequestFulfillment"));
-                _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v10 => { reportText = v10; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v10 => { reportText = v10; }));
                 return;
             }
             bool ifResult2;
@@ -170,7 +170,7 @@ namespace TranslatedProgram
             if (ifResult2)
             {
                 reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "IncidentManagement"));
-                _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v15 => { reportText = v15; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v15 => { reportText = v15; }));
                 return;
             }
             bool ifResult3;
@@ -183,7 +183,7 @@ namespace TranslatedProgram
             if (ifResult3)
             {
                 reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "ChangeManagement"));
-                _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v20 => { reportText = v20; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v20 => { reportText = v20; }));
                 return;
             }
             bool ifResult4;
@@ -196,7 +196,7 @@ namespace TranslatedProgram
             if (ifResult4)
             {
                 reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "FacilityIncidentManagement"));
-                _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v25 => { reportText = v25; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v25 => { reportText = v25; }));
                 return;
             }
             bool ifResult5;
@@ -209,11 +209,11 @@ namespace TranslatedProgram
             if (ifResult5)
             {
                 reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "HRRequestManagement"));
-                _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v30 => { reportText = v30; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v30 => { reportText = v30; }));
                 return;
             }
             reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "Request"));
-            _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v31 => { reportText = v31; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v31 => { reportText = v31; }));
         }
         //--------------------------------------------------------------------------------------- StartNewFMWorkflow ---
         public void StartNewFMWorkflow(ref object mailSubject)
@@ -222,7 +222,7 @@ namespace TranslatedProgram
             object reportText = null;
 
             reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "FacilityIncidentManagement"));
-            _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v32 => { reportText = v32; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v32 => { reportText = v32; }));
         }
         //--------------------------------------------------------------------------------------- StartNewHRWorkflow ---
         public void StartNewHRWorkflow(ref object mailSubject)
@@ -231,7 +231,7 @@ namespace TranslatedProgram
             object reportText = null;
 
             reportText = _.VAL(_.CALLm1v1(this, _.NnO(_env.session, null), "NewWorkflowFromMail", "HRRequestManagement"));
-            _.CALLm1argp(this, _outer, "LogText", _.ARGS.Ref(reportText, v33 => { reportText = v33; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _outer, "LogText", _.ARGS.Ref(reportText, v33 => { reportText = v33; }));
         }
         //--------------------------------------------------------------------------------------- LogText ---
         public void LogText(ref object sText)
@@ -269,7 +269,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object IsFMMail_retVal = null;
             object retVal = null;
-            _.CALLm1v1(this, _outer, "LogText", "IsFMMail called");
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "IsFMMail called");
             retVal = false;
             if (_.IF(_.EQ(_.NullableSTR(mailTo), "haustechnik@helplinedemo.de")))
             {
@@ -285,7 +285,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object IsHRMail_retVal = null;
             object retVal = null;
-            _.CALLm1v1(this, _outer, "LogText", "IsHRMail called");
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "IsHRMail called");
             retVal = false;
             if (_.IF(_.EQ(_.NullableSTR(mailTo), "personal@helplinedemo.de")))
             {
@@ -302,7 +302,7 @@ namespace TranslatedProgram
             object IsWFEmail_retVal = null;
             object item = null;
             object retVal = null;
-            _.CALLm1v1(this, _outer, "LogText", "IsWFEmail called");
+            _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "IsWFEmail called");
             retVal = false;
 
             var enumerationContent2 = _.ENUMERABLE(keywordList).GetEnumerator();
@@ -317,7 +317,7 @@ namespace TranslatedProgram
                 item = enumerationContent2.Current;
                 if (_.IF(_.GT(_.NullableNUM(_.INSTR((Int16)1, mailSubject, item, (Int16)1)), (Int16)0)))
                 {
-                    _.CALLm1v1(this, _outer, "LogText", _.CONCAT("IsWFEmail - ", item));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", _.CONCAT("IsWFEmail - ", item));
                     retVal = true;
                     break;
                 }

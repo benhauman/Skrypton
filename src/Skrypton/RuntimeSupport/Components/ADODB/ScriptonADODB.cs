@@ -23,6 +23,7 @@ namespace Skrypton.RuntimeSupport.Components
     [DefaultMember("ConnectionString")] // "cmd.ActiveConnection = cn" (without Set) is the connection string, as with ADO (issue #177)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(450)] // a property as a call statement ("rs.EOF") is 450 in ADO, not 438 (verified with cscript - issue #422 T5)
     internal sealed class ScriptonADODBConnection : ScriptonIReflectOnClrType, IScriptEventSource
     {
         public const string ProgId = "ADODB.Connection";
@@ -404,6 +405,7 @@ namespace Skrypton.RuntimeSupport.Components
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     [DefaultMember("Parameters")]
+    [PropertyCallStatementError(450)] // a property as a call statement ("rs.EOF") is 450 in ADO, not 438 (verified with cscript - issue #422 T5)
     internal sealed class ScriptonADODBCommand : ScriptonIReflectOnClrType
     {
         public const string ProgId = "ADODB.Command";
@@ -756,6 +758,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("Stream")]
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(450)] // a property as a call statement ("rs.EOF") is 450 in ADO, not 438 (verified with cscript - issue #422 T5)
     internal sealed class ScriptonADODBStream : ScriptonIReflectOnClrType, IDisposable
     {
         public const string ProgId = "ADODB.Stream";

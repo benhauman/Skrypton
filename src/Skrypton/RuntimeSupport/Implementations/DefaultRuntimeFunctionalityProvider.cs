@@ -516,6 +516,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             if (IsVBScriptNothing(l) && IsVBScriptNothing(r))
                 return true;
+            if ((l == null) || (r == null))
+                throw new ObjectRequiredException("Empty in Is"); // no name, as VBScript - Empty is not an object: "e Is Nothing" is error 424, as VBScript (issue #422 T7, decision D1-B)
             return _valueRetriever.OBJ(l, "'Is'") == _valueRetriever.OBJ(r, "'Is'");
         }
 
@@ -2432,6 +2434,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         // The code that is known when the script is translated is translated with the script (issue #256); code of the run time is not implemented
         // yet. Execute / ExecuteGlobal of a value that is not a string (Empty, Null, a number) is a Type mismatch, Execute "" does nothing; Eval(Empty)
         // is Empty (as Windows VBScript)
+        public object STATEMENTCALL(object? context) => new StatementCallContext(context);
+
         public void CALLSTATEMENT(object value)
         {
             // Nothing and the values that are not objects: Type mismatch (verified with cscript - issue #328)

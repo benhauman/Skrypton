@@ -68,35 +68,35 @@ namespace TranslatedProgram
                 if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelVIP")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)142, (Int16)139, (Int16)254)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminDitzingen")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminTG")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelSAPKeyUserTUS")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelNon")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", "");
                 }
@@ -292,7 +292,7 @@ namespace TranslatedProgram
             }
 
             //Status auf "In Bearbeitung" setzen
-            _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusInProgress");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusInProgress");
 
             //Wenn Vorgang erweitert wird, wird die Zuständigkeit des Agenten ermittelt und gestezt.
             GetLastSUIdx = (Int16)0;
@@ -308,11 +308,11 @@ namespace TranslatedProgram
                     responsibility = _.VAL(_.CALLm1v5(this, _.NnO(Person, "Person"), "GetValue", "PersonGeneralTrumpf.Responsibility", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                     if (_.IF(_.EQ(_.NullableSTR(responsibility), "ResponsibilityBSZDitzingen")))
                     {
-                        _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Responsibility", (Int16)0, (Int16)0, (Int16)0, "ResponsibilityBSZDitzingen");
+                        _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Responsibility", (Int16)0, (Int16)0, (Int16)0, "ResponsibilityBSZDitzingen");
                     }
                     else
                     {
-                        _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Responsibility", (Int16)0, (Int16)0, (Int16)0, "ResponsibilityLocalIT");
+                        _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Responsibility", (Int16)0, (Int16)0, (Int16)0, "ResponsibilityLocalIT");
                     }
                 }
             }
@@ -342,7 +342,7 @@ namespace TranslatedProgram
             }
 
             //Bei 2nd Level Dialog setzen der Benachrichtigung auf Email
-            _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, "DefaultNotificationEmail");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, "DefaultNotificationEmail");
 
         }
         public void SearchAsset_AfterExecute()
@@ -368,15 +368,15 @@ namespace TranslatedProgram
             objO = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchAsset, null), "GetObject", "product", false));
             objT = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchAsset, null), "GetObject", "product", true));
 
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "AssetGeneral.AssetName", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "AssetGeneral.Hostname", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "TrumpfAssetGeneral.CINumber", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "AssetGeneral.AssetName", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "AssetGeneral.Hostname", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "TrumpfAssetGeneral.CINumber", (Int16)0, (Int16)0, (Int16)0, "");
 
             //Prüft ob Anfrager Objekt nicht vorhanden ist
             //Check wether the Caller object exist
             if (_.IF(_.OR(_.EQ(_.ISOBJECT(_env.hlCaller), false), _.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_env.hlCaller, null), "objID")), (Int16)0))))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.CostCenter", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.CostCenter", (Int16)0, (Int16)0, (Int16)0, "");
             }
 
             //Status der Inventarsuche prüfen, um die Bezeichnung des Suchbuttons zu setzen
@@ -496,35 +496,35 @@ namespace TranslatedProgram
                 if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelVIP")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)1);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)142, (Int16)139, (Int16)254)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminDitzingen")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)2);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelITAdminTG")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)3);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelSAPKeyUserTUS")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)4);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)205, (Int16)250, (Int16)255)));
                 }
                 else if (_.IF(_.EQ(_.NullableSTR(VIP), "VIPLevelNon")))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", false);
-                    _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
                     _.SETm1a0(this, _.NnO(_env.ComboVIPStatus, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", "");
                 }
@@ -591,21 +591,21 @@ namespace TranslatedProgram
             }
             if (_.IF(_.EQ(_.NullableSTR(sendmail), "EmailCallerYes")))
             {
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v4 => { strEmail = v4; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v5 => { strSubject = v5; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v4 => { strEmail = v4; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v5 => { strSubject = v5; }));
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
             }
             else
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchName", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchResult", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailTo", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchName", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchResult", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailTo", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", false);
@@ -620,11 +620,11 @@ namespace TranslatedProgram
             objO = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchCaller, null), "GetObject", "caller", false));
             objT = _.OBJ(_.CALLm1v2(this, _.NnO(_env.SearchCaller, null), "GetObject", "caller", true));
 
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "PersonGeneral.PersonSurname", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "PersonGeneral.PersonGivenName", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "PersonInformation.PersonOrganisation", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(objT, "objT"), "SetValue", "PersonInformation.PhoneNumber", (Int16)0, (Int16)0, (Int16)0, "");
-            _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.CostCenter", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "PersonGeneral.PersonSurname", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "PersonGeneral.PersonGivenName", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "PersonInformation.PersonOrganisation", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(objT, "objT"), "SetValue", "PersonInformation.PhoneNumber", (Int16)0, (Int16)0, (Int16)0, "");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.CostCenter", (Int16)0, (Int16)0, (Int16)0, "");
 
             //Status der Anfragersuche prüfen, um die Bezeichnung des Suchbuttons zu setzen
             //Check requester search status to set the caption of the button
@@ -639,7 +639,7 @@ namespace TranslatedProgram
             }
 
             //VIP-Status zurücksetzen
-            _.CALLm1v2(this, _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.ComboVIPStatus, null), "SelectItem", (Int16)0, (Int16)0);
             _.SETm1a0(this, _.NnO(_env.Person, null), "BackColor", _.VAL(_.RGB((Int16)248, (Int16)245, (Int16)240)));
 
         }
@@ -750,48 +750,48 @@ namespace TranslatedProgram
             }
             if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusSolved")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v7 => { strEmail = v7; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v8 => { strSubject = v8; }));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v7 => { strEmail = v7; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v8 => { strSubject = v8; }));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Red");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusClosed")))
             {
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v9 => { strEmail = v9; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v10 => { strSubject = v10; }));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v9 => { strEmail = v9; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v10 => { strSubject = v10; }));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Red");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", true);
                 if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
                 {
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
                 }
                 else
                 {
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                 }
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusTimephased")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v11 => { strEmail = v11; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v12 => { strSubject = v12; }));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v11 => { strEmail = v11; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v12 => { strSubject = v12; }));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Red");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", true);
@@ -802,17 +802,17 @@ namespace TranslatedProgram
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusWaitingforCustomer")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v13 => { strEmail = v13; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v14 => { strSubject = v14; }));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerYes");
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v13 => { strEmail = v13; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v14 => { strSubject = v14; }));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "SUINFO.PUBLISHED", (Int16)0, (Int16)0, (Int16)0, "1");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Red");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", true);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusWaitingforExtern")))
@@ -822,7 +822,7 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusToProof")))
@@ -832,18 +832,18 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusRouted")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusNew")))
@@ -853,18 +853,18 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
             else if (_.IF(_.EQ(_.NullableSTR(strIncStatus), "IncidentStatusInProgress")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Black");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.EditResubmissionTime, null), "Disabled", true);
-                _.CALLm1v0(this, _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.EditResubmissionTime, null), "DeleteContent");
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
             }
 
@@ -883,15 +883,15 @@ namespace TranslatedProgram
             {
                 _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", true);
                 _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", true);
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, "ImpactOne");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, "FunctionalRangePartFailure");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzAdministrativeProcess");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, "ImpactOne");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, "FunctionalRangePartFailure");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzAdministrativeProcess");
             }
             else
             {
                 _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", false);
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
             }
 
             if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
@@ -933,20 +933,20 @@ namespace TranslatedProgram
             object CheckOverView = null; /* Undeclared in source */
             object CheckSummaryHTML = null; /* Undeclared in source */
             //Priorität leeren, damit globale SLA´s auch runterstufen können
-            _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Priority", (Int16)0, (Int16)0, (Int16)0, "Priority5");
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Priority", (Int16)0, (Int16)0, (Int16)0, "Priority5");
 
             CheckOverView = "";
             CheckOverView = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.Overview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.NOTEQ(_.NullableSTR(CheckOverView), "")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.Overview", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.Overview", (Int16)0, (Int16)0, (Int16)0, "");
             }
             CheckSummaryHTML = "";
             CheckSummaryHTML = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.SummaryHTML.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             if (_.IF(_.NOTEQ(_.NullableSTR(CheckSummaryHTML), "")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
                 //Button "Übersicht" entsperren
                 _.SETm1a0(this, _.NnO(_env.ButtonShowOverView, null), "Disabled", false);
             }
@@ -980,13 +980,13 @@ namespace TranslatedProgram
                 cn = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Ditzingen oder TG auslesen
                 rs_resp = _.CREATEOBJECT("ADODB.Recordset");
                 rs_resp = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select responsibility from AgentID_responsibility where agentid = ", _.CSTR(agent))));
                 responsibility = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_resp, "rs_resp"), "fields", "responsibility"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_resp, "rs_resp"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_resp, "rs_resp"), "close");
 
                 //Keyword einlesen
                 kw = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
@@ -999,14 +999,14 @@ namespace TranslatedProgram
                     {
                         _.CHECKABORT();
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
-                        _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
                     if (_.IF(_.NOT(_.EQ(_.NullableSTR(kwo), ""))))
                     {
-                        _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v15 => { kwo = v15; }));
-                        _.CALLm1argp(this, _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v16 => { kwo = v16; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v15 => { kwo = v15; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v16 => { kwo = v16; }));
                     }
-                    _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "close");
                 }
                 else
                 {
@@ -1018,7 +1018,7 @@ namespace TranslatedProgram
                 }
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                 cn = VBScriptConstants.Nothing;
             }
 
@@ -1032,11 +1032,11 @@ namespace TranslatedProgram
 
             if (_.IF(_.EQ(_.NullableSTR(level), "EscalationLevelLevel2")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
             }
             if (_.IF(_.EQ(_.NullableSTR(level), "EscalationLevelLevel1")))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
             }
 
         }
@@ -1095,7 +1095,7 @@ namespace TranslatedProgram
                     //DB Verbindung öffnen
                     _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                     _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                    _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                     //Teamname auslesen
                     rs_team = _.CREATEOBJECT("ADODB.Recordset");
@@ -1103,7 +1103,7 @@ namespace TranslatedProgram
                     teamDisplayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "AgentTeam_Displayname"), null), "value"));
                     teamID = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "AgentTeam_ID"), null), "value"));
                     agent_displayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "Agent_Displayname"), null), "value"));
-                    _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
                     //Abfrage ob Speicherung als persönliches oder als Teamtemplate gewünscht wird
                     result = _.VAL(_.MSGBOX(_.CONCAT("Button YES => personal template for: ", agent_displayname, _.CHR((Int16)10), _.CHR((Int16)13), _.CHR((Int16)13), "or", _.CHR((Int16)10), _.CHR((Int16)13), _.CHR((Int16)13), "Button NO => team template for: ''", teamDisplayname, "''"), (Int16)4, "personal template or team template?"));
@@ -1119,7 +1119,7 @@ namespace TranslatedProgram
 
                     }
                     //Verbindung schließen
-                    _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
 
                 }
             }
@@ -1165,41 +1165,41 @@ namespace TranslatedProgram
                 cn = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Inhalte von agent_templates in das Recordset einlesen
                 rs = _.CREATEOBJECT("ADODB.Recordset");
                 rs = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select * from templater where template_id = ", templateid)));
 
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "Requesttype"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "Requesttype"), null), "value"));
                 if (_.IF(_.EQ(_.NullableSTR(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0)), "")))
                 {
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "descriptiontext"), null), "value"));
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "descriptiontext"), null), "value"));
                 }
                 else
                 {
                 }
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseDiagnosis.DiagnosisText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "diagnosistext"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseSolution.SolutionText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "solutiontext"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "keyword"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "Keywords.KeywordOrga", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "keywordorga"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.EscalationLevel", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EscalationLevel"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "Impact"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "FunctionalRange"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "ProductionalRelevance"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailCaller"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "IncidentStatus"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "DefaultNotification"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Convenience", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "PCAssoziated"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailBodytext"), null), "value"));
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailBodyRawtext"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseDiagnosis.DiagnosisText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "diagnosistext"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseSolution.SolutionText", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "solutiontext"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "keyword"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "Keywords.KeywordOrga", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "keywordorga"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.EscalationLevel", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EscalationLevel"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "Impact"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "FunctionalRange"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "ProductionalRelevance"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailCaller"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "IncidentStatus"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "DefaultNotification"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Convenience", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "PCAssoziated"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailBodytext"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailBodyRawtext"), null), "value"));
                 //hlObj.SetValue "EmailSUAttribute.EmailTo",0,0,0,rs.fields("EmailTo").value
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailCC"), null), "value"));
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailCC"), null), "value"));
                 strSubject = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.Subject", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v18 => { strSubject = v18; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v18 => { strSubject = v18; }));
                 if (_.IF(_.EQ(_.NullableSTR(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, (Int16)0)), "")))
                 {
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailSubject"), null), "value"));
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "EmailSubject"), null), "value"));
                 }
 
                 //Subject Setzen
@@ -1270,7 +1270,7 @@ namespace TranslatedProgram
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", true);
                     _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
-                    _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v19 => { strEmail = v19; }));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v19 => { strEmail = v19; }));
                 }
                 else
                 {
@@ -1285,15 +1285,15 @@ namespace TranslatedProgram
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", true);
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, "ImpactOne");
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, "FunctionalRangePartFailure");
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzAdministrativeProcess");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, "ImpactOne");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, "FunctionalRangePartFailure");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzAdministrativeProcess");
                 }
                 else
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", false);
                     _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", false);
-                    _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
+                    _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
                 }
 
                 if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
@@ -1330,11 +1330,11 @@ namespace TranslatedProgram
                 }
 
                 //Recordset schließen
-                _.CALLm1v0(this, _.NnO(rs, "rs"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs, "rs"), "close");
                 rs = VBScriptConstants.Nothing;
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                 cn = VBScriptConstants.Nothing;
 
             }
@@ -1374,7 +1374,7 @@ namespace TranslatedProgram
                 //DB Verbindung öffnen
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Recordset anlegen und templatenamen auslesen
                 rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1386,7 +1386,7 @@ namespace TranslatedProgram
                 rs_team = _.CREATEOBJECT("ADODB.Recordset");
                 rs_team = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select Agent_Displayname from IM_Agent_Supportteam where Agent_ID = ", _.CSTR(editor))));
                 agent_displayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "Agent_Displayname"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
                 //Nur wenn Agent = Editor überschreiben, sonst Abbruch
                 if (_.IF(_.NOTEQ(editor, _.CSTR(agent))))
@@ -1422,7 +1422,7 @@ namespace TranslatedProgram
                 }
 
                 //Verbindung schließen
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
 
                 //EndIf Wurde ein Checkbox-Wert zuvor angewählt
             }
@@ -1454,7 +1454,7 @@ namespace TranslatedProgram
             {
 
                 //Vorhandene Checkbox Werte entfernen
-                _.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "ResetContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "ResetContent");
 
                 //Agentid auslesen anhand des aktuellen Agenten
                 agent = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
@@ -1463,14 +1463,14 @@ namespace TranslatedProgram
                 cn = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Teamname auslesen
                 rs_team = _.CREATEOBJECT("ADODB.Recordset");
                 rs_team = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select AgentTeam_ID,AgentTeam_Displayname from IM_Agent_Supportteam where Agent_ID = ", _.CSTR(agent))));
                 teamDisplayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "AgentTeam_Displayname"), null), "value"));
                 teamID = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "AgentTeam_ID"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
                 //Für Agent Templates ID bestimmen und selektierten Wert in Label schreiben
                 anzahl_agent_templates = (Int16)0;
@@ -1478,25 +1478,25 @@ namespace TranslatedProgram
                 rs = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select template_id,templatename from templater where agentid = ", _.CSTR(agent), " order by agentid, cast(Templatename as varchar(500))")));
                 _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn);
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v0(this, _.NnO(rs, "rs"), "MoveFirst");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs, "rs"), "MoveFirst");
                 });
                 while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs, "rs"), "eof"))), errOn))
                 {
                     _.CHECKABORT();
                     _.HANDLEERROR(errOn, () => {
-                        _.CALLm1v1(this, _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "templatename"), null), "value"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "templatename"), null), "value"));
                     });
                     _.HANDLEERROR(errOn, () => {
                         anzahl_agent_templates = _.ADD(anzahl_agent_templates, (Int16)1);
                     });
                     _.HANDLEERROR(errOn, () => {
-                        _.CALLm1v0(this, _.NnO(rs, "rs"), "MoveNext");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs, "rs"), "MoveNext");
                     });
                 }
 
                 //Trennlinie zwischen Agent-Templates einfügen
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.cb_template_load, null), "AddItem", "---------------------------------Team templates below---------------------------------");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "AddItem", "---------------------------------Team templates below---------------------------------");
                 });
 
                 //Für Team Templates ID bestimmen und selektierten Wert in Label schreiben
@@ -1511,33 +1511,33 @@ namespace TranslatedProgram
                 });
                 _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn);
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v0(this, _.NnO(rs2, "rs2"), "MoveFirst");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "MoveFirst");
                 });
                 while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs2, "rs2"), "eof"))), errOn))
                 {
                     _.CHECKABORT();
                     _.HANDLEERROR(errOn, () => {
-                        _.CALLm1v1(this, _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", "templatename"), null), "value"));
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", "templatename"), null), "value"));
                     });
                     _.HANDLEERROR(errOn, () => {
                         anzahl_team_templates = _.ADD(anzahl_team_templates, (Int16)1);
                     });
                     _.HANDLEERROR(errOn, () => {
-                        _.CALLm1v0(this, _.NnO(rs2, "rs2"), "MoveNext");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "MoveNext");
                     });
                 }
 
                 //Recordset schließen
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v0(this, _.NnO(rs, "rs"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs, "rs"), "close");
                 });
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v0(this, _.NnO(rs2, "rs2"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "close");
                 });
 
                 //Datenbankverbindung zu helpline_replication schließen
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                 });
                 _.HANDLEERROR(errOn, () => {
                     cn = VBScriptConstants.Nothing;
@@ -1582,19 +1582,19 @@ namespace TranslatedProgram
                 cn = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Editor bestimmen
                 rs_editor = _.CREATEOBJECT("ADODB.Recordset");
                 rs_editor = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select editor from templater where template_id = ", _.CSTR(templateid))));
                 editor = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_editor, "rs_editor"), "fields", "editor"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_editor, "rs_editor"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_editor, "rs_editor"), "close");
 
                 //Agent Name auslesen
                 rs_team = _.CREATEOBJECT("ADODB.Recordset");
                 rs_team = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select Agent_Displayname from IM_Agent_Supportteam where Agent_ID = ", _.CSTR(editor))));
                 agent_displayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "Agent_Displayname"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
                 if (_.IF(_.NOTEQ(editor, _.CSTR(agent))))
                 {
@@ -1613,7 +1613,7 @@ namespace TranslatedProgram
                         rs = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Delete from templater where template_id = ", _.CSTR(templateid))));
 
                         //Auswahl der Checkbox zurücksetzen und ID auf Null
-                        _.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "ResetContent");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "ResetContent");
                         _.SETm1a0(this, _.NnO(_env.l_templateID, null), "text", "");
 
                         //Recordset schließen
@@ -1627,11 +1627,11 @@ namespace TranslatedProgram
                 }
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                 cn = VBScriptConstants.Nothing;
 
                 //Vorhandene Checkbox Werte entfernen
-                _.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "ResetContent");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "ResetContent");
                 _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", "");
 
             }
@@ -1665,14 +1665,14 @@ namespace TranslatedProgram
             cn = _.CREATEOBJECT("ADODB.Connection");
             _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
             _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-            _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+            _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
             //Teamname auslesen
             rs_teamid = _.CREATEOBJECT("ADODB.Recordset");
             rs_teamid = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select AgentTeam_ID,AgentTeam_Displayname from IM_Agent_Supportteam where Agent_ID = ", _.CSTR(agent))));
             teamDisplayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_teamid, "rs_teamid"), "fields", "AgentTeam_Displayname"), null), "value"));
             teamID = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_teamid, "rs_teamid"), "fields", "AgentTeam_ID"), null), "value"));
-            _.CALLm1v0(this, _.NnO(rs_teamid, "rs_teamid"), "close");
+            _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_teamid, "rs_teamid"), "close");
 
             //Anzahl der Agenten-Templates bestimmen
             anzahl_agent_templates = (Int16)0;
@@ -1680,7 +1680,7 @@ namespace TranslatedProgram
             rs_anzahl = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Select template_id,templatename from templater where agentid = ", _.CSTR(agent))));
             _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn2);
             _.HANDLEERROR(errOn2, () => {
-                _.CALLm1v0(this, _.NnO(rs_anzahl, "rs_anzahl"), "MoveFirst");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_anzahl, "rs_anzahl"), "MoveFirst");
             });
             while (_.IF(() => _.IF(_.NOT(_.CALLm1v0(this, _.NnO(rs_anzahl, "rs_anzahl"), "eof"))), errOn2))
             {
@@ -1689,11 +1689,11 @@ namespace TranslatedProgram
                     anzahl_agent_templates = _.ADD(anzahl_agent_templates, (Int16)1);
                 });
                 _.HANDLEERROR(errOn2, () => {
-                    _.CALLm1v0(this, _.NnO(rs_anzahl, "rs_anzahl"), "MoveNext");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_anzahl, "rs_anzahl"), "MoveNext");
                 });
             }
             _.HANDLEERROR(errOn2, () => {
-                _.CALLm1v0(this, _.NnO(rs_anzahl, "rs_anzahl"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_anzahl, "rs_anzahl"), "close");
             });
 
             if (_.IF(() => _.LTE(position, anzahl_agent_templates), errOn2))
@@ -1707,7 +1707,7 @@ namespace TranslatedProgram
                 });
                 _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn2);
                 _.HANDLEERROR(errOn2, () => {
-                    _.CALLm1v0(this, _.NnO(rs_agent, "rs_agent"), "MoveFirst");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_agent, "rs_agent"), "MoveFirst");
                 });
                 object loopEnd = 0, loopStart = 0;
                 var loopConstraintsInitialized = false;
@@ -1730,7 +1730,7 @@ namespace TranslatedProgram
                             _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_agent, "rs_agent"), "fields", "template_id"), null), "value")));
                         });
                         _.HANDLEERROR(errOn2, () => {
-                            _.CALLm1v0(this, _.NnO(rs_agent, "rs_agent"), "MoveNext");
+                            _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_agent, "rs_agent"), "MoveNext");
                         });
                         if (!loopConstraintsInitialized)
                             break;
@@ -1749,7 +1749,7 @@ namespace TranslatedProgram
                 }
                 //Dataset schließen
                 _.HANDLEERROR(errOn2, () => {
-                    _.CALLm1v0(this, _.NnO(rs_agent, "rs_agent"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_agent, "rs_agent"), "close");
                 });
 
             }
@@ -1779,7 +1779,7 @@ namespace TranslatedProgram
                     });
                     _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn2);
                     _.HANDLEERROR(errOn2, () => {
-                        _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "MoveFirst");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "MoveFirst");
                     });
                     object loopEnd2 = 0, loopStart2 = 0;
                     var loopConstraintsInitialized2 = false;
@@ -1802,7 +1802,7 @@ namespace TranslatedProgram
                                 _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "template_id"), null), "value")));
                             });
                             _.HANDLEERROR(errOn2, () => {
-                                _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "MoveNext");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "MoveNext");
                             });
                             if (!loopConstraintsInitialized2)
                                 break;
@@ -1821,7 +1821,7 @@ namespace TranslatedProgram
                     }
                     //Dataset schließen
                     _.HANDLEERROR(errOn2, () => {
-                        _.CALLm1v0(this, _.NnO(rs_team, "rs_team"), "close");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
                     });
 
                 }
@@ -1829,7 +1829,7 @@ namespace TranslatedProgram
 
             //DB schließen
             _.HANDLEERROR(errOn2, () => {
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
             });
 
             _.RELEASEERRORTRAPPINGTOKEN(errOn2);
@@ -2052,7 +2052,7 @@ namespace TranslatedProgram
             ProblemAll = _.CONCAT(ProblemAll, DiagnosisAll, SolutionAll);
             //hlObj.SetValue "CaseGeneral.Overview",0,0,0,ProblemAll
             ProblemAll = _.REPLACE(ProblemAll, VBScriptConstants.vbCrLf, "<br>");
-            _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(ProblemAll, v33 => { ProblemAll = v33; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(ProblemAll, v33 => { ProblemAll = v33; }));
 
             //Button nach 1. Klick sperren
             //ButtonShowOverView.Disabled = True
@@ -2132,21 +2132,21 @@ namespace TranslatedProgram
             }
             if (_.IF(_.EQ(_.NullableSTR(sendmail), "EmailCallerYes")))
             {
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v34 => { strEmail = v34; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v35 => { strSubject = v35; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v34 => { strEmail = v34; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v35 => { strSubject = v35; }));
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", true);
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
             }
             else
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchName", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchResult", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailTo", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchName", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSearchResult", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailTo", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailBody.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", true);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", false);
@@ -2166,7 +2166,7 @@ namespace TranslatedProgram
             using var _scope = CreateProcedureScope(Local(nameof(ConString), () => ConString, __value => ConString = __value), Local(nameof(name), () => name, __value => name = __value), Local(nameof(cn2), () => cn2, __value => cn2 = __value), Local(nameof(rs2), () => rs2, __value => rs2 = __value), Local(nameof(Data), () => Data, __value => Data = __value), Local(nameof(i), () => i, __value => i = __value));
             //EMail-Adressen leeren
             _.SETm1a0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text", "");
-            _.CALLm1v0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "ResetContent");
+            _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.ComboBoxEmailSearchResult, null), "ResetContent");
             //Name als Suchparameter für Email-Adressen abfragen
             name = _.VAL(_.CALLm1v0(this, _.NnO(_env.TextBoxEmailSearchName, null), "Text"));
 
@@ -2185,7 +2185,7 @@ namespace TranslatedProgram
                 //Verbindung öffnen
                 _.SETm1a0(this, _.NnO(cn2, "cn2"), "ConnectionString", _.VAL(ConString));
                 _.SETm1a0(this, _.NnO(cn2, "cn2"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn2, "cn2"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn2, "cn2"), "Open");
 
                 //SELECT absetzen
                 rs2 = _.CREATEOBJECT("ADODB.Recordset");
@@ -2198,16 +2198,16 @@ namespace TranslatedProgram
                     _.CHECKABORT();
                     //In Variable schreiben
                     i = _.ADD(i, (Int16)1);
-                    _.CALLm1v1(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value"));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.ComboBoxEmailSearchResult, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value"));
                     if (_.IF(_.EQ(_.NullableNUM(i), (Int16)1)))
                     {
                         _.SETm1a0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value")));
                     }
-                    _.CALLm1v0(this, _.NnO(rs2, "rs2"), "movenext");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "movenext");
                 }
                 //Verbindung schließen
-                _.CALLm1v0(this, _.NnO(rs2, "rs2"), "close");
-                _.CALLm1v0(this, _.NnO(cn2, "cn2"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn2, "cn2"), "close");
 
             }
 
@@ -2315,7 +2315,7 @@ namespace TranslatedProgram
                 cn = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
 
                 //Teamname auslesen
                 rs_kwo = _.CREATEOBJECT("ADODB.Recordset");
@@ -2323,12 +2323,12 @@ namespace TranslatedProgram
                 internalname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwo, "rs_kwo"), "fields", "internalname"), null), "value"));
 
                 //Wert in Schlagwort schreiben
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(internalname, v36 => { internalname = v36; }));
-                _.CALLm1argp(this, _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(internalname, v37 => { internalname = v37; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(internalname, v36 => { internalname = v36; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(internalname, v37 => { internalname = v37; }));
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(rs_kwo, "rs_kwo"), "close");
-                _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwo, "rs_kwo"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                 cn = VBScriptConstants.Nothing;
 
             }
@@ -2363,24 +2363,24 @@ namespace TranslatedProgram
                 cn1 = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn1, "cn1"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn1, "cn1"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn1, "cn1"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn1, "cn1"), "Open");
 
                 //Teamname auslesen
                 rs_kw = _.CREATEOBJECT("ADODB.Recordset");
                 rs_kw = _.OBJ(_.CALLm1v1(this, _.NnO(cn1, "cn1"), "Execute", _.CONCAT("Select keywordid from vw_Agent_Emplkeyword where agentid = ", _.CSTR(agent))));
                 keywordid = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kw, "rs_kw"), "fields", "keywordid"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_kw, "rs_kw"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kw, "rs_kw"), "close");
 
                 //Wert in Schlagwort schreiben
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.Keyword").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(keywordid, v38 => { keywordid = v38; }));
-                _.CALLm1argp(this, _.NnO(_env.TreeKeyword, null), "SelectTreeItem", _.ARGS.Ref(keywordid, v39 => { keywordid = v39; }));
-                _.CALLm1argp(this, _.NnO(_env.TreeKeyword, null), "ExpandTreeItem", _.ARGS.Ref(keywordid, v40 => { keywordid = v40; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.Keyword").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(keywordid, v38 => { keywordid = v38; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeyword, null), "SelectTreeItem", _.ARGS.Ref(keywordid, v39 => { keywordid = v39; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeyword, null), "ExpandTreeItem", _.ARGS.Ref(keywordid, v40 => { keywordid = v40; }));
 
                 //Responsibility - Ditzingen oder TG - einlesen
                 rs_resp = _.CREATEOBJECT("ADODB.Recordset");
                 rs_resp = _.OBJ(_.CALLm1v1(this, _.NnO(cn1, "cn1"), "Execute", _.CONCAT("Select responsibility from AgentID_responsibility where agentid = ", _.CSTR(agent))));
                 responsibility = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_resp, "rs_resp"), "fields", "responsibility"), null), "value"));
-                _.CALLm1v0(this, _.NnO(rs_resp, "rs_resp"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_resp, "rs_resp"), "close");
 
                 //Keyword einlesen
                 kw = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
@@ -2393,14 +2393,14 @@ namespace TranslatedProgram
                     {
                         _.CHECKABORT();
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
-                        _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
                     if (_.IF(_.NOT(_.EQ(_.NullableSTR(kwo), ""))))
                     {
-                        _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v41 => { kwo = v41; }));
-                        _.CALLm1argp(this, _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v42 => { kwo = v42; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v41 => { kwo = v41; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v42 => { kwo = v42; }));
                     }
-                    _.CALLm1v0(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "close");
                 }
                 else
                 {
@@ -2412,7 +2412,7 @@ namespace TranslatedProgram
                 }
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(cn1, "cn1"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn1, "cn1"), "close");
                 cn1 = VBScriptConstants.Nothing;
             }
 
@@ -2469,7 +2469,7 @@ namespace TranslatedProgram
                 strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
             }
 
-            _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v43 => { strEmail = v43; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v43 => { strEmail = v43; }));
 
         }
         public void ButtonEmailPreview_Click()
@@ -2661,11 +2661,11 @@ namespace TranslatedProgram
                 BodyText = _.REPLACE(BodyText, "[$Signature$]", TSignature);
                 BodyText = _.REPLACE(BodyText, "[$NoticeBottom$]", TNoticeBottom);
                 //Schließt das File
-                _.CALLm1v0(this, _.NnO(f, "f"), "Close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(f, "f"), "Close");
                 f = VBScriptConstants.Nothing;
                 fso = VBScriptConstants.Nothing;
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.RAWTEXT").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v46 => { BodyText = v46; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v47 => { BodyText = v47; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.RAWTEXT").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v46 => { BodyText = v46; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v47 => { BodyText = v47; }));
             }
             else
             {
@@ -2804,11 +2804,11 @@ namespace TranslatedProgram
                 BodyText = _.REPLACE(BodyText, "[$ComplimentaryClose$]", TComplimentary);
                 BodyText = _.REPLACE(BodyText, "[$Signature$]", TSignature);
                 //Schließt das File
-                _.CALLm1v0(this, _.NnO(f, "f"), "Close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(f, "f"), "Close");
                 f = VBScriptConstants.Nothing;
                 fso = VBScriptConstants.Nothing;
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.RAWTEXT").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v50 => { BodyText = v50; }));
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v51 => { BodyText = v51; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.RAWTEXT").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v50 => { BodyText = v50; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("CaseGeneral.SummaryHTML.TEXTVALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(BodyText, v51 => { BodyText = v51; }));
             }
 
         }
@@ -2839,7 +2839,7 @@ namespace TranslatedProgram
                 cn1 = _.CREATEOBJECT("ADODB.Connection");
                 _.SETm1a0(this, _.NnO(cn1, "cn1"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinereplication;Persist Security Info=True;User ID=helplinereplication;Initial Catalog=helpline_replication;Data Source=srv01itsm2");
                 _.SETm1a0(this, _.NnO(cn1, "cn1"), "ConnectionTimeout", (Int16)10);
-                _.CALLm1v0(this, _.NnO(cn1, "cn1"), "Open");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn1, "cn1"), "Open");
 
                 //Keyword einlesen und in Datenbank ablegen
                 keywordid = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
@@ -2849,19 +2849,19 @@ namespace TranslatedProgram
                     rs_person = _.CREATEOBJECT("ADODB.Recordset");
                     rs_person = _.OBJ(_.CALLm1v1(this, _.NnO(cn1, "cn1"), "Execute", _.CONCAT("Select personid from vw_Agent_Emplkeyword where agentid = ", _.CSTR(agent))));
                     personid = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_person, "rs_person"), "fields", "personid"), null), "value"));
-                    _.CALLm1v0(this, _.NnO(rs_person, "rs_person"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_person, "rs_person"), "close");
 
                     //Datenbankverbindung zu helpline_data
                     cn = _.CREATEOBJECT("ADODB.Connection");
                     _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplinedata;Persist Security Info=True;User ID=helplinedata;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                     _.SETm1a0(this, _.NnO(cn, "cn"), "ConnectionTimeout", (Int16)10);
-                    _.CALLm1v0(this, _.NnO(cn, "cn"), "Open");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "Open");
                     //Keyword schreiben
                     rs_kw = _.CREATEOBJECT("ADODB.Recordset");
                     rs_kw = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "Execute", _.CONCAT("Update dbo.emplkeywords set keyword = ", _.CDBL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1)), " where personid = ", _.CSTR(personid))));
                     //Datenbank schließen
                     //rs_kw.close
-                    _.CALLm1v0(this, _.NnO(cn, "cn"), "close");
+                    _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn, "cn"), "close");
                     cn = VBScriptConstants.Nothing;
                 }
                 else
@@ -2870,7 +2870,7 @@ namespace TranslatedProgram
                 }
 
                 //Datenbankverbindung zu helpline_replication schließen
-                _.CALLm1v0(this, _.NnO(cn1, "cn1"), "close");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(cn1, "cn1"), "close");
                 cn1 = VBScriptConstants.Nothing;
 
             }
@@ -2949,7 +2949,7 @@ namespace TranslatedProgram
                 {
                     textdata = _.VAL(texttemp);
                 }
-                _.CALLm1argp(this, _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("IncidentAttribute.ActionItems").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(textdata, v52 => { textdata = v52; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("IncidentAttribute.ActionItems").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(textdata, v52 => { textdata = v52; }));
             }
 
         }
@@ -2960,7 +2960,7 @@ namespace TranslatedProgram
             delete = _.VAL(_.MSGBOX("Delete all action items permanently?", (Int16)4, "Delete Action Items"));
             if (_.IF(_.EQ(_.NullableNUM(delete), (Int16)6)))
             {
-                _.CALLm1v5(this, _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ActionItems", (Int16)0, (Int16)0, (Int16)0, "");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ActionItems", (Int16)0, (Int16)0, (Int16)0, "");
             }
 
         }

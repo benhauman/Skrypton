@@ -17,7 +17,7 @@
                     _env.value = enumerationContent.Current;
                 }
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1argp(this, _.NnO(_env.WScript, null), "Echo", _.ARGS.Ref(_env.value, v => { _env.value = v; }));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.WScript, null), "Echo", _.ARGS.Ref(_env.value, v => { _env.value = v; }));
                 });
                 if (enumerationContent == null)
                     break;

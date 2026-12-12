@@ -15,7 +15,7 @@ namespace TranslatedProgram
         {
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
-            _.CALLm1v0(this, _.NnO(_env.hlContext, null), "EnableTrace");
+            _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "EnableTrace");
             //Deaktiviern bzw. aktivieren aller Traces fuer ein Skript, Text = Logtext im App.Log
             //Ermitteln der Locale ID fuer die Sprachauswahl.
             //Selecting the Locale ID for the desired language.
@@ -53,27 +53,27 @@ namespace TranslatedProgram
 
             if (_.IF(_.OR(_.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusNew"), _.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusOrdered"))))
             {
-                _.CALLm1v5(this, _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "OPEN");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "OPEN");
             }
             if (_.IF(_.OR(_.OR(_.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusChangedStorno"), _.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusStornoDelivered")), _.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusDelivered"))))
             {
-                _.CALLm1v5(this, _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "TOBECHECKED");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "TOBECHECKED");
             }
             //If strOrdReqStatus = "OrderRequestStatusDelivered" Then
             //	hlCase.SetValue"CASEINFO.INTERNALSTATE",0,0,0,"SOLVED"
             //End If
             if (_.IF(_.EQ(_.NullableSTR(_outer.strOrdReqStatus), "OrderRequestStatusClosure")))
             {
-                _.CALLm1v5(this, _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "CLOSED");
+                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", "CASEINFO.INTERNALSTATE", (Int16)0, (Int16)0, (Int16)0, "CLOSED");
             }
 
             //Anfrager der letzten SU ermitteln.
             //Retrieve the requester from the last SU.
             _outer.hlCaller = VBScriptConstants.Nothing;
-            _.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "GetCallerLastSU", _.ARGS.Ref(_outer.hlCase, v2 => { _outer.hlCase = v2; }).Ref(_outer.hlCaller, v3 => { _outer.hlCaller = v3; }).Ref(_env.hlContext, v4 => { _env.hlContext = v4; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, null), "GetCallerLastSU", _.ARGS.Ref(_outer.hlCase, v2 => { _outer.hlCase = v2; }).Ref(_outer.hlCaller, v3 => { _outer.hlCaller = v3; }).Ref(_env.hlContext, v4 => { _env.hlContext = v4; }));
             if (_.IF(_.EQ(_.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "IsHLObject", _.ARGS.Ref(_outer.hlCaller, v5 => { _outer.hlCaller = v5; }).Ref(_env.hlContext, v6 => { _env.hlContext = v6; })), true)))
             {
-                _.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "SetCaseInformation", _.ARGS.Ref(_outer.hlCaller, v7 => { _outer.hlCaller = v7; }).Ref(_outer.hlCase, v8 => { _outer.hlCase = v8; }).Ref(_env.hlContext, v9 => { _env.hlContext = v9; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, null), "SetCaseInformation", _.ARGS.Ref(_outer.hlCaller, v7 => { _outer.hlCaller = v7; }).Ref(_outer.hlCase, v8 => { _outer.hlCase = v8; }).Ref(_env.hlContext, v9 => { _env.hlContext = v9; }));
             }
 
             //Multiples Attribut Bestellpositionen abfragen und ggf. CI's anlegen
@@ -222,33 +222,33 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Computer anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "DesktopComputer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v30 => { _outer.OrderNumber = v30; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v31 => { _outer.VendorName = v31; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v32 => { _outer.OrderDate = v32; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v33 => { _outer.CompanyCode = v33; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v34 => { _outer.VendorNumber = v34; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v35 => { _outer.OrderPosNr = v35; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v36 => { _outer.AllocationNumber = v36; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v37 => { _outer.AllocationType = v37; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v38 => { _outer.Reciever = v38; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v39 => { _outer.PosID = v39; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v40 => { _outer.PlaceOfUnloading = v40; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v41 => { _outer.CIComment = v41; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v42 => { _outer.ActDate = v42; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v43 => { _outer.DeliveryDate = v43; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v44 => { _outer.ArticleDescription = v44; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v45 => { _outer.CIPrice = v45; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v46 => { _outer.CIPriceCurrency = v46; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v30 => { _outer.OrderNumber = v30; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v31 => { _outer.VendorName = v31; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v32 => { _outer.OrderDate = v32; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v33 => { _outer.CompanyCode = v33; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v34 => { _outer.VendorNumber = v34; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v35 => { _outer.OrderPosNr = v35; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v36 => { _outer.AllocationNumber = v36; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v37 => { _outer.AllocationType = v37; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v38 => { _outer.Reciever = v38; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v39 => { _outer.PosID = v39; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v40 => { _outer.PlaceOfUnloading = v40; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v41 => { _outer.CIComment = v41; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v42 => { _outer.ActDate = v42; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v43 => { _outer.DeliveryDate = v43; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v44 => { _outer.ArticleDescription = v44; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v45 => { _outer.CIPrice = v45; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v46 => { _outer.CIPriceCurrency = v46; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v47 => { _outer.AllocationNumber = v47; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v47 => { _outer.AllocationNumber = v47; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v48 => { _outer.AllocationNumber = v48; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v48 => { _outer.AllocationNumber = v48; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -259,7 +259,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -267,11 +267,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET desktop = desktop+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET desktop = desktop+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("DT00000", _.CSTR(_outer.CINumber));
@@ -298,10 +298,10 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v49 => { _outer.CINumber = v49; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v50 => { _outer.NewCI = v50; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v49 => { _outer.CINumber = v49; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v50 => { _outer.NewCI = v50; }));
                                 //Neues CI dem Vorgang assoziieren
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v51 => { _outer.hlCase = v51; }).Ref(_outer.NewCI, v52 => { _outer.NewCI = v52; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v51 => { _outer.hlCase = v51; }).Ref(_outer.NewCI, v52 => { _outer.NewCI = v52; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -322,7 +322,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent2.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v54 => { _outer.AssetGroup = v54; }).Ref(_outer.NewCI, v55 => { _outer.NewCI = v55; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v54 => { _outer.AssetGroup = v54; }).Ref(_outer.NewCI, v55 => { _outer.NewCI = v55; }).Val(100706));
                                 }
                             }
                         }
@@ -335,7 +335,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v56 => { _outer.PosID = v56; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v56 => { _outer.PosID = v56; }).Val((Int16)0).Val("0"));
                         //Notebook
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeNotebook")))
@@ -349,33 +349,33 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NotebookComputer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v57 => { _outer.OrderNumber = v57; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v58 => { _outer.VendorName = v58; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v59 => { _outer.OrderDate = v59; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v60 => { _outer.CompanyCode = v60; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v61 => { _outer.VendorNumber = v61; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v62 => { _outer.OrderPosNr = v62; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v63 => { _outer.AllocationNumber = v63; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v64 => { _outer.AllocationType = v64; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v65 => { _outer.Reciever = v65; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v66 => { _outer.PosID = v66; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v67 => { _outer.PlaceOfUnloading = v67; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v68 => { _outer.CIComment = v68; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v69 => { _outer.ActDate = v69; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v70 => { _outer.DeliveryDate = v70; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v71 => { _outer.ArticleDescription = v71; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v72 => { _outer.CIPrice = v72; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v73 => { _outer.CIPriceCurrency = v73; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v57 => { _outer.OrderNumber = v57; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v58 => { _outer.VendorName = v58; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v59 => { _outer.OrderDate = v59; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v60 => { _outer.CompanyCode = v60; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v61 => { _outer.VendorNumber = v61; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v62 => { _outer.OrderPosNr = v62; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v63 => { _outer.AllocationNumber = v63; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v64 => { _outer.AllocationType = v64; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v65 => { _outer.Reciever = v65; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v66 => { _outer.PosID = v66; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v67 => { _outer.PlaceOfUnloading = v67; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v68 => { _outer.CIComment = v68; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v69 => { _outer.ActDate = v69; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v70 => { _outer.DeliveryDate = v70; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v71 => { _outer.ArticleDescription = v71; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v72 => { _outer.CIPrice = v72; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v73 => { _outer.CIPriceCurrency = v73; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v74 => { _outer.AllocationNumber = v74; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v74 => { _outer.AllocationNumber = v74; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v75 => { _outer.AllocationNumber = v75; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v75 => { _outer.AllocationNumber = v75; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -386,7 +386,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -394,11 +394,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET notebook = notebook+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET notebook = notebook+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("NB00000", _.CSTR(_outer.CINumber));
@@ -425,9 +425,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v76 => { _outer.CINumber = v76; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v77 => { _outer.NewCI = v77; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v78 => { _outer.hlCase = v78; }).Ref(_outer.NewCI, v79 => { _outer.NewCI = v79; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v76 => { _outer.CINumber = v76; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v77 => { _outer.NewCI = v77; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v78 => { _outer.hlCase = v78; }).Ref(_outer.NewCI, v79 => { _outer.NewCI = v79; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -448,7 +448,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent3.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v81 => { _outer.AssetGroup = v81; }).Ref(_outer.NewCI, v82 => { _outer.NewCI = v82; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v81 => { _outer.AssetGroup = v81; }).Ref(_outer.NewCI, v82 => { _outer.NewCI = v82; }).Val(100706));
                                 }
                             }
                         }
@@ -461,7 +461,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v83 => { _outer.PosID = v83; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v83 => { _outer.PosID = v83; }).Val((Int16)0).Val("0"));
                         //Software-Lizenz
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSoftware")))
@@ -472,33 +472,33 @@ namespace TranslatedProgram
                             _outer.CIPrice = _.MULT(_.CLNG(_outer.CIPrice), _.CLNG(_outer.CIQuantity));
                         }
                         _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "SoftwareLicense"));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v84 => { _outer.OrderNumber = v84; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v85 => { _outer.OrderDate = v85; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v86 => { _outer.VendorNumber = v86; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v87 => { _outer.OrderPosNr = v87; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v88 => { _outer.AllocationNumber = v88; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v89 => { _outer.AllocationType = v89; }));
-                        _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "SoftwareLicenseStatus.DocumentOrdered", (Int16)0, (Int16)0, (Int16)0, "1");
-                        _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfSoftwareStatus.SWPlannedAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfSoftwareStatus.SWPlannedDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v90 => { _outer.ActDate = v90; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v91 => { _outer.DeliveryDate = v91; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v92 => { _outer.CIPrice = v92; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v93 => { _outer.CIPriceCurrency = v93; }));
-                        _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfSoftwareStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("SoftwareLicenseGeneral.SoftwareLicenseName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v94 => { _outer.ArticleDescription = v94; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.ReferenceLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIQuantity, v95 => { _outer.CIQuantity = v95; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v96 => { _outer.VendorName = v96; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v97 => { _outer.CompanyCode = v97; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v98 => { _outer.Reciever = v98; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v99 => { _outer.PosID = v99; }));
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v100 => { _outer.PlaceOfUnloading = v100; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v84 => { _outer.OrderNumber = v84; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v85 => { _outer.OrderDate = v85; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v86 => { _outer.VendorNumber = v86; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v87 => { _outer.OrderPosNr = v87; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v88 => { _outer.AllocationNumber = v88; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v89 => { _outer.AllocationType = v89; }));
+                        _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "SoftwareLicenseStatus.DocumentOrdered", (Int16)0, (Int16)0, (Int16)0, "1");
+                        _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfSoftwareStatus.SWPlannedAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfSoftwareStatus.SWPlannedDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v90 => { _outer.ActDate = v90; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v91 => { _outer.DeliveryDate = v91; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v92 => { _outer.CIPrice = v92; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v93 => { _outer.CIPriceCurrency = v93; }));
+                        _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfSoftwareStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("SoftwareLicenseGeneral.SoftwareLicenseName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v94 => { _outer.ArticleDescription = v94; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.ReferenceLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIQuantity, v95 => { _outer.CIQuantity = v95; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v96 => { _outer.VendorName = v96; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v97 => { _outer.CompanyCode = v97; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v98 => { _outer.Reciever = v98; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v99 => { _outer.PosID = v99; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v100 => { _outer.PlaceOfUnloading = v100; }));
                         if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                         {
-                            _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v101 => { _outer.AllocationNumber = v101; }));
+                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v101 => { _outer.AllocationNumber = v101; }));
                         }
                         if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                         {
-                            _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v102 => { _outer.AllocationNumber = v102; }));
+                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v102 => { _outer.AllocationNumber = v102; }));
                         }
                         //------------------------------------------------------------------------------------------------
                         //Generiert eine neue CI-Nummer
@@ -509,7 +509,7 @@ namespace TranslatedProgram
                         //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                         _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm1");
                         _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                        _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                         //CI-Nummer auslesen
                         _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -517,11 +517,11 @@ namespace TranslatedProgram
                         //In Variable schreiben
                         _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                         //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                        _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET softwarelic = softwarelic+1");
+                        _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET softwarelic = softwarelic+1");
 
                         //Verbindung schliessen
-                        _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                        _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                        _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                         if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                         {
                             _outer.CINumber = _.ADD("LI00000", _.CSTR(_outer.CINumber));
@@ -548,9 +548,9 @@ namespace TranslatedProgram
                         }
 
                         //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                        _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v103 => { _outer.CINumber = v103; }));
-                        _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v104 => { _outer.NewCI = v104; }));
-                        _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v105 => { _outer.hlCase = v105; }).Ref(_outer.NewCI, v106 => { _outer.NewCI = v106; }).Val(119155));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v103 => { _outer.CINumber = v103; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v104 => { _outer.NewCI = v104; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v105 => { _outer.hlCase = v105; }).Ref(_outer.NewCI, v106 => { _outer.NewCI = v106; }).Val(119155));
                         //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                         //Zunaechst ID der Inventargruppe ermitteln
                         _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -571,7 +571,7 @@ namespace TranslatedProgram
                                 _outer.rewritten_Group = enumerationContent4.Current;
                                 _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                             }
-                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v108 => { _outer.AssetGroup = v108; }).Ref(_outer.NewCI, v109 => { _outer.NewCI = v109; }).Val(100706));
+                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v108 => { _outer.AssetGroup = v108; }).Ref(_outer.NewCI, v109 => { _outer.NewCI = v109; }).Val(100706));
                         }
                         //Next
                         //Geaenderte Bestellmenge der alten Bestellmenge dazu addieren und anschliessend die geaenderte Bestellmenge auf 0 setzen
@@ -579,7 +579,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v110 => { _outer.PosID = v110; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v110 => { _outer.PosID = v110; }).Val((Int16)0).Val("0"));
                         //Drucker
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypePrinter")))
@@ -593,34 +593,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v111 => { _outer.OrderNumber = v111; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v112 => { _outer.VendorName = v112; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v113 => { _outer.OrderDate = v113; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v114 => { _outer.CompanyCode = v114; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v115 => { _outer.VendorNumber = v115; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v116 => { _outer.OrderPosNr = v116; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v117 => { _outer.AllocationNumber = v117; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v118 => { _outer.AllocationType = v118; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v119 => { _outer.Reciever = v119; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v120 => { _outer.PosID = v120; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v121 => { _outer.PlaceOfUnloading = v121; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v122 => { _outer.CIComment = v122; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypePrinter");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v123 => { _outer.ActDate = v123; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v124 => { _outer.DeliveryDate = v124; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v125 => { _outer.ArticleDescription = v125; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v126 => { _outer.CIPrice = v126; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v127 => { _outer.CIPriceCurrency = v127; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v111 => { _outer.OrderNumber = v111; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v112 => { _outer.VendorName = v112; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v113 => { _outer.OrderDate = v113; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v114 => { _outer.CompanyCode = v114; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v115 => { _outer.VendorNumber = v115; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v116 => { _outer.OrderPosNr = v116; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v117 => { _outer.AllocationNumber = v117; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v118 => { _outer.AllocationType = v118; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v119 => { _outer.Reciever = v119; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v120 => { _outer.PosID = v120; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v121 => { _outer.PlaceOfUnloading = v121; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v122 => { _outer.CIComment = v122; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypePrinter");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v123 => { _outer.ActDate = v123; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v124 => { _outer.DeliveryDate = v124; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v125 => { _outer.ArticleDescription = v125; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v126 => { _outer.CIPrice = v126; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v127 => { _outer.CIPriceCurrency = v127; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v128 => { _outer.AllocationNumber = v128; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v128 => { _outer.AllocationNumber = v128; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v129 => { _outer.AllocationNumber = v129; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v129 => { _outer.AllocationNumber = v129; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -631,7 +631,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -639,11 +639,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET printer = printer+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET printer = printer+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("PR00000", _.CSTR(_outer.CINumber));
@@ -670,9 +670,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v130 => { _outer.CINumber = v130; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v131 => { _outer.NewCI = v131; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v132 => { _outer.hlCase = v132; }).Ref(_outer.NewCI, v133 => { _outer.NewCI = v133; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v130 => { _outer.CINumber = v130; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v131 => { _outer.NewCI = v131; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v132 => { _outer.hlCase = v132; }).Ref(_outer.NewCI, v133 => { _outer.NewCI = v133; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -693,7 +693,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent5.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v135 => { _outer.AssetGroup = v135; }).Ref(_outer.NewCI, v136 => { _outer.NewCI = v136; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v135 => { _outer.AssetGroup = v135; }).Ref(_outer.NewCI, v136 => { _outer.NewCI = v136; }).Val(100706));
                                 }
                             }
                         }
@@ -706,7 +706,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v137 => { _outer.PosID = v137; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v137 => { _outer.PosID = v137; }).Val((Int16)0).Val("0"));
                         //Kopierer
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeCopyDevice")))
@@ -720,34 +720,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v138 => { _outer.OrderNumber = v138; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v139 => { _outer.VendorName = v139; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v140 => { _outer.OrderDate = v140; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v141 => { _outer.CompanyCode = v141; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v142 => { _outer.VendorNumber = v142; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v143 => { _outer.OrderPosNr = v143; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v144 => { _outer.AllocationNumber = v144; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v145 => { _outer.AllocationType = v145; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v146 => { _outer.Reciever = v146; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v147 => { _outer.PosID = v147; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v148 => { _outer.PlaceOfUnloading = v148; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v149 => { _outer.CIComment = v149; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeCopyDevice");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v150 => { _outer.ActDate = v150; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v151 => { _outer.DeliveryDate = v151; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v152 => { _outer.ArticleDescription = v152; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v153 => { _outer.CIPrice = v153; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v154 => { _outer.CIPriceCurrency = v154; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v138 => { _outer.OrderNumber = v138; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v139 => { _outer.VendorName = v139; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v140 => { _outer.OrderDate = v140; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v141 => { _outer.CompanyCode = v141; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v142 => { _outer.VendorNumber = v142; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v143 => { _outer.OrderPosNr = v143; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v144 => { _outer.AllocationNumber = v144; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v145 => { _outer.AllocationType = v145; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v146 => { _outer.Reciever = v146; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v147 => { _outer.PosID = v147; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v148 => { _outer.PlaceOfUnloading = v148; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v149 => { _outer.CIComment = v149; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeCopyDevice");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v150 => { _outer.ActDate = v150; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v151 => { _outer.DeliveryDate = v151; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v152 => { _outer.ArticleDescription = v152; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v153 => { _outer.CIPrice = v153; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v154 => { _outer.CIPriceCurrency = v154; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v155 => { _outer.AllocationNumber = v155; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v155 => { _outer.AllocationNumber = v155; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v156 => { _outer.AllocationNumber = v156; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v156 => { _outer.AllocationNumber = v156; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -758,7 +758,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -766,11 +766,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET copydevice = copydevice+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET copydevice = copydevice+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("CR00000", _.CSTR(_outer.CINumber));
@@ -797,9 +797,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v157 => { _outer.CINumber = v157; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v158 => { _outer.NewCI = v158; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v159 => { _outer.hlCase = v159; }).Ref(_outer.NewCI, v160 => { _outer.NewCI = v160; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v157 => { _outer.CINumber = v157; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v158 => { _outer.NewCI = v158; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v159 => { _outer.hlCase = v159; }).Ref(_outer.NewCI, v160 => { _outer.NewCI = v160; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -820,7 +820,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent6.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v162 => { _outer.AssetGroup = v162; }).Ref(_outer.NewCI, v163 => { _outer.NewCI = v163; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v162 => { _outer.AssetGroup = v162; }).Ref(_outer.NewCI, v163 => { _outer.NewCI = v163; }).Val(100706));
                                 }
                             }
                         }
@@ -833,7 +833,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v164 => { _outer.PosID = v164; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v164 => { _outer.PosID = v164; }).Val((Int16)0).Val("0"));
                         //Multifunktionsgeraet
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMultifunctionDevice")))
@@ -847,34 +847,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v165 => { _outer.OrderNumber = v165; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v166 => { _outer.VendorName = v166; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v167 => { _outer.OrderDate = v167; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v168 => { _outer.CompanyCode = v168; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v169 => { _outer.VendorNumber = v169; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v170 => { _outer.OrderPosNr = v170; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v171 => { _outer.AllocationNumber = v171; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v172 => { _outer.AllocationType = v172; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v173 => { _outer.Reciever = v173; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v174 => { _outer.PosID = v174; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v175 => { _outer.PlaceOfUnloading = v175; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v176 => { _outer.CIComment = v176; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeMultiFunctionDevice");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v177 => { _outer.ActDate = v177; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v178 => { _outer.DeliveryDate = v178; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v179 => { _outer.ArticleDescription = v179; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v180 => { _outer.CIPrice = v180; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v181 => { _outer.CIPriceCurrency = v181; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v165 => { _outer.OrderNumber = v165; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v166 => { _outer.VendorName = v166; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v167 => { _outer.OrderDate = v167; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v168 => { _outer.CompanyCode = v168; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v169 => { _outer.VendorNumber = v169; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v170 => { _outer.OrderPosNr = v170; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v171 => { _outer.AllocationNumber = v171; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v172 => { _outer.AllocationType = v172; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v173 => { _outer.Reciever = v173; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v174 => { _outer.PosID = v174; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v175 => { _outer.PlaceOfUnloading = v175; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v176 => { _outer.CIComment = v176; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeMultiFunctionDevice");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v177 => { _outer.ActDate = v177; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v178 => { _outer.DeliveryDate = v178; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v179 => { _outer.ArticleDescription = v179; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v180 => { _outer.CIPrice = v180; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v181 => { _outer.CIPriceCurrency = v181; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v182 => { _outer.AllocationNumber = v182; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v182 => { _outer.AllocationNumber = v182; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v183 => { _outer.AllocationNumber = v183; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v183 => { _outer.AllocationNumber = v183; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -885,7 +885,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -893,11 +893,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET multifunctiondevice = multifunctiondevice+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET multifunctiondevice = multifunctiondevice+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("MF00000", _.CSTR(_outer.CINumber));
@@ -924,9 +924,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v184 => { _outer.CINumber = v184; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v185 => { _outer.NewCI = v185; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v186 => { _outer.hlCase = v186; }).Ref(_outer.NewCI, v187 => { _outer.NewCI = v187; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v184 => { _outer.CINumber = v184; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v185 => { _outer.NewCI = v185; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v186 => { _outer.hlCase = v186; }).Ref(_outer.NewCI, v187 => { _outer.NewCI = v187; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -947,7 +947,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent7.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v189 => { _outer.AssetGroup = v189; }).Ref(_outer.NewCI, v190 => { _outer.NewCI = v190; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v189 => { _outer.AssetGroup = v189; }).Ref(_outer.NewCI, v190 => { _outer.NewCI = v190; }).Val(100706));
                                 }
                             }
                         }
@@ -960,7 +960,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v191 => { _outer.PosID = v191; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v191 => { _outer.PosID = v191; }).Val((Int16)0).Val("0"));
                         //Scanner
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeScanner")))
@@ -974,34 +974,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Printer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v192 => { _outer.OrderNumber = v192; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v193 => { _outer.VendorName = v193; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v194 => { _outer.OrderDate = v194; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v195 => { _outer.CompanyCode = v195; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v196 => { _outer.VendorNumber = v196; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v197 => { _outer.OrderPosNr = v197; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v198 => { _outer.AllocationNumber = v198; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v199 => { _outer.AllocationType = v199; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v200 => { _outer.Reciever = v200; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v201 => { _outer.PosID = v201; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v202 => { _outer.PlaceOfUnloading = v202; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v203 => { _outer.CIComment = v203; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeScanner");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v204 => { _outer.ActDate = v204; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v205 => { _outer.DeliveryDate = v205; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v206 => { _outer.ArticleDescription = v206; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v207 => { _outer.CIPrice = v207; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v208 => { _outer.CIPriceCurrency = v208; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v192 => { _outer.OrderNumber = v192; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v193 => { _outer.VendorName = v193; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v194 => { _outer.OrderDate = v194; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v195 => { _outer.CompanyCode = v195; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v196 => { _outer.VendorNumber = v196; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v197 => { _outer.OrderPosNr = v197; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v198 => { _outer.AllocationNumber = v198; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v199 => { _outer.AllocationType = v199; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v200 => { _outer.Reciever = v200; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v201 => { _outer.PosID = v201; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v202 => { _outer.PlaceOfUnloading = v202; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v203 => { _outer.CIComment = v203; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "PrintSanDeviceDetail.PrintScanDeviceType", (Int16)0, (Int16)0, (Int16)0, "PSDTypeScanner");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v204 => { _outer.ActDate = v204; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v205 => { _outer.DeliveryDate = v205; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v206 => { _outer.ArticleDescription = v206; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v207 => { _outer.CIPrice = v207; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v208 => { _outer.CIPriceCurrency = v208; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v209 => { _outer.AllocationNumber = v209; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v209 => { _outer.AllocationNumber = v209; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v210 => { _outer.AllocationNumber = v210; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v210 => { _outer.AllocationNumber = v210; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1012,7 +1012,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1020,11 +1020,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET scanner = scanner+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET scanner = scanner+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("SC00000", _.CSTR(_outer.CINumber));
@@ -1051,9 +1051,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v211 => { _outer.CINumber = v211; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v212 => { _outer.NewCI = v212; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v213 => { _outer.hlCase = v213; }).Ref(_outer.NewCI, v214 => { _outer.NewCI = v214; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v211 => { _outer.CINumber = v211; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v212 => { _outer.NewCI = v212; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v213 => { _outer.hlCase = v213; }).Ref(_outer.NewCI, v214 => { _outer.NewCI = v214; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1074,7 +1074,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent8.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v216 => { _outer.AssetGroup = v216; }).Ref(_outer.NewCI, v217 => { _outer.NewCI = v217; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v216 => { _outer.AssetGroup = v216; }).Ref(_outer.NewCI, v217 => { _outer.NewCI = v217; }).Val(100706));
                                 }
                             }
                         }
@@ -1087,7 +1087,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v218 => { _outer.PosID = v218; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v218 => { _outer.PosID = v218; }).Val((Int16)0).Val("0"));
                         //Handy
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMobilePhone")))
@@ -1101,34 +1101,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v219 => { _outer.OrderNumber = v219; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v220 => { _outer.VendorName = v220; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v221 => { _outer.OrderDate = v221; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v222 => { _outer.CompanyCode = v222; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v223 => { _outer.VendorNumber = v223; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v224 => { _outer.OrderPosNr = v224; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v225 => { _outer.AllocationNumber = v225; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v226 => { _outer.AllocationType = v226; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v227 => { _outer.Reciever = v227; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v228 => { _outer.PosID = v228; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v229 => { _outer.PlaceOfUnloading = v229; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v230 => { _outer.CIComment = v230; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeMobilePhone");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v231 => { _outer.ActDate = v231; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v232 => { _outer.DeliveryDate = v232; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v233 => { _outer.ArticleDescription = v233; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v234 => { _outer.CIPrice = v234; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v235 => { _outer.CIPriceCurrency = v235; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v219 => { _outer.OrderNumber = v219; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v220 => { _outer.VendorName = v220; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v221 => { _outer.OrderDate = v221; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v222 => { _outer.CompanyCode = v222; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v223 => { _outer.VendorNumber = v223; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v224 => { _outer.OrderPosNr = v224; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v225 => { _outer.AllocationNumber = v225; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v226 => { _outer.AllocationType = v226; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v227 => { _outer.Reciever = v227; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v228 => { _outer.PosID = v228; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v229 => { _outer.PlaceOfUnloading = v229; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v230 => { _outer.CIComment = v230; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeMobilePhone");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v231 => { _outer.ActDate = v231; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v232 => { _outer.DeliveryDate = v232; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v233 => { _outer.ArticleDescription = v233; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v234 => { _outer.CIPrice = v234; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v235 => { _outer.CIPriceCurrency = v235; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v236 => { _outer.AllocationNumber = v236; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v236 => { _outer.AllocationNumber = v236; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v237 => { _outer.AllocationNumber = v237; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v237 => { _outer.AllocationNumber = v237; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1139,7 +1139,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1147,11 +1147,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET handys = handys+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET handys = handys+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("MP00000", _.CSTR(_outer.CINumber));
@@ -1178,9 +1178,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v238 => { _outer.CINumber = v238; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v239 => { _outer.NewCI = v239; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v240 => { _outer.hlCase = v240; }).Ref(_outer.NewCI, v241 => { _outer.NewCI = v241; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v238 => { _outer.CINumber = v238; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v239 => { _outer.NewCI = v239; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v240 => { _outer.hlCase = v240; }).Ref(_outer.NewCI, v241 => { _outer.NewCI = v241; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1201,7 +1201,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent9.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v243 => { _outer.AssetGroup = v243; }).Ref(_outer.NewCI, v244 => { _outer.NewCI = v244; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v243 => { _outer.AssetGroup = v243; }).Ref(_outer.NewCI, v244 => { _outer.NewCI = v244; }).Val(100706));
                                 }
                             }
                         }
@@ -1214,7 +1214,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v245 => { _outer.PosID = v245; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v245 => { _outer.PosID = v245; }).Val((Int16)0).Val("0"));
                         //SIM-Karte
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSIMCard")))
@@ -1228,34 +1228,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v246 => { _outer.OrderNumber = v246; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v247 => { _outer.VendorName = v247; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v248 => { _outer.OrderDate = v248; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v249 => { _outer.CompanyCode = v249; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v250 => { _outer.VendorNumber = v250; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v251 => { _outer.OrderPosNr = v251; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v252 => { _outer.AllocationNumber = v252; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v253 => { _outer.AllocationType = v253; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v254 => { _outer.Reciever = v254; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v255 => { _outer.PosID = v255; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v256 => { _outer.PlaceOfUnloading = v256; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v257 => { _outer.CIComment = v257; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeSIMCard");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v258 => { _outer.ActDate = v258; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v259 => { _outer.DeliveryDate = v259; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v260 => { _outer.ArticleDescription = v260; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v261 => { _outer.CIPrice = v261; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v262 => { _outer.CIPriceCurrency = v262; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v246 => { _outer.OrderNumber = v246; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v247 => { _outer.VendorName = v247; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v248 => { _outer.OrderDate = v248; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v249 => { _outer.CompanyCode = v249; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v250 => { _outer.VendorNumber = v250; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v251 => { _outer.OrderPosNr = v251; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v252 => { _outer.AllocationNumber = v252; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v253 => { _outer.AllocationType = v253; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v254 => { _outer.Reciever = v254; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v255 => { _outer.PosID = v255; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v256 => { _outer.PlaceOfUnloading = v256; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v257 => { _outer.CIComment = v257; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeSIMCard");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v258 => { _outer.ActDate = v258; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v259 => { _outer.DeliveryDate = v259; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v260 => { _outer.ArticleDescription = v260; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v261 => { _outer.CIPrice = v261; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v262 => { _outer.CIPriceCurrency = v262; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v263 => { _outer.AllocationNumber = v263; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v263 => { _outer.AllocationNumber = v263; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v264 => { _outer.AllocationNumber = v264; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v264 => { _outer.AllocationNumber = v264; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1266,7 +1266,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1274,11 +1274,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET simcard = simcard+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET simcard = simcard+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("SI00000", _.CSTR(_outer.CINumber));
@@ -1305,9 +1305,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v265 => { _outer.CINumber = v265; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v266 => { _outer.NewCI = v266; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v267 => { _outer.hlCase = v267; }).Ref(_outer.NewCI, v268 => { _outer.NewCI = v268; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v265 => { _outer.CINumber = v265; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v266 => { _outer.NewCI = v266; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v267 => { _outer.hlCase = v267; }).Ref(_outer.NewCI, v268 => { _outer.NewCI = v268; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1328,7 +1328,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent10.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v270 => { _outer.AssetGroup = v270; }).Ref(_outer.NewCI, v271 => { _outer.NewCI = v271; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v270 => { _outer.AssetGroup = v270; }).Ref(_outer.NewCI, v271 => { _outer.NewCI = v271; }).Val(100706));
                                 }
                             }
                         }
@@ -1341,7 +1341,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v272 => { _outer.PosID = v272; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v272 => { _outer.PosID = v272; }).Val((Int16)0).Val("0"));
                         //UMTS-Karte
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeUMTSCard")))
@@ -1355,34 +1355,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v273 => { _outer.OrderNumber = v273; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v274 => { _outer.VendorName = v274; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v275 => { _outer.OrderDate = v275; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v276 => { _outer.CompanyCode = v276; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v277 => { _outer.VendorNumber = v277; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v278 => { _outer.OrderPosNr = v278; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v279 => { _outer.AllocationNumber = v279; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v280 => { _outer.AllocationType = v280; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v281 => { _outer.Reciever = v281; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v282 => { _outer.PosID = v282; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v283 => { _outer.PlaceOfUnloading = v283; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v284 => { _outer.CIComment = v284; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeUMTSCard");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v285 => { _outer.ActDate = v285; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v286 => { _outer.DeliveryDate = v286; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v287 => { _outer.ArticleDescription = v287; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v288 => { _outer.CIPrice = v288; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v289 => { _outer.CIPriceCurrency = v289; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v273 => { _outer.OrderNumber = v273; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v274 => { _outer.VendorName = v274; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v275 => { _outer.OrderDate = v275; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v276 => { _outer.CompanyCode = v276; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v277 => { _outer.VendorNumber = v277; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v278 => { _outer.OrderPosNr = v278; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v279 => { _outer.AllocationNumber = v279; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v280 => { _outer.AllocationType = v280; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v281 => { _outer.Reciever = v281; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v282 => { _outer.PosID = v282; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v283 => { _outer.PlaceOfUnloading = v283; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v284 => { _outer.CIComment = v284; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeUMTSCard");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v285 => { _outer.ActDate = v285; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v286 => { _outer.DeliveryDate = v286; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v287 => { _outer.ArticleDescription = v287; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v288 => { _outer.CIPrice = v288; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v289 => { _outer.CIPriceCurrency = v289; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v290 => { _outer.AllocationNumber = v290; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v290 => { _outer.AllocationNumber = v290; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v291 => { _outer.AllocationNumber = v291; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v291 => { _outer.AllocationNumber = v291; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1393,7 +1393,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1401,11 +1401,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET umtscard = umtscard+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET umtscard = umtscard+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("UM00000", _.CSTR(_outer.CINumber));
@@ -1432,9 +1432,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v292 => { _outer.CINumber = v292; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v293 => { _outer.NewCI = v293; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v294 => { _outer.hlCase = v294; }).Ref(_outer.NewCI, v295 => { _outer.NewCI = v295; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v292 => { _outer.CINumber = v292; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v293 => { _outer.NewCI = v293; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v294 => { _outer.hlCase = v294; }).Ref(_outer.NewCI, v295 => { _outer.NewCI = v295; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1455,7 +1455,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent11.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v297 => { _outer.AssetGroup = v297; }).Ref(_outer.NewCI, v298 => { _outer.NewCI = v298; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v297 => { _outer.AssetGroup = v297; }).Ref(_outer.NewCI, v298 => { _outer.NewCI = v298; }).Val(100706));
                                 }
                             }
                         }
@@ -1468,7 +1468,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v299 => { _outer.PosID = v299; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v299 => { _outer.PosID = v299; }).Val((Int16)0).Val("0"));
                         //PDA
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypePDA")))
@@ -1482,34 +1482,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v300 => { _outer.OrderNumber = v300; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v301 => { _outer.VendorName = v301; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v302 => { _outer.OrderDate = v302; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v303 => { _outer.CompanyCode = v303; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v304 => { _outer.VendorNumber = v304; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v305 => { _outer.OrderPosNr = v305; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v306 => { _outer.AllocationNumber = v306; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v307 => { _outer.AllocationType = v307; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v308 => { _outer.Reciever = v308; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v309 => { _outer.PosID = v309; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v310 => { _outer.PlaceOfUnloading = v310; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v311 => { _outer.CIComment = v311; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypePDA");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v312 => { _outer.ActDate = v312; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v313 => { _outer.DeliveryDate = v313; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v314 => { _outer.ArticleDescription = v314; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v315 => { _outer.CIPrice = v315; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v316 => { _outer.CIPriceCurrency = v316; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v300 => { _outer.OrderNumber = v300; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v301 => { _outer.VendorName = v301; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v302 => { _outer.OrderDate = v302; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v303 => { _outer.CompanyCode = v303; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v304 => { _outer.VendorNumber = v304; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v305 => { _outer.OrderPosNr = v305; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v306 => { _outer.AllocationNumber = v306; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v307 => { _outer.AllocationType = v307; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v308 => { _outer.Reciever = v308; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v309 => { _outer.PosID = v309; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v310 => { _outer.PlaceOfUnloading = v310; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v311 => { _outer.CIComment = v311; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypePDA");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v312 => { _outer.ActDate = v312; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v313 => { _outer.DeliveryDate = v313; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v314 => { _outer.ArticleDescription = v314; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v315 => { _outer.CIPrice = v315; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v316 => { _outer.CIPriceCurrency = v316; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v317 => { _outer.AllocationNumber = v317; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v317 => { _outer.AllocationNumber = v317; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v318 => { _outer.AllocationNumber = v318; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v318 => { _outer.AllocationNumber = v318; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1520,7 +1520,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1528,11 +1528,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET pda = pda+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET pda = pda+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("PD00000", _.CSTR(_outer.CINumber));
@@ -1559,9 +1559,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v319 => { _outer.CINumber = v319; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v320 => { _outer.NewCI = v320; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v321 => { _outer.hlCase = v321; }).Ref(_outer.NewCI, v322 => { _outer.NewCI = v322; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v319 => { _outer.CINumber = v319; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v320 => { _outer.NewCI = v320; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v321 => { _outer.hlCase = v321; }).Ref(_outer.NewCI, v322 => { _outer.NewCI = v322; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1582,7 +1582,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent12.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v324 => { _outer.AssetGroup = v324; }).Ref(_outer.NewCI, v325 => { _outer.NewCI = v325; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v324 => { _outer.AssetGroup = v324; }).Ref(_outer.NewCI, v325 => { _outer.NewCI = v325; }).Val(100706));
                                 }
                             }
                         }
@@ -1595,7 +1595,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v326 => { _outer.PosID = v326; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v326 => { _outer.PosID = v326; }).Val((Int16)0).Val("0"));
                         //BlackBerry
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBlackberry")))
@@ -1609,34 +1609,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MobileDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v327 => { _outer.OrderNumber = v327; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v328 => { _outer.VendorName = v328; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v329 => { _outer.OrderDate = v329; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v330 => { _outer.CompanyCode = v330; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v331 => { _outer.VendorNumber = v331; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v332 => { _outer.OrderPosNr = v332; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v333 => { _outer.AllocationNumber = v333; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v334 => { _outer.AllocationType = v334; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v335 => { _outer.Reciever = v335; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v336 => { _outer.PosID = v336; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v337 => { _outer.PlaceOfUnloading = v337; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v338 => { _outer.CIComment = v338; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeBlackBerry");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v339 => { _outer.ActDate = v339; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v340 => { _outer.DeliveryDate = v340; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v341 => { _outer.ArticleDescription = v341; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v342 => { _outer.CIPrice = v342; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v343 => { _outer.CIPriceCurrency = v343; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v327 => { _outer.OrderNumber = v327; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v328 => { _outer.VendorName = v328; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v329 => { _outer.OrderDate = v329; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v330 => { _outer.CompanyCode = v330; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v331 => { _outer.VendorNumber = v331; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v332 => { _outer.OrderPosNr = v332; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v333 => { _outer.AllocationNumber = v333; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v334 => { _outer.AllocationType = v334; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v335 => { _outer.Reciever = v335; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v336 => { _outer.PosID = v336; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v337 => { _outer.PlaceOfUnloading = v337; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v338 => { _outer.CIComment = v338; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MobileDeviceDetail.MobileDeviceType", (Int16)0, (Int16)0, (Int16)0, "MobileDeviceTypeBlackBerry");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v339 => { _outer.ActDate = v339; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v340 => { _outer.DeliveryDate = v340; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v341 => { _outer.ArticleDescription = v341; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v342 => { _outer.CIPrice = v342; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v343 => { _outer.CIPriceCurrency = v343; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v344 => { _outer.AllocationNumber = v344; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v344 => { _outer.AllocationNumber = v344; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v345 => { _outer.AllocationNumber = v345; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v345 => { _outer.AllocationNumber = v345; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1647,7 +1647,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1655,11 +1655,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET blackberry = blackberry+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET blackberry = blackberry+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("BB00000", _.CSTR(_outer.CINumber));
@@ -1686,9 +1686,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v346 => { _outer.CINumber = v346; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v347 => { _outer.NewCI = v347; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v348 => { _outer.hlCase = v348; }).Ref(_outer.NewCI, v349 => { _outer.NewCI = v349; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v346 => { _outer.CINumber = v346; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v347 => { _outer.NewCI = v347; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v348 => { _outer.hlCase = v348; }).Ref(_outer.NewCI, v349 => { _outer.NewCI = v349; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1709,7 +1709,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent13.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v351 => { _outer.AssetGroup = v351; }).Ref(_outer.NewCI, v352 => { _outer.NewCI = v352; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v351 => { _outer.AssetGroup = v351; }).Ref(_outer.NewCI, v352 => { _outer.NewCI = v352; }).Val(100706));
                                 }
                             }
                         }
@@ -1722,7 +1722,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v353 => { _outer.PosID = v353; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v353 => { _outer.PosID = v353; }).Val((Int16)0).Val("0"));
                         //Monitor
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMonitor")))
@@ -1736,33 +1736,33 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "Monitor"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v354 => { _outer.OrderNumber = v354; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v355 => { _outer.VendorName = v355; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v356 => { _outer.OrderDate = v356; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v357 => { _outer.CompanyCode = v357; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v358 => { _outer.VendorNumber = v358; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v359 => { _outer.OrderPosNr = v359; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v360 => { _outer.AllocationNumber = v360; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v361 => { _outer.AllocationType = v361; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v362 => { _outer.Reciever = v362; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v363 => { _outer.PosID = v363; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v364 => { _outer.PlaceOfUnloading = v364; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v365 => { _outer.CIComment = v365; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v366 => { _outer.ActDate = v366; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v367 => { _outer.DeliveryDate = v367; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v368 => { _outer.ArticleDescription = v368; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v369 => { _outer.CIPrice = v369; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v370 => { _outer.CIPriceCurrency = v370; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v354 => { _outer.OrderNumber = v354; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v355 => { _outer.VendorName = v355; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v356 => { _outer.OrderDate = v356; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v357 => { _outer.CompanyCode = v357; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v358 => { _outer.VendorNumber = v358; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v359 => { _outer.OrderPosNr = v359; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v360 => { _outer.AllocationNumber = v360; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v361 => { _outer.AllocationType = v361; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v362 => { _outer.Reciever = v362; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v363 => { _outer.PosID = v363; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v364 => { _outer.PlaceOfUnloading = v364; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v365 => { _outer.CIComment = v365; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v366 => { _outer.ActDate = v366; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v367 => { _outer.DeliveryDate = v367; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v368 => { _outer.ArticleDescription = v368; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v369 => { _outer.CIPrice = v369; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v370 => { _outer.CIPriceCurrency = v370; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v371 => { _outer.AllocationNumber = v371; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v371 => { _outer.AllocationNumber = v371; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v372 => { _outer.AllocationNumber = v372; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v372 => { _outer.AllocationNumber = v372; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1773,7 +1773,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1781,11 +1781,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET monitor = monitor+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET monitor = monitor+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("MO00000", _.CSTR(_outer.CINumber));
@@ -1812,9 +1812,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v373 => { _outer.CINumber = v373; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v374 => { _outer.NewCI = v374; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v375 => { _outer.hlCase = v375; }).Ref(_outer.NewCI, v376 => { _outer.NewCI = v376; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v373 => { _outer.CINumber = v373; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v374 => { _outer.NewCI = v374; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v375 => { _outer.hlCase = v375; }).Ref(_outer.NewCI, v376 => { _outer.NewCI = v376; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1835,7 +1835,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent14.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v378 => { _outer.AssetGroup = v378; }).Ref(_outer.NewCI, v379 => { _outer.NewCI = v379; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v378 => { _outer.AssetGroup = v378; }).Ref(_outer.NewCI, v379 => { _outer.NewCI = v379; }).Val(100706));
                                 }
                             }
                         }
@@ -1848,7 +1848,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v380 => { _outer.PosID = v380; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v380 => { _outer.PosID = v380; }).Val((Int16)0).Val("0"));
                         //Beamer
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBeamer")))
@@ -1862,34 +1862,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v381 => { _outer.OrderNumber = v381; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v382 => { _outer.VendorName = v382; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v383 => { _outer.OrderDate = v383; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v384 => { _outer.CompanyCode = v384; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v385 => { _outer.VendorNumber = v385; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v386 => { _outer.OrderPosNr = v386; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v387 => { _outer.AllocationNumber = v387; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v388 => { _outer.AllocationType = v388; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v389 => { _outer.Reciever = v389; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v390 => { _outer.PosID = v390; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v391 => { _outer.PlaceOfUnloading = v391; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v392 => { _outer.CIComment = v392; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v393 => { _outer.ActDate = v393; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v394 => { _outer.DeliveryDate = v394; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeBeamer");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v395 => { _outer.ArticleDescription = v395; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v396 => { _outer.CIPrice = v396; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v397 => { _outer.CIPriceCurrency = v397; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v381 => { _outer.OrderNumber = v381; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v382 => { _outer.VendorName = v382; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v383 => { _outer.OrderDate = v383; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v384 => { _outer.CompanyCode = v384; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v385 => { _outer.VendorNumber = v385; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v386 => { _outer.OrderPosNr = v386; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v387 => { _outer.AllocationNumber = v387; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v388 => { _outer.AllocationType = v388; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v389 => { _outer.Reciever = v389; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v390 => { _outer.PosID = v390; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v391 => { _outer.PlaceOfUnloading = v391; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v392 => { _outer.CIComment = v392; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v393 => { _outer.ActDate = v393; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v394 => { _outer.DeliveryDate = v394; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeBeamer");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v395 => { _outer.ArticleDescription = v395; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v396 => { _outer.CIPrice = v396; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v397 => { _outer.CIPriceCurrency = v397; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v398 => { _outer.AllocationNumber = v398; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v398 => { _outer.AllocationNumber = v398; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v399 => { _outer.AllocationNumber = v399; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v399 => { _outer.AllocationNumber = v399; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -1900,7 +1900,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -1908,11 +1908,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET beamer = beamer+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET beamer = beamer+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("VP00000", _.CSTR(_outer.CINumber));
@@ -1939,9 +1939,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v400 => { _outer.CINumber = v400; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v401 => { _outer.NewCI = v401; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v402 => { _outer.hlCase = v402; }).Ref(_outer.NewCI, v403 => { _outer.NewCI = v403; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v400 => { _outer.CINumber = v400; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v401 => { _outer.NewCI = v401; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v402 => { _outer.hlCase = v402; }).Ref(_outer.NewCI, v403 => { _outer.NewCI = v403; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -1962,7 +1962,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent15.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v405 => { _outer.AssetGroup = v405; }).Ref(_outer.NewCI, v406 => { _outer.NewCI = v406; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v405 => { _outer.AssetGroup = v405; }).Ref(_outer.NewCI, v406 => { _outer.NewCI = v406; }).Val(100706));
                                 }
                             }
                         }
@@ -1975,7 +1975,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v407 => { _outer.PosID = v407; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v407 => { _outer.PosID = v407; }).Val((Int16)0).Val("0"));
                         //Videokonferenztechnik
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeVideoconferencetechnic")))
@@ -1989,34 +1989,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v408 => { _outer.OrderNumber = v408; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v409 => { _outer.VendorName = v409; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v410 => { _outer.OrderDate = v410; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v411 => { _outer.CompanyCode = v411; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v412 => { _outer.VendorNumber = v412; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v413 => { _outer.OrderPosNr = v413; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v414 => { _outer.AllocationNumber = v414; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v415 => { _outer.AllocationType = v415; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v416 => { _outer.Reciever = v416; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v417 => { _outer.PosID = v417; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v418 => { _outer.PlaceOfUnloading = v418; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v419 => { _outer.CIComment = v419; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v420 => { _outer.ActDate = v420; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v421 => { _outer.DeliveryDate = v421; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeVideoConferenceTechnic");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v422 => { _outer.ArticleDescription = v422; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v423 => { _outer.CIPrice = v423; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v424 => { _outer.CIPriceCurrency = v424; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v408 => { _outer.OrderNumber = v408; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v409 => { _outer.VendorName = v409; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v410 => { _outer.OrderDate = v410; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v411 => { _outer.CompanyCode = v411; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v412 => { _outer.VendorNumber = v412; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v413 => { _outer.OrderPosNr = v413; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v414 => { _outer.AllocationNumber = v414; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v415 => { _outer.AllocationType = v415; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v416 => { _outer.Reciever = v416; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v417 => { _outer.PosID = v417; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v418 => { _outer.PlaceOfUnloading = v418; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v419 => { _outer.CIComment = v419; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v420 => { _outer.ActDate = v420; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v421 => { _outer.DeliveryDate = v421; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeVideoConferenceTechnic");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v422 => { _outer.ArticleDescription = v422; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v423 => { _outer.CIPrice = v423; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v424 => { _outer.CIPriceCurrency = v424; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v425 => { _outer.AllocationNumber = v425; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v425 => { _outer.AllocationNumber = v425; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v426 => { _outer.AllocationNumber = v426; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v426 => { _outer.AllocationNumber = v426; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2027,7 +2027,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2035,11 +2035,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET videoconference = videoconference+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET videoconference = videoconference+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("VC00000", _.CSTR(_outer.CINumber));
@@ -2066,9 +2066,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v427 => { _outer.CINumber = v427; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v428 => { _outer.NewCI = v428; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v429 => { _outer.hlCase = v429; }).Ref(_outer.NewCI, v430 => { _outer.NewCI = v430; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v427 => { _outer.CINumber = v427; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v428 => { _outer.NewCI = v428; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v429 => { _outer.hlCase = v429; }).Ref(_outer.NewCI, v430 => { _outer.NewCI = v430; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2089,7 +2089,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent16.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v432 => { _outer.AssetGroup = v432; }).Ref(_outer.NewCI, v433 => { _outer.NewCI = v433; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v432 => { _outer.AssetGroup = v432; }).Ref(_outer.NewCI, v433 => { _outer.NewCI = v433; }).Val(100706));
                                 }
                             }
                         }
@@ -2102,7 +2102,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v434 => { _outer.PosID = v434; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v434 => { _outer.PosID = v434; }).Val((Int16)0).Val("0"));
                         //Medientechnik
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeMediaTechnic")))
@@ -2116,34 +2116,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "MultiMediaDevice"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v435 => { _outer.OrderNumber = v435; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v436 => { _outer.VendorName = v436; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v437 => { _outer.OrderDate = v437; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v438 => { _outer.CompanyCode = v438; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v439 => { _outer.VendorNumber = v439; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v440 => { _outer.OrderPosNr = v440; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v441 => { _outer.AllocationNumber = v441; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v442 => { _outer.AllocationType = v442; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v443 => { _outer.Reciever = v443; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v444 => { _outer.PosID = v444; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v445 => { _outer.PlaceOfUnloading = v445; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v446 => { _outer.CIComment = v446; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v447 => { _outer.ActDate = v447; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v448 => { _outer.DeliveryDate = v448; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeMediaTechnic");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v449 => { _outer.ArticleDescription = v449; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v450 => { _outer.CIPrice = v450; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v451 => { _outer.CIPriceCurrency = v451; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v435 => { _outer.OrderNumber = v435; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v436 => { _outer.VendorName = v436; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v437 => { _outer.OrderDate = v437; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v438 => { _outer.CompanyCode = v438; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v439 => { _outer.VendorNumber = v439; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v440 => { _outer.OrderPosNr = v440; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v441 => { _outer.AllocationNumber = v441; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v442 => { _outer.AllocationType = v442; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v443 => { _outer.Reciever = v443; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v444 => { _outer.PosID = v444; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v445 => { _outer.PlaceOfUnloading = v445; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v446 => { _outer.CIComment = v446; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v447 => { _outer.ActDate = v447; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v448 => { _outer.DeliveryDate = v448; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "MultiMediaDeviceDetail.MultiMediaDeviceType", (Int16)0, (Int16)0, (Int16)0, "MultiMediaDeviceTypeMediaTechnic");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v449 => { _outer.ArticleDescription = v449; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v450 => { _outer.CIPrice = v450; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v451 => { _outer.CIPriceCurrency = v451; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v452 => { _outer.AllocationNumber = v452; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v452 => { _outer.AllocationNumber = v452; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v453 => { _outer.AllocationNumber = v453; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v453 => { _outer.AllocationNumber = v453; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2154,7 +2154,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2162,11 +2162,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET mediatechnic = mediatechnic+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET mediatechnic = mediatechnic+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("MU00000", _.CSTR(_outer.CINumber));
@@ -2193,9 +2193,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v454 => { _outer.CINumber = v454; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v455 => { _outer.NewCI = v455; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v456 => { _outer.hlCase = v456; }).Ref(_outer.NewCI, v457 => { _outer.NewCI = v457; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v454 => { _outer.CINumber = v454; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v455 => { _outer.NewCI = v455; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v456 => { _outer.hlCase = v456; }).Ref(_outer.NewCI, v457 => { _outer.NewCI = v457; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2216,7 +2216,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent17.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v459 => { _outer.AssetGroup = v459; }).Ref(_outer.NewCI, v460 => { _outer.NewCI = v460; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v459 => { _outer.AssetGroup = v459; }).Ref(_outer.NewCI, v460 => { _outer.NewCI = v460; }).Val(100706));
                                 }
                             }
                         }
@@ -2229,7 +2229,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v461 => { _outer.PosID = v461; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v461 => { _outer.PosID = v461; }).Val((Int16)0).Val("0"));
                         //Diktiergeraet
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeDictaphone")))
@@ -2243,34 +2243,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v462 => { _outer.OrderNumber = v462; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v463 => { _outer.VendorName = v463; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v464 => { _outer.OrderDate = v464; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v465 => { _outer.CompanyCode = v465; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v466 => { _outer.VendorNumber = v466; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v467 => { _outer.OrderPosNr = v467; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v468 => { _outer.AllocationNumber = v468; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v469 => { _outer.AllocationType = v469; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v470 => { _outer.Reciever = v470; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v471 => { _outer.PosID = v471; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v472 => { _outer.PlaceOfUnloading = v472; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v473 => { _outer.CIComment = v473; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v474 => { _outer.ActDate = v474; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v475 => { _outer.DeliveryDate = v475; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeDictationDevice");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v476 => { _outer.ArticleDescription = v476; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v477 => { _outer.CIPrice = v477; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v478 => { _outer.CIPriceCurrency = v478; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v462 => { _outer.OrderNumber = v462; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v463 => { _outer.VendorName = v463; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v464 => { _outer.OrderDate = v464; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v465 => { _outer.CompanyCode = v465; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v466 => { _outer.VendorNumber = v466; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v467 => { _outer.OrderPosNr = v467; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v468 => { _outer.AllocationNumber = v468; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v469 => { _outer.AllocationType = v469; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v470 => { _outer.Reciever = v470; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v471 => { _outer.PosID = v471; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v472 => { _outer.PlaceOfUnloading = v472; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v473 => { _outer.CIComment = v473; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v474 => { _outer.ActDate = v474; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v475 => { _outer.DeliveryDate = v475; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeDictationDevice");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v476 => { _outer.ArticleDescription = v476; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v477 => { _outer.CIPrice = v477; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v478 => { _outer.CIPriceCurrency = v478; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v479 => { _outer.AllocationNumber = v479; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v479 => { _outer.AllocationNumber = v479; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v480 => { _outer.AllocationNumber = v480; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v480 => { _outer.AllocationNumber = v480; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2281,7 +2281,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2289,11 +2289,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET diktiersystem = diktiersystem+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET diktiersystem = diktiersystem+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("DS00000", _.CSTR(_outer.CINumber));
@@ -2320,9 +2320,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v481 => { _outer.CINumber = v481; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v482 => { _outer.NewCI = v482; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v483 => { _outer.hlCase = v483; }).Ref(_outer.NewCI, v484 => { _outer.NewCI = v484; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v481 => { _outer.CINumber = v481; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v482 => { _outer.NewCI = v482; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v483 => { _outer.hlCase = v483; }).Ref(_outer.NewCI, v484 => { _outer.NewCI = v484; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2343,7 +2343,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent18.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v486 => { _outer.AssetGroup = v486; }).Ref(_outer.NewCI, v487 => { _outer.NewCI = v487; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v486 => { _outer.AssetGroup = v486; }).Ref(_outer.NewCI, v487 => { _outer.NewCI = v487; }).Val(100706));
                                 }
                             }
                         }
@@ -2356,7 +2356,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v488 => { _outer.PosID = v488; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v488 => { _outer.PosID = v488; }).Val((Int16)0).Val("0"));
                         //USV
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeUSV")))
@@ -2370,34 +2370,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v489 => { _outer.OrderNumber = v489; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v490 => { _outer.VendorName = v490; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v491 => { _outer.OrderDate = v491; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v492 => { _outer.CompanyCode = v492; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v493 => { _outer.VendorNumber = v493; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v494 => { _outer.OrderPosNr = v494; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v495 => { _outer.AllocationNumber = v495; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v496 => { _outer.AllocationType = v496; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v497 => { _outer.Reciever = v497; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v498 => { _outer.PosID = v498; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v499 => { _outer.PlaceOfUnloading = v499; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v500 => { _outer.CIComment = v500; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v501 => { _outer.ActDate = v501; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v502 => { _outer.DeliveryDate = v502; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeUSV");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v503 => { _outer.ArticleDescription = v503; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v504 => { _outer.CIPrice = v504; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v505 => { _outer.CIPriceCurrency = v505; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v489 => { _outer.OrderNumber = v489; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v490 => { _outer.VendorName = v490; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v491 => { _outer.OrderDate = v491; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v492 => { _outer.CompanyCode = v492; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v493 => { _outer.VendorNumber = v493; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v494 => { _outer.OrderPosNr = v494; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v495 => { _outer.AllocationNumber = v495; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v496 => { _outer.AllocationType = v496; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v497 => { _outer.Reciever = v497; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v498 => { _outer.PosID = v498; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v499 => { _outer.PlaceOfUnloading = v499; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v500 => { _outer.CIComment = v500; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v501 => { _outer.ActDate = v501; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v502 => { _outer.DeliveryDate = v502; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeUSV");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v503 => { _outer.ArticleDescription = v503; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v504 => { _outer.CIPrice = v504; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v505 => { _outer.CIPriceCurrency = v505; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v506 => { _outer.AllocationNumber = v506; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v506 => { _outer.AllocationNumber = v506; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v507 => { _outer.AllocationNumber = v507; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v507 => { _outer.AllocationNumber = v507; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2408,7 +2408,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2416,11 +2416,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET usv = usv+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET usv = usv+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("UP00000", _.CSTR(_outer.CINumber));
@@ -2447,9 +2447,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v508 => { _outer.CINumber = v508; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v509 => { _outer.NewCI = v509; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v510 => { _outer.hlCase = v510; }).Ref(_outer.NewCI, v511 => { _outer.NewCI = v511; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v508 => { _outer.CINumber = v508; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v509 => { _outer.NewCI = v509; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v510 => { _outer.hlCase = v510; }).Ref(_outer.NewCI, v511 => { _outer.NewCI = v511; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2470,7 +2470,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent19.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v513 => { _outer.AssetGroup = v513; }).Ref(_outer.NewCI, v514 => { _outer.NewCI = v514; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v513 => { _outer.AssetGroup = v513; }).Ref(_outer.NewCI, v514 => { _outer.NewCI = v514; }).Val(100706));
                                 }
                             }
                         }
@@ -2483,7 +2483,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v515 => { _outer.PosID = v515; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v515 => { _outer.PosID = v515; }).Val((Int16)0).Val("0"));
                         //ueberwachungskamera
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeControlCam")))
@@ -2497,34 +2497,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v516 => { _outer.OrderNumber = v516; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v517 => { _outer.VendorName = v517; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v518 => { _outer.OrderDate = v518; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v519 => { _outer.CompanyCode = v519; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v520 => { _outer.VendorNumber = v520; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v521 => { _outer.OrderPosNr = v521; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v522 => { _outer.AllocationNumber = v522; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v523 => { _outer.AllocationType = v523; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v524 => { _outer.Reciever = v524; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v525 => { _outer.PosID = v525; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v526 => { _outer.PlaceOfUnloading = v526; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v527 => { _outer.CIComment = v527; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v528 => { _outer.ActDate = v528; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v529 => { _outer.DeliveryDate = v529; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeControlCam");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v530 => { _outer.ArticleDescription = v530; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v531 => { _outer.CIPrice = v531; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v532 => { _outer.CIPriceCurrency = v532; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v516 => { _outer.OrderNumber = v516; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v517 => { _outer.VendorName = v517; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v518 => { _outer.OrderDate = v518; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v519 => { _outer.CompanyCode = v519; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v520 => { _outer.VendorNumber = v520; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v521 => { _outer.OrderPosNr = v521; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v522 => { _outer.AllocationNumber = v522; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v523 => { _outer.AllocationType = v523; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v524 => { _outer.Reciever = v524; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v525 => { _outer.PosID = v525; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v526 => { _outer.PlaceOfUnloading = v526; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v527 => { _outer.CIComment = v527; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v528 => { _outer.ActDate = v528; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v529 => { _outer.DeliveryDate = v529; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeControlCam");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v530 => { _outer.ArticleDescription = v530; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v531 => { _outer.CIPrice = v531; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v532 => { _outer.CIPriceCurrency = v532; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v533 => { _outer.AllocationNumber = v533; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v533 => { _outer.AllocationNumber = v533; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v534 => { _outer.AllocationNumber = v534; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v534 => { _outer.AllocationNumber = v534; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2535,7 +2535,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2543,11 +2543,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET controlcam = controlcam+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET controlcam = controlcam+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("MC00000", _.CSTR(_outer.CINumber));
@@ -2574,9 +2574,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v535 => { _outer.CINumber = v535; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v536 => { _outer.NewCI = v536; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v537 => { _outer.hlCase = v537; }).Ref(_outer.NewCI, v538 => { _outer.NewCI = v538; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v535 => { _outer.CINumber = v535; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v536 => { _outer.NewCI = v536; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v537 => { _outer.hlCase = v537; }).Ref(_outer.NewCI, v538 => { _outer.NewCI = v538; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2597,7 +2597,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent20.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v540 => { _outer.AssetGroup = v540; }).Ref(_outer.NewCI, v541 => { _outer.NewCI = v541; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v540 => { _outer.AssetGroup = v540; }).Ref(_outer.NewCI, v541 => { _outer.NewCI = v541; }).Val(100706));
                                 }
                             }
                         }
@@ -2610,7 +2610,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v542 => { _outer.PosID = v542; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v542 => { _outer.PosID = v542; }).Val((Int16)0).Val("0"));
                         //BDE
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeBDE")))
@@ -2624,34 +2624,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v543 => { _outer.OrderNumber = v543; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v544 => { _outer.VendorName = v544; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v545 => { _outer.OrderDate = v545; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v546 => { _outer.CompanyCode = v546; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v547 => { _outer.VendorNumber = v547; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v548 => { _outer.OrderPosNr = v548; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v549 => { _outer.AllocationNumber = v549; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v550 => { _outer.AllocationType = v550; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v551 => { _outer.Reciever = v551; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v552 => { _outer.PosID = v552; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v553 => { _outer.PlaceOfUnloading = v553; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v554 => { _outer.CIComment = v554; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v555 => { _outer.ActDate = v555; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v556 => { _outer.DeliveryDate = v556; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeBDE");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v557 => { _outer.ArticleDescription = v557; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v558 => { _outer.CIPrice = v558; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v559 => { _outer.CIPriceCurrency = v559; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v543 => { _outer.OrderNumber = v543; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v544 => { _outer.VendorName = v544; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v545 => { _outer.OrderDate = v545; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v546 => { _outer.CompanyCode = v546; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v547 => { _outer.VendorNumber = v547; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v548 => { _outer.OrderPosNr = v548; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v549 => { _outer.AllocationNumber = v549; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v550 => { _outer.AllocationType = v550; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v551 => { _outer.Reciever = v551; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v552 => { _outer.PosID = v552; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v553 => { _outer.PlaceOfUnloading = v553; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v554 => { _outer.CIComment = v554; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v555 => { _outer.ActDate = v555; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v556 => { _outer.DeliveryDate = v556; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeBDE");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v557 => { _outer.ArticleDescription = v557; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v558 => { _outer.CIPrice = v558; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v559 => { _outer.CIPriceCurrency = v559; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v560 => { _outer.AllocationNumber = v560; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v560 => { _outer.AllocationNumber = v560; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v561 => { _outer.AllocationNumber = v561; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v561 => { _outer.AllocationNumber = v561; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2662,7 +2662,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2670,11 +2670,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET bde = bde+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET bde = bde+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("DA00000", _.CSTR(_outer.CINumber));
@@ -2701,9 +2701,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v562 => { _outer.CINumber = v562; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v563 => { _outer.NewCI = v563; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v564 => { _outer.hlCase = v564; }).Ref(_outer.NewCI, v565 => { _outer.NewCI = v565; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v562 => { _outer.CINumber = v562; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v563 => { _outer.NewCI = v563; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v564 => { _outer.hlCase = v564; }).Ref(_outer.NewCI, v565 => { _outer.NewCI = v565; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2724,7 +2724,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent21.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v567 => { _outer.AssetGroup = v567; }).Ref(_outer.NewCI, v568 => { _outer.NewCI = v568; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v567 => { _outer.AssetGroup = v567; }).Ref(_outer.NewCI, v568 => { _outer.NewCI = v568; }).Val(100706));
                                 }
                             }
                         }
@@ -2737,7 +2737,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v569 => { _outer.PosID = v569; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v569 => { _outer.PosID = v569; }).Val((Int16)0).Val("0"));
                         //Spacemaus
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeSpacemouse")))
@@ -2751,34 +2751,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v570 => { _outer.OrderNumber = v570; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v571 => { _outer.VendorName = v571; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v572 => { _outer.OrderDate = v572; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v573 => { _outer.CompanyCode = v573; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v574 => { _outer.VendorNumber = v574; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v575 => { _outer.OrderPosNr = v575; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v576 => { _outer.AllocationNumber = v576; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v577 => { _outer.AllocationType = v577; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v578 => { _outer.Reciever = v578; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v579 => { _outer.PosID = v579; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v580 => { _outer.PlaceOfUnloading = v580; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v581 => { _outer.CIComment = v581; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v582 => { _outer.ActDate = v582; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v583 => { _outer.DeliveryDate = v583; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeSpaceMouse");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v584 => { _outer.ArticleDescription = v584; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v585 => { _outer.CIPrice = v585; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v586 => { _outer.CIPriceCurrency = v586; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v570 => { _outer.OrderNumber = v570; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v571 => { _outer.VendorName = v571; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v572 => { _outer.OrderDate = v572; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v573 => { _outer.CompanyCode = v573; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v574 => { _outer.VendorNumber = v574; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v575 => { _outer.OrderPosNr = v575; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v576 => { _outer.AllocationNumber = v576; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v577 => { _outer.AllocationType = v577; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v578 => { _outer.Reciever = v578; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v579 => { _outer.PosID = v579; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v580 => { _outer.PlaceOfUnloading = v580; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v581 => { _outer.CIComment = v581; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v582 => { _outer.ActDate = v582; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v583 => { _outer.DeliveryDate = v583; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeSpaceMouse");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v584 => { _outer.ArticleDescription = v584; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v585 => { _outer.CIPrice = v585; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v586 => { _outer.CIPriceCurrency = v586; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v587 => { _outer.AllocationNumber = v587; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v587 => { _outer.AllocationNumber = v587; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v588 => { _outer.AllocationNumber = v588; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v588 => { _outer.AllocationNumber = v588; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2789,7 +2789,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2797,11 +2797,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET spacemouse = spacemouse+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET spacemouse = spacemouse+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("SP00000", _.CSTR(_outer.CINumber));
@@ -2828,9 +2828,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v589 => { _outer.CINumber = v589; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v590 => { _outer.NewCI = v590; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v591 => { _outer.hlCase = v591; }).Ref(_outer.NewCI, v592 => { _outer.NewCI = v592; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v589 => { _outer.CINumber = v589; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v590 => { _outer.NewCI = v590; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v591 => { _outer.hlCase = v591; }).Ref(_outer.NewCI, v592 => { _outer.NewCI = v592; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2851,7 +2851,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent22.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v594 => { _outer.AssetGroup = v594; }).Ref(_outer.NewCI, v595 => { _outer.NewCI = v595; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v594 => { _outer.AssetGroup = v594; }).Ref(_outer.NewCI, v595 => { _outer.NewCI = v595; }).Val(100706));
                                 }
                             }
                         }
@@ -2864,7 +2864,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v596 => { _outer.PosID = v596; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v596 => { _outer.PosID = v596; }).Val((Int16)0).Val("0"));
                         //Aktive Netzwerkkomponente
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeNetworkComponent")))
@@ -2878,34 +2878,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NetworkComponent"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v597 => { _outer.OrderNumber = v597; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v598 => { _outer.VendorName = v598; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v599 => { _outer.OrderDate = v599; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v600 => { _outer.CompanyCode = v600; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v601 => { _outer.VendorNumber = v601; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v602 => { _outer.OrderPosNr = v602; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v603 => { _outer.AllocationNumber = v603; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v604 => { _outer.AllocationType = v604; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v605 => { _outer.Reciever = v605; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v606 => { _outer.PosID = v606; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v607 => { _outer.PlaceOfUnloading = v607; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v608 => { _outer.CIComment = v608; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v609 => { _outer.ActDate = v609; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v610 => { _outer.DeliveryDate = v610; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "NetworkComponentDetail.NetworkComponentType", (Int16)0, (Int16)0, (Int16)0, "TypeActiveNetworkComponet");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v611 => { _outer.ArticleDescription = v611; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v612 => { _outer.CIPrice = v612; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v613 => { _outer.CIPriceCurrency = v613; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v597 => { _outer.OrderNumber = v597; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v598 => { _outer.VendorName = v598; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v599 => { _outer.OrderDate = v599; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v600 => { _outer.CompanyCode = v600; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v601 => { _outer.VendorNumber = v601; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v602 => { _outer.OrderPosNr = v602; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v603 => { _outer.AllocationNumber = v603; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v604 => { _outer.AllocationType = v604; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v605 => { _outer.Reciever = v605; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v606 => { _outer.PosID = v606; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v607 => { _outer.PlaceOfUnloading = v607; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v608 => { _outer.CIComment = v608; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v609 => { _outer.ActDate = v609; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v610 => { _outer.DeliveryDate = v610; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "NetworkComponentDetail.NetworkComponentType", (Int16)0, (Int16)0, (Int16)0, "TypeActiveNetworkComponet");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v611 => { _outer.ArticleDescription = v611; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v612 => { _outer.CIPrice = v612; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v613 => { _outer.CIPriceCurrency = v613; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v614 => { _outer.AllocationNumber = v614; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v614 => { _outer.AllocationNumber = v614; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v615 => { _outer.AllocationNumber = v615; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v615 => { _outer.AllocationNumber = v615; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -2916,7 +2916,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -2924,11 +2924,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET networkcomponent = networkcomponent+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET networkcomponent = networkcomponent+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("AN00000", _.CSTR(_outer.CINumber));
@@ -2955,9 +2955,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v616 => { _outer.CINumber = v616; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v617 => { _outer.NewCI = v617; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v618 => { _outer.hlCase = v618; }).Ref(_outer.NewCI, v619 => { _outer.NewCI = v619; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v616 => { _outer.CINumber = v616; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v617 => { _outer.NewCI = v617; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v618 => { _outer.hlCase = v618; }).Ref(_outer.NewCI, v619 => { _outer.NewCI = v619; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -2978,7 +2978,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent23.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v621 => { _outer.AssetGroup = v621; }).Ref(_outer.NewCI, v622 => { _outer.NewCI = v622; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v621 => { _outer.AssetGroup = v621; }).Ref(_outer.NewCI, v622 => { _outer.NewCI = v622; }).Val(100706));
                                 }
                             }
                         }
@@ -2991,7 +2991,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v623 => { _outer.PosID = v623; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v623 => { _outer.PosID = v623; }).Val((Int16)0).Val("0"));
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeHomeOfficeRouter")))
                     {
@@ -3004,34 +3004,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "NetworkComponent"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v624 => { _outer.OrderNumber = v624; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v625 => { _outer.VendorName = v625; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v626 => { _outer.OrderDate = v626; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v627 => { _outer.CompanyCode = v627; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v628 => { _outer.VendorNumber = v628; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v629 => { _outer.OrderPosNr = v629; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v630 => { _outer.AllocationNumber = v630; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v631 => { _outer.AllocationType = v631; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v632 => { _outer.Reciever = v632; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v633 => { _outer.PosID = v633; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v634 => { _outer.PlaceOfUnloading = v634; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v635 => { _outer.CIComment = v635; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v636 => { _outer.ActDate = v636; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v637 => { _outer.DeliveryDate = v637; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "NetworkComponentDetail.NetworkComponentType", (Int16)0, (Int16)0, (Int16)0, "TypeHomeOfficeRouter");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v638 => { _outer.ArticleDescription = v638; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v639 => { _outer.CIPrice = v639; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v640 => { _outer.CIPriceCurrency = v640; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v624 => { _outer.OrderNumber = v624; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v625 => { _outer.VendorName = v625; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v626 => { _outer.OrderDate = v626; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v627 => { _outer.CompanyCode = v627; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v628 => { _outer.VendorNumber = v628; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v629 => { _outer.OrderPosNr = v629; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v630 => { _outer.AllocationNumber = v630; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v631 => { _outer.AllocationType = v631; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v632 => { _outer.Reciever = v632; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v633 => { _outer.PosID = v633; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v634 => { _outer.PlaceOfUnloading = v634; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v635 => { _outer.CIComment = v635; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v636 => { _outer.ActDate = v636; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v637 => { _outer.DeliveryDate = v637; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "NetworkComponentDetail.NetworkComponentType", (Int16)0, (Int16)0, (Int16)0, "TypeHomeOfficeRouter");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v638 => { _outer.ArticleDescription = v638; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v639 => { _outer.CIPrice = v639; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v640 => { _outer.CIPriceCurrency = v640; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v641 => { _outer.AllocationNumber = v641; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v641 => { _outer.AllocationNumber = v641; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v642 => { _outer.AllocationNumber = v642; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v642 => { _outer.AllocationNumber = v642; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -3042,7 +3042,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -3050,11 +3050,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET homeofficerouter = homeofficerouter+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET homeofficerouter = homeofficerouter+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("HO00000", _.CSTR(_outer.CINumber));
@@ -3081,9 +3081,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v643 => { _outer.CINumber = v643; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v644 => { _outer.NewCI = v644; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v645 => { _outer.hlCase = v645; }).Ref(_outer.NewCI, v646 => { _outer.NewCI = v646; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v643 => { _outer.CINumber = v643; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v644 => { _outer.NewCI = v644; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v645 => { _outer.hlCase = v645; }).Ref(_outer.NewCI, v646 => { _outer.NewCI = v646; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -3104,7 +3104,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent24.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v648 => { _outer.AssetGroup = v648; }).Ref(_outer.NewCI, v649 => { _outer.NewCI = v649; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v648 => { _outer.AssetGroup = v648; }).Ref(_outer.NewCI, v649 => { _outer.NewCI = v649; }).Val(100706));
                                 }
                             }
                         }
@@ -3117,7 +3117,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v650 => { _outer.PosID = v650; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v650 => { _outer.PosID = v650; }).Val((Int16)0).Val("0"));
                         //Headset
                     }
                     else if (_.IF(_.EQ(_.NullableSTR(_outer.CIType), "CITypeHeadset")))
@@ -3131,34 +3131,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v651 => { _outer.OrderNumber = v651; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v652 => { _outer.VendorName = v652; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v653 => { _outer.OrderDate = v653; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v654 => { _outer.CompanyCode = v654; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v655 => { _outer.VendorNumber = v655; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v656 => { _outer.OrderPosNr = v656; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v657 => { _outer.AllocationNumber = v657; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v658 => { _outer.AllocationType = v658; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v659 => { _outer.Reciever = v659; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v660 => { _outer.PosID = v660; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v661 => { _outer.PlaceOfUnloading = v661; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v662 => { _outer.CIComment = v662; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v663 => { _outer.ActDate = v663; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v664 => { _outer.DeliveryDate = v664; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeHeadset");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v665 => { _outer.ArticleDescription = v665; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v666 => { _outer.CIPrice = v666; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v667 => { _outer.CIPriceCurrency = v667; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v651 => { _outer.OrderNumber = v651; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v652 => { _outer.VendorName = v652; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v653 => { _outer.OrderDate = v653; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v654 => { _outer.CompanyCode = v654; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v655 => { _outer.VendorNumber = v655; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v656 => { _outer.OrderPosNr = v656; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v657 => { _outer.AllocationNumber = v657; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v658 => { _outer.AllocationType = v658; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v659 => { _outer.Reciever = v659; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v660 => { _outer.PosID = v660; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v661 => { _outer.PlaceOfUnloading = v661; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v662 => { _outer.CIComment = v662; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v663 => { _outer.ActDate = v663; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v664 => { _outer.DeliveryDate = v664; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeHeadset");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v665 => { _outer.ArticleDescription = v665; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v666 => { _outer.CIPrice = v666; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v667 => { _outer.CIPriceCurrency = v667; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v668 => { _outer.AllocationNumber = v668; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v668 => { _outer.AllocationNumber = v668; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v669 => { _outer.AllocationNumber = v669; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v669 => { _outer.AllocationNumber = v669; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -3169,7 +3169,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -3177,11 +3177,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET headset = headset+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET headset = headset+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("HS00000", _.CSTR(_outer.CINumber));
@@ -3208,9 +3208,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v670 => { _outer.CINumber = v670; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v671 => { _outer.NewCI = v671; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v672 => { _outer.hlCase = v672; }).Ref(_outer.NewCI, v673 => { _outer.NewCI = v673; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v670 => { _outer.CINumber = v670; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v671 => { _outer.NewCI = v671; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v672 => { _outer.hlCase = v672; }).Ref(_outer.NewCI, v673 => { _outer.NewCI = v673; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -3231,7 +3231,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent25.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v675 => { _outer.AssetGroup = v675; }).Ref(_outer.NewCI, v676 => { _outer.NewCI = v676; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v675 => { _outer.AssetGroup = v675; }).Ref(_outer.NewCI, v676 => { _outer.NewCI = v676; }).Val(100706));
                                 }
                             }
                         }
@@ -3244,7 +3244,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v677 => { _outer.PosID = v677; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v677 => { _outer.PosID = v677; }).Val((Int16)0).Val("0"));
 
                         //ConferencePhone
                     }
@@ -3259,34 +3259,34 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Notebook anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "GenericAsset"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v678 => { _outer.OrderNumber = v678; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v679 => { _outer.VendorName = v679; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v680 => { _outer.OrderDate = v680; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v681 => { _outer.CompanyCode = v681; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v682 => { _outer.VendorNumber = v682; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v683 => { _outer.OrderPosNr = v683; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v684 => { _outer.AllocationNumber = v684; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v685 => { _outer.AllocationType = v685; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v686 => { _outer.Reciever = v686; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v687 => { _outer.PosID = v687; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v688 => { _outer.PlaceOfUnloading = v688; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v689 => { _outer.CIComment = v689; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v690 => { _outer.ActDate = v690; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v691 => { _outer.DeliveryDate = v691; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeConferencePhone");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v692 => { _outer.ArticleDescription = v692; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v693 => { _outer.CIPrice = v693; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v694 => { _outer.CIPriceCurrency = v694; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v678 => { _outer.OrderNumber = v678; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v679 => { _outer.VendorName = v679; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v680 => { _outer.OrderDate = v680; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v681 => { _outer.CompanyCode = v681; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v682 => { _outer.VendorNumber = v682; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v683 => { _outer.OrderPosNr = v683; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v684 => { _outer.AllocationNumber = v684; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v685 => { _outer.AllocationType = v685; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v686 => { _outer.Reciever = v686; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v687 => { _outer.PosID = v687; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v688 => { _outer.PlaceOfUnloading = v688; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v689 => { _outer.CIComment = v689; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v690 => { _outer.ActDate = v690; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v691 => { _outer.DeliveryDate = v691; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "GenericAssetDetail.GenericAssetType", (Int16)0, (Int16)0, (Int16)0, "GenericAssetTypeConferencePhone");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v692 => { _outer.ArticleDescription = v692; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v693 => { _outer.CIPrice = v693; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v694 => { _outer.CIPriceCurrency = v694; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v695 => { _outer.AllocationNumber = v695; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v695 => { _outer.AllocationNumber = v695; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v696 => { _outer.AllocationNumber = v696; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v696 => { _outer.AllocationNumber = v696; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -3297,7 +3297,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm1");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -3305,11 +3305,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET conferencephone = conferencephone+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET conferencephone = conferencephone+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("CP00000", _.CSTR(_outer.CINumber));
@@ -3336,9 +3336,9 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v697 => { _outer.CINumber = v697; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v698 => { _outer.NewCI = v698; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v699 => { _outer.hlCase = v699; }).Ref(_outer.NewCI, v700 => { _outer.NewCI = v700; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v697 => { _outer.CINumber = v697; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v698 => { _outer.NewCI = v698; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v699 => { _outer.hlCase = v699; }).Ref(_outer.NewCI, v700 => { _outer.NewCI = v700; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
@@ -3359,7 +3359,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent26.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v702 => { _outer.AssetGroup = v702; }).Ref(_outer.NewCI, v703 => { _outer.NewCI = v703; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v702 => { _outer.AssetGroup = v702; }).Ref(_outer.NewCI, v703 => { _outer.NewCI = v703; }).Val(100706));
                                 }
                             }
                         }
@@ -3372,7 +3372,7 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v704 => { _outer.PosID = v704; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v704 => { _outer.PosID = v704; }).Val((Int16)0).Val("0"));
 
                         //Server
                     }
@@ -3387,33 +3387,33 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 //hlContext.Trace 1, "Computer anlegen Nummer: " & i
                                 _outer.NewCI = _.OBJ(_.CALLm1v1(this, _.NnO(_env.hlContext, null), "createobject", "ServerComputer"));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v705 => { _outer.OrderNumber = v705; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v706 => { _outer.VendorName = v706; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v707 => { _outer.OrderDate = v707; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v708 => { _outer.CompanyCode = v708; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v709 => { _outer.VendorNumber = v709; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v710 => { _outer.OrderPosNr = v710; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v711 => { _outer.AllocationNumber = v711; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v712 => { _outer.AllocationType = v712; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v713 => { _outer.Reciever = v713; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v714 => { _outer.PosID = v714; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v715 => { _outer.PlaceOfUnloading = v715; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v716 => { _outer.CIComment = v716; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v717 => { _outer.ActDate = v717; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v718 => { _outer.DeliveryDate = v718; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v719 => { _outer.ArticleDescription = v719; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v720 => { _outer.CIPrice = v720; }));
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v721 => { _outer.CIPriceCurrency = v721; }));
-                                _.CALLm1v5(this, _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderNumber, v705 => { _outer.OrderNumber = v705; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.VendorName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorName, v706 => { _outer.VendorName = v706; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderDate, v707 => { _outer.OrderDate = v707; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CompanyCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CompanyCode, v708 => { _outer.CompanyCode = v708; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.VendorNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.VendorNumber, v709 => { _outer.VendorNumber = v709; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.OrderPosition").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.OrderPosNr, v710 => { _outer.OrderPosNr = v710; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v711 => { _outer.AllocationNumber = v711; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.AllocationType").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationType, v712 => { _outer.AllocationType = v712; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.GoodsRecipient").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.Reciever, v713 => { _outer.Reciever = v713; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.OrderPosID").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PosID, v714 => { _outer.PosID = v714; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.PlaceOfUnloading").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.PlaceOfUnloading, v715 => { _outer.PlaceOfUnloading = v715; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.LongComment").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIComment, v716 => { _outer.CIComment = v716; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrder", (Int16)0, (Int16)0, (Int16)0, "1");
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIOrderAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIOrderDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v717 => { _outer.ActDate = v717; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("ProcurementDetail.DeliveryDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DeliveryDate, v718 => { _outer.DeliveryDate = v718; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AssetGeneral.AssetName").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ArticleDescription, v719 => { _outer.ArticleDescription = v719; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_VALUE").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPrice, v720 => { _outer.CIPrice = v720; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.PurchasePrice.CURRENCY_SYMBOL").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CIPriceCurrency, v721 => { _outer.CIPriceCurrency = v721; }));
+                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, _.CONCAT(_.ADD(_.ADD("Beschaffung/Order am/at: ", _outer.ActDate), " von/by: System"), VBScriptConstants.vbNewLine));
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "K")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v722 => { _outer.AllocationNumber = v722; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("AccountingDetail.CostCenter").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v722 => { _outer.AllocationNumber = v722; }));
                                 }
                                 if (_.IF(_.EQ(_.NullableSTR(_outer.AllocationType), "A")))
                                 {
-                                    _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v723 => { _outer.AllocationNumber = v723; }));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.InvestmentNumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.AllocationNumber, v723 => { _outer.AllocationNumber = v723; }));
                                 }
                                 //------------------------------------------------------------------------------------------------
                                 //Generiert eine neue CI-Nummer
@@ -3424,7 +3424,7 @@ namespace TranslatedProgram
                                 //Wird die DB auf einen anderen Server uebertragen, muss dies vor Betrieb hier angepasst werden!!!
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionString", "Provider=SQLOLEDB.1;Password=helplineuser;Persist Security Info=True;User ID=helplineuser;Initial Catalog=helpline_data;Data Source=srv01itsm2");
                                 _.SETm1a0(this, _.NnO(_outer.cn, null), "ConnectionTimeout", (Int16)10);
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "Open");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "Open");
 
                                 //CI-Nummer auslesen
                                 _outer.rs = _.CREATEOBJECT("ADODB.Recordset");
@@ -3432,11 +3432,11 @@ namespace TranslatedProgram
                                 //In Variable schreiben
                                 _outer.CINumber = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(_outer.rs, null), "fields", (Int16)0), null), "value"));
                                 //CI-Nummer in der Datenbank um den Wert 1 erhoehen und zurueckschreiben
-                                _.CALLm1v1(this, _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET server = server+1");
+                                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "execute", "UPDATE _cinumbers SET server = server+1");
 
                                 //Verbindung schliessen
-                                _.CALLm1v0(this, _.NnO(_outer.rs, null), "close");
-                                _.CALLm1v0(this, _.NnO(_outer.cn, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.rs, null), "close");
+                                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(_outer.cn, null), "close");
                                 if (_.IF(_.EQ(_.NullableNUM(_.LEN(_.CSTR(_outer.CINumber))), (Int16)1)))
                                 {
                                     _outer.CINumber = _.ADD("SR00000", _.CSTR(_outer.CINumber));
@@ -3463,14 +3463,14 @@ namespace TranslatedProgram
                                 }
 
                                 //hlContext.Trace 1, "Ticket-ID = " & NextTicketID
-                                _.CALLm1argp(this, _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v724 => { _outer.CINumber = v724; }));
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v725 => { _outer.NewCI = v725; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.NewCI, null), "SetValue", _.ARGS.Val("TrumpfAssetGeneral.CINumber").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.CINumber, v724 => { _outer.CINumber = v724; }));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "saveobject", _.ARGS.Ref(_outer.NewCI, v725 => { _outer.NewCI = v725; }));
                                 //Neues CI dem Vorgang assoziieren
-                                _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v726 => { _outer.hlCase = v726; }).Ref(_outer.NewCI, v727 => { _outer.NewCI = v727; }).Val(119155));
+                                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.hlCase, v726 => { _outer.hlCase = v726; }).Ref(_outer.NewCI, v727 => { _outer.NewCI = v727; }).Val(119155));
                                 //Neues CI der Abladestelle (namensgleiche Inventargruppe) assoziieren
                                 //Zunaechst ID der Inventargruppe ermitteln
                                 _outer.QryString = _.CONCAT("SEARCH AssetGroup WHERE AssetGroupGeneral.AssetGroupName = ", _outer.Incorporation);
-                                _.CALLm1v2(this, _.NnO(_env.hlContext, null), "Trace", (Int16)1, _.CONCAT("Suche Inv-Gruppe: ", _outer.QryString));
+                                _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "Trace", (Int16)1, _.CONCAT("Suche Inv-Gruppe: ", _outer.QryString));
                                 _outer.Qry = _.OBJ(_.CALLm1argp(this, _.NnO(_env.hlContext, null), "OpenSearch", _.ARGS.Ref(_outer.QryString, v728 => { _outer.QryString = v728; })));
                                 if (_.IF(_.EQ(_.NullableSTR(_.CALLm1v2(this, _.NnO(_outer.Qry, null), "GetItemCount", (Int16)0, (Int16)0)), "1")))
                                 {
@@ -3487,7 +3487,7 @@ namespace TranslatedProgram
                                         _outer.rewritten_Group = enumerationContent27.Current;
                                         _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
                                     }
-                                    _.CALLm1argp(this, _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v729 => { _outer.AssetGroup = v729; }).Ref(_outer.NewCI, v730 => { _outer.NewCI = v730; }).Val(100706));
+                                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v729 => { _outer.AssetGroup = v729; }).Ref(_outer.NewCI, v730 => { _outer.NewCI = v730; }).Val(100706));
                                 }
                             }
                         }
@@ -3500,10 +3500,10 @@ namespace TranslatedProgram
                         //hlContext.Trace 1, "Interne Bestellmenge: " & CIQuantityInternal
                         //hlcase.SetValue "OrderRequestAttribute.OrderedCIs_CA.PurchaseOrderQuantity",0,PosID,0,CIQuantityInternal
                         //Geaenderte Bestellmenge auf 0 setzen
-                        _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v731 => { _outer.PosID = v731; }).Val((Int16)0).Val("0"));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v731 => { _outer.PosID = v731; }).Val((Int16)0).Val("0"));
                     }
                     //Kennzeichnen, dass CI erzeugt wurde
-                    _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.CIisCreated").Val((Int16)0).Ref(_outer.PosID, v732 => { _outer.PosID = v732; }).Val((Int16)0).Val("1"));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.CIisCreated").Val((Int16)0).Ref(_outer.PosID, v732 => { _outer.PosID = v732; }).Val((Int16)0).Val("1"));
                 }
                 _outer.CreateCI = (Int16)0;
             }
@@ -3602,21 +3602,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v737 => { _outer.ActDate = v737; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v737 => { _outer.ActDate = v737; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v738 => { _outer.statusoverview = v738; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v738 => { _outer.statusoverview = v738; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v739 => { _env.hlContext = v739; }).Ref(_outer.obj, v740 => { _outer.obj = v740; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v739 => { _env.hlContext = v739; }).Ref(_outer.obj, v740 => { _outer.obj = v740; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v741 => { _outer.obj = v741; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v741 => { _outer.obj = v741; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -3686,21 +3686,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v742 => { _outer.ActDate = v742; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v742 => { _outer.ActDate = v742; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v743 => { _outer.statusoverview = v743; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v743 => { _outer.statusoverview = v743; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v744 => { _env.hlContext = v744; }).Ref(_outer.obj, v745 => { _outer.obj = v745; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v744 => { _env.hlContext = v744; }).Ref(_outer.obj, v745 => { _outer.obj = v745; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v746 => { _outer.obj = v746; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v746 => { _outer.obj = v746; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -3770,21 +3770,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v747 => { _outer.ActDate = v747; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v747 => { _outer.ActDate = v747; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v748 => { _outer.statusoverview = v748; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v748 => { _outer.statusoverview = v748; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v749 => { _env.hlContext = v749; }).Ref(_outer.obj, v750 => { _outer.obj = v750; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v749 => { _env.hlContext = v749; }).Ref(_outer.obj, v750 => { _outer.obj = v750; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v751 => { _outer.obj = v751; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v751 => { _outer.obj = v751; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -3855,21 +3855,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v753 => { _outer.ActDate = v753; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v753 => { _outer.ActDate = v753; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v754 => { _outer.statusoverview = v754; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v754 => { _outer.statusoverview = v754; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v755 => { _env.hlContext = v755; }).Ref(_outer.obj, v756 => { _outer.obj = v756; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v755 => { _env.hlContext = v755; }).Ref(_outer.obj, v756 => { _outer.obj = v756; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v757 => { _outer.obj = v757; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v757 => { _outer.obj = v757; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -3940,21 +3940,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v759 => { _outer.ActDate = v759; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v759 => { _outer.ActDate = v759; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v760 => { _outer.statusoverview = v760; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v760 => { _outer.statusoverview = v760; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v761 => { _env.hlContext = v761; }).Ref(_outer.obj, v762 => { _outer.obj = v762; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v761 => { _env.hlContext = v761; }).Ref(_outer.obj, v762 => { _outer.obj = v762; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v763 => { _outer.obj = v763; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v763 => { _outer.obj = v763; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4025,21 +4025,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v765 => { _outer.ActDate = v765; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v765 => { _outer.ActDate = v765; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v766 => { _outer.statusoverview = v766; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v766 => { _outer.statusoverview = v766; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v767 => { _env.hlContext = v767; }).Ref(_outer.obj, v768 => { _outer.obj = v768; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v767 => { _env.hlContext = v767; }).Ref(_outer.obj, v768 => { _outer.obj = v768; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v769 => { _outer.obj = v769; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v769 => { _outer.obj = v769; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4110,21 +4110,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v771 => { _outer.ActDate = v771; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v771 => { _outer.ActDate = v771; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v772 => { _outer.statusoverview = v772; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v772 => { _outer.statusoverview = v772; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v773 => { _env.hlContext = v773; }).Ref(_outer.obj, v774 => { _outer.obj = v774; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v773 => { _env.hlContext = v773; }).Ref(_outer.obj, v774 => { _outer.obj = v774; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v775 => { _outer.obj = v775; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v775 => { _outer.obj = v775; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4195,21 +4195,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v777 => { _outer.ActDate = v777; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v777 => { _outer.ActDate = v777; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v778 => { _outer.statusoverview = v778; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v778 => { _outer.statusoverview = v778; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v779 => { _env.hlContext = v779; }).Ref(_outer.obj, v780 => { _outer.obj = v780; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v779 => { _env.hlContext = v779; }).Ref(_outer.obj, v780 => { _outer.obj = v780; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v781 => { _outer.obj = v781; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v781 => { _outer.obj = v781; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4280,21 +4280,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v783 => { _outer.ActDate = v783; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v783 => { _outer.ActDate = v783; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v784 => { _outer.statusoverview = v784; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v784 => { _outer.statusoverview = v784; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v785 => { _env.hlContext = v785; }).Ref(_outer.obj, v786 => { _outer.obj = v786; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v785 => { _env.hlContext = v785; }).Ref(_outer.obj, v786 => { _outer.obj = v786; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v787 => { _outer.obj = v787; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v787 => { _outer.obj = v787; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4365,21 +4365,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v789 => { _outer.ActDate = v789; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v789 => { _outer.ActDate = v789; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v790 => { _outer.statusoverview = v790; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v790 => { _outer.statusoverview = v790; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v791 => { _env.hlContext = v791; }).Ref(_outer.obj, v792 => { _outer.obj = v792; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v791 => { _env.hlContext = v791; }).Ref(_outer.obj, v792 => { _outer.obj = v792; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v793 => { _outer.obj = v793; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v793 => { _outer.obj = v793; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4450,21 +4450,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v795 => { _outer.ActDate = v795; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v795 => { _outer.ActDate = v795; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v796 => { _outer.statusoverview = v796; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v796 => { _outer.statusoverview = v796; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v797 => { _env.hlContext = v797; }).Ref(_outer.obj, v798 => { _outer.obj = v798; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v797 => { _env.hlContext = v797; }).Ref(_outer.obj, v798 => { _outer.obj = v798; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v799 => { _outer.obj = v799; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v799 => { _outer.obj = v799; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4535,21 +4535,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v801 => { _outer.ActDate = v801; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v801 => { _outer.ActDate = v801; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v802 => { _outer.statusoverview = v802; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v802 => { _outer.statusoverview = v802; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v803 => { _env.hlContext = v803; }).Ref(_outer.obj, v804 => { _outer.obj = v804; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v803 => { _env.hlContext = v803; }).Ref(_outer.obj, v804 => { _outer.obj = v804; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v805 => { _outer.obj = v805; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v805 => { _outer.obj = v805; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4620,21 +4620,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v807 => { _outer.ActDate = v807; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v807 => { _outer.ActDate = v807; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v808 => { _outer.statusoverview = v808; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v808 => { _outer.statusoverview = v808; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v809 => { _env.hlContext = v809; }).Ref(_outer.obj, v810 => { _outer.obj = v810; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v809 => { _env.hlContext = v809; }).Ref(_outer.obj, v810 => { _outer.obj = v810; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v811 => { _outer.obj = v811; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v811 => { _outer.obj = v811; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4705,21 +4705,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v813 => { _outer.ActDate = v813; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v813 => { _outer.ActDate = v813; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v814 => { _outer.statusoverview = v814; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v814 => { _outer.statusoverview = v814; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v815 => { _env.hlContext = v815; }).Ref(_outer.obj, v816 => { _outer.obj = v816; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v815 => { _env.hlContext = v815; }).Ref(_outer.obj, v816 => { _outer.obj = v816; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v817 => { _outer.obj = v817; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v817 => { _outer.obj = v817; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4790,21 +4790,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v819 => { _outer.ActDate = v819; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v819 => { _outer.ActDate = v819; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v820 => { _outer.statusoverview = v820; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v820 => { _outer.statusoverview = v820; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v821 => { _env.hlContext = v821; }).Ref(_outer.obj, v822 => { _outer.obj = v822; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v821 => { _env.hlContext = v821; }).Ref(_outer.obj, v822 => { _outer.obj = v822; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v823 => { _outer.obj = v823; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v823 => { _outer.obj = v823; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4875,21 +4875,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v825 => { _outer.ActDate = v825; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v825 => { _outer.ActDate = v825; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v826 => { _outer.statusoverview = v826; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v826 => { _outer.statusoverview = v826; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v827 => { _env.hlContext = v827; }).Ref(_outer.obj, v828 => { _outer.obj = v828; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v827 => { _env.hlContext = v827; }).Ref(_outer.obj, v828 => { _outer.obj = v828; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v829 => { _outer.obj = v829; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v829 => { _outer.obj = v829; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -4960,21 +4960,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v831 => { _outer.ActDate = v831; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v831 => { _outer.ActDate = v831; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v832 => { _outer.statusoverview = v832; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v832 => { _outer.statusoverview = v832; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v833 => { _env.hlContext = v833; }).Ref(_outer.obj, v834 => { _outer.obj = v834; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v833 => { _env.hlContext = v833; }).Ref(_outer.obj, v834 => { _outer.obj = v834; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v835 => { _outer.obj = v835; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v835 => { _outer.obj = v835; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5045,21 +5045,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v837 => { _outer.ActDate = v837; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v837 => { _outer.ActDate = v837; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v838 => { _outer.statusoverview = v838; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v838 => { _outer.statusoverview = v838; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v839 => { _env.hlContext = v839; }).Ref(_outer.obj, v840 => { _outer.obj = v840; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v839 => { _env.hlContext = v839; }).Ref(_outer.obj, v840 => { _outer.obj = v840; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v841 => { _outer.obj = v841; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v841 => { _outer.obj = v841; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5130,21 +5130,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v843 => { _outer.ActDate = v843; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v843 => { _outer.ActDate = v843; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v844 => { _outer.statusoverview = v844; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v844 => { _outer.statusoverview = v844; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v845 => { _env.hlContext = v845; }).Ref(_outer.obj, v846 => { _outer.obj = v846; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v845 => { _env.hlContext = v845; }).Ref(_outer.obj, v846 => { _outer.obj = v846; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v847 => { _outer.obj = v847; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v847 => { _outer.obj = v847; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5215,21 +5215,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v849 => { _outer.ActDate = v849; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v849 => { _outer.ActDate = v849; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v850 => { _outer.statusoverview = v850; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v850 => { _outer.statusoverview = v850; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v851 => { _env.hlContext = v851; }).Ref(_outer.obj, v852 => { _outer.obj = v852; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v851 => { _env.hlContext = v851; }).Ref(_outer.obj, v852 => { _outer.obj = v852; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v853 => { _outer.obj = v853; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v853 => { _outer.obj = v853; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5300,21 +5300,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v855 => { _outer.ActDate = v855; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v855 => { _outer.ActDate = v855; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v856 => { _outer.statusoverview = v856; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v856 => { _outer.statusoverview = v856; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v857 => { _env.hlContext = v857; }).Ref(_outer.obj, v858 => { _outer.obj = v858; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v857 => { _env.hlContext = v857; }).Ref(_outer.obj, v858 => { _outer.obj = v858; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v859 => { _outer.obj = v859; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v859 => { _outer.obj = v859; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5385,21 +5385,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v861 => { _outer.ActDate = v861; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v861 => { _outer.ActDate = v861; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v862 => { _outer.statusoverview = v862; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v862 => { _outer.statusoverview = v862; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v863 => { _env.hlContext = v863; }).Ref(_outer.obj, v864 => { _outer.obj = v864; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v863 => { _env.hlContext = v863; }).Ref(_outer.obj, v864 => { _outer.obj = v864; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v865 => { _outer.obj = v865; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v865 => { _outer.obj = v865; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5470,21 +5470,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v867 => { _outer.ActDate = v867; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v867 => { _outer.ActDate = v867; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v868 => { _outer.statusoverview = v868; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v868 => { _outer.statusoverview = v868; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v869 => { _env.hlContext = v869; }).Ref(_outer.obj, v870 => { _outer.obj = v870; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v869 => { _env.hlContext = v869; }).Ref(_outer.obj, v870 => { _outer.obj = v870; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v871 => { _outer.obj = v871; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v871 => { _outer.obj = v871; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5555,21 +5555,21 @@ namespace TranslatedProgram
                                         _outer.cistatus = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                         if (_.IF(_.NOTEQ(_.NullableSTR(_outer.cistatus), "1")))
                                         {
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
-                                            _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v873 => { _outer.ActDate = v873; }));
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CISubStatus", (Int16)0, (Int16)0, (Int16)0, "CISubStatusStorno");
+                                            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.CIEliminationAgent", (Int16)0, (Int16)0, (Int16)0, "System");
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIEliminationDate").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.ActDate, v873 => { _outer.ActDate = v873; }));
                                             _outer.statusoverview = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetStatus.CIStatusOverview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             _outer.statusoverview = _.CONCAT(_outer.statusoverview, _.ADD(_.ADD(_.ADD(VBScriptConstants.vbNewLine, "Eliminierung/Elimination am/at: "), _outer.ActDate), " durch/by: System"), VBScriptConstants.vbNewLine);
-                                            _.CALLm1argp(this, _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v874 => { _outer.statusoverview = v874; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", _.ARGS.Val("TrumpfAssetStatus.CIStatusOverview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.statusoverview, v874 => { _outer.statusoverview = v874; }));
                                             //Incident erzeugen, wenn CI bereits in SAP AM angelegt wurde
                                             _outer.CIExistingAtSAPAM = _.VAL(_.CALLm1v5(this, _.NnO(_outer.obj, null), "GetValue", "TrumpfAssetGeneral.CIExistingAtSAPAM", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                                             if (_.IF(_.EQ(_.NullableSTR(_outer.CIExistingAtSAPAM), "1")))
                                             {
-                                                _.CALLm0argpStatement(this, _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v875 => { _env.hlContext = v875; }).Ref(_outer.obj, v876 => { _outer.obj = v876; }));
-                                                _.CALLm1v5(this, _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
+                                                _.CALLm0argpStatement(_.STATEMENTCALL(this), _env.ExportObjectIncident, _.ARGS.Ref(_env.hlContext, v875 => { _env.hlContext = v875; }).Ref(_outer.obj, v876 => { _outer.obj = v876; }));
+                                                _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_outer.obj, null), "SetValue", "TrumpfAssetStatus.IncidentBecauseOfCIElimination", (Int16)0, (Int16)0, (Int16)0, "1");
                                             }
-                                            _.CALLm1argp(this, _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v877 => { _outer.obj = v877; }));
+                                            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "SaveObject", _.ARGS.Ref(_outer.obj, v877 => { _outer.obj = v877; }));
                                             _outer.stornocounter = _.ADD(_outer.stornocounter, (Int16)1);
                                         }
                                     }
@@ -5682,7 +5682,7 @@ namespace TranslatedProgram
                     }
                     //Gesammelte Texte in das uebersicht-Textfeld schreiben
                     _outer.DescriptionAll = _.CONCAT(_outer.ProblemAll, _outer.ProblemAll1, _outer.Diagnosistitle, _outer.DiagnosisAll, _outer.SolutionAll);
-                    _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("CaseGeneral.Overview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DescriptionAll, v888 => { _outer.DescriptionAll = v888; }));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("CaseGeneral.Overview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DescriptionAll, v888 => { _outer.DescriptionAll = v888; }));
                 }
             }
             if (_.IF(_.EQ(_outer.sumindescr, _outer.DescrText)))
@@ -5745,7 +5745,7 @@ namespace TranslatedProgram
                 }
                 //Gesammelte Texte in das uebersicht-Textfeld schreiben
                 _outer.DescriptionAll = _.CONCAT(_outer.ProblemAll, _outer.Diagnosistitle, _outer.DiagnosisAll, _outer.SolutionAll);
-                _.CALLm1argp(this, _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("CaseGeneral.Overview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DescriptionAll, v893 => { _outer.DescriptionAll = v893; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_outer.hlCase, null), "SetValue", _.ARGS.Val("CaseGeneral.Overview").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(_outer.DescriptionAll, v893 => { _outer.DescriptionAll = v893; }));
             }
 
         }

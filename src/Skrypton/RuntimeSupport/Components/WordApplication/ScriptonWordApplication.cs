@@ -24,6 +24,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("Application")] // TypeName(CreateObject("Word.Application")) (as with Windows VBScript)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(5863, "Microsoft Word", "'{0}' is not a method.")] // a property as a call statement ("w.Name"), as Word (verified with cscript - issue #422 T5)
     internal sealed class ScriptonWordApplication : ScriptonIReflectOnClrType
     {
         public const string ProgId = "Word.Application";

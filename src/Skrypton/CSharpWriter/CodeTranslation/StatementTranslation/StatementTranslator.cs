@@ -704,11 +704,15 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                         scopeAccessInformation.ParentReturnValueNameIfAny.Name.ToUpperX(),
                         firstMemberAccessToken.LineIndex
                     );
+                    bool isTheStatementCall = ReferenceEquals(callExpressionSegment, _statementCall);
                     callExpressionSegment = new CallExpressionSegment(firstMemberAccessToken.LineIndex,
                         new[] { parentReturnValueNameToken }.Concat(callExpressionSegment.MemberAccessTokens.Skip(1)).ToArray(),
                         argumentsAreForTheLastMember ? callExpressionSegment.Arguments : [],
                         argumentsAreForTheLastMember ? callExpressionSegment.ZeroArgumentBracketsPresence : CallExpressionSegment.ArgumentBracketPresenceOptions.Absent
                     );
+                    if (isTheStatementCall)
+                        _statementCall = callExpressionSegment; // "F.Member args" in F is still the call statement (issue #422 T5) - the caller restores it
+
                     firstMemberAccessToken = parentReturnValueNameToken;
                     firstMemberAccessTokenIsParentReturnValueName = true;
                 }
@@ -1428,6 +1432,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 // Me.Member goes through the object (IDispatch in VBScript): a Private member is not found (error 438), only an unqualified name
                 // reaches it - so there is no "context" for Me (issue #244)
                 string callContext = (target is TargetCurrentClassToken) ? "null" : "this";
+                // a call statement calls the member as a method, as VBScript: a property is error 438, a variable of a class 5 (issue #422 T5)
+                if (isStatementCall)
+                    callContext = $"{_supportRefName.Name}.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.STATEMENTCALL)}({callContext})";
                 // A call of the target itself (f(1), no member) of an Empty target is a Type mismatch (UnknownFn(1) is error 13, as with VBScript), not
                 // "Object required" which NnO raises - the runtime CALL reports it (issue #257)
                 string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName);

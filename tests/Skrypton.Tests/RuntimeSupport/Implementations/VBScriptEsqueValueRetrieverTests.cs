@@ -797,12 +797,10 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         public void NothingShouldBeReturnedForNullForPropertyOfComVisibleType()
         {
             var _ = DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever;
+            // a property of the host declared as a class is an object reference: its null is Nothing, as COM marshals it (issue #422 T7, decision D1-B)
             var value = _.CALLm1v0(context: null, target: new ClassWithComVisiblePropertyThatIsAlwaysNull(), member1: "Value");
-            myAssert.IsNull(value);
-#pragma warning disable CA1416 // Validate platform compatibility
-            //lubo myAssert.IsType<DispatchWrapper>(value);
-            //lubo myAssert.Null(((DispatchWrapper)value).WrappedObject);
-#pragma warning restore CA1416 // Validate platform compatibility
+            Assert.IsInstanceOfType<ScriptDispatchWrapper>(value);
+            myAssert.IsNull(((ScriptDispatchWrapper)value!).WrappedObject);
         }
 
         [TestMethod]
@@ -823,8 +821,14 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             var _ = DefaultRuntimeSupportClassFactoryInstance.DefaultVBScriptValueRetriever;
             myAssert.IsNull(
-                _.CALLm1v0(context: null, target: new ClassWithObjectPropertyThatIsAlwaysNull(), member1: "Value")
+                _.CALLm1v0(context: null, target: new ClassWithStringPropertyThatIsAlwaysNull(), member1: "Value")
             );
+        }
+
+        [ComVisible(true)]
+        private class ClassWithStringPropertyThatIsAlwaysNull
+        {
+            public string Value { get { return null; } }
         }
 
         [ComVisible(true)]

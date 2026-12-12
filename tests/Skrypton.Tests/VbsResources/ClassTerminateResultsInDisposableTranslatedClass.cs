@@ -38,6 +38,6 @@
         }
         public void Class_Terminate()
         {
-            _.CALLm1v1(this, _.NnO(_env.WScript, null), "Echo", "Gone!");
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.WScript, null), "Echo", "Gone!");
         }
     }

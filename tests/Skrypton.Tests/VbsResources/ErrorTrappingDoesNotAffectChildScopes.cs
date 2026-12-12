@@ -2,12 +2,12 @@
 
             _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn);
             _.HANDLEERROR(errOn, () => {
-                _.CALLm1v0(this, _outer, "Func1");
+                _.CALLm1v0(_.STATEMENTCALL(this), _outer, "Func1");
             });
             _.RELEASEERRORTRAPPINGTOKEN(errOn);
         public object Func1()
         {
             object Func1_retVal = null;
-            _.CALLm1v1(this, _.NnO(_env.WScript, null), "Echo", "Test1");
+            _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.WScript, null), "Echo", "Test1");
             return Func1_retVal;
         }
