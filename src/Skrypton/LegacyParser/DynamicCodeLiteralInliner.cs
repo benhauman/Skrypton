@@ -415,6 +415,10 @@ namespace Skrypton.LegacyParser
                         continue;
                     }
                     IToken[] expression = ParseCode(code, token.LineIndex, depth);
+                    // an expression with a syntax error ("1 +", "1 2") is the error "Syntax error" (1002) of the script at its statement, as cscript names it
+                    // (a literal is code of the script - strict default, #256) - it was a message of Skrypton (issue #422 F43)
+                    if ((expression.Length > 0) && !expression.Any(t => t is AbstractEndOfStatementToken) && !IsValidCode("Dim evaluated__ : evaluated__ = (" + code + ")"))
+                        throw CodeBlocks.Handlers.StatementHandler.ErrorAt(CodeBlocks.Handlers.StatementHandler.SyntaxError, tokens[0], null); // at the statement, as cscript
                     if ((expression.Length == 0) || expression.Any(t => t is AbstractEndOfStatementToken))
                     {
                         result.Add(token); // not a single expression: as it was
