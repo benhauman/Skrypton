@@ -17,6 +17,11 @@ namespace Skrypton.ScriptControlSupport
     /// - SKY203: the condition of an If / ElseIf that is always True or False (a literal: If True Then, If 0 Then)
     /// - SKY204 (a Warning): a member of a host object that its declared type (IEagerScriptEngine.DeclareObject) does not have - error 438 when the
     ///   line runs (issue #422 T7)
+    /// - SKY205 (a Warning): a call of a Sub / Function of the script (not of a class) with another number of arguments than it takes - error 450 when
+    ///   the line runs
+    /// - SKY206 (a Warning): Set with a value that is not an object (a number, a string, a date, True, False, Null) - error 424 when the line runs
+    /// - SKY207: a value of a Case that an earlier Case of the same Select has already (a literal number or string) - it never matches there
+    /// - SKY208: a statement after Exit Sub / Function / Property / Do / For in the same block - it never runs
     /// </summary>
     internal static class ScriptCodeAnalysis
     {
@@ -24,6 +29,10 @@ namespace Skrypton.ScriptControlSupport
         internal const string UnusedPrivateProcedureCode = "SKY202";
         internal const string ConstantConditionCode = "SKY203";
         internal const string UnknownMemberCode = "SKY204";
+        internal const string WrongNumberOfArgumentsCode = "SKY205";
+        internal const string SetOfAValueCode = "SKY206";
+        internal const string DuplicateCaseCode = "SKY207";
+        internal const string UnreachableCodeCode = "SKY208";
 
         /// <summary>
         /// The hints of the script, in the order of the lines - none if the script can not be broken into tokens
@@ -47,6 +56,10 @@ namespace Skrypton.ScriptControlSupport
             hints.AddRange(ConstantConditions(statements, lines));
             if (declaredObjects != null)
                 hints.AddRange(UnknownMembersOfHostObjects(statements, lines, declaredObjects));
+            hints.AddRange(WrongNumbersOfArguments(statements, lines));
+            hints.AddRange(SetsOfValues(statements, lines));
+            hints.AddRange(DuplicateCases(statements, lines));
+            hints.AddRange(UnreachableStatements(statements, lines));
             return hints.OrderBy(h => h.Line).ThenBy(h => h.Column).ToList();
         }
 
@@ -335,6 +348,250 @@ namespace Skrypton.ScriptControlSupport
                 | System.Reflection.BindingFlags.IgnoreCase | System.Reflection.BindingFlags.FlattenHierarchy;
             return new[] { type }.Concat(type.GetInterfaces())
                 .Any(t => t.GetMember(name, System.Reflection.MemberTypes.Method | System.Reflection.MemberTypes.Property | System.Reflection.MemberTypes.Field, flags).Length > 0);
+        }
+
+        /// <summary>
+        /// SKY205: a call of a Sub / Function of the script (outside a class) with another number of arguments than its parameters - "S 1, 2",
+        /// "Call S(1)", "x = F(1)" or "x = F" (outside F, where F is its return value). Not for a name that the script declares otherwise as well (a
+        /// variable, parameter, member of a class or another procedure of its name), not for a member ("o.S") and not for a call whose arguments are
+        /// unclear ("S (1), 2", "F(1)(2)")
+        /// </summary>
+        private static IEnumerable<Error> WrongNumbersOfArguments(List<Statement> statements, string[] lines)
+        {
+            Statement[] headers = statements.Where(s => (s.Class < 0) && (ProcedureNameIndex(s) >= 0) && !s.IsWord(Math.Max(0, ProcedureNameIndex(s) - 2), "PROPERTY")).ToArray();
+            HashSet<IToken> headerNames = new HashSet<IToken>(headers.Select(h => h.Tokens[ProcedureNameIndex(h)]));
+            HashSet<string> declaredOtherwise = new HashSet<string>(
+                statements.Where(IsDeclaration).SelectMany(s => s.Tokens).OfType<NameToken>().Where(t => !headerNames.Contains(t)).Select(t => t.Content),
+                StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, Procedure> procedures = headers
+                .GroupBy(h => h.Tokens[ProcedureNameIndex(h)].Content, StringComparer.OrdinalIgnoreCase)
+                .Where(g => (g.Count() == 1) && !declaredOtherwise.Contains(g.Key))
+                .ToDictionary(g => g.Key, g => new Procedure(g.First()), StringComparer.OrdinalIgnoreCase);
+            if (procedures.Count == 0)
+                yield break;
+            foreach (Statement statement in statements.Where(s => !IsDeclaration(s)))
+            {
+                foreach (KeyValuePair<IToken, int> call in Calls(statement, procedures))
+                {
+                    IToken name = call.Key;
+                    Procedure procedure = procedures[name.Content];
+                    if ((procedure.Parameters == call.Value) || (name.GetColumnIndex() < 0))
+                        continue;
+                    string takes = procedure.Parameters.ToString(CultureInfo.InvariantCulture) + ((procedure.Parameters == 1) ? " argument" : " arguments");
+                    string passes = (call.Value == 0) ? "none" : call.Value.ToString(CultureInfo.InvariantCulture);
+                    yield return Hint(WrongNumberOfArgumentsCode, $"'{name.Content}' takes {takes}, the call passes {passes} - error 450 when the line runs", name, lines, Array.Empty<ScriptFix>(), ScriptDiagnosticSeverity.Warning);
+                }
+            }
+        }
+
+        /// <summary>
+        /// A Sub / Function of the script: its header and the number of its parameters
+        /// </summary>
+        private sealed class Procedure
+        {
+            public Procedure(Statement header)
+            {
+                Header = header;
+                int open = ProcedureNameIndex(header) + 1;
+                IsFunction = header.IsWord(open - 2, "FUNCTION");
+                if ((open < header.Tokens.Length) && (header.Tokens[open] is OpenBrace))
+                {
+                    int close = CloseBraceOf(header.Tokens, open);
+                    Parameters = ArgumentCount(header.Tokens, open + 1, (close < 0) ? header.Tokens.Length : close);
+                }
+            }
+
+            public Statement Header { get; }
+
+            public bool IsFunction { get; }
+
+            public int Parameters { get; }
+        }
+
+        /// <summary>
+        /// The calls of the procedures in a statement with the number of their arguments: the call statement ("S", "S 1, 2", "S(1)", "Call S",
+        /// "Call S(1, 2)") and a Function in a value ("F(1, 2)", "F" - not in F, where it is its return value)
+        /// </summary>
+        private static IEnumerable<KeyValuePair<IToken, int>> Calls(Statement statement, Dictionary<string, Procedure> procedures)
+        {
+            IToken[] tokens = statement.Tokens;
+            int start = statement.IsWord(0, "CALL") ? 1 : 0;
+            if ((start < tokens.Length) && (tokens[start] is NameToken callee) && procedures.ContainsKey(callee.Content))
+            {
+                if (start + 1 == tokens.Length)
+                    yield return new KeyValuePair<IToken, int>(callee, 0);
+                else if (tokens[start + 1] is OpenBrace)
+                {
+                    int close = CloseBraceOf(tokens, start + 1);
+                    if ((close == tokens.Length - 1) && ((start == 1) || (ArgumentCount(tokens, start + 2, close) == 1)))
+                        yield return new KeyValuePair<IToken, int>(callee, ArgumentCount(tokens, start + 2, close));
+                }
+                else if ((start == 0) && !(tokens[1] is MemberAccessorOrDecimalPointToken) && !IsEquals(tokens[1]))
+                    yield return new KeyValuePair<IToken, int>(callee, ArgumentCount(tokens, 1, tokens.Length));
+            }
+            for (int index = start + 1; index < tokens.Length; index++)
+            {
+                if (!(tokens[index] is NameToken name) || !procedures.TryGetValue(name.Content, out Procedure? procedure) || !procedure.IsFunction
+                    || (tokens[index - 1] is MemberAccessorOrDecimalPointToken))
+                    continue;
+                if ((index + 1 < tokens.Length) && (tokens[index + 1] is OpenBrace))
+                {
+                    int close = CloseBraceOf(tokens, index + 1);
+                    if ((close > 0) && !((close + 1 < tokens.Length) && (tokens[close + 1] is OpenBrace)))
+                        yield return new KeyValuePair<IToken, int>(name, ArgumentCount(tokens, index + 2, close));
+                }
+                else if (statement.Procedure != procedure.Header.Index)
+                    yield return new KeyValuePair<IToken, int>(name, 0);
+            }
+        }
+
+        private static bool IsEquals(IToken token) => (token is OperatorToken) && (token.Content == "=");
+
+        /// <summary>
+        /// The index of the bracket that closes the bracket at the index - -1 if it is not closed
+        /// </summary>
+        private static int CloseBraceOf(IToken[] tokens, int open)
+        {
+            int depth = 0;
+            for (int index = open; index < tokens.Length; index++)
+            {
+                if (tokens[index] is OpenBrace)
+                    depth++;
+                else if ((tokens[index] is CloseBrace) && (--depth == 0))
+                    return index;
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// The number of arguments in the tokens from start to end (exclusive) - their separators outside brackets plus one, none if there is no token
+        /// </summary>
+        private static int ArgumentCount(IToken[] tokens, int start, int end)
+        {
+            if (start >= end)
+                return 0;
+            int depth = 0;
+            int count = 1;
+            for (int index = start; index < end; index++)
+            {
+                if (tokens[index] is OpenBrace)
+                    depth++;
+                else if (tokens[index] is CloseBrace)
+                    depth--;
+                else if ((depth == 0) && (tokens[index] is ArgumentSeparatorToken))
+                    count++;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// SKY206: "Set x = 5" - Set with a literal that is not an object (a number, a string, a date, True, False, Null)
+        /// </summary>
+        private static IEnumerable<Error> SetsOfValues(List<Statement> statements, string[] lines)
+        {
+            string[] values = { "TRUE", "FALSE", "NULL" };
+            foreach (Statement statement in statements.Where(s => s.IsWord(0, "SET")))
+            {
+                int equals = Array.FindIndex(statement.Tokens, IsEquals);
+                if (equals < 0)
+                    continue;
+                IToken[] value = statement.Tokens.Skip(equals + 1).ToArray();
+                bool isAValue = (Literal(value) != null) || ((value.Length == 1) && (value[0] is BuiltInValueToken) && values.Contains(value[0].Content, StringComparer.OrdinalIgnoreCase));
+                if (!isAValue || (value[0].GetColumnIndex() < 0))
+                    continue;
+                string text = string.Join("", value.Select(t => (t is StringToken) ? "\"" + t.Content + "\"" : t.Content));
+                yield return Hint(SetOfAValueCode, $"Set needs an object, {text} is not one - error 424 when the line runs", value[0], lines, Array.Empty<ScriptFix>(), ScriptDiagnosticSeverity.Warning);
+            }
+        }
+
+        /// <summary>
+        /// The literal of a number, a string or a date ("5", "-5", a string, "#1/1/2020#") - null if the tokens are not one
+        /// </summary>
+        private static IToken? Literal(IToken[] value)
+        {
+            if ((value.Length == 1) && ((value[0] is NumericValueToken) || (value[0] is StringToken) || (value[0] is DateLiteralToken)))
+                return value[0];
+            if ((value.Length == 2) && (value[0] is OperatorToken) && (value[0].Content == "-") && (value[1] is NumericValueToken))
+                return value[1];
+            return null;
+        }
+
+        /// <summary>
+        /// SKY207: a literal value (a number or a string) of a Case that an earlier Case of the same Select Case has - the earlier Case matches it
+        /// </summary>
+        private static IEnumerable<Error> DuplicateCases(List<Statement> statements, string[] lines)
+        {
+            Stack<HashSet<string>> selects = new Stack<HashSet<string>>();
+            foreach (Statement statement in statements)
+            {
+                if (statement.IsWord(0, "SELECT") && statement.IsWord(1, "CASE"))
+                    selects.Push(new HashSet<string>(StringComparer.Ordinal));
+                else if (IsEnd(statement, "SELECT") && (selects.Count > 0))
+                    selects.Pop();
+                else if (statement.IsWord(0, "CASE") && !statement.IsWord(1, "ELSE") && (selects.Count > 0))
+                {
+                    HashSet<string> values = selects.Peek();
+                    foreach (IToken[] value in CaseValues(statement))
+                    {
+                        IToken? literal = Literal(value);
+                        if ((literal == null) || (literal is DateLiteralToken) || (value[0].GetColumnIndex() < 0))
+                            continue;
+                        string key = (literal is NumericValueToken number)
+                            ? "n:" + ((value.Length == 2) ? -number.Value : number.Value).ToString("R", CultureInfo.InvariantCulture)
+                            : "s:" + literal.Content;
+                        if (!values.Add(key))
+                            yield return Hint(DuplicateCaseCode, "An earlier Case of this Select has the value already - it never matches here", value[0], lines, Array.Empty<ScriptFix>());
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The values of a Case statement (its tokens between the separators outside brackets)
+        /// </summary>
+        private static IEnumerable<IToken[]> CaseValues(Statement statement)
+        {
+            List<IToken> value = new List<IToken>();
+            int depth = 0;
+            foreach (IToken token in statement.Tokens.Skip(1))
+            {
+                if (token is OpenBrace)
+                    depth++;
+                else if (token is CloseBrace)
+                    depth--;
+                if ((depth == 0) && (token is ArgumentSeparatorToken))
+                {
+                    yield return value.ToArray();
+                    value.Clear();
+                }
+                else
+                    value.Add(token);
+            }
+            yield return value.ToArray();
+        }
+
+        /// <summary>
+        /// SKY208: the statement after "Exit Sub / Function / Property / Do / For" in the same block (not the end of the block, Else, ElseIf, Case,
+        /// Loop, Next or Wend) - not when the Exit is in a single-line If ("If a Then Exit Sub"), where the next line runs
+        /// </summary>
+        private static IEnumerable<Error> UnreachableStatements(List<Statement> statements, string[] lines)
+        {
+            string[] endsOfBlocks = { "END", "ELSE", "ELSEIF", "CASE", "LOOP", "NEXT", "WEND" };
+            for (int index = 0; index + 1 < statements.Count; index++)
+            {
+                Statement exit = statements[index];
+                if (!exit.IsWord(0, "EXIT") || (exit.Tokens.Length < 2))
+                    continue;
+                Statement next = statements[index + 1];
+                if (endsOfBlocks.Any(word => next.IsWord(0, word)) || (ProcedureNameIndex(next) >= 0) || (next.Tokens[0].GetColumnIndex() < 0))
+                    continue;
+                int line = exit.Tokens[0].LineIndex;
+                bool inASingleLineIf = statements.Take(index).Reverse().TakeWhile(s => s.Tokens[s.Tokens.Length - 1].LineIndex == line)
+                    .Any(s => s.IsWord(0, "IF") || s.IsWord(0, "ELSEIF") || s.IsWord(0, "ELSE"));
+                if (inASingleLineIf)
+                    continue;
+                yield return Hint(UnreachableCodeCode, $"The statement never runs - it follows Exit {exit.Tokens[1].Content}", next.Tokens[0], lines, Array.Empty<ScriptFix>());
+            }
         }
 
         private static ScriptCodeHint Hint(string code, string description, IToken token, string[] lines, IReadOnlyList<ScriptFix> fixes, ScriptDiagnosticSeverity severity = ScriptDiagnosticSeverity.Hint)

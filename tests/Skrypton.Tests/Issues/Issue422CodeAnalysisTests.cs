@@ -169,6 +169,110 @@ namespace Skrypton.Tests.Issues
             Assert.IsFalse(engine.Errors.Any(e => e.Code == "SKY204"), string.Join(" | ", engine.Errors.Select(e => e.Code + " " + e.Description)));
         }
 
+        private static string[] Diagnostics(IEagerScriptEngine engine) =>
+            engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Code + " " + e.Severity + " " + e.Description).ToArray();
+
+        /// <summary>
+        /// A call of a Sub / Function of the script with another number of arguments is a Warning (SKY205, error 450 when the line runs) - not for a
+        /// name that the script declares otherwise as well, a member, the return value of a Function in its body or a call with unclear arguments
+        /// </summary>
+        [TestMethod]
+        public void ACallWithAnotherNumberOfArgumentsIsAWarning()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Sub S(a)\r\n" +
+                "End Sub\r\n" +
+                "Function F()\r\n" +
+                "    F = 1\r\n" +
+                "    x = F\r\n" +
+                "End Function\r\n" +
+                "Function G(a, b())\r\n" +
+                "    G = a\r\n" +
+                "End Function\r\n" +
+                "S 1\r\n" +
+                "S 1, 2\r\n" +
+                "Call S()\r\n" +
+                "S(1)\r\n" +
+                "x = F(1) + G(1, F)\r\n" +
+                "x = G\r\n" +
+                "o.S\r\n" +
+                "x = F()(0)\r\n" +
+                "With o : .S : End With\r\n" +
+                "Call S(G(1, 2))\r\n" +
+                "S");
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(new[]
+            {
+                "11:1 SKY205 Warning 'S' takes 1 argument, the call passes 2 - error 450 when the line runs",
+                "12:6 SKY205 Warning 'S' takes 1 argument, the call passes none - error 450 when the line runs",
+                "14:5 SKY205 Warning 'F' takes 0 arguments, the call passes 1 - error 450 when the line runs",
+                "15:5 SKY205 Warning 'G' takes 2 arguments, the call passes none - error 450 when the line runs",
+                "20:1 SKY205 Warning 'S' takes 1 argument, the call passes none - error 450 when the line runs",
+            }, Diagnostics(engine), string.Join(" | ", Diagnostics(engine)));
+        }
+
+        [TestMethod]
+        [DataRow("Sub S(a)\r\nEnd Sub\r\nSub T(S)\r\n    S 1, 2\r\nEnd Sub")] // a parameter of its name
+        [DataRow("Sub S(a)\r\nEnd Sub\r\nClass C\r\n    Sub S\r\n    End Sub\r\n    Sub T\r\n        S\r\n    End Sub\r\nEnd Class")] // a member of its name
+        public void ACallOfANameThatTheScriptDeclaresOtherwiseHasNoWarning(string body)
+        {
+            using IEagerScriptEngine engine = CreateEngine(body);
+            engine.CompileCode().Dispose();
+            Assert.IsFalse(engine.Errors.Any(e => e.Code == "SKY205"), string.Join(" | ", Diagnostics(engine)));
+        }
+
+        /// <summary>
+        /// Set with a value that is not an object is a Warning (SKY206, error 424 when the line runs), a value of a Case that an earlier Case has a Hint
+        /// (SKY207), a statement after Exit in its block a Hint (SKY208) - not after an Exit in a single-line If
+        /// </summary>
+        [TestMethod]
+        public void SetOfAValueDuplicateCaseAndUnreachableCode()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Dim x, y\r\n" +
+                "Set x = 5\r\n" +
+                "Set x = -1.5\r\n" +
+                "Set x = \"a\"\r\n" +
+                "Set x = Null\r\n" +
+                "Set x = Nothing\r\n" +
+                "Set x = y\r\n" +
+                "Select Case x\r\n" +
+                "    Case 1, \"a\", -2\r\n" +
+                "    Case 2, 1.0, \"A\"\r\n" +
+                "        Select Case y\r\n" +
+                "            Case 1\r\n" +
+                "        End Select\r\n" +
+                "    Case \"a\", -2, y\r\n" +
+                "    Case Else\r\n" +
+                "End Select\r\n" +
+                "Sub S\r\n" +
+                "    For Each y In x\r\n" +
+                "        Exit For\r\n" +
+                "        x = 1\r\n" +
+                "    Next\r\n" +
+                "    If x Then Exit Sub\r\n" +
+                "    x = 2\r\n" +
+                "    If x Then\r\n" +
+                "        Exit Sub\r\n" +
+                "    End If\r\n" +
+                "    Exit Sub\r\n" +
+                "    x = 3 : x = 4\r\n" +
+                "End Sub");
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(new[]
+            {
+                "2:9 SKY206 Warning Set needs an object, 5 is not one - error 424 when the line runs",
+                "3:9 SKY206 Warning Set needs an object, -1.5 is not one - error 424 when the line runs",
+                "4:9 SKY206 Warning Set needs an object, \"a\" is not one - error 424 when the line runs",
+                "5:9 SKY206 Warning Set needs an object, Null is not one - error 424 when the line runs",
+                "10:13 SKY207 Hint An earlier Case of this Select has the value already - it never matches here",
+                "14:10 SKY207 Hint An earlier Case of this Select has the value already - it never matches here",
+                "14:15 SKY207 Hint An earlier Case of this Select has the value already - it never matches here",
+                "20:9 SKY208 Hint The statement never runs - it follows Exit For",
+                "28:5 SKY208 Hint The statement never runs - it follows Exit Sub",
+            }, Diagnostics(engine), string.Join(" | ", Diagnostics(engine)));
+        }
+
         /// <summary>
         /// The hints are part of a verification only (FastFailOnFirstErrors, to execute a script, does not analyse it) and they come with the errors
         /// </summary>
