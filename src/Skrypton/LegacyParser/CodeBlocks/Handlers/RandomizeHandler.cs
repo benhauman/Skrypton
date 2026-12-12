@@ -21,6 +21,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Determine whether we've got a "RANDOMIZE" statement
             if (!checkAtomTokenPattern(tokens, "RANDOMIZE", false))
                 return null;
+            if ((tokens.Count > 1) && (tokens[1].Content == "="))
+                return null; // an assignment to a variable Randomize ("Dim Randomize : Randomize = 2" - issue #422 F39)
 
             // Try to grab the tokens used to declare the seed (this is optional - if not specified, VBScript uses a time-based value). This
             // section will throw an exception if invalid tokens are encountered.

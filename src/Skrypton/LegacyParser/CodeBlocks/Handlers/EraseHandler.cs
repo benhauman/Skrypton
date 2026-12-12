@@ -24,7 +24,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 includesCallKeyword = true;
                 numberOfKeywordTokens = 2;
             }
-            else if (checkAtomTokenPattern(tokens, "ERASE", false))
+            else if (checkAtomTokenPattern(tokens, "ERASE", false) && !((tokens.Count > 1) && (tokens[1].Content == "="))) // not an assignment to a variable Erase (issue #422 F39)
             {
                 includesCallKeyword = false;
                 numberOfKeywordTokens = 1;
