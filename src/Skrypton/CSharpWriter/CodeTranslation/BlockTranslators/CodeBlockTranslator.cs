@@ -481,6 +481,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
         }
 
+        /// <summary>
+        /// An Exit outside of its block (Exit Do outside of a Do, Exit Sub outside of a Sub) is "Invalid 'exit' statement" (1039) at the kind after
+        /// "Exit", as VBScript - it was a message of Skrypton (issue #422)
+        /// </summary>
+        private static Skrypton.LegacyParser.SourceProcessingException InvalidExit(ExitStatement exitStatement)
+        {
+            if (exitStatement.KindToken != null)
+                return Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ErrorAt(Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.InvalidExitStatement, exitStatement.KindToken, null);
+            return Skrypton.LegacyParser.CompilationErrorLine.WithLine(
+                new Skrypton.LegacyParser.SourceProcessingException(new Skrypton.LegacyParser.SourceProcessingError(exitStatement.LineIndex, Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.InvalidExitStatement)),
+                exitStatement.LineIndex);
+        }
+
         private TranslationResult? TryToTranslateExit(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             var exitStatement = block as ExitStatement;
@@ -496,19 +509,19 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             if (exitStatement.StatementType == ExitStatement.ExitableStatementType.Function)
             {
                 if ((scopeAccessInformation.ScopeDefiningParent as FunctionBlock) == null)
-                    throw Skrypton.LegacyParser.CompilationErrorLine.WithLine(new ArgumentException($"Encountered EXIT FUNCTION that was not within a function. Line:{exitStatement.LineIndex}"), exitStatement.LineIndex);
+                    throw InvalidExit(exitStatement);
                 isValidatedFunctionTypeExit = true;
             }
             else if (exitStatement.StatementType == ExitStatement.ExitableStatementType.Property)
             {
                 if ((scopeAccessInformation.ScopeDefiningParent as PropertyBlock) == null)
-                    throw Skrypton.LegacyParser.CompilationErrorLine.WithLine(new ArgumentException($"Encountered EXIT PROPERTY that was not within a property. Line:{exitStatement.LineIndex}"), exitStatement.LineIndex);
+                    throw InvalidExit(exitStatement);
                 isValidatedFunctionTypeExit = true;
             }
             else if (exitStatement.StatementType == ExitStatement.ExitableStatementType.Sub)
             {
                 if ((scopeAccessInformation.ScopeDefiningParent as SubBlock) == null)
-                    throw Skrypton.LegacyParser.CompilationErrorLine.WithLine(new ArgumentException($"Encountered EXIT SUB that was not within a sub. Line:{exitStatement.LineIndex}"), exitStatement.LineIndex);
+                    throw InvalidExit(exitStatement);
                 isValidatedFunctionTypeExit = true;
             }
             else
@@ -550,7 +563,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     e => e.StructureType == ScopeAccessInformation.ExitableNonScopeDefiningConstructOptions.Do
                 );
                 if (correspondingExitableStructureDetails == null)
-                    throw Skrypton.LegacyParser.CompilationErrorLine.WithLine(new ArgumentException($"Encountered EXIT DO that was not within a do loop. Line:{exitStatement.LineIndex}"), exitStatement.LineIndex);
+                    throw InvalidExit(exitStatement);
                 exitEarlyFlagForValidatedLoopTypeExitIfAny = correspondingExitableStructureDetails.ExitEarlyBooleanNameIfAny;
             }
             else if (exitStatement.StatementType == ExitStatement.ExitableStatementType.For)
@@ -559,7 +572,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     e => e.StructureType == ScopeAccessInformation.ExitableNonScopeDefiningConstructOptions.For
                 );
                 if (correspondingExitableStructureDetails == null)
-                    throw Skrypton.LegacyParser.CompilationErrorLine.WithLine(new ArgumentException($"Encountered EXIT FOR that was not within a for loop. Line:{exitStatement.LineIndex}"), exitStatement.LineIndex);
+                    throw InvalidExit(exitStatement);
                 exitEarlyFlagForValidatedLoopTypeExitIfAny = correspondingExitableStructureDetails.ExitEarlyBooleanNameIfAny;
             }
             else

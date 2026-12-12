@@ -18,9 +18,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         [DataRow("WScript.Echo (1", 17)]
         [DataRow("Call")] // parser
         [DataRow("ReDim x(", 10)] // at the end, as cscript (issue #422 T4)
-        [DataRow("Exit For")] // translation of the block
+        [DataRow("Exit For", 7)] // translation of the block: Invalid 'exit' statement at the kind, as cscript (issue #422)
         [DataRow("x = #99/99/99#")] // tokenizer
-        [DataRow("x = \"abc")]
+        [DataRow("x = \"abc", 10)] // Unterminated string constant at the end of the line, as cscript (issue #422)
         public void CompilationErrorReportsTheLineOfTheFailingStatement(string statement, int column = 2)
         {
             string script = "Dim x, q\r\n\r\nSub S\r\n  x = 1\r\n  " + statement + "\r\nEnd Sub\r\n";

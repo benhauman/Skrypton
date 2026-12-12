@@ -23,6 +23,12 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
         [DataMember] public ExitableStatementType StatementType { get; private set; }
 
         /// <summary>
+        /// The token of the kind after "Exit" ("Do" of "Exit Do") - where VBScript reports an Exit outside of its block (issue #422); null if the
+        /// statement was not parsed from a script
+        /// </summary>
+        internal Skrypton.LegacyParser.Tokens.IToken? KindToken { get; set; }
+
+        /// <summary>
         /// This will always be zero or greater
         /// </summary>
         [DataMember] public int LineIndex { get; private set; }

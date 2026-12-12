@@ -120,6 +120,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             }
             if (!match)
                 return null;
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
+            using IDisposable nesting = BlockNesting.EnterProcedure(blockStart); // a procedure in a procedure is Syntax error (issue #422)
 
             // Now look for the rest (function name, parameters, etc..)
             // - There must be AT LEAST matchPatternLength + 1 tokens (for function
@@ -168,7 +170,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             CodeBlockHandler codeBlockHandler = new CodeBlockHandler(endSequences);
             List<ICodeBlock> blockContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedEnd, blockStart, null);
 
             // Remove end sequence tokens
             tokens.RemoveRange(0, endSequenceMet.Length);

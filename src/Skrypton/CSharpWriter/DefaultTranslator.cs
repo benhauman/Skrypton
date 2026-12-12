@@ -233,6 +233,10 @@ namespace Skrypton.CSharpWriter
         {
             // Execute / ExecuteGlobal / Eval with code that is known now (a literal, a constant expression) are translated with the script (issue #256)
             IToken[] tokens = GetRawTokens(culture, scriptContent);
+            // the last statement ends without a line break (code of Execute, a file without one at its end): it ends as any other statement - a
+            // block that is not closed ("Do", "If 1 Then") is its error of VBScript, not "Insufficient tokens" (issue #422)
+            if ((tokens.Length > 0) && !(tokens[tokens.Length - 1] is AbstractEndOfStatementToken) && !(tokens[tokens.Length - 1] is CommentToken))
+                tokens = tokens.Concat(new IToken[] { new EndOfStatementNewLineToken(tokens[tokens.Length - 1].LineIndex) }).ToArray();
             if (tokenTransform != null)
                 tokens = tokenTransform(tokens);
             return Skrypton.LegacyParser.DynamicCodeLiteralInliner.Inline(tokens, code => GetRawTokens(culture, code), code => CanTranslate(culture, code));

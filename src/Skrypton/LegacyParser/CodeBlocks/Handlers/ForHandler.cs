@@ -35,6 +35,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             if (!checkAtomTokenPattern(tokens, ["FOR", "EACH"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start FOR EACH");
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             StatementHandler.ThrowIfNotAName((tokens.Count > 2) ? tokens[2] : null, tokens[1]); // "For Each Sub In" (issue #422 F38)
             if (!checkAtomTokenPattern(tokens, 3, ["IN"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start have IN keyword");
@@ -54,7 +55,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             tokens.RemoveRange(0, loopSrc.Count + 5);
 
             // Get block content
-            var blockContent = getForBlockContent(tokens);
+            var blockContent = getForBlockContent(tokens, blockStart);
             return new ForEachBlock(
                 new NameToken(false, loopVarToken.ContentUpperX(), loopVarToken.LineIndex),
                 new CodeExpression(loopSrc),
@@ -69,6 +70,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
 
             if (!checkAtomTokenPattern(tokens, ["FOR"], false))
                 throw new ArgumentException("Invalid tokens - doesn't start FOR EACH");
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             StatementHandler.ThrowIfNotAName((tokens.Count > 1) ? tokens[1] : null, tokens[0]); // "For If = 1" (issue #422 F38)
             if (!checkAtomTokenPattern(tokens, 2, ["="], false))
                 throw new ArgumentException("Invalid tokens - doesn't start have \"=\" comparison");
@@ -119,7 +121,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 tokens.RemoveRange(0, stepExpr.Count);
             }
             tokens.RemoveRange(0, 1); // End-of-statement
-            var blockContent = getForBlockContent(tokens);
+            var blockContent = getForBlockContent(tokens, blockStart);
 
             // All done!
             return new ForBlock(
@@ -167,12 +169,12 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// Note: The "FOR.." OR "FOR EACH".. content should have been removed from the
         /// token stream before calling this method
         /// </summary>
-        private static List<ICodeBlock> getForBlockContent(List<IToken> tokens)
+        private static List<ICodeBlock> getForBlockContent(List<IToken> tokens, IToken blockStart)
         {
             CodeBlockHandler codeBlockHandler = new CodeBlockHandler(["NEXT"]);
             List<ICodeBlock> blockContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedNext, blockStart, null);
 
             // Remove end sequence tokens
             tokens.RemoveRange(0, endSequenceMet.Length);

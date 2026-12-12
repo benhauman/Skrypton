@@ -22,6 +22,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Determine whether we've got a "WHILE" block
             if (!checkAtomTokenPattern(tokens, "WHILE", false))
                 return null;
+            IToken blockStart = tokens[0]; // a block that is not closed is reported at its first token (issue #422)
             if (tokens.Count < 3)
                 throw new ArgumentException("Insufficient tokens - invalid");
 
@@ -51,7 +52,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             var codeBlockHandler = new CodeBlockHandler(["WEND"]);
             var blockContent = codeBlockHandler.Process(tokens, out string[]? endSequenceMet);
             if (endSequenceMet == null)
-                throw new InvalidOperationException("Didn't find end sequence!");
+                throw StatementHandler.ErrorAt(StatementHandler.ExpectedWend, blockStart, null);
 
             // Remove end sequence tokens
             tokens.RemoveRange(0, endSequenceMet.Length);

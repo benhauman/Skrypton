@@ -41,7 +41,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             //   compile failures in the VBScript interpreter and in other places - like here - it pretty much just assume valid content.
             int numberOfTokensConsumedInStatement;
             Tuple<EraseStatement.TargetDetails, int>[] targetDetails;
-            if (tokens.Count == numberOfKeywordTokens)
+            if ((tokens.Count == numberOfKeywordTokens) || (tokens[numberOfKeywordTokens] is AbstractEndOfStatementToken)) // no target ("Erase" at the end of the code also ends with an end of statement - issue #422)
             {
                 // It's a runtime error if there is an ERASE statement with no targets. But if it's the last statement then there may not be any more tokens to
                 // consume - if so, don't try to look ahead!

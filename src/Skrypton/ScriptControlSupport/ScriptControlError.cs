@@ -151,8 +151,26 @@ namespace Skrypton.ScriptControlSupport
                 return 1002;
             switch (error.Message)
             {
-                case "Expected statement":
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedStatement:
                     return 1024;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEnd: // the block structure (issue #422)
+                    return 1014;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedLoop:
+                    return 1019;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedNext:
+                    return 1020;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedWend:
+                    return 1018;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.LoopWithoutDo:
+                    return 1038;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.UnexpectedNext:
+                    return 1055;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.UnterminatedStringConstant:
+                    return 1033;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.InvalidExitStatement:
+                    return 1039;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.MustBeFirstStatementOnTheLine:
+                    return 1042;
                 case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals:
                     return 1011;
                 case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement:
