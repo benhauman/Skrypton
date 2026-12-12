@@ -22,6 +22,7 @@ namespace Skrypton.Windows.Tests
         /// </summary>
         [TestMethod]
         [DataRow("Class C\r\n    Public P\r\n    Function F(a)\r\n        F = a\r\n    End Function\r\nEnd Class\r\nDim o, x : Set o = New C\r\no.P = 3\r\nx = (o).P\r\nWScript.Echo x, (o).F(5), 1 + (o).P")]
+        [DataRow("Class C\r\n    Public P\r\n    Function F(a)\r\n        F = a\r\n    End Function\r\n    Function Self\r\n        Set Self = Me\r\n    End Function\r\nEnd Class\r\nDim o, x : Set o = New C\r\no.P = 3\r\nx = (New C).P\r\nWScript.Echo IsEmpty(x), (New C).F(3), 1 + (New C).F(2)\r\nWScript.Echo (o.Self()).P, (o.Self).Self.P, UCase((New C).F(\"q\"))\r\nCall (New C).F(1)\r\nOn Error Resume Next\r\nCall (1)\r\nWScript.Echo Err.Number")] // a member of any expression in brackets (issue #422 F50)
         [DataRow("Dim c, a\r\nc = \"Dim a(2) : a(1) = 5\"\r\nExecute c\r\nWScript.Echo a(1), TypeName(a), UBound(a)\r\nc = \"Dim z(1)\"\r\nExecuteGlobal c\r\nz(1) = 4\r\nWScript.Echo z(1)\r\nSub S\r\n    Dim c\r\n    c = \"Dim b(1) : b(0) = 7\"\r\n    Execute c\r\n    WScript.Echo b(0)\r\nEnd Sub\r\nS")]
         public void MembersOfBracketsAndArraysOfCodeOfTheRunTimeAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
