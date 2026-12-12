@@ -516,6 +516,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             if (IsVBScriptNothing(l) && IsVBScriptNothing(r))
                 return true;
+            if ((l == null) || (r == null))
+                throw new ObjectRequiredException("Empty in Is"); // no name, as VBScript - Empty is not an object: "e Is Nothing" is error 424, as VBScript (issue #422 T7, decision D1-B)
             return _valueRetriever.OBJ(l, "'Is'") == _valueRetriever.OBJ(r, "'Is'");
         }
 

@@ -304,8 +304,9 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             if (o == null)
             {
-                // Dim person: Set person = <CALL that returns null>; .... control.title = person
-                return o!; // lubo
+                // Empty is not an object: "Set x = Empty", "Set x = e" of an Empty e, "Set x = F()" of a Function without a value are error 424, as
+                // VBScript ("Object required: '[undefined]'") - an object of the host that returns null returns Nothing (issue #422 T7, decision D1-B)
+                throw new ObjectRequiredException(optionalExceptionMessageForInvalidContent ?? "") { HostTarget = "[undefined]" };
             }
             if (IsVBScriptValueType(o))
             {
@@ -1504,7 +1505,24 @@ namespace Skrypton.RuntimeSupport.Implementations
                 DelegateFunc = delegateFunc ?? throw new ArgumentNullException(nameof(delegateFunc));
                 _debugInfo = debugInfo;
                 _member = method;
-                ReturnsObjectReference = IsDeclaredToReturnObjectReference(method);
+                ReturnsObjectReference = IsDeclaredToReturnObjectReference(method) || IsAMemberOfTheHostThatReturnsAReference(method);
+            }
+
+            /// <summary>
+            /// A member of an object of the host (not of Skrypton, not of the script) declared to return a class (not object, String or an array): its
+            /// null is Nothing, as COM marshals it (VT_DISPATCH without an object) - "Set x = host.Find(..)" then "x Is Nothing" (issue #422 T7, decision
+            /// D1-B: Set of Empty is error 424 as in VBScript). A member declared to return object stays Empty for null, as COM marshals it (VT_EMPTY):
+            /// scripts use it as a value ("s = host.Text & x")
+            /// </summary>
+            private static bool IsAMemberOfTheHostThatReturnsAReference(MemberInfo? member)
+            {
+                Type? returnType = (member as MethodInfo)?.ReturnType ?? (member as PropertyInfo)?.PropertyType;
+                Type? declaringType = member?.DeclaringType;
+                if ((returnType == null) || (declaringType == null) || !returnType.IsClass || (returnType == typeof(object)) || (returnType == typeof(string)) || returnType.IsArray || typeof(Delegate).IsAssignableFrom(returnType))
+                    return false;
+                if ((declaringType.Assembly == typeof(VBScriptEsqueValueRetriever).Assembly) || IsCodeOfTheScript(declaringType))
+                    return false;
+                return declaringType.Assembly != typeof(object).Assembly; // not a type of .NET (eg. object.ToString)
             }
 
             private static bool IsDeclaredToReturnObjectReference(MemberInfo? member)
@@ -2429,6 +2447,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             if (value is string text)
                 return "[string: \"" + text + "\"]";
+            if (value == DBNull.Value)
+                return "Null"; // "Object required: 'Null'" (Set x = Null - issue #422 T7)
             if ((value is byte) || (value is short) || (value is int) || (value is float) || (value is double) || (value is decimal))
                 return "[number: " + Convert.ToString(value, CultureInfo.InvariantCulture) + "]";
             return null;

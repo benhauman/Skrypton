@@ -56,6 +56,27 @@ namespace Skrypton.Tests.Issues
             CollectionAssert.AreEqual(new object?[] { number, source, description }, values.ToArray(), string.Join(", ", values));
         }
 
+        public sealed class Finder
+        {
+            public HostObject? Find() => null;
+            public object? Text => null;
+        }
+
+        /// <summary>
+        /// Issue #422 T7 (decision D1-B): a member of the host declared to return a class returns Nothing for null (as COM marshals it), so "Set x =
+        /// host.Find()" then "x Is Nothing" works; a member declared as object returns Empty for null (VT_EMPTY, as COM) - a value, Set of it is 424
+        /// </summary>
+        [TestMethod]
+        public void ANullOfTheHostIsNothingForAClassAndEmptyForAnObject()
+        {
+            var collector = new ValueCollector();
+            IScriptControl scriptengine = CreateScriptControlClass(CreateRuntimeHost(CreateTestHostServices()), CreateScriptControlConfiguration(false, [], []));
+            scriptengine.AddObject("collector", collector, false);
+            scriptengine.AddObject("finder", new Finder(), false);
+            scriptengine.ExecuteStatement("On Error Resume Next\r\nDim x\r\nSet x = finder.Find()\r\ncollector.Report Err.Number & \"|\" & (x Is Nothing) & \"|\" & VarType(x)\r\ncollector.Report IsEmpty(finder.Text) & \"|\" & (\"a\" & finder.Text)\r\nSet x = finder.Text\r\ncollector.Report Err.Number\r\n");
+            CollectionAssert.AreEqual(new object?[] { "0|True|9", "True|a", 424 }, collector.Values.ToArray(), string.Join(", ", collector.Values));
+        }
+
         [TestMethod]
         public void APropertyOfOutlookAsACallStatementReadsIt()
         {

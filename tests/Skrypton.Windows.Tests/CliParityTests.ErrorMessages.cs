@@ -77,6 +77,9 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim c, x : c = \"(1\" : x = Eval(c)")]
         [DataRow("x = (1")] // it was a message of Skrypton
         [DataRow("Sub F(x, y)\r\nEnd Sub\r\nF 1, (2")]
+        [DataRow("Dim r : Set r = Empty")] // issue #422 T7: Set of Empty is 424 '[undefined]', it was valid
+        [DataRow("Dim e : WScript.Echo e Is Nothing")] // 424 without a name
+        [DataRow("Dim r : Set r = Null")] // 'Null', it had no name
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");
