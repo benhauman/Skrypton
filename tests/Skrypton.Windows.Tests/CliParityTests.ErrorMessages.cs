@@ -49,6 +49,18 @@ namespace Skrypton.Windows.Tests
         [DataRow("Dim a(2) : a(\"x\") = 1")]
         [DataRow("x = Array(1)(\"a\")")]
         [DataRow("Dim a(2) : x = a(\"5\")")]
+        [DataRow("x = Abs(\"a\")")] // issue #422 F46: an argument names its value, not the function (it was 'Abs')
+        [DataRow("x = Mid(\"abc\", \"x\")")]
+        [DataRow("x = Left(\"a\", Null)")] // it had no name
+        [DataRow("x = Space(Null)")] // it was 'Space'
+        [DataRow("x = String(2, Null)")]
+        [DataRow("x = InStr(Null, \"a\", \"a\")")]
+        [DataRow("x = StrComp(\"a\", \"b\", Null)")]
+        [DataRow("x = ChrW(Null)")]
+        [DataRow("x = MonthName(Null)")]
+        [DataRow("x = DateValue(Null)")]
+        [DataRow("x = Rnd(Null)")]
+        [DataRow("x = CBool(Null)")] // a conversion function names itself
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");

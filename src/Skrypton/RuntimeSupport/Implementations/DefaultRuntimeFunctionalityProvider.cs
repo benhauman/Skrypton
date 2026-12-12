@@ -742,7 +742,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             character = _valueRetriever.VAL(character, "'String'");
             numberOfTimesToRepeat = _valueRetriever.VAL(numberOfTimesToRepeat, "'String'");
             if ((numberOfTimesToRepeat == DBNull.Value) || (character == DBNull.Value))
-                throw new InvalidUseOfNullException("'String'");
+                throw new InvalidUseOfNullException("'Null'");
             int numberOfTimesToRepeatNumber;
             if (numberOfTimesToRepeat == null)
                 numberOfTimesToRepeatNumber = 0;
@@ -847,7 +847,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             value = _valueRetriever.VAL(value, "'Rnd'");
             if (value == DBNull.Value)
-                throw new InvalidUseOfNullException("RND argument may not be null");
+                throw new InvalidUseOfNullException("'Null'");
 
             // See https://msdn.microsoft.com/en-us/library/e566zd96(v=vs.84).aspx
             float valueAsSingle = CSNG(value);
@@ -1061,12 +1061,12 @@ namespace Skrypton.RuntimeSupport.Implementations
             valueToSearchFor = _valueRetriever.VAL(valueToSearchFor, "'InStr'");
             compareMode = _valueRetriever.VAL(compareMode, "'InStr'");
             if (startIndex == DBNull.Value)
-                throw new InvalidUseOfNullException("startIndex may not be null");
+                throw new InvalidUseOfNullException("'Null'");
             int startIndexInt = CLNG(startIndex, "'InStr'");
             if (startIndexInt <= 0)
                 throw new InvalidProcedureCallOrArgumentException("'InStr' (startIndex must be a positive integer)");
             if (compareMode == DBNull.Value)
-                throw new InvalidUseOfNullException("compareMode may not be null");
+                throw new InvalidUseOfNullException("'Null'");
             int compareModeInt = CLNG(compareMode, "'InStr'");
             if ((compareModeInt != 0) && (compareModeInt != 1))
                 throw new InvalidProcedureCallOrArgumentException("'InStr' (compareMode may only be 0 or 1)");
@@ -1110,12 +1110,12 @@ namespace Skrypton.RuntimeSupport.Implementations
             valueToSearchFor = _valueRetriever.VAL(valueToSearchFor, "'InStrRev'");
             compareMode = _valueRetriever.VAL(compareMode, "'InStrRev'");
             if (startIndex == DBNull.Value)
-                throw new InvalidUseOfNullException("startIndex may not be null");
+                throw new InvalidUseOfNullException("'Null'");
             int startIndexInt = CLNG(startIndex, "'InStrRev'");
             if ((startIndexInt == 0) || (startIndexInt < -1))
                 throw new InvalidProcedureCallOrArgumentException("'InStrRev' (startIndex must be a positive integer or -1)");
             if (compareMode == DBNull.Value)
-                throw new InvalidUseOfNullException("compareMode may not be null");
+                throw new InvalidUseOfNullException("'Null'");
             int compareModeInt = CLNG(compareMode, "'InStrRev'");
             if ((compareModeInt != 0) && (compareModeInt != 1))
                 throw new InvalidProcedureCallOrArgumentException("'InStrRev' (compareMode may only be 0 or 1)");
@@ -1182,7 +1182,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             var valueSafe = _valueRetriever.VAL(value, "'Left'");
             var maxLengthSafe = _valueRetriever.VAL(maxLength, "'Left'");
             if (maxLengthSafe == DBNull.Value)
-                throw new InvalidUseOfNullException($"maxvalue is null. value:{value}, maxvalue:{maxLength}");
+                throw new InvalidUseOfNullException("'Null'");
             int maxLengthInt = CLNG(maxLengthSafe, "'Left'");
             if (maxLengthInt < 0)
                 throw new InvalidProcedureCallOrArgumentException("'Left' (maxLength may not be a negative value)");
@@ -1220,7 +1220,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             var valueSafe = _valueRetriever.VAL(value, "'Right'");
             var maxLengthSafe = _valueRetriever.VAL(maxLength, "'Right'");
             if (maxLengthSafe == DBNull.Value)
-                throw new InvalidUseOfNullException($"maxvalue is null. value:{value}, maxvalue:{maxLength}");
+                throw new InvalidUseOfNullException("'Null'");
             int maxLengthInt = CLNG(maxLengthSafe, "'Right'");
             if (maxLengthInt < 0)
                 throw new InvalidProcedureCallOrArgumentException("'Right' (maxLength may not be a negative value)");
@@ -1295,7 +1295,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? numberOfSpaces = _valueRetriever.VAL(value, "'Space'");
             if (numberOfSpaces == DBNull.Value)
-                throw new InvalidUseOfNullException("'Space'");
+                throw new InvalidUseOfNullException("'Null'");
             int numberOfSpacesNumber;
             if (numberOfSpaces == null)
                 numberOfSpacesNumber = 0;
@@ -1375,7 +1375,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Null is error 94 and any other value (also True) error 5; a Null string gives Null, Empty is ""
             object? compareValue = _valueRetriever.VAL(compare, "'StrComp'");
             if (compareValue == DBNull.Value)
-                throw new InvalidUseOfNullException("'StrComp'");
+                throw new InvalidUseOfNullException("'Null'");
             int compareModeCode = (compareValue == null) ? 0 : CLNG(compareValue, "'StrComp'");
             if ((compareModeCode != 0) && (compareModeCode != 1))
                 throw new InvalidProcedureCallOrArgumentException("'StrComp'");
@@ -2122,7 +2122,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (value == null)
                 throw new TypeMismatchException("'DateValue'");
             if (value == DBNull.Value)
-                throw new InvalidUseOfNullException("'DateValue'");
+                throw new InvalidUseOfNullException("'Null'");
             DateTime dateValue;
             if (value is DateTime)
                 dateValue = (DateTime)value;
@@ -2183,7 +2183,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (value == null)
                 throw new TypeMismatchException("'TimeValue'");
             if (value == DBNull.Value)
-                throw new InvalidUseOfNullException("'TimeValue'");
+                throw new InvalidUseOfNullException("'Null'");
             DateTime dateValue;
             if (value is DateTime)
                 dateValue = (DateTime)value;
@@ -3108,6 +3108,14 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// translated into the desired type. If there are no applicable special cases then the value will be passed through the VAL function and then through
         /// the processor (if this fails then a TypeMismatchException will be raised).
         /// </summary>
+        /// <summary>
+        /// Whether the name of the function in the message ("'CInt'", "'CLng' (detail)") is of a conversion function - its errors name it, the errors of
+        /// another function name the value of the argument (verified with cscript - issue #422 F46)
+        /// </summary>
+        private static bool IsConversionFunction(string message) => ConversionFunctionNames.Any(name => message.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+
+        private static readonly string[] ConversionFunctionNames = { "'CBool'", "'CByte'", "'CCur'", "'CDate'", "'CDbl'", "'CInt'", "'CLng'", "'CSng'", "'CStr'" };
+
         private T GetAsNumber<T>(object? value, string? optionalExceptionMessageForInvalidContent, Func<object, T> converter, bool rethrowUn = false) where T : struct
         {
             if (converter == null)
@@ -3120,12 +3128,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             }
             catch (TypeMismatchException e) when (optionalExceptionMessageForInvalidContent != null)
             {
-                // "abc" is not a number: the error names the function (CInt("abc") is "Type mismatch: 'CInt'", as with VBScript)
+                // "abc" is not a number: the error of a conversion function names it (CInt("abc") is "Type mismatch: 'CInt'", as with VBScript), of
+                // another function the value (Abs("a"): "Type mismatch: '[string: "a"]'" - issue #422 F46)
+                if (!IsConversionFunction(optionalExceptionMessageForInvalidContent) && (e.HostTarget != null))
+                    throw;
                 throw new TypeMismatchException(optionalExceptionMessageForInvalidContent, e);
             }
             catch (InvalidUseOfNullException e) when (optionalExceptionMessageForInvalidContent != null)
             {
-                throw new InvalidUseOfNullException(optionalExceptionMessageForInvalidContent, e); // "Invalid use of Null: 'CInt'" (issue #258)
+                // "Invalid use of Null: 'CInt'" (issue #258) - of another function "Invalid use of Null: 'Null'" (Mid("a", Null) - issue #422 F46)
+                throw new InvalidUseOfNullException(IsConversionFunction(optionalExceptionMessageForInvalidContent) ? optionalExceptionMessageForInvalidContent : "'Null'", e);
             }
             if (value is DateTime)
                 value = DateToDouble((DateTime)value);
