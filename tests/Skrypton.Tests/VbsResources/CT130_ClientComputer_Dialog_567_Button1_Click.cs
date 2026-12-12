@@ -41,7 +41,7 @@ namespace TranslatedProgram
             URL = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "vRealize.LansweeperURL", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
             wshShell = _.CREATEOBJECT("WScript.Shell");
-            _.CALLm1argp(this, _.NnO(wshShell, "wshShell"), "run", _.ARGS.Ref(URL, v => { URL = v; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(wshShell, "wshShell"), "run", _.ARGS.Ref(URL, v => { URL = v; }));
 
             Processes = _.OBJ(_.CALLm1v1(this, _.NnO(_.GETOBJECT("winmgmts:"), null), "InstancesOf", "Win32_Process"));
 
@@ -66,7 +66,7 @@ namespace TranslatedProgram
             if (_.IF(_.GT(_.NullableNUM(_.LEN(intProcessId)), (Int16)0)))
             {
                 var with = _.CREATEOBJECT("WScript.Shell");
-                _.CALLm1argp(this, _.NnO(with, "with"), "AppActivate", _.ARGS.Ref(intProcessId, v2 => { intProcessId = v2; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(with, "with"), "AppActivate", _.ARGS.Ref(intProcessId, v2 => { intProcessId = v2; }));
 
             }
         }

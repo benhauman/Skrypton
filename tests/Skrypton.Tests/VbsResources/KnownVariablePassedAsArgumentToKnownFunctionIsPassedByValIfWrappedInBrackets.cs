@@ -1,1 +1,1 @@
-_.CALLm1v1(this, _outer, "o", _outer.a)
+_.CALLm1v1(_.STATEMENTCALL(this), _outer, "o", _outer.a)

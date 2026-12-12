@@ -18,7 +18,7 @@ namespace TranslatedProgram
             _outer.objShell = _.CREATEOBJECT("Shell.Application");
             if (_.IF(_.NOTEQ(_.NullableSTR(_.TRIM(_.CALLm1v0(this, _.NnO(_env.TextBoxWebsite, null), "Text"))), "")))
             {
-                _.CALLm1v1(this, _.NnO(_outer.objShell, null), "ShellExecute", _.CALLm1v0(this, _.NnO(_env.TextBoxWebsite, null), "Text"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_outer.objShell, null), "ShellExecute", _.CALLm1v0(this, _.NnO(_env.TextBoxWebsite, null), "Text"));
             }
         }
     }

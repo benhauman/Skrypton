@@ -250,6 +250,7 @@ namespace Skrypton.RuntimeSupport.Components
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     [DefaultMember("Fields")] // rs("name") is rs.Fields("name")
+    [PropertyCallStatementError(450)] // a property as a call statement ("rs.EOF") is 450 in ADO, not 438 (verified with cscript - issue #422 T5)
     internal sealed class ScriptonADODBRecordset : ScriptonIReflectOnClrType, IScriptEventSource
     {
         public const string ProgId = "ADODB.Recordset";

@@ -33,7 +33,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object task = null; /* Undeclared in source */
             object Person = null; /* Undeclared in source */
-            _.CALLm1v5(this, _.NnO(task, "task"), "SetValue", "RoutingHelper.AgentID", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v5(this, _.NnO(Person, "Person"), "GetValue", "HLOBJECTINFO.ID", (Int16)0, (Int16)0, _.CALLm1argp(this, _.NnO(task, "task"), "GetSvcUnitCount", _.ARGS.ForceBrackets()), (Int16)0));
+            _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(task, "task"), "SetValue", "RoutingHelper.AgentID", (Int16)0, (Int16)0, (Int16)0, _.CALLm1v5(this, _.NnO(Person, "Person"), "GetValue", "HLOBJECTINFO.ID", (Int16)0, (Int16)0, _.CALLm1argp(this, _.NnO(task, "task"), "GetSvcUnitCount", _.ARGS.ForceBrackets()), (Int16)0));
         }
     }
     public sealed class EnvironmentReferences : EnvironmentReferencesBase

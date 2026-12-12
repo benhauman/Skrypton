@@ -25,6 +25,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("Application")] // TypeName(CreateObject("Excel.Application")) (as with Windows VBScript)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(1004, "Microsoft Excel", "{0} method of Application class failed")] // a property as a call statement ("xl.Version"), as Excel (verified with cscript - issue #422 T5)
     internal sealed class ScriptonExcelApplication : ScriptonIReflectOnClrType
     {
         public const string ProgId = "Excel.Application";

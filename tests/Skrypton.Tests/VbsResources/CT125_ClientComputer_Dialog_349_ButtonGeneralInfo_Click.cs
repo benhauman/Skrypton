@@ -15,7 +15,7 @@ namespace TranslatedProgram
         {
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
-            _.CALLm1v0(this, _outer, "ButtonGeneralInfo_Click");
+            _.CALLm1v0(_.STATEMENTCALL(this), _outer, "ButtonGeneralInfo_Click");
         }
     }
     public sealed class GlobalReferences : GlobalReferencesBaseT<EnvironmentReferences>
@@ -374,7 +374,7 @@ namespace TranslatedProgram
 
             if (_.IF(_.EQ(_.NullableSTR(hostname), "")))
             {
-                _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", "Der Computer hat keinen Hostnamen.");
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", "Der Computer hat keinen Hostnamen.");
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
                 return;
             }
@@ -395,23 +395,23 @@ namespace TranslatedProgram
                 xmlhttp = _.CREATEOBJECT("Msxml2.ServerXMLHTTP.6.0");
             });
             _.HANDLEERROR(errOn, () => {
-                _.CALLm1v2(this, _.NnO(xmlhttp, "xmlhttp"), "setOption", (Int16)2, (Int16)13056);
+                _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(xmlhttp, "xmlhttp"), "setOption", (Int16)2, (Int16)13056);
             }); //bypass certificate errors
             _.HANDLEERROR(errOn, () => {
-                _.CALLm1argp(this, _.NnO(xmlhttp, "xmlhttp"), "open", _.ARGS.Val("GET").Ref(nexthinkURL, v => { nexthinkURL = v; }).Val(false).Val(_.CALLm1argp(this, _outer, "getNexthinkUser", _.ARGS.ForceBrackets())).Val(_.CALLm1argp(this, _outer, "getNexthinkPassword", _.ARGS.ForceBrackets())));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(xmlhttp, "xmlhttp"), "open", _.ARGS.Val("GET").Ref(nexthinkURL, v => { nexthinkURL = v; }).Val(false).Val(_.CALLm1argp(this, _outer, "getNexthinkUser", _.ARGS.ForceBrackets())).Val(_.CALLm1argp(this, _outer, "getNexthinkPassword", _.ARGS.ForceBrackets())));
             });
             _.HANDLEERROR(errOn, () => {
-                _.CALLm1v0(this, _.NnO(xmlhttp, "xmlhttp"), "send");
+                _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(xmlhttp, "xmlhttp"), "send");
             });
 
             //Error Handling
             if (_.IF(() => _.NOTEQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_.ERR, null), "Number")), (Int16)0), errOn))
             {
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", "Beim Nexthink Abruf (POST) ist ein Fehler aufgetreten. Möglicherweise ist der Server nicht erreichbar.");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", "Beim Nexthink Abruf (POST) ist ein Fehler aufgetreten. Möglicherweise ist der Server nicht erreichbar.");
                 });
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", _.CONCAT("Error Description: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Description"), VBScriptConstants.vbLf, "Error Source: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Source"), VBScriptConstants.vbLf, "Error HelpFile: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Helpfile"), VBScriptConstants.vbLf, "Error Context: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "HelpContext")));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", _.CONCAT("Error Description: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Description"), VBScriptConstants.vbLf, "Error Source: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Source"), VBScriptConstants.vbLf, "Error HelpFile: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Helpfile"), VBScriptConstants.vbLf, "Error Context: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "HelpContext")));
                 });
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
                 return;
@@ -429,17 +429,17 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(xmlDoc, "xmlDoc"), "async", "false");
             });
             _.HANDLEERROR(errOn, () => {
-                _.CALLm1v1(this, _.NnO(xmlDoc, "xmlDoc"), "load", _.CALLm1v0(this, _.NnO(xmlhttp, "xmlhttp"), "responseXML"));
+                _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(xmlDoc, "xmlDoc"), "load", _.CALLm1v0(this, _.NnO(xmlhttp, "xmlhttp"), "responseXML"));
             });
 
             //Error Handling
             if (_.IF(() => _.NOTEQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_.ERR, null), "Number")), (Int16)0), errOn))
             {
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", "Beim Nexthink Abruf (GET) ist ein Fehler aufgetreten.");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", "Beim Nexthink Abruf (GET) ist ein Fehler aufgetreten.");
                 });
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", _.CONCAT("Error Description: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Description"), VBScriptConstants.vbLf, "Error Source: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Source"), VBScriptConstants.vbLf, "Error HelpFile: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Helpfile"), VBScriptConstants.vbLf, "Error Context: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "HelpContext")));
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", _.CONCAT("Error Description: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Description"), VBScriptConstants.vbLf, "Error Source: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Source"), VBScriptConstants.vbLf, "Error HelpFile: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "Helpfile"), VBScriptConstants.vbLf, "Error Context: ", _.CALLm1v0(this, _.NnO(_.ERR, null), "HelpContext")));
                 });
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
                 return;
@@ -473,7 +473,7 @@ namespace TranslatedProgram
                     curnode = _.OBJ(_.CALLm2v1(this, _.NnO(xmlDoc, "xmlDoc"), "documentElement", "selectSingleNode", _.CONCAT("//table/body/r/c", i)));
                 });
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v2(this, _.NnO(dict, "dict"), "Add", _.CALLm1v0(this, _.NnO(n, "n"), "Text"), _.CALLm1v0(this, _.NnO(curnode, "curnode"), "Text"));
+                    _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(dict, "dict"), "Add", _.CALLm1v0(this, _.NnO(n, "n"), "Text"), _.CALLm1v0(this, _.NnO(curnode, "curnode"), "Text"));
                 });
                 _.HANDLEERROR(errOn, () => {
                     i = _.ADD(i, (Int16)1);
@@ -486,7 +486,7 @@ namespace TranslatedProgram
             if (_.IF(() => _.NOTEQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_.ERR, null), "Number")), (Int16)0), errOn))
             {
                 _.HANDLEERROR(errOn, () => {
-                    _.CALLm1v1(this, _.NnO(_env.model, null), "MsgBox", "Beim Verarbeiten der Nexthink Informationen ist ein Fehler aufgetreten.");
+                    _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", "Beim Verarbeiten der Nexthink Informationen ist ein Fehler aufgetreten.");
                 });
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
                 return;
