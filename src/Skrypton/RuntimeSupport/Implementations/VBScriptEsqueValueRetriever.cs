@@ -1741,6 +1741,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                                     // member of its .NET type (String.Chars on .NET Framework, issue #389)
                                     if (IsCodeOfTheScript(targetType) && !(memberValue is Array) && IsVBScriptValueType(memberValue))
                                         throw new ObjectDoesNotSupportPropertyOrMemberException($"'{optionalName}' (a value) can not be called with arguments", null);
+                                    // of a component it is error 451, as with VBScript - r.Pattern(1), m.Count(1) (issue #422 F35)
+                                    if (!(memberValue is Array) && IsVBScriptValueType(memberValue))
+                                        throw new ObjectNotCollectionException($"'{optionalName}' (a value) can not be called with arguments");
                                     return InvokeGetter(memberValue, null, invokeArguments, allowPrivateAccess: false, onlyConsiderMethods: false)!;
                                 },
                                 $"{targetType.FullName}::{optionalName}().[default]",

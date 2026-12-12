@@ -31,5 +31,13 @@ namespace Skrypton.Windows.Tests
         [TestMethod]
         [DataRow("Dim d, r, f, x\r\nSet d = CreateObject(\"Scripting.Dictionary\")\r\nSet r = New RegExp\r\nSet f = CreateObject(\"Scripting.FileSystemObject\")\r\nOn Error Resume Next\r\nd.Add 1\r\nWScript.Echo Err.Number : Err.Clear\r\nd.Add 1, 2, 3\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.Exists()\r\nWScript.Echo Err.Number : Err.Clear\r\nd.RemoveAll 1\r\nWScript.Echo Err.Number : Err.Clear\r\nx = r.Test()\r\nWScript.Echo Err.Number : Err.Clear\r\nx = f.GetFolder()\r\nWScript.Echo Err.Number : Err.Clear\r\nd.Add 1, 2\r\nWScript.Echo d.Exists(1), d.Count")]
         public void WrongNumberOfArgumentsOfAComponentAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
+        /// A property of a component without parameters whose value is not an object, called with arguments (d.Count(1), r.Pattern(1)), is error 451
+        /// Object not a collection (issue #422 F35) - it was 438; the output must be cscript's
+        /// </summary>
+        [TestMethod]
+        [DataRow("Dim d, r, m, w, x\r\nSet d = CreateObject(\"Scripting.Dictionary\")\r\nSet r = New RegExp\r\nr.Pattern = \"a\"\r\nSet m = r.Execute(\"a\")\r\nSet w = CreateObject(\"WScript.Shell\")\r\nOn Error Resume Next\r\nx = d.Count(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = d.CompareMode(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = r.Pattern(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = r.Global(0)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = m.Count(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = m(0).Value(0)\r\nWScript.Echo Err.Number : Err.Clear\r\nx = w.CurrentDirectory(1)\r\nWScript.Echo Err.Number : Err.Clear\r\nWScript.Echo m(0).SubMatches.Count, m.Item(0)")]
+        public void ArgumentsOfAPropertyOfAComponentThatIsAValueAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
 }

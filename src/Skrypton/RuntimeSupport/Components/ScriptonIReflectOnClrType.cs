@@ -196,6 +196,10 @@ namespace Skrypton.RuntimeSupport.Components
                         object value = parameterLess.GetValue(target ?? this, null);
                         if (value is IReflect reflect)
                             return reflect.InvokeMember("", BindingFlags.GetProperty | BindingFlags.InvokeMethod, binder, value, args, modifiers, culture, namedParameters);
+                        // a value (a number, a string, a Boolean, a date) has no default member: error 451, as with VBScript - d.Count(1),
+                        // r.Pattern(1) (issue #422 F35)
+                        if ((value is string) || (value is bool) || (value is DateTime) || ((value != null) && value.GetType().IsPrimitive))
+                            throw new Exceptions.ObjectNotCollectionException("'" + name + "' (a value) can not be called with arguments");
                     }
                 }
 
