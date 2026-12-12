@@ -223,7 +223,16 @@ namespace Skrypton.ScriptControlSupport
 
         private readonly List<Error> _hints = new List<Error>();
 
-        public IReadOnlyList<Error> Errors => ((_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors)).Concat(_hints).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
+        public IReadOnlyList<Error> Errors
+        {
+            get
+            {
+                Error[] errors = (_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors).ToArray();
+                // no hint on a line with an error: its statements are unclear ("f 1, 2 3" - not a call with two arguments)
+                HashSet<int> linesWithErrors = new HashSet<int>(errors.Select(e => e.Line));
+                return errors.Concat(_hints.Where(h => !linesWithErrors.Contains(h.Line))).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
+            }
+        }
 
         private void ClearErrors()
         {

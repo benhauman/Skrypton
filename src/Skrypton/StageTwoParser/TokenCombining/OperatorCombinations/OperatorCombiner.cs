@@ -111,7 +111,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.OperatorCombinations
                 );
                 if (combineTokens)
                 {
-                    comparisonRewrittenTokens.Add(AtomToken.GetNewToken((token.Content + nextToken.Content).ToUpperX(), hasLeadingWhiteSpace: false, token.LineIndex));
+                    comparisonRewrittenTokens.Add(AtomToken.GetNewToken((token.Content + nextToken.Content).ToUpperX(), hasLeadingWhiteSpace: false, token.LineIndex).WithColumnOf(token)); // the column of its first character (issue #422 F37)
                     index++;
                     continue;
                 }
@@ -156,7 +156,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.OperatorCombinations
                 else if (token.Content != "+")
                     throw new ArgumentException("All tokens must be operators with content either \"-\" or \"+\"");
             }
-            return new OperatorToken((isNegative ? "-" : "+").ToUpperX(), tokens.First().LineIndex);
+            return new OperatorToken((isNegative ? "-" : "+").ToUpperX(), tokens.First().LineIndex).WithColumnOf(tokens.First()); // the column of its first sign (issue #422 F37)
         }
 
         private static bool IsTokenRedundant(OperatorToken token, IToken? previousTokenIfAny)
