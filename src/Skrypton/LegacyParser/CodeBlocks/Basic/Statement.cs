@@ -390,8 +390,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                         }
                         var lineIndexForInsertedOpenBrace = firstItemTokens.Last().LineIndex;
                         var lineIndexForInsertedCloseBrace = remainingTokens.Length != 0 ? remainingTokens.Last().LineIndex : lineIndexForInsertedOpenBrace;
-                        if (bracketDepth != 0)
-                            throw new InvalidOperationException("Invalid content - mismatched brackets ending on line " + (lineIndexForInsertedCloseBrace + 1));
+                        if (bracketDepth != 0) // "F ((1)": Expected ')' after the last token, as VBScript - it was a message of Skrypton (issue #422 T3)
+                            throw Handlers.StatementHandler.ErrorAt(Handlers.StatementHandler.ExpectedCloseBrace, null, tokenArray.LastOrDefault(t => t.GetColumnIndex() >= 0) ?? tokenArray.Last()); // not a bracket that was inserted (no column)
                         var remainingTokensAfterBracketedContent = remainingTokens.Skip(bracketedContent.Count).ToArray();
                         if (remainingTokensAfterBracketedContent.Length != 0
                             && ((remainingTokensAfterBracketedContent.First() is MemberAccessorOrDecimalPointToken) || (remainingTokensAfterBracketedContent.First() is OpenBrace)))
@@ -491,8 +491,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Basic
                 if ((bracketCount == 0) && !(token is CloseBrace))
                     lastUnbracketedToken = token;
             }
-            if (bracketCount > 0)
-                throw new ArgumentException("Invalid input, mismatched brackets (open brackets were not all closed)");
+            if (bracketCount > 0) // Expected ')' after the last token, as VBScript (issue #422 T3)
+                throw Handlers.StatementHandler.ErrorAt(Handlers.StatementHandler.ExpectedCloseBrace, null, tokenArray.LastOrDefault(t => t.GetColumnIndex() >= 0) ?? tokenArray.Last()); // not a bracket that was inserted (no column)
 
             // If we've got all the way to here then the content must be fine as it is, no changes were required
             return tokenArray;

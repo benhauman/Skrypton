@@ -66,8 +66,34 @@ namespace Skrypton.ScriptControlSupport
             if (expression.IndexOfAny(StatementSeparators) >= 0)
                 throw new SyntaxError("'Eval' (one expression)");
             var evalResult = new EvalResult();
-            Run(compatLayer, scope, EvalResult.MethodName + " (" + expression + ")", evalResult, session);
+            try
+            {
+                Run(compatLayer, scope, EvalResult.MethodName + " (" + expression + ")", evalResult, session);
+            }
+            catch (CustomException e) when ((e.ErrorNumber == 1006) && AreValuesNextToEachOther(expression))
+            {
+                // two values next to each other in the expression (Eval("1 2")) are Syntax error, as VBScript - not Expected ')' of the brackets that the
+                // expression is translated in (issue #422 T3); inside brackets of the expression (Eval("(1 2)")) they stay Expected ')'
+                throw new CustomException(1002, ScriptControlError.CompilationErrorSource, ScriptControlError.CompilationErrorDescription(e, 1002));
+            }
             return evalResult.Value;
+        }
+
+        /// <summary>
+        /// The expression has two values next to each other outside of brackets ("1 2"): Expected end of statement as the value of an assignment
+        /// </summary>
+        private bool AreValuesNextToEachOther(string expression)
+        {
+            try
+            {
+                using IDisposable raised = Skrypton.LegacyParser.RecoverableCompilationErrors.Suspend();
+                DefaultTranslator.Parse(_culture, "x = " + expression);
+                return false;
+            }
+            catch (Skrypton.LegacyParser.SourceProcessingException e)
+            {
+                return ScriptControlError.CompilationErrorNumber(e) == 1025;
+            }
         }
 
         private void Run(IProvideVBScriptCompatFunctionalityToIndividualRequests compatLayer, IScriptScope scope, string code, EvalResult? evalResult, SessionOptions? session, Func<Skrypton.LegacyParser.Tokens.IToken[], Skrypton.LegacyParser.Tokens.IToken[]>? codePart = null, Action<string, Delegate>? defineProcedure = null, Action<string, Func<object>>? defineClass = null)
@@ -107,11 +133,19 @@ namespace Skrypton.ScriptControlSupport
             var declaredNames = new List<string>();
             try
             {
+                // the errors of the code are raised, also while a verification of the script collects its errors on this thread (Execute "Dim 1" ran -
+                // issue #422 F51)
+                using IDisposable raised = Skrypton.LegacyParser.RecoverableCompilationErrors.Suspend();
                 csCode = DefaultTranslator.TranslateChunk(_culture, code, externalDependencies, externalMemberMethods, _config._translationSuppression, declaredNames, (classInstance == null) ? null : MeObjectName, codePart: codePart ?? ((session?.StatementsOnly ?? false) ? Skrypton.LegacyParser.SessionCode.Statements : null));
             }
             catch (Exception e) when (!(e is SpecificVBScriptException))
             {
-                throw new SyntaxError(e.Message, e); // a syntax error in the code is an error when the statement runs
+                // a syntax error in the code is an error when the statement runs - a compilation error of VBScript with its number and description
+                // (1006 Expected ')', 1025 Expected end of statement, .. - issue #422 T3), 1002 Syntax error for one without a number of VBScript; the
+                // source is "Microsoft VBScript compilation error" (Err.Source), as VBScript
+                int number = ScriptControlError.CompilationErrorNumber(e);
+                System.Diagnostics.Trace.WriteLine(e.Message, "Skrypton"); // what the parser or the translation found - the description is VBScript's
+                throw new CustomException(number, ScriptControlError.CompilationErrorSource, ScriptControlError.CompilationErrorDescription(e, number));
             }
             string cacheKey = CompiledProgramCache.GetKey(csCode, _config.NoWarn, _config.TempEnabled, _config.EnabledLoadFromDisk, _config.TreatWarningsAsErrors);
             Assembly programAssembly = CompiledProgramCache.GetOrAdd(cacheKey, () =>
