@@ -39,6 +39,16 @@ namespace Skrypton.Windows.Tests
         [DataRow("x = Chr(Null)")] // issue #422 F42: it was Chr(0)
         [DataRow("x = Eval(\"1 +\")")] // issue #422 F43: it was a message of Skrypton
         [DataRow("x = 2 * Eval(\"1 2\")")]
+        [DataRow("WScript.Echo \"a\" + 1")] // issue #422 F44: it was 'a'
+        [DataRow("WScript.Echo \"\" + 1")]
+        [DataRow("WScript.Echo -\"b\"")]
+        [DataRow("WScript.Echo Not \"a\"")] // it was 'Not'
+        [DataRow("WScript.Echo 1 Or \"x y\"")]
+        [DataRow("If \"a\" > 1 Then WScript.Echo 1")]
+        [DataRow("Dim a(2) : x = a(Null)")] // issue #422 F45: it was a message of .NET
+        [DataRow("Dim a(2) : a(\"x\") = 1")]
+        [DataRow("x = Array(1)(\"a\")")]
+        [DataRow("Dim a(2) : x = a(\"5\")")]
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");

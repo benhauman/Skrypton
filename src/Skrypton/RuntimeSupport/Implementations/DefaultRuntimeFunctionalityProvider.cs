@@ -3160,6 +3160,22 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// booleans were operated on then a boolean will be returned, if an "Integer" (Int16) or a "Long" (Int32) were operated on then an Int32 will be returned
         /// (this is what the lambda is for).
         /// </summary>
+        /// <summary>
+        /// A value of And / Or / Xor / Not / Eqv / Imp as a Long - a string that is not a number is named as VBScript names the value: "Type mismatch:
+        /// '[string: "a"]'" (issue #422 F44)
+        /// </summary>
+        private int BitwiseValue(object value, string exceptionMessageForInvalidContent)
+        {
+            try
+            {
+                return CLNG(value, exceptionMessageForInvalidContent);
+            }
+            catch (TypeMismatchException e) when (value is string text)
+            {
+                throw new TypeMismatchException(exceptionMessageForInvalidContent, e) { HostTarget = "[string: \"" + text + "\"]" };
+            }
+        }
+
         private Tuple<IEnumerable<int?>, Func<int, object>, Type> GetForBitwiseOperations(string exceptionMessageForInvalidContent, params object?[] values)
         {
             if (values == null)
@@ -3210,7 +3226,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             //    (despite the fact that they're not the same elsewhere VBScript Null = DBNull.Value in C#, VBScript Empty = null in C#) allows us to take
             //    advantage of the Nullable<int> type, rather than having to return IEnumerable<object> where everything is either Int32 or DBNull.Value
             return Tuple.Create(
-                values.Select(v => (v == DBNull.Value) ? (int?)null : CLNG(v, exceptionMessageForInvalidContent)),
+                values.Select(v => (v == DBNull.Value) ? (int?)null : BitwiseValue(v!, exceptionMessageForInvalidContent)),
                 returnTypeConverter,
                 returnType
             );

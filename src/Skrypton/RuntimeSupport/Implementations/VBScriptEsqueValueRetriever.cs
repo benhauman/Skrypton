@@ -618,7 +618,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return numberValue;
                 if (TryParseNumberString(value.ToString(), _culture, out double _, allowInfinity: true))
                     throw new VBScriptOverflowException("'" + value + "'");
-                throw new TypeMismatchException("'" + value + "'");
+                throw new TypeMismatchException("'" + value + "'") { HostTarget = ValueText(value) }; // "Type mismatch: '[string: "a"]'", as VBScript names it ("a" + 1 - issue #422 F44)
             }
 
             // These are the types that map directly onto VBScript types, we can return these unaltered
@@ -787,7 +787,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // “Empty: Variant is uninitialized. Value is 0 for numeric variables or a zero-length string ("") for string variables.”
             if ((value is string valueString) && valueString.Length == 0)
             {
-                throw new TypeMismatchException("''"); // "" is not a number: "" + 1, CLng("") are a Type mismatch (issue #240)
+                throw new TypeMismatchException("''") { HostTarget = ValueText(value) }; // "" is not a number: "" + 1, CLng("") are a Type mismatch (issue #240)
             }
             //            if ((value is string valueString) && string.IsNullOrEmpty(valueString))
             //                throw new TypeMismatchException($"null/empty string");
@@ -2291,21 +2291,9 @@ namespace Skrypton.RuntimeSupport.Implementations
                         ),
                         Expression.Assign(
                             returnValueParameter,
-                            Expression.Convert(
-                                Expression.Call(
-                                    null,
-                                    typeof(Math).GetMethod("Round", new[] { typeof(double), typeof(MidpointRounding) }),
-                                    Expression.Call(
-                                        null,
-                                        typeof(double).GetMethod("Parse", new[] { typeof(string) }),
-                                        Expression.Call(
-                                            index,
-                                            typeof(object).GetMethod("ToString")
-                                        )
-                                    ),
-                                    Expression.Constant(MidpointRounding.ToEven)
-                                ),
-                                typeof(int)
+                            Expression.Invoke(
+                                Expression.Constant((Func<object?, int>)ArrayIndex),
+                                Expression.Convert(index, typeof(object))
                             )
                         )
                     )
@@ -2326,10 +2314,38 @@ namespace Skrypton.RuntimeSupport.Implementations
                 indexesParameter);
         }
 
+        /// <summary>
+        /// An index of an array that is not an Integer or a Double, with the rules of VBScript (issue #422 F45): Empty is 0, a Boolean -1 / 0, a number
+        /// or a numeric string is rounded to even ("1.5" with the separator of the locale); Null, another string and an object are a Type mismatch,
+        /// named as VBScript names them ('Null', '[string: "x"]', '[object]') - it was a message of .NET
+        /// </summary>
+        private static int ArrayIndex(object? index)
+        {
+            switch (index)
+            {
+                case null:
+                    return 0;
+                case bool flag:
+                    return flag ? -1 : 0;
+                case DBNull _:
+                    throw new TypeMismatchException("array index") { HostTarget = "Null" };
+                case string text:
+                    if (TryParseNumberString(text, CultureInfo.CurrentCulture, out double number))
+                        return (int)Math.Round(number, MidpointRounding.ToEven);
+                    throw new TypeMismatchException("array index") { HostTarget = ValueText(text) };
+                case IConvertible convertible when !(index is DateTime) && !(index is char):
+                    return (int)Math.Round(convertible.ToDouble(CultureInfo.InvariantCulture), MidpointRounding.ToEven);
+                default:
+                    throw new TypeMismatchException("array index") { HostTarget = "[object]" };
+            }
+        }
+
         private static Exception CreateArrayAccessException(Exception exception, object?[] indexes)
         {
             if (exception is IndexOutOfRangeException)
                 return new SubscriptOutOfRangeException("array index", exception) { HostTarget = ArrayIndexText(indexes) };
+            if (exception is SpecificVBScriptException)
+                return exception; // a Type mismatch of an index (ArrayIndex)
             return new ArgumentException("Error accessing array with specified indexes (likely a non-numeric array index/argument or index-out-of-bounds): " + exception, exception);
         }
 
