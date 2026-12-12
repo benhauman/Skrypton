@@ -192,7 +192,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 inheritanceChainIfAny = "";
             }
 
-            var className = _nameRewriter.GetMemberAccessTokenName(classBlock.Name);
+            var className = _nameRewriter.GetClassTypeName(classBlock.Name);
             IEnumerable<TranslatedStatement> classInitializeCallStatements;
             if (classInitializeMethodNameIfAny == null)
             {

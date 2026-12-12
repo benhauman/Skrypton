@@ -46,7 +46,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     tokens.RemoveAt(0);
             }
 
-            return new ClassBlock(new NameToken(false, classNameToken.ContentUpperX(), classNameToken.LineIndex), functionContent);
+            // a class with the name of a built-in value (vbCrLf, Err) is valid VBScript - an error when the script runs (Name redefined, issue #422 F48)
+            NameToken className = (classNameToken is BuiltInValueToken)
+                ? new EscapedNameToken(("[" + classNameToken.Content + "]").ToUpperX(), classNameToken.LineIndex)
+                : new NameToken(false, classNameToken.ContentUpperX(), classNameToken.LineIndex);
+            return new ClassBlock(className, functionContent);
         }
 
         /// <summary>

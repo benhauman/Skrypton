@@ -2144,7 +2144,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 string.Format(CultureInfo.InvariantCulture,
                     "{0}.NEW(new {1}({0}, {2}, {3}))",
                     _supportRefName.Name,
-                    _nameRewriter.GetMemberAccessTokenName(newInstanceExpressionSegment.ClassName),
+                    _nameRewriter.GetClassTypeName(newInstanceExpressionSegment.ClassName),
                     _envRefName.Name,
                     _outerRefName.Name
                 ),

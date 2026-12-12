@@ -133,6 +133,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     commentBuffer = new NonNullImmutableList<CommentStatement>();
                 }
             }
+            // a class with the name of a type of the program (or of a namespace that it uses) or of one of its members: another name for its C# type
+            _nameRewriter.RenameClassTypesThatCollide(
+                annotatedClasses.Select(c => c.CodeBlock).ToArray(),
+                new[] { _startClassName.Name, _runtimeDateLiteralValidatorClassName.Name, _envClassName.Name, _outerClassName.Name, "System", "Skrypton", "Microsoft" });
             if (commentBuffer.Any())
             {
                 otherBlocks = otherBlocks.AddRange(commentBuffer);
@@ -200,7 +204,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             if (_outputType == OutputTypeOptions.Executable)
             {
                 CSharpProgramCodeBuilder programBuilder = new CSharpProgramCodeBuilder();
-                TranslateCode1Program(programBuilder, dateLiteralsToValidateAtRuntime);
+                TranslateCode1Program(programBuilder, dateLiteralsToValidateAtRuntime, annotatedClasses.Any(c => RedefinesAName(c.CodeBlock.Name)));
                 TranslateCode2Outermost(programBuilder, scopeAccessInformation, outerExecutableBlocksTranslationResult);
                 TranslateCode3Program(programBuilder, explicitVariableDeclarationsFromWithOuterScope, HasCodeOfTheRunTime(blocks) || _translatorOptions.RegistersGlobalVariables);
                 TranslateCode4Outermost(programBuilder, annotatedFunctions, scopeAccessInformation, outerExecutableBlocksTranslationResult);
@@ -412,7 +416,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             }
         }
 
-        private void TranslateCode1Program(CSharpProgramCodeBuilder programBuilder, Tuple<string, int>[] dateLiteralsToValidateAtRuntime)
+        private void TranslateCode1Program(CSharpProgramCodeBuilder programBuilder, Tuple<string, int>[] dateLiteralsToValidateAtRuntime, bool aClassRedefinesAName)
         {
             programBuilder.AddUsing<System.String>()
                 .AddUsing<System.Collections.IList>()
@@ -453,6 +457,24 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 programBuilder.AddMethodInvocationStatement(3, 0, x => x.TargetName(_supportRefName.Name).MethodName(nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.ValidateDateTimeLiteralAgainstCurrentCulture))
                     .AddParameters(dateLiteralsToValidateAtRuntime, (lit) => $@"Tuple.Create(""{lit.Item1}"", {lit.Item2})"));
             }
+            if (aClassRedefinesAName)
+            {
+                // a class with the name of a built-in function or value or of an object of the host is an error before the first statement runs, at the
+                // first line - as VBScript (issue #422 F48)
+                programBuilder.Add(new TranslatedStatement(TranslatedStatementKind.RawText, $"{_supportRefName.Name}.RAISEERROR(new {typeof(Skrypton.RuntimeSupport.Exceptions.CustomException).FullName}(1041, \"\", \"Name redefined\"));", 3, 1));
+            }
+        }
+
+        /// <summary>
+        /// The name of a class is the name of a built-in function (Len), of a built-in value (vbCrLf, Err) or of an object of the host (WScript)
+        /// </summary>
+        private bool RedefinesAName(NameToken className)
+        {
+            string name = className.Content.TrimStart('[').TrimEnd(']'); // [Len] is Len
+            IToken? recognisedType = AtomToken.TryToGetAsRecognisedType(name.ToUpperX(), hasLeadingWhiteSpace: false, className.LineIndex);
+            return (recognisedType is BuiltInFunctionToken)
+                || (recognisedType is BuiltInValueToken)
+                || _externalDependencies.Any(dependency => string.Equals(dependency.Content, name, StringComparison.OrdinalIgnoreCase));
         }
 
         private void RenderClassEnvironmentReferences(CSharpProgramCodeBuilder programBuilder, NonNullImmutableList<NameToken> allEnvironmentVariablesAccessed)

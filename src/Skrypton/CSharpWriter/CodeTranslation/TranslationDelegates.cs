@@ -1,4 +1,6 @@
-﻿using Skrypton.LegacyParser.Tokens.Basic;
+﻿using System;
+using System.Collections.Generic;
+using Skrypton.LegacyParser.Tokens.Basic;
 
 namespace Skrypton.CSharpWriter.CodeTranslation
 {
@@ -9,8 +11,21 @@ namespace Skrypton.CSharpWriter.CodeTranslation
     /// </summary>
     public abstract class VBScriptNameRewriter
     {
+        private readonly Dictionary<string, string> _classTypeNames = new Dictionary<string, string>(StringComparer.Ordinal);
+
         public abstract CSharpName RewriteVBScriptName(NameToken name);
         public abstract CSharpName RewriteVBScriptFunctionName(BuiltInFunctionToken name);
+
+        /// <summary>
+        /// The C# type of a class of the script has another name than the class (issue #422 F28, F29) - the class has the name of a type of the
+        /// translated program or a member with its name; VBScript names it as the script does (SourceClassName)
+        /// </summary>
+        internal void RenameClassType(string rewrittenName, string typeName) => _classTypeNames[rewrittenName] = typeName;
+
+        /// <summary>
+        /// The name of the C# type of a class of the script, from the rewritten name of the class
+        /// </summary>
+        internal string ClassTypeName(string rewrittenName) => _classTypeNames.TryGetValue(rewrittenName, out string? typeName) ? typeName : rewrittenName;
     }
     /// <summary>
     /// During translation, temporary variables may be required. This delegate is responsible for returning names that are guaranteed to be unique. The
