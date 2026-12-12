@@ -21,6 +21,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Look for start of function declaration
             if (!checkAtomTokenPattern(tokens, "CLASS", false))
                 return null;
+            StatementHandler.ThrowIfNotAName(tokens[1], tokens[0]); // "Class If" (issue #422 F38)
             if (!(tokens[1] is AtomToken))
                 return null;
             if (!(tokens[2] is AbstractEndOfStatementToken))

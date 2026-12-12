@@ -83,9 +83,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         private static void ThrowIfTheDefaultIsInvalid(List<IToken> tokens)
         {
             bool IsWord(int index, string word) => (tokens.Count > index) && (tokens[index] is AtomToken) && tokens[index].Content.Equals(word, StringComparison.OrdinalIgnoreCase);
-            if (IsWord(0, "DEFAULT"))
+            bool IsProcedure(int index) => IsWord(index, "SUB") || IsWord(index, "FUNCTION") || IsWord(index, "PROPERTY"); // not a variable "Default" ("Default = 4", "Private Default")
+            if (IsWord(0, "DEFAULT") && IsProcedure(1))
                 throw StatementHandler.ErrorAt(DefaultMustBePublic, tokens[0], null);
-            if (IsWord(0, "PRIVATE") && IsWord(1, "DEFAULT"))
+            if (IsWord(0, "PRIVATE") && IsWord(1, "DEFAULT") && IsProcedure(2))
                 throw StatementHandler.ErrorAt(DefaultMustBePublic, (tokens.Count > 2) ? tokens[2] : null, tokens[1]);
             if (IsWord(0, "PUBLIC") && IsWord(1, "DEFAULT") && IsWord(2, "PROPERTY") && (IsWord(3, "LET") || IsWord(3, "SET")))
                 throw StatementHandler.ErrorAt(DefaultOnlyOnPropertyGet, tokens[3], null);
@@ -123,8 +124,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
             // Now look for the rest (function name, parameters, etc..)
             // - There must be AT LEAST matchPatternLength + 1 tokens (for function
             //   name; the open/close brackets and parameters are optional)
-            if (tokens.Count < matchPatternLength + 1)
-                return null;
+            StatementHandler.ThrowIfNotAName((tokens.Count > matchPatternLength) ? tokens[matchPatternLength] : null, tokens[matchPatternLength - 1]); // "Sub If", "Sub (a)" (issue #422 F38)
 
             // - Get IsPublic and funcName (ensure funcName token is AtomToken)
             bool isPublic = (!tokens[0].Content.Equals("PRIVATE", StringComparison.OrdinalIgnoreCase));
@@ -259,7 +259,11 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                         // parameter separator (check for now)
                         token = getTokenAtomOnly(tokens, offset);
                         if (token.Content == ",")
+                        {
                             offset++;
+                            if ((offset >= tokens.Count) || (tokens[offset] is CloseBrace))
+                                StatementHandler.ThrowIfNotAName((offset < tokens.Count) ? tokens[offset] : null, tokens[offset - 1]); // "Sub S(a, )" (issue #422 F38)
+                        }
                     }
                 }
             }
@@ -305,6 +309,7 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 byRef = true; // VBScript defaults to ByRef behaviour
 
             // Grab parameter name
+            StatementHandler.ThrowIfNotAName((offset < tokens.Count) ? tokens[offset] : null, tokens[offset - 1]); // "Sub S(a, Loop)" (issue #422 F38)
             token = getTokenAtomOnly(tokens, offset);
             name = token.Content;
             paramTokens.Add(token);

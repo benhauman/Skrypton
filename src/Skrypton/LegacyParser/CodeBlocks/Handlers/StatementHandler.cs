@@ -319,10 +319,35 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         internal const string ExpectedIdentifier = "Expected identifier";
 
         /// <summary>
-        /// A name of a declaration (Dim, Const): a word that is not an operator ("And", "Mod"), or a name in square brackets
+        /// A name of a declaration (Dim, Const, Sub, Function, Property, Class, a parameter, the variable of For): a word that is not an operator ("And",
+        /// "Mod") or a reserved word of VBScript ("If", "In", "Me", "True" - issue #422 F38), or a name in square brackets
         /// </summary>
         internal static bool IsIdentifier(IToken token) =>
-            (token is AtomToken) && !(token is OperatorToken) && (token.Content.Length > 0) && (char.IsLetter(token.Content[0]) || (token.Content[0] == '['));
+            (token is AtomToken) && !(token is OperatorToken) && (token.Content.Length > 0) && (char.IsLetter(token.Content[0]) || (token.Content[0] == '['))
+            && !ReservedWords.Contains(token.Content);
+
+        /// <summary>
+        /// The words that cscript does not take as a name ("Dim In": Expected identifier) - verified with cscript (issue #422 F38). "Step", "Error",
+        /// "Property", "Default", "Explicit", "Erase", "Randomize" are names
+        /// </summary>
+        private static readonly HashSet<string> ReservedWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "AND", "BYREF", "BYVAL", "CALL", "CASE", "CLASS", "CONST", "DIM", "DO", "EACH", "ELSE", "ELSEIF", "EMPTY", "END", "EQV", "EXIT", "FALSE",
+            "FOR", "FUNCTION", "GET", "GOTO", "IF", "IMP", "IN", "IS", "LET", "LOOP", "ME", "MOD", "NEW", "NEXT", "NOT", "NOTHING", "NULL", "ON",
+            "OPTION", "OR", "PRESERVE", "PRIVATE", "PUBLIC", "REDIM", "REM", "RESUME", "SELECT", "SET", "STOP", "SUB", "THEN", "TO", "TRUE", "TYPEOF",
+            "UNTIL", "WEND", "WHILE", "WITH", "XOR",
+        };
+
+        /// <summary>
+        /// A token that is not a name where a declaration needs one is "Expected identifier" (1010) at it, as cscript - "Sub If", "Sub S(a, Loop)",
+        /// "Class If", "For Each Sub In", "Sub (a)" (issue #422 F38); it was a message of Skrypton. Last is the token before it (for the end of the
+        /// statement)
+        /// </summary>
+        internal static void ThrowIfNotAName(IToken? token, IToken last)
+        {
+            if ((token == null) || !IsIdentifier(token))
+                throw ErrorAt(ExpectedIdentifier, token, last);
+        }
 
         /// <summary>
         /// The checks of an expression of a statement (the condition of If / ElseIf / While / Do / Loop, a value of For / Select Case / Case), as
