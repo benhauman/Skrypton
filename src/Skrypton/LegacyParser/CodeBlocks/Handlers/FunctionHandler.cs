@@ -80,6 +80,44 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
         /// Default without Public and Default on a Property Let / Set are compilation errors, as cscript (issue #422 F30) - they failed with a message of
         /// Skrypton ("Expected end of statement", "Encountered must-handle keyword")
         /// </summary>
+        /// <summary>
+        /// A Const of a procedure with the name of a built-in constant (Const vbCrLf = 3) is a constant of the procedure that hides the built-in one in
+        /// it, as VBScript - it was "Invalid input - encountered invalid CONST statement": the built-in values of that name up to the end of the
+        /// procedure become names (issue #422)
+        /// </summary>
+        private static void ShadowBuiltInConstants(List<IToken> tokens)
+        {
+            int end = tokens.Count;
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int index = 0; index < tokens.Count; index++)
+            {
+                bool atStatementStart = (index == 0) || (tokens[index - 1] is AbstractEndOfStatementToken);
+                if (!atStatementStart)
+                    continue;
+                if (tokens[index].Content.Equals("END", StringComparison.OrdinalIgnoreCase) && ((index + 1) < tokens.Count)
+                    && (tokens[index + 1].Content.Equals("SUB", StringComparison.OrdinalIgnoreCase) || tokens[index + 1].Content.Equals("FUNCTION", StringComparison.OrdinalIgnoreCase) || tokens[index + 1].Content.Equals("PROPERTY", StringComparison.OrdinalIgnoreCase)))
+                {
+                    end = index;
+                    break;
+                }
+                if (!tokens[index].Content.Equals("CONST", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                // the names of the constants: after "Const" and after each "," of the statement, before "="
+                for (int name = index + 1; (name < tokens.Count) && !(tokens[name] is AbstractEndOfStatementToken); name++)
+                {
+                    if ((tokens[name] is BuiltInValueToken) && ((name + 1) < tokens.Count) && (tokens[name + 1].Content == "=") && ((tokens[name - 1] is ArgumentSeparatorToken) || (name == index + 1)))
+                        names.Add(tokens[name].Content);
+                }
+            }
+            if (names.Count == 0)
+                return;
+            for (int index = 0; index < end; index++)
+            {
+                if ((tokens[index] is BuiltInValueToken builtIn) && names.Contains(builtIn.Content))
+                    tokens[index] = new EscapedNameToken(("[" + builtIn.Content + "]").ToUpperX(), builtIn.LineIndex);
+            }
+        }
+
         private static void ThrowIfTheDefaultIsInvalid(List<IToken> tokens)
         {
             bool IsWord(int index, string word) => (tokens.Count > index) && (tokens[index] is AtomToken) && tokens[index].Content.Equals(word, StringComparison.OrdinalIgnoreCase);
@@ -165,6 +203,8 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                 default:
                     throw new InvalidOperationException("Ended up with invalid BlockType [" + blockType.ToString() + "] - how did this happen?? :S");
             }
+
+            ShadowBuiltInConstants(tokens);
 
             // Get function content
             CodeBlockHandler codeBlockHandler = new CodeBlockHandler(endSequences);

@@ -20,6 +20,7 @@ namespace Skrypton.Windows
     /// StdIn / StdOut / StdErr, CreateObject, GetObject, ConnectObject / DisconnectObject and the script and host names
     /// </summary>
     [VBScriptTypeName("Object")] // TypeName(WScript) (as with Windows Script Host)
+    [ReceivesNothing] // Echo Nothing is error 13, as Windows Script Host (issue #288)
     public sealed class ScriptonWScript
     {
         private readonly Func<string, object> _createObject;
@@ -87,7 +88,13 @@ namespace Skrypton.Windows
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g) => EchoValues(a, b, c, d, e, f, g);
         public void Echo(object? a, object? b, object? c, object? d, object? e, object? f, object? g, object? h) => EchoValues(a, b, c, d, e, f, g, h);
 
-        private void EchoValues(params object?[] values) => StdOut.EchoLine(string.Join(" ", values.Select(value => ToEchoText(_toEchoValue(value)))));
+        private void EchoValues(params object?[] values)
+        {
+            // Nothing is not a value: error 13, as Windows Script Host (issue #288) - it wrote an empty line
+            if (values.Any(value => (value is ScriptDispatchWrapper nothing) && (nothing.WrappedObject == null)))
+                throw new TypeMismatchException("Nothing in Echo"); // no name, as Windows Script Host
+            StdOut.EchoLine(string.Join(" ", values.Select(value => ToEchoText(_toEchoValue(value)))));
+        }
 
         /// <summary>
         /// A value as WScript.Echo writes it: as StdOut.Write, but a Boolean is -1 / 0 and Null is "null" (as with Windows Script Host - issue #119),

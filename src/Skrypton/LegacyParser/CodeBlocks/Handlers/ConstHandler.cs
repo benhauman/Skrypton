@@ -37,6 +37,10 @@ namespace Skrypton.LegacyParser.CodeBlocks.Handlers
                     tokens.RemoveAt(0);
                     continue;
                 }
+                // a built-in constant with another value outside of a procedure is Name redefined, as VBScript - in a procedure it is a constant of the
+                // procedure (FunctionHandler) - it was a message of Skrypton (issue #422)
+                if ((tokens.Count >= 1) && (tokens[0] is BuiltInValueToken redefined))
+                    throw CompilationErrorLine.WithPosition(new Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException(new EscapedNameToken(("[" + redefined.Content + "]").ToUpperX(), redefined.LineIndex)), redefined);
                 if ((tokens.Count < 3) || !(tokens[0] is NameToken) || !(tokens[1] is OperatorToken) || (tokens[1].Content != "="))
                     throw new ArgumentException("Invalid input - encountered invalid CONST statement");
 
