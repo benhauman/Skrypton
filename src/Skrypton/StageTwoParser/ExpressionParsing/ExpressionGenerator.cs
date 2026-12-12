@@ -53,8 +53,8 @@ namespace Skrypton.StageTwoParser.ExpressionParsing
                 IToken? token = tokenNavigator.Value;
                 if (token == null)
                 {
-                    if (depth > 0)
-                        throw new ArgumentException("Expected CloseBrace and didn't encounter one - invalid content");
+                    if (depth > 0) // "x = (1": Expected ')' after the last token, as VBScript - it was a message of Skrypton (issue #422 T3)
+                        throw Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ErrorAt(Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace, null, tokenNavigator.Last);
                     break;
                 }
 
@@ -891,6 +891,11 @@ Part2: 'Close'
             {
                 get { return PastEndOfContent ? null : _tokens[_index]; }
             }
+
+            /// <summary>
+            /// The last token of the content that has a column - not a bracket that was inserted ("F 1, (2" is "F(1, (2)") - null if there is none
+            /// </summary>
+            public IToken? Last => _tokens.LastOrDefault(token => Skrypton.LegacyParser.Tokens.TokenColumns.GetColumnIndex(token) >= 0) ?? _tokens.LastOrDefault();
 
             public void MoveNext()
             {

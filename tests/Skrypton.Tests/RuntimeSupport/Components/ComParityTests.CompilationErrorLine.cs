@@ -13,9 +13,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         /// </summary>
         [TestMethod]
         [DataRow("x = 1 * / 2", 10)] // a missing operand: at the token, as cscript (issue #422 T4)
-        [DataRow("q = (1 + 2")] // brackets
+        [DataRow("q = (1 + 2", 12)] // brackets: Expected ')' after the last token, as cscript (issue #422 T3)
         [DataRow("q = = 2", 6)]
-        [DataRow("WScript.Echo (1")]
+        [DataRow("WScript.Echo (1", 17)]
         [DataRow("Call")] // parser
         [DataRow("ReDim x(", 10)] // at the end, as cscript (issue #422 T4)
         [DataRow("Exit For")] // translation of the block

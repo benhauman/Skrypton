@@ -72,7 +72,7 @@ namespace Skrypton.ScriptControlSupport
 
             // runtime errors: number and source as Windows VBScript reports them (Err.Raise keeps its own source, issue #85)
             Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo? runtimeError = isCompilationError ? null : Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error);
-            Number = (specificError != null) ? specificError.ErrorNumber : (isCompilationError ? 1002 : runtimeError!.Number); // 1002: Syntax error
+            Number = isCompilationError ? CompilationErrorNumber(error) : ((specificError != null) ? specificError.ErrorNumber : runtimeError!.Number);
             // Err.Raise vbObjectError + 5 has no source (cscript reports "(null)" - issue #258)
             bool sourceAsGiven = (error is Skrypton.RuntimeSupport.Exceptions.CustomException custom) && custom.IsAsGiven;
             Source = isCompilationError ? CompilationErrorSource : (((runtimeError!.Source.Length > 0) || sourceAsGiven) ? runtimeError.Source : RuntimeErrorSource);
@@ -96,7 +96,6 @@ namespace Skrypton.ScriptControlSupport
             {
                 // a statement that is only a value: error 1024 (Expected statement, as VBScript), the column of that statement (Dim x : x = 1 : 42 - 17,
                 // issue #407)
-                Number = 1024;
                 foreach ((int column, string text) in ScriptStatementColumns.Split(GetSourceLine(scriptContent, Line)))
                 {
                     if (Regex.IsMatch(text, @"^([0-9""#(+\-&.]|(True|False|Nothing|Empty|Null)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
@@ -106,50 +105,9 @@ namespace Skrypton.ScriptControlSupport
                     }
                 }
             }
-            if (error is Skrypton.LegacyParser.SourceProcessingException)
-            {
-                // two values next to each other in an expression (x = s essi on(..)): 1025, inside brackets 1006, as VBScript (issue #422 T3d)
-                // a condition without Then 1017, a For without To 1013, a declaration: a name missing 1010, a dimension of Dim not a number 1026, ReDim without "(" 1005 (issue #422 T4)
-                switch (error.Message)
-                {
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement:
-                        Number = 1025;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace:
-                        Number = 1006;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedThen:
-                        Number = 1017;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedTo:
-                        Number = 1013;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedIdentifier:
-                        Number = 1010;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.DimHandler.ExpectedIntegerConstant:
-                        Number = 1026;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.DimHandler.ExpectedOpenBrace:
-                        Number = 1005;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.MultipleDefaults: // issue #422 F30
-                        Number = 1052;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultMustBePublic:
-                        Number = 1057;
-                        break;
-                    case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultOnlyOnPropertyGet:
-                        Number = 1058;
-                        break;
-                    default:
-                        break;
-                }
-            }
             if ((error is Skrypton.LegacyParser.SourceProcessingException) && (error.Message == Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals) && (Line > 0))
             {
                 // Set without "=": error 1011, the column of the token where the "=" was expected (after the target of the statement - issue #420)
-                Number = 1011;
                 string sourceLine = GetSourceLine(scriptContent, Line);
                 string unexpected = (error.Data[Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEqualsAtDataKey] as string) ?? "";
                 Match target = Regex.Match(sourceLine.Substring(Math.Min(Column, sourceLine.Length)), @"^\s*(Set|Let)\s+[\w.]+(\([^)]*\))?\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -157,8 +115,6 @@ namespace Skrypton.ScriptControlSupport
                 int at = (unexpected.Length > 0) ? sourceLine.IndexOf(unexpected, after, StringComparison.OrdinalIgnoreCase) : -1;
                 Column = (at >= 0) ? at : after;
             }
-            if (error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException)
-                Number = 1041; // Name redefined, as VBScript (issue #416)
             if ((error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException redefined) && (Line > 0))
             {
                 // "Name redefined" is reported at the name (Dim y, x: the column of x - issue #268)
@@ -176,6 +132,64 @@ namespace Skrypton.ScriptControlSupport
             _code = error.Data[Skrypton.LegacyParser.CompilationErrorLine.CodeDataKey] as string; // a rule of Skrypton (SKY102), else the number
             Text = (Line > 0) ? GetSourceLineText(scriptContent, Line) : "";
             Fixes = (isCompilationError || (error is Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException)) ? ScriptFixes.For(error, scriptContent, Line, Column) : Array.Empty<ScriptFix>(); // issue #422 T3d
+        }
+
+        /// <summary>
+        /// The number of an error of the parser or of the translation as VBScript has it - when the script is compiled and in code of the run time
+        /// (Execute / Eval - issue #422 T3): two values next to each other in an expression (x = s essi on(..)) 1025, inside brackets 1006 (issue #422
+        /// T3d), a condition without Then 1017, a For without To 1013, a declaration: a name missing 1010, a dimension of Dim not a number 1026, ReDim
+        /// without "(" 1005 (issue #422 T4), a statement that is only a value 1024 (issue #407), Set without "=" 1011 (issue #420), Name redefined 1041
+        /// (issue #416); 1002 (Syntax error) for an error without a number of VBScript
+        /// </summary>
+        internal static int CompilationErrorNumber(Exception error)
+        {
+            if (error is SpecificVBScriptException specificError)
+                return specificError.ErrorNumber;
+            if (error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException)
+                return 1041;
+            if (!(error is Skrypton.LegacyParser.SourceProcessingException))
+                return 1002;
+            switch (error.Message)
+            {
+                case "Expected statement":
+                    return 1024;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEquals:
+                    return 1011;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedEndOfStatement:
+                    return 1025;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedCloseBrace:
+                    return 1006;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedThen:
+                    return 1017;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedTo:
+                    return 1013;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.ExpectedIdentifier:
+                    return 1010;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.DimHandler.ExpectedIntegerConstant:
+                    return 1026;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.DimHandler.ExpectedOpenBrace:
+                    return 1005;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.MultipleDefaults: // issue #422 F30
+                    return 1052;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultMustBePublic:
+                    return 1057;
+                case Skrypton.LegacyParser.CodeBlocks.Handlers.FunctionHandler.DefaultOnlyOnPropertyGet:
+                    return 1058;
+                default:
+                    return 1002;
+            }
+        }
+
+        /// <summary>
+        /// The description of VBScript of an error of the parser or of the translation with its number (CompilationErrorNumber): "Syntax error" for 1002
+        /// </summary>
+        internal static string CompilationErrorDescription(Exception error, int number)
+        {
+            if (number == 1002)
+                return "Syntax error";
+            if (error is Skrypton.CSharpWriter.CodeTranslation.NameRedefinedException)
+                return "Name redefined";
+            return (error is SpecificVBScriptException specificError) ? specificError.HostDescription : error.Message;
         }
 
         /// <summary>

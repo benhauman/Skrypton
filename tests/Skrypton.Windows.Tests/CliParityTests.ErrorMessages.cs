@@ -73,6 +73,10 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class Err\r\nEnd Class")]
         [DataRow("Class [Now]\r\nEnd Class")]
         [DataRow("Class WScript\r\nEnd Class")]
+        [DataRow("Dim c : c = \"x = (1\" : Execute c")] // issue #422 T3: a compilation error of code of the run time, it was a runtime error 1002
+        [DataRow("Dim c, x : c = \"(1\" : x = Eval(c)")]
+        [DataRow("x = (1")] // it was a message of Skrypton
+        [DataRow("Sub F(x, y)\r\nEnd Sub\r\nF 1, (2")]
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");
