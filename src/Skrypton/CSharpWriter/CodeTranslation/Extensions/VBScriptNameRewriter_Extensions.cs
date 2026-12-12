@@ -2,6 +2,10 @@
 using Skrypton.LegacyParser.Tokens.Basic;
 using Skrypton.RuntimeSupport;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Skrypton.LegacyParser.CodeBlocks;
+using Skrypton.LegacyParser.CodeBlocks.Basic;
 
 namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
 {
@@ -68,6 +72,63 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             return nameRewriter.RewriteVBScriptName(nameToken).Name;
         }
 
+        /// <summary>
+        /// The name of the C# type of a class of the script (New, the declaration): the rewritten name, or another one if it collides (issue #422 F28, F29)
+        /// </summary>
+        public static string GetClassTypeName(this VBScriptNameRewriter nameRewriter, IToken className)
+        {
+            if (nameRewriter == null)
+                throw new ArgumentNullException(nameof(nameRewriter));
+            return nameRewriter.ClassTypeName(nameRewriter.GetMemberAccessTokenName(className));
+        }
+
+        /// <summary>
+        /// A class of the script with the name of a type of the translated program (Runner, GlobalReferences, a namespace as System) or with a member of
+        /// its name (Sub C in Class C) is valid VBScript - in C# it is an error (CS0101, CS0542): its C# type gets another name (issue #422 F28, F29)
+        /// </summary>
+        internal static void RenameClassTypesThatCollide(this VBScriptNameRewriter nameRewriter, IReadOnlyCollection<ClassBlock> classes, IReadOnlyCollection<string> namesOfTheProgram)
+        {
+            if (nameRewriter == null)
+                throw new ArgumentNullException(nameof(nameRewriter));
+            if (classes == null)
+                throw new ArgumentNullException(nameof(classes));
+            if (namesOfTheProgram == null)
+                throw new ArgumentNullException(nameof(namesOfTheProgram));
+
+            HashSet<string> usedNames = new HashSet<string>(namesOfTheProgram.Concat(classes.Select(c => nameRewriter.GetMemberAccessTokenName(c.Name))), StringComparer.Ordinal);
+            foreach (ClassBlock classBlock in classes)
+            {
+                string name = nameRewriter.GetMemberAccessTokenName(classBlock.Name);
+                bool collides = namesOfTheProgram.Contains(name, StringComparer.Ordinal)
+                    || MemberNames(classBlock).Any(member => string.Equals(nameRewriter.GetMemberAccessTokenName(member), name, StringComparison.Ordinal));
+                if (!collides)
+                    continue;
+                string typeName = name + "_class";
+                while (usedNames.Contains(typeName))
+                    typeName += "_";
+                usedNames.Add(typeName);
+                nameRewriter.RenameClassType(name, typeName);
+            }
+        }
+
+        private static IEnumerable<NameToken> MemberNames(ClassBlock classBlock)
+        {
+            foreach (ICodeBlock block in classBlock.Statements)
+            {
+                if (block is AbstractFunctionBlock procedure)
+                    yield return procedure.Name;
+                else if (block is BaseDimStatement declaration)
+                {
+                    foreach (DimVariable variable in declaration.Variables)
+                        yield return variable.Name;
+                }
+                else if (block is ConstStatement constants)
+                {
+                    foreach (ConstStatement.ConstValueInitialisation value in constants.Values)
+                        yield return value.Name;
+                }
+            }
+        }
         public static bool AreNamesEquivalent(this VBScriptNameRewriter nameRewriter, NameToken x, NameToken y)
         {
             if (nameRewriter == null)

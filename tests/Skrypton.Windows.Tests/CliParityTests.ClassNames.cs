@@ -62,5 +62,17 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class C\r\n    Default Function F\r\n    End Function\r\nEnd Class")]
         [DataRow("Class C\r\n    Public Default Sub S(a)\r\n        WScript.Echo \"s\" & a\r\n    End Sub\r\nEnd Class\r\nClass D\r\n    Public Default Property Get P\r\n        P = 1\r\n    End Property\r\n    Public Property Let P(v)\r\n    End Property\r\nEnd Class\r\nDim o, x\r\nSet o = New C\r\no 1\r\no(2)\r\nCall o(3)\r\nWScript.Echo (New D)")] // valid
         public void DefaultMembersOfAClassAsCscript(string script) => AssertSameOutputAsCscript(script);
+
+        /// <summary>
+        /// A class with the name of a type of the translated program (Runner, GlobalReferences, EnvironmentReferences, a namespace as System) or with a
+        /// member of its name (Sub C in Class C) is valid VBScript (issue #422 F28, F29) - they were errors of the C# compiler (CS0101, CS0542); also with
+        /// code of the run time. A variable named "_" was error 9 (it was the reference to the support of the program - F47). The output must be cscript's
+        /// </summary>
+        [TestMethod]
+        [DataRow("Class Runner\r\n    Public V\r\nEnd Class\r\nClass GlobalReferences\r\nEnd Class\r\nClass EnvironmentReferences\r\nEnd Class\r\nClass System\r\nEnd Class\r\nDim r\r\nSet r = New Runner\r\nr.V = 1\r\nWScript.Echo r.V, TypeName(r), TypeName(New GlobalReferences), TypeName(New EnvironmentReferences), TypeName(New System)")]
+        [DataRow("Class C\r\n    Sub C\r\n        WScript.Echo \"sub\"\r\n    End Sub\r\nEnd Class\r\nClass D\r\n    Public d\r\nEnd Class\r\nClass E\r\n    Function e\r\n        e = 1\r\n    End Function\r\nEnd Class\r\nClass F\r\n    Property Get F\r\n        F = 2\r\n    End Property\r\nEnd Class\r\nClass C_class\r\nEnd Class\r\nDim o, e, f\r\nSet o = New C\r\no.C\r\nSet o = New D\r\no.D = 3\r\nSet e = New E\r\nSet f = New F\r\nWScript.Echo o.d, e.E, f.F, TypeName(New C), TypeName(New C_class)")]
+        [DataRow("ExecuteGlobal \"Class Runner : Public V : End Class\"\r\nDim r\r\nSet r = New Runner\r\nr.V = 1\r\nWScript.Echo r.V, TypeName(r)\r\nSub T\r\n    Execute \"Class C : Sub C : WScript.Echo 2 : End Sub : End Class\"\r\n    Dim o\r\n    Set o = New C\r\n    o.C\r\nEnd Sub\r\nT")]
+        [DataRow("Dim [_]\r\n[_] = 1\r\n[__] = 2\r\nWScript.Echo [_], [__]\r\nSub S\r\n    Dim [_]\r\n    [_] = 3\r\n    WScript.Echo [_]\r\nEnd Sub\r\nS")]
+        public void ClassesNamedLikeTypesOfTheProgramAsCscript(string script) => AssertSameOutputAsCscript(script);
     }
 }

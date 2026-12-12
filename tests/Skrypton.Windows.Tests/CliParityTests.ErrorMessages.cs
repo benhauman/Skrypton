@@ -68,6 +68,11 @@ namespace Skrypton.Windows.Tests
         [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.Drives(1)")] // issue #422 T2: it was 438
         [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.Drives(\"Q\")")]
         [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.GetFolder(\"C:\\Windows\").Files(1)")] // it was 53
+        [DataRow("WScript.Echo 1\r\nClass Len\r\nEnd Class")] // issue #422 F48: a class with the name of a built-in function / value / object of the host is Name redefined before the first statement
+        [DataRow("On Error Resume Next\r\nClass vbCrLf\r\nEnd Class")]
+        [DataRow("Class Err\r\nEnd Class")]
+        [DataRow("Class [Now]\r\nEnd Class")]
+        [DataRow("Class WScript\r\nEnd Class")]
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");

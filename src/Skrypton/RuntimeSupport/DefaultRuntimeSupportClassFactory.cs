@@ -83,7 +83,8 @@ namespace Skrypton.RuntimeSupport
             // white space). In fact, with square brackets, a blank name is acceptable! (Hence the Length check below).
             if ((value.Length > 0)
             && ((value[0] == '_') || char.IsLetter(value[0]))
-            && value.All(c => (c == '_') || char.IsLetterOrDigit(c)))
+            && value.All(c => (c == '_') || char.IsLetterOrDigit(c))
+            && value.Any(c => c != '_')) // "_" is the reference to the support of the translated program (issue #422 F47)
             {
 
                 // If this is a reserved keyword then change it to prevent emitting invalid code
@@ -120,7 +121,7 @@ namespace Skrypton.RuntimeSupport
                 .ToArray()
             );
             rewrittenValue = _multipleUnderscoreCondenser.Replace(rewrittenValue, "_").Trim('_');
-            if (!char.IsLetter(rewrittenValue[0]))
+            if ((rewrittenValue.Length == 0) || !char.IsLetter(rewrittenValue[0]))
                 rewrittenValue = "x" + rewrittenValue;
             return rewrittenValue += GetHash(value);
         }
