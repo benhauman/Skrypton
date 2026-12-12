@@ -42,7 +42,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
                 {
                     //if (string.Equals("int", nameToken.Content, StringComparison.OrdinalIgnoreCase))
                     //    return $"int__on_line_{token.LineIndex}"; // dirty fix for : Int ii = 0
-                    // ?!? Int => "rewritten_int"
+                    // Int is the C# name @Int (a verbatim identifier - issue #422 F49)
                     // VBScript names are case-insensitive: int(x), INT(x), string(3, "a"), join(a) inside a procedure (issue #251)
                     if (string.Equals("Int", nameToken.Content, StringComparison.OrdinalIgnoreCase))
                     {

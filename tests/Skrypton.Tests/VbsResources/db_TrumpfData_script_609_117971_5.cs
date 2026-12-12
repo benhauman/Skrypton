@@ -109,7 +109,7 @@ namespace TranslatedProgram
             _outer.AssetGroups = "";
             _outer.AssetGroup = "";
             _outer.AssetGroupID = "";
-            _outer.rewritten_Group = VBScriptConstants.Nothing;
+            _outer.@Group = VBScriptConstants.Nothing;
             _outer.ArticleDescription = "";
             _outer.CIPrice = (Int16)1;
             _outer.CIPriceUnit = "1";
@@ -316,11 +316,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent2.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent2.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent2.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v54 => { _outer.AssetGroup = v54; }).Ref(_outer.NewCI, v55 => { _outer.NewCI = v55; }).Val(100706));
                                 }
@@ -442,11 +442,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent3.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent3.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent3.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v81 => { _outer.AssetGroup = v81; }).Ref(_outer.NewCI, v82 => { _outer.NewCI = v82; }).Val(100706));
                                 }
@@ -565,11 +565,11 @@ namespace TranslatedProgram
                                 _.CHECKABORT();
                                 if (!enumerationContent4.MoveNext())
                                 {
-                                    _outer.rewritten_Group = null;
+                                    _outer.@Group = null;
                                     break;
                                 }
-                                _outer.rewritten_Group = enumerationContent4.Current;
-                                _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                _outer.@Group = enumerationContent4.Current;
+                                _outer.AssetGroup = _.OBJ(_outer.@Group);
                             }
                             _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v108 => { _outer.AssetGroup = v108; }).Ref(_outer.NewCI, v109 => { _outer.NewCI = v109; }).Val(100706));
                         }
@@ -687,11 +687,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent5.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent5.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent5.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v135 => { _outer.AssetGroup = v135; }).Ref(_outer.NewCI, v136 => { _outer.NewCI = v136; }).Val(100706));
                                 }
@@ -814,11 +814,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent6.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent6.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent6.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v162 => { _outer.AssetGroup = v162; }).Ref(_outer.NewCI, v163 => { _outer.NewCI = v163; }).Val(100706));
                                 }
@@ -941,11 +941,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent7.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent7.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent7.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v189 => { _outer.AssetGroup = v189; }).Ref(_outer.NewCI, v190 => { _outer.NewCI = v190; }).Val(100706));
                                 }
@@ -1068,11 +1068,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent8.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent8.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent8.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v216 => { _outer.AssetGroup = v216; }).Ref(_outer.NewCI, v217 => { _outer.NewCI = v217; }).Val(100706));
                                 }
@@ -1195,11 +1195,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent9.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent9.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent9.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v243 => { _outer.AssetGroup = v243; }).Ref(_outer.NewCI, v244 => { _outer.NewCI = v244; }).Val(100706));
                                 }
@@ -1322,11 +1322,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent10.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent10.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent10.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v270 => { _outer.AssetGroup = v270; }).Ref(_outer.NewCI, v271 => { _outer.NewCI = v271; }).Val(100706));
                                 }
@@ -1449,11 +1449,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent11.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent11.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent11.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v297 => { _outer.AssetGroup = v297; }).Ref(_outer.NewCI, v298 => { _outer.NewCI = v298; }).Val(100706));
                                 }
@@ -1576,11 +1576,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent12.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent12.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent12.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v324 => { _outer.AssetGroup = v324; }).Ref(_outer.NewCI, v325 => { _outer.NewCI = v325; }).Val(100706));
                                 }
@@ -1703,11 +1703,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent13.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent13.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent13.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v351 => { _outer.AssetGroup = v351; }).Ref(_outer.NewCI, v352 => { _outer.NewCI = v352; }).Val(100706));
                                 }
@@ -1829,11 +1829,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent14.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent14.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent14.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v378 => { _outer.AssetGroup = v378; }).Ref(_outer.NewCI, v379 => { _outer.NewCI = v379; }).Val(100706));
                                 }
@@ -1956,11 +1956,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent15.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent15.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent15.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v405 => { _outer.AssetGroup = v405; }).Ref(_outer.NewCI, v406 => { _outer.NewCI = v406; }).Val(100706));
                                 }
@@ -2083,11 +2083,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent16.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent16.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent16.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v432 => { _outer.AssetGroup = v432; }).Ref(_outer.NewCI, v433 => { _outer.NewCI = v433; }).Val(100706));
                                 }
@@ -2210,11 +2210,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent17.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent17.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent17.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v459 => { _outer.AssetGroup = v459; }).Ref(_outer.NewCI, v460 => { _outer.NewCI = v460; }).Val(100706));
                                 }
@@ -2337,11 +2337,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent18.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent18.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent18.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v486 => { _outer.AssetGroup = v486; }).Ref(_outer.NewCI, v487 => { _outer.NewCI = v487; }).Val(100706));
                                 }
@@ -2464,11 +2464,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent19.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent19.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent19.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v513 => { _outer.AssetGroup = v513; }).Ref(_outer.NewCI, v514 => { _outer.NewCI = v514; }).Val(100706));
                                 }
@@ -2591,11 +2591,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent20.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent20.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent20.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v540 => { _outer.AssetGroup = v540; }).Ref(_outer.NewCI, v541 => { _outer.NewCI = v541; }).Val(100706));
                                 }
@@ -2718,11 +2718,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent21.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent21.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent21.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v567 => { _outer.AssetGroup = v567; }).Ref(_outer.NewCI, v568 => { _outer.NewCI = v568; }).Val(100706));
                                 }
@@ -2845,11 +2845,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent22.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent22.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent22.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v594 => { _outer.AssetGroup = v594; }).Ref(_outer.NewCI, v595 => { _outer.NewCI = v595; }).Val(100706));
                                 }
@@ -2972,11 +2972,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent23.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent23.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent23.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v621 => { _outer.AssetGroup = v621; }).Ref(_outer.NewCI, v622 => { _outer.NewCI = v622; }).Val(100706));
                                 }
@@ -3098,11 +3098,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent24.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent24.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent24.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v648 => { _outer.AssetGroup = v648; }).Ref(_outer.NewCI, v649 => { _outer.NewCI = v649; }).Val(100706));
                                 }
@@ -3225,11 +3225,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent25.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent25.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent25.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v675 => { _outer.AssetGroup = v675; }).Ref(_outer.NewCI, v676 => { _outer.NewCI = v676; }).Val(100706));
                                 }
@@ -3353,11 +3353,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent26.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent26.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent26.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v702 => { _outer.AssetGroup = v702; }).Ref(_outer.NewCI, v703 => { _outer.NewCI = v703; }).Val(100706));
                                 }
@@ -3481,11 +3481,11 @@ namespace TranslatedProgram
                                         _.CHECKABORT();
                                         if (!enumerationContent27.MoveNext())
                                         {
-                                            _outer.rewritten_Group = null;
+                                            _outer.@Group = null;
                                             break;
                                         }
-                                        _outer.rewritten_Group = enumerationContent27.Current;
-                                        _outer.AssetGroup = _.OBJ(_outer.rewritten_Group);
+                                        _outer.@Group = enumerationContent27.Current;
+                                        _outer.AssetGroup = _.OBJ(_outer.@Group);
                                     }
                                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlContext, null), "CreateAssociation", _.ARGS.Ref(_outer.AssetGroup, v729 => { _outer.AssetGroup = v729; }).Ref(_outer.NewCI, v730 => { _outer.NewCI = v730; }).Val(100706));
                                 }
@@ -5842,8 +5842,8 @@ namespace TranslatedProgram
             RegisterGlobalVariable(nameof(AssetGroup), () => AssetGroup, __value => AssetGroup = __value);
             AssetGroupID = null;
             RegisterGlobalVariable(nameof(AssetGroupID), () => AssetGroupID, __value => AssetGroupID = __value);
-            rewritten_Group = null;
-            RegisterGlobalVariable(nameof(rewritten_Group), () => rewritten_Group, __value => rewritten_Group = __value);
+            @Group = null;
+            RegisterGlobalVariable(nameof(@Group), () => @Group, __value => @Group = __value);
             ArticleDescription = null;
             RegisterGlobalVariable(nameof(ArticleDescription), () => ArticleDescription, __value => ArticleDescription = __value);
             CIPrice = null;
@@ -5974,7 +5974,7 @@ namespace TranslatedProgram
         internal object AssetGroups { get; set; }
         internal object AssetGroup { get; set; }
         internal object AssetGroupID { get; set; }
-        internal object rewritten_Group { get; set; }
+        internal object @Group { get; set; }
         internal object ArticleDescription { get; set; }
         internal object CIPrice { get; set; }
         internal object CIPriceUnit { get; set; }

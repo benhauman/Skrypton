@@ -775,6 +775,23 @@ Part2: 'Close'
                 if ((segment is BracketedExpressionSegment bracketed) && (bracketed.Segments.Count == 1) && (bracketed.Segments.First() is CallExpressionSegment bracketedName)
                     && ((index + 1) < segmentsArray.Length) && (segmentsArray[index + 1] is CallSetItemExpressionSegment))
                     segment = bracketedName;
+                else if (((segment is BracketedExpressionSegment) || (segment is NewInstanceExpressionSegment)) && ((index + 1) < segmentsArray.Length) && (segmentsArray[index + 1] is CallSetItemExpressionSegment))
+                {
+                    // "(New C).P", "(o.F(1)).P": the members are called on the value of the expression (issue #422 F50)
+                    var members = new List<CallSetItemExpressionSegment>();
+                    while (((index + 1) < segmentsArray.Length) && (segmentsArray[index + 1] is CallSetItemExpressionSegment member))
+                    {
+                        members.Add(member);
+                        index++;
+                    }
+                    if (callSetItemExpressionSegmentBuffer.Count > 0)
+                    {
+                        expressionSegments.Add((callSetItemExpressionSegmentBuffer.Count == 1) ? callSetItemExpressionSegmentBuffer[0] : new CallSetExpressionSegment(callSetItemExpressionSegmentBuffer));
+                        callSetItemExpressionSegmentBuffer.Clear();
+                    }
+                    expressionSegments.Add(new MemberOfExpressionSegment(segment, members));
+                    continue;
+                }
 
                 CallSetItemExpressionSegment? callExpressionSegment = segment as CallSetItemExpressionSegment;
                 if (callExpressionSegment != null)

@@ -107,8 +107,8 @@ namespace Skrypton.ScriptControlSupport
             var externalDependencies = new List<string> { ScriptObjectName };
             string[] procedureNames = script.GetProcedureNames();
             // the global variables of the script (also the objects of the host and the procedures that code of the run time defined): the procedures
-            // of the code use them (not local variables of the same name) - names that C# rewrites (rewritten_) are left out
-            externalDependencies.AddRange(script.GetGlobalNames().Where(name => !name.StartsWith("rewritten_", StringComparison.Ordinal) && !procedureNames.Contains(name, StringComparer.OrdinalIgnoreCase)));
+            // of the code use them (not local variables of the same name)
+            externalDependencies.AddRange(script.GetGlobalNames().Where(name => !procedureNames.Contains(name, StringComparer.OrdinalIgnoreCase)));
             if (session != null)
                 externalDependencies.AddRange(session.HostObjectNames); // the objects of the host of the session (the scope resolves them)
             var externalMemberMethods = new List<ExternalMemberMethodInfo>();

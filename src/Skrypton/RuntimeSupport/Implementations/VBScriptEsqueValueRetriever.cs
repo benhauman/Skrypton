@@ -116,12 +116,12 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
         /// <summary>
-        /// The C# name of a name of the script ("Add" is "rewritten_Add") - GetRef finds the procedure by it (issue #256)
+        /// The C# name of a name of the script ("Add" as it is: the C# keyword is the verbatim identifier @Add, its name is "Add" - issue #422 F49) - GetRef finds the procedure by it (issue #256)
         /// </summary>
         internal string RewriteName(string name) => _nameRewriter(name, 0);
 
         /// <summary>
-        /// The name of a member of a class of the script as its C# class has it ("Add" is "rewritten_Add"), other names as they are
+        /// The name of a member of a class of the script as its C# class has it ("Add" for @Add - issue #422 F49), other names as they are
         /// </summary>
         private string? MemberNameOf(object target, string? name) => ((target is Compat.BasicIReflectImplementation) && !string.IsNullOrEmpty(name)) ? RewriteName(name!) : name;
 
@@ -1306,8 +1306,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     return;
             }
             MemberInfo[] members = type.GetMember(name, flags); // the members of the type (IReflect of a component lists only those with a DISPID)
-            if (ofTheScript && (members.Length == 0))
-                members = type.GetMember("rewritten_" + name, flags); // a name of a C# keyword (issue #385)
+
             if ((members.Length == 0) || members.Any(member => member is MethodInfo))
                 return;
             if (ofTheScript)
@@ -1706,7 +1705,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 if (allowPrivateAccess)
                     invokeAttributes = invokeAttributes | BindingFlags.NonPublic;
 
-                // a class of the script names a member with the name of a C# keyword (Add, Remove, Lock) "rewritten_Add" (issue #385)
+                // a class of the script names a member with the name of a C# keyword (Add, Remove, Lock) as the verbatim identifier @Add, its name "Add" (issue #385)
                 string? reflectName = MemberNameOf(target, optionalName);
                 MemberInfo[] members = targetIReflect.GetMember(reflectName ?? "[DISPID=0]", invokeAttributes); //  IReflect can receive a member name like "[DISPID=0]", but it will not treat it as a normal identifier.
                 MemberInfo? member = members.Length switch
@@ -1899,14 +1898,13 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// The name that VBScript gives a Sub / Function of the script or a member of an object in an error ("Wrong number of arguments or invalid
         /// property assignment: 'S'", "o.M 1, 2": 'M' - issue #422 T1, D5-B), as it is declared ("s 1, 2": 'S'); a member of the script named like
-        /// a C# keyword without its prefix ("rewritten_Add": 'Add')
+        /// a C# keyword has its name too (@Add: 'Add' - issue #422 F49)
         /// </summary>
         private static string? ProcedureNameOf(Type targetType, string? name)
         {
             if (name == null)
                 return null;
-            string declared = targetType.GetMethods().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase) || string.Equals(m.Name, "rewritten_" + name, StringComparison.OrdinalIgnoreCase))?.Name ?? name;
-            return declared.StartsWith("rewritten_", StringComparison.Ordinal) ? declared.Substring("rewritten_".Length) : declared;
+            return targetType.GetMethods().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))?.Name ?? name;
         }
 
         private GetterInfo GenerateCompiledLinqExpressionGetInvoker(Type targetType, MethodInfo method, int numberOfArguments)

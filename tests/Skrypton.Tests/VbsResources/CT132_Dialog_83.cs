@@ -31,7 +31,7 @@ namespace TranslatedProgram
         public void IncReqOnLoad()
         {
             _.CHECKABORT();
-            object rewritten_ReadOnly = null;
+            object @ReadOnly = null;
             object NoPerson = null;
             object NoAsset = null;
             object Anfrageart = null;
@@ -41,7 +41,7 @@ namespace TranslatedProgram
             object LangID = null; /* Undeclared in source */
             object varString = null; /* Undeclared in source */
             object varAType = null; /* Undeclared in source */
-            rewritten_ReadOnly = true;
+            @ReadOnly = true;
             NoPerson = true;
             NoAsset = true;
 
@@ -49,7 +49,7 @@ namespace TranslatedProgram
             //First of all check whether the Case is write protected
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "IsReadOnly", "CaseGeneral.Subject", (Int16)0)), (Int16)0)))
             {
-                rewritten_ReadOnly = false;
+                @ReadOnly = false;
             }
 
             //Prüft ob ein Anfrager Objekt vorhanden ist und ob dieses auch angezeigt wird
@@ -209,7 +209,7 @@ namespace TranslatedProgram
             }
 
             //Zugriff auf Übersichts-Buttons regeln
-            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
+            if (_.IF(_.OPN("EQ", @ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ButtonShowOverView, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ButtonEmailPreview, null), "Disabled", false);
@@ -262,7 +262,7 @@ namespace TranslatedProgram
         public void OnSUIDAdded()
         {
             _.CHECKABORT();
-            object rewritten_ReadOnly = null;
+            object @ReadOnly = null;
             object NoPerson = null;
             object NoAsset = null;
             object GetLastSUIdx = null;
@@ -280,7 +280,7 @@ namespace TranslatedProgram
             lcid = _.VAL(_.CALLm1v0(this, _.NnO(_env.hlSession, null), "GetLocaleID"));
             LangID = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlSession, null), "LangIDFromLCID", _.ARGS.Ref(lcid, v2 => { lcid = v2; })));
 
-            rewritten_ReadOnly = true;
+            @ReadOnly = true;
             NoPerson = true;
             NoAsset = true;
 
@@ -288,7 +288,7 @@ namespace TranslatedProgram
             //First of all check whether the Case is write protected
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "IsReadOnly", "CaseGeneral.Subject", (Int16)0)), (Int16)0)))
             {
-                rewritten_ReadOnly = false;
+                @ReadOnly = false;
             }
 
             //Status auf "In Bearbeitung" setzen
@@ -318,7 +318,7 @@ namespace TranslatedProgram
             }
 
             //Zugriff auf Übersichts-Buttons regeln
-            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
+            if (_.IF(_.OPN("EQ", @ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ButtonShowOverView, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ButtonEmailPreview, null), "Disabled", false);
@@ -394,13 +394,13 @@ namespace TranslatedProgram
         public void SearchAsset_Click()
         {
             _.CHECKABORT();
-            object rewritten_ReadOnly = null;
+            object @ReadOnly = null;
             object NoProduct = null;
             object lcid = null; /* Undeclared in source */
             object LangID = null; /* Undeclared in source */
             object varString = null; /* Undeclared in source */
             object varAType = null; /* Undeclared in source */
-            rewritten_ReadOnly = true;
+            @ReadOnly = true;
             NoProduct = true;
 
             //Wenn kein Inventar gefunden wurde, abbrechen
@@ -419,7 +419,7 @@ namespace TranslatedProgram
             //First of all check whether the Case is write protected
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "IsReadOnly", "CaseGeneral.Subject", (Int16)0)), (Int16)0)))
             {
-                rewritten_ReadOnly = false;
+                @ReadOnly = false;
             }
 
             //Prüft ob ein Anfrager Objekt vorhanden ist und ob dieses auch angezeigt wird
@@ -429,7 +429,7 @@ namespace TranslatedProgram
                 NoProduct = false;
             }
 
-            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
+            if (_.IF(_.OPN("EQ", @ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 //Setzen des Inventars
                 //Setting the asset
@@ -646,10 +646,10 @@ namespace TranslatedProgram
         public void SearchCaller_Click()
         {
             _.CHECKABORT();
-            object rewritten_ReadOnly = null;
+            object @ReadOnly = null;
             object lcid = null; /* Undeclared in source */
             object LangID = null; /* Undeclared in source */
-            rewritten_ReadOnly = true;
+            @ReadOnly = true;
 
             //Wenn keine Person gefunden wurde, abbrechen
             //Cancel If no person was found
@@ -662,7 +662,7 @@ namespace TranslatedProgram
             //First of all check whether the Case is write protected
             if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "IsReadOnly", "CaseGeneral.Subject", (Int16)0)), (Int16)0)))
             {
-                rewritten_ReadOnly = false;
+                @ReadOnly = false;
             }
 
             //Ermitteln der Locale ID für die Sprachauswahl

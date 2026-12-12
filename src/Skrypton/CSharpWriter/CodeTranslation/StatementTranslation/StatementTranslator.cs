@@ -544,6 +544,32 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 return TranslateBracketedExpressionSegment(bracketedExpressionSegment, scopeAccessInformation);
             }
 
+            if (segment is MemberOfExpressionSegment memberOfExpression)
+            {
+                // "(New C).P": the value of the expression, then its members one after another - as the members of a call set after its first one
+                // (issue #422 F50)
+                TranslatedStatementContentDetailsWithContentType target = TranslateNonOperatorSegment(memberOfExpression.Target, scopeAccessInformation);
+                string content = target.TranslatedContent;
+                IReadOnlyCollection<NameToken> variablesAccessed = target.VariablesAccessed;
+                for (int index = 0; index < memberOfExpression.Members.Count; index++)
+                {
+                    CallSetItemExpressionSegment member = memberOfExpression.Members[index];
+                    TranslatedStatementContentDetailsWithContentType translatedMember = TranslateCallExpressionSegment(
+                        new DoNotRenameNameToken(content.ToUpperX(), memberOfExpression.LineIndex),
+                        member.MemberAccessTokens,
+                        member.Arguments,
+                        member.ZeroArgumentBracketsPresence,
+                        scopeAccessInformation,
+                        index + 1,
+                        targetIsKnownToBeBuiltInFunction: false,
+                        isStatementCall: ReferenceEquals(memberOfExpression, _statementCall) && (index == memberOfExpression.Members.Count - 1)
+                    );
+                    content = translatedMember.TranslatedContent;
+                    variablesAccessed = variablesAccessed.ConcatCollection(translatedMember.VariablesAccessed);
+                }
+                return new TranslatedStatementContentDetailsWithContentType(TranslatedStatementContentDetailsKind.CallText, content, ExpressionReturnTypeOptions.NotSpecified, variablesAccessed);
+            }
+
             NewInstanceExpressionSegment? newInstanceExpressionSegment = segment as NewInstanceExpressionSegment;
             if (newInstanceExpressionSegment != null)
             {
@@ -1992,6 +2018,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
             || (singleSegment is StringValueExpressionSegment)
             || (singleSegment is BuiltInValueExpressionSegment)
             || (singleSegment is NewInstanceExpressionSegment)
+            || (singleSegment is MemberOfExpressionSegment) // "(New C).F(1)": the value of a member of an expression (issue #422 F50)
             || (singleSegment is RuntimeErrorExpressionSegment)
             || (singleSegment is MissingValueExpressionSegment)
             )

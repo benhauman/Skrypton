@@ -355,9 +355,12 @@ namespace Skrypton.CSharpWriter
         public DefaultVBScriptNameRewriter()
         {
         }
+        /// <summary>
+        /// The name of the C# member for reflection: without the "@" of a C# keyword (issue #422 F49)
+        /// </summary>
         internal string RewriteName(string value, int line)
         {
-            return RewriteNameX(value, line).Entry.RewrittenName;
+            return RewriteNameX(value, line).Entry.RewrittenName.TrimStart('@');
         }
         private (RewriteEntry Entry, CSharpName Name) RewriteNameX(string value, int line)
         {
@@ -374,6 +377,8 @@ namespace Skrypton.CSharpWriter
             else
             {
                 string rewrittenName = DefaultRuntimeSupportClassFactory.RewriteName(value);
+                if (DefaultRuntimeSupportClassFactory._caseInsensitiveCSharpKeywordMatcher.Contains(rewrittenName))
+                    rewrittenName = "@" + rewrittenName; // a C# keyword: a verbatim identifier (issue #422 F49)
                 RewriteEntry entryR = new RewriteEntry(originalName: value, rewrittenName: rewrittenName, 0);
                 entry = (entryR, new CSharpName(entryR.RewrittenName));
                 _entries.Add(key, entry);

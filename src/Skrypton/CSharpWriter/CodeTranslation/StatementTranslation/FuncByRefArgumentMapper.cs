@@ -190,6 +190,25 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     continue;
                 }
 
+                if (expressionSegment is MemberOfExpressionSegment memberOfExpression)
+                {
+                    // "(New C).F(a)": the expression is a value (not ByRef); the arguments of its members as those of the members of a call set (issue #422 F50)
+                    rewrittenReferences = GetByRefArgumentsThatNeedRewriting([memberOfExpression.Target], byRefArguments, scopeAccessInformation, rewrittenReferences, expressionIsDirectArgumentValue: false);
+                    for (int index = 0; index < memberOfExpression.Members.Count; index++)
+                    {
+                        rewrittenReferences = RewriteCallSetItemExpressionSegment(
+                            memberOfExpression.Members[index],
+                            byRefArguments,
+                            scopeAccessInformation,
+                            rewrittenReferences,
+                            expressionIsDirectArgumentValue: false,
+                            callSetItemIndex: index + 1,
+                            callSetItemCount: memberOfExpression.Members.Count + 1
+                        );
+                    }
+                    continue;
+                }
+
                 throw NotSupportedExceptionFactory.Create("Unsupported codeExpression segment type: " + expressionSegment.GetType().Name, expressionSegment.LineIndex, expressionSegment.RenderedContent);
             }
             return rewrittenReferences;

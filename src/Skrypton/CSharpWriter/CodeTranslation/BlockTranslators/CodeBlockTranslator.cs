@@ -1155,6 +1155,22 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             );
         }
 
+        /// <summary>
+        /// The index of the bracket that closes the bracket at the start of the tokens (-1 if it is not closed)
+        /// </summary>
+        private static int IndexOfTheClosingBrace(Skrypton.LegacyParser.Tokens.IToken[] tokens)
+        {
+            int depth = 0;
+            for (int index = 0; index < tokens.Length; index++)
+            {
+                if (tokens[index] is OpenBrace)
+                    depth++;
+                else if ((tokens[index] is CloseBrace) && (--depth == 0))
+                    return index;
+            }
+            return -1;
+        }
+
         private TranslationResult? TryToTranslateStatementOrExpression(TranslationResult translationResult, ICodeBlock block, ScopeAccessInformation scopeAccessInformation, int indentationDepth)
         {
             // This covers Statement and ParsingExpression instances as ParsingExpression inherits from Statement
@@ -1171,7 +1187,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 if ((callTokens.Length == 3) && (callTokens[0] is OpenBrace) && (callTokens[1] is NameToken) && (callTokens[2] is CloseBrace))
                     statementBlock = new Statement(new[] { callTokens[1] }, Statement.CallPrefixOptions.Present);
                 else
-                    isCallOfAValue = (callTokens.Length > 0) && ((callTokens[0] is NumericValueToken) || (callTokens[0] is StringToken) || (callTokens[0] is DateLiteralToken) || (callTokens[0] is OpenBrace));
+                    isCallOfAValue = (callTokens.Length > 0) && ((callTokens[0] is NumericValueToken) || (callTokens[0] is StringToken) || (callTokens[0] is DateLiteralToken) || ((callTokens[0] is OpenBrace) && (IndexOfTheClosingBrace(callTokens) == callTokens.Length - 1))); // not "Call (New C).F(1)": a member of the expression (issue #422 F50)
             }
 
             var byRefArgumentIdentifier = new FuncByRefArgumentMapper(_nameRewriter, _tempNameGenerator, _logger);

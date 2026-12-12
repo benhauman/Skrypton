@@ -38,6 +38,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 return targetAccessorName;
             }
 
+            // a literal ("ab").Length: error 424 names its value, as VBScript ('[string: "ab"]' - issue #422 F50)
+            if ((targetNameForException == null) && (targetAccessorName.StartsWith("\"", StringComparison.Ordinal) || targetAccessorName.StartsWith("(Int", StringComparison.Ordinal) || char.IsDigit(targetAccessorName[0])))
+                return $"_.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.NnO)}({targetAccessorName}, null)";
+
             // the value of a member without arguments ("o.V" of "o.V.W = 1"): error 424 names the member, as VBScript ("Object required: 'V'" -
             // issue #422 D6-B)
             if (targetNameForException == null)

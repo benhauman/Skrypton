@@ -934,9 +934,9 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
         {
             /// <summary>
             /// This is a property that would have been rewritten from one named "Param" in VBScript (which is valid in VBScript but is a reserved
-            /// keyword in C# and so may not appear in C# without some manipulation)
+            /// keyword in C# - a verbatim identifier, its name is "params" - issue #422 F49)
             /// </summary>
-            public object rewritten_params { get { return "Success!"; } }
+            public object @params { get { return "Success!"; } }
         }
 
         [TestMethod, MyMemberData("AcceptableEnumerableValueData")]
