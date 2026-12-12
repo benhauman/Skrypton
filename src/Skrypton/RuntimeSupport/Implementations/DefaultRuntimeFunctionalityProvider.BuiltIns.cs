@@ -99,7 +99,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? number = _valueRetriever.VAL(value, "'Sgn'");
             if (number == DBNull.Value)
-                throw new InvalidUseOfNullException("'Sgn'");
+                throw new InvalidUseOfNullException("'Null'");
             if (number == null)
                 return (short)0;
             return (short)Math.Sign(CDBL_Precise(number, "'Sgn'"));
@@ -130,7 +130,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? code = _valueRetriever.VAL(value, "'ChrW'");
             if (code == DBNull.Value)
-                throw new InvalidUseOfNullException("'ChrW'");
+                throw new InvalidUseOfNullException("'Null'");
             int number = CLNG(code, "'ChrW'");
             if ((number < -32768) || (number > 65535))
                 throw new InvalidProcedureCallOrArgumentException($"'ChrW' ({number} is not a character code)");
@@ -168,7 +168,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// </summary>
         public object ASCB(object value)
         {
-            byte[] bytes = GetBytesOrNull(value, "'AscB'") ?? throw new InvalidUseOfNullException("'AscB'");
+            byte[] bytes = GetBytesOrNull(value, "'AscB'") ?? throw new InvalidUseOfNullException("'Null'");
             if (bytes.Length == 0)
                 throw new InvalidProcedureCallOrArgumentException("'AscB' (empty string)");
             return bytes[0];
@@ -181,7 +181,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? code = _valueRetriever.VAL(value, "'ChrB'");
             if (code == DBNull.Value)
-                throw new InvalidUseOfNullException("'ChrB'");
+                throw new InvalidUseOfNullException("'Null'");
             int number = CLNG(code, "'ChrB'");
             if ((number < 0) || (number > 255))
                 throw new VBScriptOverflowException($"'ChrB' ({number} is not a byte)");
@@ -247,7 +247,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? startValue = _valueRetriever.VAL(startIndex, "'InStrB'");
             if (startValue == DBNull.Value)
-                throw new InvalidUseOfNullException("'InStrB' (start may not be Null)");
+                throw new InvalidUseOfNullException("'Null'");
             int start = CLNG(startValue, "'InStrB'");
             if (start <= 0)
                 throw new InvalidProcedureCallOrArgumentException("'InStrB' (start must be a positive number)");
@@ -498,7 +498,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             object? month = _valueRetriever.VAL(value, "'MonthName'");
             if (month == DBNull.Value)
-                throw new InvalidUseOfNullException("'MonthName'");
+                throw new InvalidUseOfNullException("'Null'");
             int number = CLNG(month, "'MonthName'");
             if ((number < 1) || (number > 12))
                 throw new InvalidProcedureCallOrArgumentException($"'MonthName' ({number} is not a month)");
