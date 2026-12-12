@@ -1412,7 +1412,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Nothing is represented by a ScriptDispatchWrapper around null and it must stay that way inside the script (so that VarType returns 9 and
             // IsObject returns True for a Nothing that has been passed into a script Function or Property) - it is only unwrapped at the boundary into a
             // host call (see issue #42)
-            if (!IsTranslatedScriptTarget(target) && !(target is Array) && arguments.Any(x => x is ScriptDispatchWrapper)) // not an index of an array: a(Nothing) is a Type mismatch (issue #422 T7a)
+            if (!IsTranslatedScriptTarget(target) && !(target is Array) && arguments.Any(x => x is ScriptDispatchWrapper) && (target.GetType().GetCustomAttribute<ReceivesNothingAttribute>(inherit: false) == null)) // a host class that receives Nothing as it is (WScript.Echo - issue #288) // not an index of an array: a(Nothing) is a Type mismatch (issue #422 T7a)
             {
                 arguments = arguments.Select(x => x is ScriptDispatchWrapper dw ? dw.WrappedObject : x).ToArray();
             }
