@@ -36,6 +36,11 @@ namespace Skrypton.Windows.Tests
         [DataRow("Class C\r\n    Public V, N\r\nEnd Class\r\nDim o : Set o = New C\r\no.N = 5\r\nx = o.N.W(1)")]
         [DataRow("Dim s : s = \"a\"\r\ns()")]
         [DataRow("Dim n : n = 5\r\nCall n()")]
+        [DataRow("u = \"b\"\r\ny = u + 1")] // issue #422 D6-B: an undeclared name at the top level
+        [DataRow("u = \"b\"\r\ny = Not u")]
+        [DataRow("Class C\r\n    Public V\r\nEnd Class\r\nDim o : Set o = New C\r\no.V.W = 1")]
+        [DataRow("Sub S\r\n    Dim l\r\n    l = 1\r\n    l()\r\nEnd Sub\r\nS")]
+        [DataRow("Dim d : Set d = CreateObject(\"Scripting.Dictionary\")\r\nd()")]
         public void RuntimeErrorNamesAsCscript(string statement) => UnhandledErrorMessageAsCscript(statement);
     }
 }

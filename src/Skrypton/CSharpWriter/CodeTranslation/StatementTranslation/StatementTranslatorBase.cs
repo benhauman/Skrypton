@@ -38,6 +38,16 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 return targetAccessorName;
             }
 
+            // the value of a member without arguments ("o.V" of "o.V.W = 1"): error 424 names the member, as VBScript ("Object required: 'V'" -
+            // issue #422 D6-B)
+            if (targetNameForException == null)
+            {
+                System.Text.RegularExpressions.Match member = System.Text.RegularExpressions.Regex.Match(targetAccessorName,
+                    "^" + System.Text.RegularExpressions.Regex.Escape(_supportRefName.Name) + @"\.CALLm\d+v0\(.*, ""([^""\\]+)""\)$");
+                if (member.Success)
+                    targetNameForException = member.Groups[1].Value;
+            }
+
             // Error 424 names a local variable or parameter, but for a global variable (or the result of a support function) VBScript names its
             // value - so only locals pass their name (issue #84)
             string firstToken = targetAccessorName.Split('.')[0];

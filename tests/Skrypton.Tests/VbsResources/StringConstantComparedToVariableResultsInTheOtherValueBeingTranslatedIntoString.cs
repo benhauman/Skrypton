@@ -1,4 +1,4 @@
 
-            if (_.IF(_.EQ(_.NullableSTR(_env.i), "1")))
+            if (_.IF(_.OPN("EQ", _env.i, "1", "i", null, "STR", null)))
             {
             }

@@ -1211,16 +1211,9 @@ namespace Skrypton.RuntimeSupport.Implementations
             //   are currently no tests illustrating why at this time and the code here explicitly allows for a null target (in this case),
             //   so I'm going to leave this be for now (May 2015).
             bool noMemberAccessorsOrArguments = memberAccessorsArray.Length == 0 && arguments.Length == 0;
-            if (noMemberAccessorsOrArguments)//lubo && !argumentProvider.argumentProvider.UseBracketsWhereZeroArguments)
+            if (noMemberAccessorsOrArguments && !isStatement) // a call statement with brackets ("o()") calls the default member below (issue #422 D6-B)
             {
                 return target;
-            }
-            else if (noMemberAccessorsOrArguments)// lubo && argumentProvider.UseBracketsWhereZeroArguments && (target != null))
-            {
-                // If "a" is an array then "a()" will always throw a "Subscript out of range" exception
-                if (isArray)
-                    throw new SubscriptOutOfRangeException("isArray");
-                throw new TypeMismatchException("not an array and not a function."); // It's not an array and it's not a function, must be a type mismatch
             }
             //lubo else if (target == null)
             //lubo     throw new TypeMismatchException("The target reference may only be null if there are no member accessors or arguments specified (and no brackets in the zero-argument case)");

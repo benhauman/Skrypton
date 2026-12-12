@@ -17,10 +17,10 @@ namespace TranslatedProgram
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
             _.ValidateDateTimeLiteralAgainstCurrentCulture(Tuple.Create("29 May 2015", 1), Tuple.Create("02 June 2011", 2));
-            if (_.IF(_.EQ(_.NullableDATE(_env.a), _.DateLiteralParser.Parse("29 May 2015"))))
+            if (_.IF(_.OPN("EQ", _env.a, _.DateLiteralParser.Parse("29 May 2015"), "a", null, "DATE", null)))
             {
             }
-            if (_.IF(_.EQ(_.NullableDATE(_env.a), _.DateLiteralParser.Parse("02 June 2011"))))
+            if (_.IF(_.OPN("EQ", _env.a, _.DateLiteralParser.Parse("02 June 2011"), "a", null, "DATE", null)))
             {
             }
         }

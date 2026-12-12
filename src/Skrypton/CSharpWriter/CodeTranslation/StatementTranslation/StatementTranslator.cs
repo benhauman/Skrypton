@@ -1559,6 +1559,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 }
             }
 
+            // a call statement of a variable of a procedure with brackets ("l()"): its name for the Type mismatch of a value, as VBScript (issue #422 D6-B)
+            if ((callName == nameof(IAccessValuesUsingVBScriptRulesExtensions.CALLm0argpStatement)) && (argumentsArray.Length == 0) && (target is NameToken)
+                && !(target is DoNotRenameNameToken) && (scopeAccessInformation.ScopeDefiningParent is AbstractFunctionBlock)
+                && (scopeAccessInformation.TryToGetDeclaredReferenceDetails((NameToken)target, _nameRewriter)?.ReferenceType is null or ReferenceTypeOptions.Variable))
+                callExpressionContent.Append(", ").Append(target.Content.ToLiteral());
             callExpressionContent.Append(')');
 
             if (!callNameResolved)
@@ -1596,7 +1601,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 return null; // a Function, a Property, a Const, a class: not a variable
             if (scopeAccessInformation.ScopeDefiningParent is AbstractFunctionBlock)
                 return token.Content;
-            return null; // the top level: VBScript names an undeclared name too, but the operators of the top level of a script without Option Explicit stay plain (the C# of every operator) - a known difference
+            return (details == null) ? token.Content : null; // the top level: an undeclared name only (issue #422 D6-B)
         }
 
         internal string? NameOfAGlobalForAnError(IToken target, string targetAccessorName, ScopeAccessInformation scopeAccessInformation)
