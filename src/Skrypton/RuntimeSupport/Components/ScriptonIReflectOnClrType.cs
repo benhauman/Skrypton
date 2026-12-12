@@ -190,12 +190,25 @@ namespace Skrypton.RuntimeSupport.Components
                 // obj.Prop(i) where Prop has no parameters is obj.Prop.Item(i): the default member of the value of Prop (eg. doc.Tables(1), as with COM)
                 if ((args != null) && (args.Length > 0) && ((invokeAttr & (BindingFlags.GetProperty | BindingFlags.InvokeMethod)) != 0))
                 {
-                    PropertyInfo parameterLess = GetProperty(name, BindingFlagsVBScript);
+                    PropertyInfo parameterLess = _type.GetProperty(name, BindingFlagsVBScript); // also without a DispId (fso.Drives - issue #422 T2)
                     if ((parameterLess != null) && (parameterLess.GetIndexParameters().Length == 0) && parameterLess.CanRead)
                     {
                         object value = parameterLess.GetValue(target ?? this, null);
                         if (value is IReflect reflect)
                             return reflect.InvokeMember("", BindingFlags.GetProperty | BindingFlags.InvokeMethod, binder, value, args, modifiers, culture, namedParameters);
+                        // a collection of the component that is not IReflect (fso.Drives(1)): its default member, as with COM - it was 438 (issue #422 T2)
+                        if ((value != null) && (value.GetType().GetCustomAttribute<DefaultMemberAttribute>() is DefaultMemberAttribute defaultMember))
+                        {
+                            try
+                            {
+                                return value.GetType().InvokeMember(defaultMember.MemberName, BindingFlags.GetProperty | BindingFlags.InvokeMethod | BindingFlags.Public | BindingFlags.Instance, binder, value, args, modifiers, culture, namedParameters);
+                            }
+                            catch (TargetInvocationException inner) when (inner.InnerException != null)
+                            {
+                                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(inner.InnerException).Throw();
+                                throw;
+                            }
+                        }
                         // a value (a number, a string, a Boolean, a date) has no default member: error 451, as with VBScript - d.Count(1),
                         // r.Pattern(1) (issue #422 F35)
                         if ((value is string) || (value is bool) || (value is DateTime) || ((value != null) && value.GetType().IsPrimitive))

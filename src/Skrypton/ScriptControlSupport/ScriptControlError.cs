@@ -204,6 +204,8 @@ namespace Skrypton.ScriptControlSupport
             // ("Object required: 'name'", not in Err.Description - issue #84)
             if (!(error is SpecificVBScriptException) && (error.Data[Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.MemberNameDataKey] is string memberName))
                 return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description + ": '" + memberName + "'"; // issue #258
+            if ((error is Skrypton.RuntimeSupport.Exceptions.CustomException custom) && (custom.HostTarget != null))
+                return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description + ": '" + custom.HostTarget + "'"; // 450 of a procedure of the script names it (issue #422 T1)
             if ((error is Skrypton.RuntimeSupport.Exceptions.CustomException) || !(error is SpecificVBScriptException))
                 return Skrypton.RuntimeSupport.Exceptions.VBScriptErrorInfo.From(error).Description;
             if (((SpecificVBScriptException)error).HostTarget != null)

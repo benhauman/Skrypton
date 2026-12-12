@@ -61,6 +61,13 @@ namespace Skrypton.Windows.Tests
         [DataRow("x = DateValue(Null)")]
         [DataRow("x = Rnd(Null)")]
         [DataRow("x = CBool(Null)")] // a conversion function names itself
+        [DataRow("Sub S(a)\r\nEnd Sub\r\ns 1, 2")] // issue #422 T1: 450 names the procedure as it is declared
+        [DataRow("Function F()\r\nEnd Function\r\nx = f(1)")]
+        [DataRow("Function Add(a)\r\nEnd Function\r\nx = Add()")]
+        [DataRow("x = Array(1)(Nothing)")] // issue #422 T7a: it was element 0
+        [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.Drives(1)")] // issue #422 T2: it was 438
+        [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.Drives(\"Q\")")]
+        [DataRow("Set f = CreateObject(\"Scripting.FileSystemObject\") : x = f.GetFolder(\"C:\\Windows\").Files(1)")] // it was 53
         public void UnhandledErrorMessageAsCscript(string statement)
         {
             string script = Path.Combine(Path.GetTempPath(), "skrypton_error_" + Guid.NewGuid().ToString("N") + ".vbs");
