@@ -353,7 +353,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                 return false;
             double valueNumber;
             if (!TryParseNumberString(valueString, _culture, out valueNumber)) // also CBool("$1"), CBool("&H10") (issue #240)
-                throw new TypeMismatchException((optionalExceptionMessageForInvalidContent ?? "") + $" v:{ov}");
+                throw new TypeMismatchException((optionalExceptionMessageForInvalidContent ?? "") + $" ({ov})"); // "Type mismatch: 'CBool'" (issue #422 F41)
             return valueNumber != 0;
         }
 
