@@ -1341,7 +1341,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Nothing is represented by a ScriptDispatchWrapper around null and it must stay that way inside the script (so that VarType returns 9 and
             // IsObject returns True for a Nothing that has been passed into a script Function or Property) - it is only unwrapped at the boundary into a
             // host call (see issue #42)
-            if (!IsTranslatedScriptTarget(target) && arguments.Any(x => x is ScriptDispatchWrapper))
+            if (!IsTranslatedScriptTarget(target) && !(target is Array) && arguments.Any(x => x is ScriptDispatchWrapper)) // not an index of an array: a(Nothing) is a Type mismatch (issue #422 T7a)
             {
                 arguments = arguments.Select(x => x is ScriptDispatchWrapper dw ? dw.WrappedObject : x).ToArray();
             }
@@ -1717,7 +1717,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                             // the default member of its return value would call F again (issue #161). A variable of a script class (a C# property, its
                             // getter is a special name) is indexed: o.Items(0) with an array in Public Items (issue #210)
                             return new GetterInfo(
-                                (invokeTarget, invokeArguments) => throw new Skrypton.RuntimeSupport.Exceptions.CustomException(450, "Microsoft VBScript runtime error", "Wrong number of arguments or invalid property assignment"),
+                                (invokeTarget, invokeArguments) => throw WrongNumberOfArguments(ProcedureNameOf(targetType, optionalName)),
                                 $"{targetType.FullName}::{optionalName}(450)",
                                 null,
                                 usesIReflect: false
@@ -1773,7 +1773,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     // the member with another number of arguments: error 450, as with VBScript (F2(1) for Function F2(a, b) - issue #257)
                     if (Enumerable.Range(0, MaximumArgumentCountForArityCheck).Any(count => (count != argumentsArray.Length) && GetNamedGetMethods(targetType, optionalName, count, allowPrivateAccess).Any(method => !IsPropertyLetOrSet(method))))
                     {
-                        return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
+                        return new GetterInfo((invokeTarget, invokeArguments) => throw WrongNumberOfArguments(ProcedureNameOf(targetType, optionalName)), $"{targetType.FullName}::{optionalName}(450)", null, usesIReflect: false);
                     }
 
                     var missingMember = new MissingMemberException(targetType.FullName, $" | Name:{optionalName} args({argstext})");
@@ -1798,7 +1798,17 @@ namespace Skrypton.RuntimeSupport.Implementations
 
         private const int MaximumArgumentCountForArityCheck = 16;
 
-        private static Exceptions.CustomException WrongNumberOfArguments() => new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
+        private static Exceptions.CustomException WrongNumberOfArguments(string? name = null) =>
+            new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "") { HostTarget = name };
+
+        /// <summary>
+        /// The name that VBScript gives a Sub / Function of the script in an error ("Wrong number of arguments or invalid property assignment: 'S'" -
+        /// issue #422 T1) - null for a member of an object (VBScript names it with its variable: 'o.M', which is not known here)
+        /// </summary>
+        private static string? ProcedureNameOf(Type targetType, string? name) =>
+            ((name == null) || !typeof(GlobalReferencesBase).IsAssignableFrom(targetType))
+                ? null
+                : targetType.GetMethods().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))?.Name ?? name; // as it is declared ("s 1, 2": 'S')
 
         private GetterInfo GenerateCompiledLinqExpressionGetInvoker(Type targetType, MethodInfo method, int numberOfArguments)
         {
