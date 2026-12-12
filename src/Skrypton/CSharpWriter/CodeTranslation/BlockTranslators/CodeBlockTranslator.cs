@@ -870,9 +870,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                     {
                         // ok
                     }
-                    else if (_translatorOptions.UsesVBScriptRuleForUndeclaredVariables)
+                    else if (_translatorOptions.UsesVBScriptRuleForUndeclaredVariables || _translatorOptions.HasOptionExplicit)
                     {
-                        // VBScript's rule and Option Explicit: VBScript's error "Variable is undefined: 'name'" (issue #86) - the translation goes on
+                        // Option Explicit (with VBScript's rule or strict - issue #421): VBScript's error "Variable is undefined: 'name'" (issue #86) - the translation goes on
                         // and reports all of them at the end (what and where to fix)
                         string usedIn = scopeAccessInformation.Parent switch
                         {

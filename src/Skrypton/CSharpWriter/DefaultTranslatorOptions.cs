@@ -41,6 +41,8 @@ namespace Skrypton.CSharpWriter
 
         public bool UsesVBScriptRuleForUndeclaredVariables => !_undeclaredVariablesAreErrors;
 
+        public bool HasOptionExplicit => _optionExplicit;
+
         public bool EmitsExecutionChecks { get; }
 
         public bool RegistersGlobalVariables { get; }
