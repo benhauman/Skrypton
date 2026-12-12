@@ -47,7 +47,7 @@ namespace Skrypton.Tests.Issues
             Assert.ThrowsExactly<InvalidOperationException>(() => engine.VerificationMode = ScriptVerificationMode.FastFailOnFirstErrors);
         }
 
-        private static string[] Positions(IEagerScriptEngine engine) => engine.Errors.Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Number).ToArray();
+        private static string[] Positions(IEagerScriptEngine engine) => engine.Errors.Where(e => e.Severity == ScriptDiagnosticSeverity.Error).Select(e => e.Line + ":" + (e.Column + 1) + " " + e.Number).ToArray();
 
         /// <summary>
         /// A redefined name at a Sub line is recorded and the translation goes on - the Sub line is not blanked, so its End Sub is no error of its own

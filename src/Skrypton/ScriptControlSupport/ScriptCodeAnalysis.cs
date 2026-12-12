@@ -22,6 +22,8 @@ namespace Skrypton.ScriptControlSupport
     /// - SKY206 (a Warning): Set with a value that is not an object (a number, a string, a date, True, False, Null) - error 424 when the line runs
     /// - SKY207: a value of a Case that an earlier Case of the same Select has already (a literal number or string) - it never matches there
     /// - SKY208: a statement after Exit Sub / Function / Property / Do / For in the same block - it never runs
+    /// - SKY209: a variable of a procedure (Dim) that is assigned but never read
+    /// - SKY210: an empty block - an If without statements up to its End If, a For / Do / While loop without statements
     /// </summary>
     internal static class ScriptCodeAnalysis
     {
@@ -33,6 +35,8 @@ namespace Skrypton.ScriptControlSupport
         internal const string SetOfAValueCode = "SKY206";
         internal const string DuplicateCaseCode = "SKY207";
         internal const string UnreachableCodeCode = "SKY208";
+        internal const string AssignedButNeverReadCode = "SKY209";
+        internal const string EmptyBlockCode = "SKY210";
 
         /// <summary>
         /// The hints of the script, in the order of the lines - none if the script can not be broken into tokens
@@ -60,6 +64,8 @@ namespace Skrypton.ScriptControlSupport
             hints.AddRange(SetsOfValues(statements, lines));
             hints.AddRange(DuplicateCases(statements, lines));
             hints.AddRange(UnreachableStatements(statements, lines));
+            hints.AddRange(VariablesThatAreNeverRead(statements, tokens, lines));
+            hints.AddRange(EmptyBlocks(statements, lines));
             return hints.OrderBy(h => h.Line).ThenBy(h => h.Column).ToList();
         }
 
@@ -591,6 +597,62 @@ namespace Skrypton.ScriptControlSupport
                 if (inASingleLineIf)
                     continue;
                 yield return Hint(UnreachableCodeCode, $"The statement never runs - it follows Exit {exit.Tokens[1].Content}", next.Tokens[0], lines, Array.Empty<ScriptFix>());
+            }
+        }
+
+        /// <summary>
+        /// SKY209: a variable of a procedure (Dim) whose every use is an assignment to it ("x = 1", "Set x = o") - not when a string of the script
+        /// contains its name (Execute, Eval) or a use is anything else (a value, an argument - ByRef -, an element, a member, ReDim, For)
+        /// </summary>
+        private static IEnumerable<Error> VariablesThatAreNeverRead(List<Statement> statements, IToken[] allTokens, string[] lines)
+        {
+            foreach (Statement dim in statements.Where(s => (s.Procedure >= 0) && s.IsWord(0, "DIM")))
+            {
+                Statement[] procedure = statements.Where(s => (s.Procedure == dim.Procedure) && (s != dim)).ToArray();
+                foreach (IToken name in DeclaredNames(dim))
+                {
+                    if (name.GetColumnIndex() < 0)
+                        continue;
+                    bool isAssigned = false;
+                    bool isRead = false;
+                    foreach (Statement statement in procedure)
+                    {
+                        for (int index = 0; index < statement.Tokens.Length; index++)
+                        {
+                            IToken token = statement.Tokens[index];
+                            if (!(token is AtomToken) || !token.Content.Equals(name.Content, StringComparison.OrdinalIgnoreCase))
+                                continue;
+                            int start = ((index > 0) && statement.IsWord(index - 1, "SET")) ? index - 1 : index; // "Set x = o"
+                            bool startsAStatement = (start == 0) || statement.IsWord(start - 1, "THEN") || statement.IsWord(start - 1, "ELSE"); // "If c Then x = 1"
+                            bool isAssignment = startsAStatement && (index + 1 < statement.Tokens.Length) && IsEquals(statement.Tokens[index + 1]);
+                            isAssigned |= isAssignment;
+                            isRead |= !isAssignment;
+                        }
+                    }
+                    if (!isAssigned || isRead || IsUsed(name.Content, Array.Empty<Statement>(), new HashSet<IToken>(), allTokens))
+                        continue; // SKY201 when it is never used
+                    yield return Hint(AssignedButNeverReadCode, $"The variable '{name.Content}' is assigned but never read", name, lines, Array.Empty<ScriptFix>());
+                }
+            }
+        }
+
+        /// <summary>
+        /// SKY210: an If whose End If follows it (no statement, no Else), a For / For Each / Do / While loop whose Next / Loop / Wend follows it
+        /// </summary>
+        private static IEnumerable<Error> EmptyBlocks(List<Statement> statements, string[] lines)
+        {
+            for (int index = 0; index + 1 < statements.Count; index++)
+            {
+                Statement block = statements[index];
+                Statement next = statements[index + 1];
+                string? what = null;
+                if (block.IsWord(0, "IF") && block.IsWord(block.Tokens.Length - 1, "THEN") && IsEnd(next, "IF"))
+                    what = "The If has no statement";
+                else if ((block.IsWord(0, "FOR") && next.IsWord(0, "NEXT")) || (block.IsWord(0, "DO") && next.IsWord(0, "LOOP")) || (block.IsWord(0, "WHILE") && next.IsWord(0, "WEND")))
+                    what = "The loop has no statement";
+                if ((what == null) || (block.Tokens[0].GetColumnIndex() < 0))
+                    continue;
+                yield return Hint(EmptyBlockCode, what, block.Tokens[0], lines, Array.Empty<ScriptFix>());
             }
         }
 

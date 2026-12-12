@@ -54,6 +54,7 @@ namespace Skrypton.Tests.Issues
             CollectionAssert.AreEqual(new[]
             {
                 "3:9 SKY201 The variable 'a' is declared but never used",
+                "3:12 SKY209 The variable 'b' is assigned but never read",
                 "3:15 SKY201 The variable 'c' is declared but never used",
                 "5:8 SKY203 The condition is always True",
                 "8:22 SKY202 The private procedure 'Unused' is never used",
@@ -79,7 +80,7 @@ namespace Skrypton.Tests.Issues
                 "    ReDim a(2)\r\n" +
                 "    Execute \"b = 1\"\r\n" +
                 "    WScript.Echo c\r\n" +
-                "    Set d = GetRef(\"M\")\r\n" +
+                "    Set d = GetRef(\"M\") : d\r\n" +
                 "End Sub\r\n" +
                 "Class C\r\n" +
                 "    Private Sub M\r\n" +
@@ -108,7 +109,7 @@ namespace Skrypton.Tests.Issues
         {
             using IEagerScriptEngine engine = CreateEngine(body);
             engine.CompileCode().Dispose();
-            Error hint = engine.Errors.Single();
+            Error hint = engine.Errors.Single(e => e.Code == "SKY201");
             Assert.AreEqual("SKY201", hint.Code);
             ScriptFix fix = hint.Fixes.Single();
             string[] lines = (body + "\r\n").Split(new[] { "\r\n" }, StringSplitOptions.None);
@@ -270,6 +271,43 @@ namespace Skrypton.Tests.Issues
                 "14:15 SKY207 Hint An earlier Case of this Select has the value already - it never matches here",
                 "20:9 SKY208 Hint The statement never runs - it follows Exit For",
                 "28:5 SKY208 Hint The statement never runs - it follows Exit Sub",
+            }, Diagnostics(engine), string.Join(" | ", Diagnostics(engine)));
+        }
+
+        /// <summary>
+        /// A variable of a procedure that is assigned but never read is a Hint (SKY209), an If or a loop without a statement a Hint (SKY210)
+        /// </summary>
+        [TestMethod]
+        public void AssignedButNeverReadAndEmptyBlocks()
+        {
+            using IEagerScriptEngine engine = CreateEngine(
+                "Sub S(p)\r\n" +
+                "    Dim a, b, c, d, e, f, g\r\n" +
+                "    a = 1 : Set b = p\r\n" +
+                "    c = 1 : c = c + 1\r\n" +
+                "    d = 1 : p.M d\r\n" +
+                "    e = 1 : e(0) = 2\r\n" +
+                "    f = 1 : Execute \"p = f\"\r\n" +
+                "    For g = 1 To 2\r\n" +
+                "    Next\r\n" +
+                "    If p Then\r\n" +
+                "    End If\r\n" +
+                "    If p Then\r\n" +
+                "    Else\r\n" +
+                "    End If\r\n" +
+                "    Do While p : Loop\r\n" +
+                "    While p\r\n" +
+                "        p = 1\r\n" +
+                "    Wend\r\n" +
+                "End Sub");
+            engine.CompileCode().Dispose();
+            CollectionAssert.AreEqual(new[]
+            {
+                "2:9 SKY209 Hint The variable 'a' is assigned but never read",
+                "2:12 SKY209 Hint The variable 'b' is assigned but never read",
+                "8:5 SKY210 Hint The loop has no statement",
+                "10:5 SKY210 Hint The If has no statement",
+                "15:5 SKY210 Hint The loop has no statement",
             }, Diagnostics(engine), string.Join(" | ", Diagnostics(engine)));
         }
 
