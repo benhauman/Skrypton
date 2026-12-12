@@ -8,7 +8,7 @@ namespace Skrypton.Tests.ScriptControlSupport
 {
     /// <summary>
     /// AddObject accepts any name, also a C# keyword (issue #301, as MSScriptControl): the translation renames such a name ("out" is the C#
-    /// property "rewritten_out"), the host object must be found under it
+    /// property "@out", whose name is "out" - issue #422 F49), the host object must be found under it
     /// </summary>
     [TestClass]
     public sealed class AddObjectNameTests : TestBase

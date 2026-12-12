@@ -14,17 +14,17 @@ namespace Skrypton.Tests.Issues
     public sealed class Issue422CSharpErrorLineTests : TestBase
     {
         /// <summary>
-        /// A Sub named like a C# keyword (base) and a Sub with the name that the keyword is rewritten to (valid VBScript, #422 F49) are two C# members
-        /// of a name (CS0111) - reported at the second Sub
+        /// A statement after Exit Sub can not be reached: a warning of the C# compiler (CS0162) that is an error with TreatWarningsAsErrors (the default
+        /// here) - reported at the statement
         /// </summary>
         [TestMethod]
         public void AnErrorOfTheCSharpCompilerIsAtTheLineOfTheScript()
         {
             using IEagerScriptEngine engine = new EagerScriptEngine(CreateRuntimeHost(CreateTestHostServices()), RuntimeLogger, TestCulture, new ScriptEngineConfiguration(false, null, false, [], [], undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript));
-            engine.SetCode("Dim x\r\nClass C\r\n    Sub rewritten_base\r\n    End Sub\r\n    Sub base\r\n    End Sub\r\nEnd Class\r\n' " + Guid.NewGuid().ToString("N"));
+            engine.SetCode("Dim x\r\nSub S\r\n    Exit Sub\r\n    x = 1\r\nEnd Sub\r\n' " + Guid.NewGuid().ToString("N"));
             Assert.Throws<Exception>(() => engine.CompileCode());
-            Assert.AreEqual(5, engine.Error.Line, engine.Error.Description);
-            Assert.StartsWith("Compilation failed - CS0111: ", engine.Error.Description);
+            Assert.AreEqual(4, engine.Error.Line, engine.Error.Description);
+            Assert.StartsWith("Compilation failed - CS0162: ", engine.Error.Description);
         }
     }
 }

@@ -90,11 +90,8 @@ namespace Skrypton.RuntimeSupport
             && value.Any(c => c != '_')) // "_" is the reference to the support of the translated program (issue #422 F47)
             {
 
-                // If this is a reserved keyword then change it to prevent emitting invalid code
-                if (_caseInsensitiveCSharpKeywordMatcher.Contains(value))
-                {
-                    return "rewritten_" + value; // => rewritten_int or rewritten_join or rewritten_string or rewritten_is or rewritten_typeof
-                }
+                // a C# keyword is the name as it is: the C# code writes it as a verbatim identifier (@int - DefaultVBScriptNameRewriter), whose name
+                // for reflection, nameof and CallerMemberName is "int" - it was "rewritten_int", which a name of the script could have too (issue #422 F49)
                 if (string.Equals(value, "Class_Initialize", StringComparison.OrdinalIgnoreCase))
                     return "Class_Initialize";
                 if (string.Equals(value, "Class_Terminate", StringComparison.OrdinalIgnoreCase))

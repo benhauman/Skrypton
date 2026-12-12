@@ -49,7 +49,7 @@ namespace TranslatedProgram
             object parmval = null;
             object FirstCharName = null;
             object xvIdentifier = null;
-            object rewritten_group = null;
+            object @group = null;
             object adoSQLCmdParam = null; /* Undeclared in source */
             object adoSQLCmdParam2 = null; /* Undeclared in source */
 
@@ -86,9 +86,9 @@ namespace TranslatedProgram
 
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("PersonInformation.SBCode").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(parmval, v5 => { parmval = v5; }));
 
-                rewritten_group = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonGeneral.Group", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
+                @group = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonGeneral.Group", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-                if (_.IF(_.OR(_.OPN("EQ", rewritten_group, "GroupMainova", "group", null, "STR", null), _.OPN("EQ", rewritten_group, "GroupHolding", "group", null, "STR", null))))
+                if (_.IF(_.OR(_.OPN("EQ", @group, "GroupMainova", "group", null, "STR", null), _.OPN("EQ", @group, "GroupHolding", "group", null, "STR", null))))
                 {
                     xvIdentifier = "X";
                 }

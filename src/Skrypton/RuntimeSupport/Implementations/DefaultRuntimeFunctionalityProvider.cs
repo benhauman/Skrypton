@@ -2584,7 +2584,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (nameValue == DBNull.Value)
                 throw new TypeMismatchException("'GetRef'");
             string name = _valueRetriever.STR(nameValue, "'GetRef'");
-            string translatedName = ((name.Length > 0) && (_valueRetriever is VBScriptEsqueValueRetriever retriever)) ? retriever.RewriteName(name) : name; // "Add" is the C# method "rewritten_Add"
+            string translatedName = ((name.Length > 0) && (_valueRetriever is VBScriptEsqueValueRetriever retriever)) ? retriever.RewriteName(name) : name; // "Add" is the C# method @Add, its name "Add" (issue #422 F49)
             MethodInfo? procedure = scriptProcedures.GetType()
                 .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .FirstOrDefault(m => !m.IsSpecialName && string.Equals(m.Name, translatedName, StringComparison.OrdinalIgnoreCase));

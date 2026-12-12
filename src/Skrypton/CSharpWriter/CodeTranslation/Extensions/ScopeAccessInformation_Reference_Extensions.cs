@@ -162,7 +162,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             {
                 foreach (var memberMethod in scopeInformation.ExternalMemberMethods)
                 {
-                    if (string.Equals(memberMethod.MethodName, rewrittenTargetName, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(memberMethod.MethodName, rewrittenTargetName.TrimStart('@'), StringComparison.OrdinalIgnoreCase)) // the method of reflection has no "@" of a C# keyword (issue #422 F49)
                     {
                         return new DeclaredReferenceDetails(ReferenceTypeOptions.ExternalDependency, ScopeLocationOptions.ExternalObjectScope, ownerName: memberMethod.OwnerName);
                     }
