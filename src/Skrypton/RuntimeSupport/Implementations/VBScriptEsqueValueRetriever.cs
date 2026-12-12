@@ -1238,6 +1238,8 @@ namespace Skrypton.RuntimeSupport.Implementations
                 IEnumerable<string> before = memberAccessorsArray.Take(Math.Max(0, memberAccessorsArray.Length - 1));
                 object? statementTarget = (memberAccessorsArray.Length > 1) ? WalkMemberAccessors(target, before, allowPrivateAccess, onlyConsiderMethods: false) : target;
                 string? last = (memberAccessorsArray.Length == 0) ? null : memberAccessorsArray[memberAccessorsArray.Length - 1];
+                if (memberAccessorsArray.Length > 1)
+                    ThrowIfNotAnObjectForAMember(statementTarget, memberAccessorsArray[memberAccessorsArray.Length - 2], last!); // "o.V.W" of an Empty V: 'V'
                 if (statementTarget == null)
                     throw ObjectRequiredException.ForScriptTarget(ScriptTargetForObjectRequired(statementTarget), $"target of '{last}'");
                 if ((statementTarget != target) && (IsVBScriptNothing(statementTarget) || (!statementTarget.GetType().IsArray && IsVBScriptValueType(statementTarget))))
@@ -1263,9 +1265,21 @@ namespace Skrypton.RuntimeSupport.Implementations
             // can never be for an array look up at this point because there are member accessors, therefor it must be a function or property.
             target = WalkMemberAccessors(target, memberAccessorsArray.Take(memberAccessorsArray.Length - 1), allowPrivateAccess, onlyConsiderMethods: false);
             string finalMemberAccessor = memberAccessorsArray[memberAccessorsArray.Length - 1];
+            if (memberAccessorsArray.Length > 1)
+                ThrowIfNotAnObjectForAMember(target, memberAccessorsArray[memberAccessorsArray.Length - 2], finalMemberAccessor);
             if (target == null)
                 throw new ArgumentException("Unable to access member \"" + finalMemberAccessor + "\" on null reference");
             return InvokeGetter(target, finalMemberAccessor, arguments, allowPrivateAccess, onlyConsiderMethods: false);
+        }
+
+        /// <summary>
+        /// The value of a member that is the target of the next member is not an object (Empty, Nothing, a value that is not an array): error 424
+        /// that names the member, as VBScript (issue #422 D5-B)
+        /// </summary>
+        private void ThrowIfNotAnObjectForAMember(object? value, string member, string nextMember)
+        {
+            if ((value == null) || IsVBScriptNothing(value) || (!value.GetType().IsArray && IsVBScriptValueType(value)))
+                throw ObjectRequiredException.ForScriptTarget(member, $"'{member}' is not an object for '{nextMember}'");
         }
 
         /// <summary>
@@ -1753,7 +1767,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     }
                     catch (Exception e) when ((ofTheScript && (e is TargetParameterCountException)) || (memberOfTheScript && (e is MissingMethodException)))
                     {
-                        throw WrongNumberOfArguments();
+                        throw WrongNumberOfArguments(ProcedureNameOf(targetType, optionalName)); // the member, as VBScript ('M' - issue #422 D5-B)
                     }
                 };
 
@@ -1890,13 +1904,17 @@ namespace Skrypton.RuntimeSupport.Implementations
             new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "") { HostTarget = name };
 
         /// <summary>
-        /// The name that VBScript gives a Sub / Function of the script in an error ("Wrong number of arguments or invalid property assignment: 'S'" -
-        /// issue #422 T1) - null for a member of an object (VBScript names it with its variable: 'o.M', which is not known here)
+        /// The name that VBScript gives a Sub / Function of the script or a member of an object in an error ("Wrong number of arguments or invalid
+        /// property assignment: 'S'", "o.M 1, 2": 'M' - issue #422 T1, D5-B), as it is declared ("s 1, 2": 'S'); a member of the script named like
+        /// a C# keyword without its prefix ("rewritten_Add": 'Add')
         /// </summary>
-        private static string? ProcedureNameOf(Type targetType, string? name) =>
-            ((name == null) || !typeof(GlobalReferencesBase).IsAssignableFrom(targetType))
-                ? null
-                : targetType.GetMethods().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))?.Name ?? name; // as it is declared ("s 1, 2": 'S')
+        private static string? ProcedureNameOf(Type targetType, string? name)
+        {
+            if (name == null)
+                return null;
+            string declared = targetType.GetMethods().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase) || string.Equals(m.Name, "rewritten_" + name, StringComparison.OrdinalIgnoreCase))?.Name ?? name;
+            return declared.StartsWith("rewritten_", StringComparison.Ordinal) ? declared.Substring("rewritten_".Length) : declared;
+        }
 
         private GetterInfo GenerateCompiledLinqExpressionGetInvoker(Type targetType, MethodInfo method, int numberOfArguments)
         {
@@ -2450,6 +2468,11 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// How VBScript names an array index in "Subscript out of range" - "[number: 5]" ("[string: "x"]" for text)
         /// </summary>
+        /// <summary>
+        /// How VBScript names a value in an error ('[string: "a"]', '[number: 5]', 'Null') - null if it does not name it
+        /// </summary>
+        internal static string? ValueTextOf(object? value) => (value == null) ? null : ValueText(value);
+
         private static string? ValueText(object value)
         {
             if (value is string text)
@@ -2496,16 +2519,16 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (memberAccessors == null)
                 throw new ArgumentNullException(nameof(memberAccessors));
 
+            string? previous = null;
             foreach (string? memberAccessor in memberAccessors)
             {
                 if (string.IsNullOrWhiteSpace(memberAccessor))
                     throw new ArgumentException("Encountered null/blank in memberAccessors set");
 
-                // This should only be the case after we've gone round the loop at least once
-#pragma warning disable CA1508 // Avoid dead conditional code
-                if (target == null)
-                    throw new ArgumentException("Unable to access member \"" + memberAccessor + "\" on null reference");
-#pragma warning restore CA1508 // Avoid dead conditional code
+                // the value of the member before is not an object (Empty, Nothing, a value): error 424 that names that member, as VBScript ("o.V.W"
+                // of an Empty V: "Object required: 'V'" - it was a message of .NET, issue #422 D5-B)
+                if (previous != null)
+                    ThrowIfNotAnObjectForAMember(target, previous, memberAccessor);
 
                 object? targetX = InvokeGetter(target, memberAccessor, [], allowPrivateAccess, onlyConsiderMethods);
                 if (targetX == null)
@@ -2513,6 +2536,7 @@ namespace Skrypton.RuntimeSupport.Implementations
                     //throw new ArgumentException($"Encountered null in member resolving. memberAccessor:{memberAccessor}");
                 }
                 target = targetX!;
+                previous = memberAccessor;
             }
             return target;
         }

@@ -13,6 +13,18 @@ namespace Skrypton.RuntimeSupport
     {
         // Arithemetic operators
         object POW(object l, object r);
+
+        /// <summary>
+        /// An operator (op: "ADD", "GT", ..) whose operand is a variable that VBScript names in a Type mismatch (in a procedure: "Type mismatch: 'p'",
+        /// not its value - issue #422 D5-B): the operands are converted first (leftConversion / rightConversion: "NUM", "DATE", "STR" as NullableNUM /
+        /// NullableDATE / NullableSTR, null: none); an error of an operand with a name is named by it
+        /// </summary>
+        object OPN(string op, object l, object r, string? leftName, string? rightName, string? leftConversion, string? rightConversion);
+
+        /// <summary>
+        /// A unary operator ("NOT", "SUBT" as negation) of a variable that VBScript names in a Type mismatch (issue #422 D5-B)
+        /// </summary>
+        object OPN1(string op, object o, string name);
         object DIV(object l, object r);
         object MULT(object l, object r);
         object INTDIV(object l, object r);

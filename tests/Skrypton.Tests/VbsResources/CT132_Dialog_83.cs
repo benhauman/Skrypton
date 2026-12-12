@@ -61,7 +61,7 @@ namespace TranslatedProgram
 
             //VIP-Status des Anfragers abfragen und im Vorgang setzen
             Valid = _.VAL(_.CALLm1v3(this, _.NnO(_env.hlCaller, null), "HasContent", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableNUM(Valid), (Int16)1)))
+            if (_.IF(_.OPN("EQ", Valid, (Int16)1, "Valid", null, "NUM", null)))
             {
                 VIP = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 //If VIP = VIPLevelNone Then hlObj.SetValue "IncidentAttribute.VIPStatus",0,0,0,"VIPStatusNone"
@@ -116,7 +116,7 @@ namespace TranslatedProgram
 
             //Status der Anfragersuche prüfen, um die Bezeichnung des Suchbuttons zu setzen
             //Check requester search status to set the caption of the button
-            if (_.IF(_.EQ(NoPerson, false)))
+            if (_.IF(_.OPN("EQ", NoPerson, false, "NoPerson", null, null, null)))
             {
                 if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_env.SearchCaller, null), "GetSearchState")), (Int16)3)))
                 {
@@ -130,7 +130,7 @@ namespace TranslatedProgram
 
             //Status der Inventarsuche prüfen, um die Bezeichnung des Suchbuttons zu setzen
             //Check Asset search status to set the caption of the button
-            if (_.IF(_.EQ(NoAsset, false)))
+            if (_.IF(_.OPN("EQ", NoAsset, false, "NoAsset", null, null, null)))
             {
                 if (_.IF(_.EQ(_.NullableNUM(_.CALLm1v0(this, _.NnO(_env.SearchAsset, null), "GetSearchState")), (Int16)3)))
                 {
@@ -142,13 +142,13 @@ namespace TranslatedProgram
                 }
             }
 
-            if (_.IF(_.EQ(NoAsset, false)))
+            if (_.IF(_.OPN("EQ", NoAsset, false, "NoAsset", null, null, null)))
             {
                 //Setzen des Inventars
                 //Setting the asset
                 varString = "";
                 varAType = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlProduct, null), "GetType", _.ARGS.ForceBrackets()));
-                if (_.IF(_.OR(_.OR(_.OR(_.EQ(_.NullableSTR(varAType), "DesktopComputer"), _.EQ(_.NullableSTR(varAType), "ServerComputer")), _.EQ(_.NullableSTR(varAType), "NotebookComputer")), _.EQ(_.NullableSTR(varAType), "Printer"))))
+                if (_.IF(_.OR(_.OR(_.OR(_.OPN("EQ", varAType, "DesktopComputer", "varAType", null, "STR", null), _.OPN("EQ", varAType, "ServerComputer", "varAType", null, "STR", null)), _.OPN("EQ", varAType, "NotebookComputer", "varAType", null, "STR", null)), _.OPN("EQ", varAType, "Printer", "varAType", null, "STR", null))))
                 {
                     if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.EditHostname, null), "Text")), "")))
                     {
@@ -176,7 +176,7 @@ namespace TranslatedProgram
             //Abhängig von der Anfrageart werden Teile des Dialogs aktiviert oder deaktiviert
             Anfrageart = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeIncident")))
+            if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeIncident", "Anfrageart", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", true);
                 _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", true);
@@ -187,7 +187,7 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", false);
             }
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
+            if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeContact", "Anfrageart", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseProblem, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
@@ -209,7 +209,7 @@ namespace TranslatedProgram
             }
 
             //Zugriff auf Übersichts-Buttons regeln
-            if (_.IF(_.EQ(rewritten_ReadOnly, false)))
+            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ButtonShowOverView, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ButtonEmailPreview, null), "Disabled", false);
@@ -298,15 +298,15 @@ namespace TranslatedProgram
             GetLastSUIdx = (Int16)0;
             suindices = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetSvcUnitIndices", _.ARGS.ForceBrackets()));
             GetLastSUIdx = _.UBOUND(suindices);
-            if (_.IF(_.GT(_.NullableNUM(GetLastSUIdx), (Int16)0)))
+            if (_.IF(_.OPN("GT", GetLastSUIdx, (Int16)0, "GetLastSUIdx", null, "NUM", null)))
             {
-                agent = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "SUINFO.EDITOR", (Int16)0, (Int16)0, _.ADD(GetLastSUIdx, (Int16)1), (Int16)1));
+                agent = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "SUINFO.EDITOR", (Int16)0, (Int16)0, _.OPN("ADD", GetLastSUIdx, (Int16)1, "GetLastSUIdx", null, null, null), (Int16)1));
                 helper = _.CREATEOBJECT("helpline.hlcontrols.HLHelperPFA");
                 Person = _.OBJ(_.CALLm1v2(this, _.NnO(helper, "helper"), "GetPersonForAgent", _.CALLm1v0(this, _.NnO(_env.model, null), "GetClientContext"), _.CLNG(agent)));
                 if (_.IF(_.EQ(_.ISOBJECT(Person), true)))
                 {
                     responsibility = _.VAL(_.CALLm1v5(this, _.NnO(Person, "Person"), "GetValue", "PersonGeneralTrumpf.Responsibility", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.EQ(_.NullableSTR(responsibility), "ResponsibilityBSZDitzingen")))
+                    if (_.IF(_.OPN("EQ", responsibility, "ResponsibilityBSZDitzingen", "responsibility", null, "STR", null)))
                     {
                         _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.Responsibility", (Int16)0, (Int16)0, (Int16)0, "ResponsibilityBSZDitzingen");
                     }
@@ -318,7 +318,7 @@ namespace TranslatedProgram
             }
 
             //Zugriff auf Übersichts-Buttons regeln
-            if (_.IF(_.EQ(rewritten_ReadOnly, false)))
+            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ButtonShowOverView, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.ButtonEmailPreview, null), "Disabled", false);
@@ -332,7 +332,7 @@ namespace TranslatedProgram
             }
             //Abhängig von der Anfrageart werden Teile des Dialogs aktiviert oder deaktiviert
             Anfrageart = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
+            if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeContact", "Anfrageart", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ComboIncidentStatus, null), "Disabled", false);
             }
@@ -429,13 +429,13 @@ namespace TranslatedProgram
                 NoProduct = false;
             }
 
-            if (_.IF(_.EQ(rewritten_ReadOnly, false)))
+            if (_.IF(_.OPN("EQ", rewritten_ReadOnly, false, "ReadOnly", null, null, null)))
             {
                 //Setzen des Inventars
                 //Setting the asset
                 varString = "";
                 varAType = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlProduct, null), "GetType", _.ARGS.ForceBrackets()));
-                if (_.IF(_.OR(_.OR(_.OR(_.EQ(_.NullableSTR(varAType), "DesktopComputer"), _.EQ(_.NullableSTR(varAType), "ServerComputer")), _.EQ(_.NullableSTR(varAType), "NotebookComputer")), _.EQ(_.NullableSTR(varAType), "Printer"))))
+                if (_.IF(_.OR(_.OR(_.OR(_.OPN("EQ", varAType, "DesktopComputer", "varAType", null, "STR", null), _.OPN("EQ", varAType, "ServerComputer", "varAType", null, "STR", null)), _.OPN("EQ", varAType, "NotebookComputer", "varAType", null, "STR", null)), _.OPN("EQ", varAType, "Printer", "varAType", null, "STR", null))))
                 {
                     if (_.IF(_.NOTEQ(_.NullableSTR(_.CALLm1v0(this, _.NnO(_env.EditHostname, null), "Text")), "")))
                     {
@@ -489,7 +489,7 @@ namespace TranslatedProgram
 
             //VIP-Status des Anfragers abfragen und Imp Vorgang setzen
             Valid = _.VAL(_.CALLm1v3(this, _.NnO(_env.hlCaller, null), "HasContent", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableNUM(Valid), (Int16)1)))
+            if (_.IF(_.OPN("EQ", Valid, (Int16)1, "Valid", null, "NUM", null)))
             {
                 VIP = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.VIPLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 //If VIP = VIPLevelNone Then hlObj.SetValue "IncidentAttribute.VIPStatus",0,0,0,"VIPStatusNone"
@@ -541,7 +541,7 @@ namespace TranslatedProgram
             CallerCount = (Int16)0;
             CallerCount = _.VAL(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "GetItemCount", (Int16)0, (Int16)130));
 
-            if (_.IF(_.GT(_.NullableNUM(CallerCount), (Int16)0)))
+            if (_.IF(_.OPN("GT", CallerCount, (Int16)0, "CallerCount", null, "NUM", null)))
             {
                 CaseCallers = VBScriptConstants.Nothing;
                 CaseCallers = _.VAL(_.CALLm1v4(this, _.NnO(_env.hlObj, null), "GetItems", (Int16)0, _.SUBT((Int16)1), _.SUBT((Int16)1), (Int16)130));
@@ -556,13 +556,13 @@ namespace TranslatedProgram
                     }
                     Caller = enumerationContent.Current;
                     CallerType = _.VAL(_.CALLm1v0(this, _.NnO(Caller, "Caller"), "GetType"));
-                    if (_.IF(_.EQ(_.NullableSTR(CallerType), "Employee")))
+                    if (_.IF(_.OPN("EQ", CallerType, "Employee", "CallerType", null, "STR", null)))
                     {
                         mailadr = "";
                         mailadr = _.VAL(_.CALLm1v5(this, _.NnO(Caller, "Caller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                        if (_.IF(_.NOTEQ(_.NullableSTR(mailadr), "")))
+                        if (_.IF(_.OPN("NOTEQ", mailadr, "", "mailadr", null, "STR", null)))
                         {
-                            strEmail = _.ADD(_.ADD(strEmail, mailadr), ";");
+                            strEmail = _.ADD(_.OPN("ADD", strEmail, mailadr, "strEmail", "mailadr", null, null), ";");
                         }
                     }
                 }
@@ -578,18 +578,18 @@ namespace TranslatedProgram
             }
             else
             {
-                strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
+                strEmail = _.OPN("ADD", _.OPN("ADD", tempmail, ";", "tempmail", null, null, null), strEmail, null, "strEmail", null, null);
             }
 
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
+            if (_.IF(_.OPN("EQ", strEmail, "", "strEmail", null, "STR", null)))
             {
                 strEmail = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "-")))
+            if (_.IF(_.OPN("EQ", strEmail, "-", "strEmail", null, "STR", null)))
             {
                 strEmail = "";
             }
-            if (_.IF(_.EQ(_.NullableSTR(sendmail), "EmailCallerYes")))
+            if (_.IF(_.OPN("EQ", sendmail, "EmailCallerYes", "sendmail", null, "STR", null)))
             {
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v4 => { strEmail = v4; }));
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v5 => { strSubject = v5; }));
@@ -701,7 +701,7 @@ namespace TranslatedProgram
             CallerCount = (Int16)0;
             CallerCount = _.VAL(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "GetItemCount", (Int16)0, (Int16)130));
 
-            if (_.IF(_.GT(_.NullableNUM(CallerCount), (Int16)0)))
+            if (_.IF(_.OPN("GT", CallerCount, (Int16)0, "CallerCount", null, "NUM", null)))
             {
                 CaseCallers = VBScriptConstants.Nothing;
                 CaseCallers = _.VAL(_.CALLm1v4(this, _.NnO(_env.hlObj, null), "GetItems", (Int16)0, _.SUBT((Int16)1), _.SUBT((Int16)1), (Int16)130));
@@ -716,13 +716,13 @@ namespace TranslatedProgram
                     }
                     Caller = enumerationContent2.Current;
                     CallerType = _.VAL(_.CALLm1v0(this, _.NnO(Caller, "Caller"), "GetType"));
-                    if (_.IF(_.EQ(_.NullableSTR(CallerType), "Employee")))
+                    if (_.IF(_.OPN("EQ", CallerType, "Employee", "CallerType", null, "STR", null)))
                     {
                         mailadr = "";
                         mailadr = _.VAL(_.CALLm1v5(this, _.NnO(Caller, "Caller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                        if (_.IF(_.NOTEQ(_.NullableSTR(mailadr), "")))
+                        if (_.IF(_.OPN("NOTEQ", mailadr, "", "mailadr", null, "STR", null)))
                         {
-                            strEmail = _.ADD(_.ADD(strEmail, mailadr), ";");
+                            strEmail = _.ADD(_.OPN("ADD", strEmail, mailadr, "strEmail", "mailadr", null, null), ";");
                         }
                     }
                 }
@@ -737,14 +737,14 @@ namespace TranslatedProgram
             }
             else
             {
-                strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
+                strEmail = _.OPN("ADD", _.OPN("ADD", tempmail, ";", "tempmail", null, null, null), strEmail, null, "strEmail", null, null);
             }
 
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
+            if (_.IF(_.OPN("EQ", strEmail, "", "strEmail", null, "STR", null)))
             {
                 strEmail = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "-")))
+            if (_.IF(_.OPN("EQ", strEmail, "-", "strEmail", null, "STR", null)))
             {
                 strEmail = "";
             }
@@ -771,7 +771,7 @@ namespace TranslatedProgram
                 _.SETm1a0(this, _.NnO(_env.GroupBoxEmail, null), "Disabled", false);
                 _.SETm1a0(this, _.NnO(_env.LabelEmailBody, null), "TextColor", "Red");
                 _.SETm1a0(this, _.NnO(_env.ComplexTextEmailBody, null), "Required", true);
-                if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
+                if (_.IF(_.OPN("EQ", strEmail, "", "strEmail", null, "STR", null)))
                 {
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", false);
                     _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, "EmailCallerNo");
@@ -879,7 +879,7 @@ namespace TranslatedProgram
 
             _.SETm1a0(this, _.NnO(_env.ComboProductionalRelevanz, null), "Disabled", false);
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeIncident")))
+            if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeIncident", "Anfrageart", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", true);
                 _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", true);
@@ -894,10 +894,10 @@ namespace TranslatedProgram
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
             }
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
+            if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeContact", "Anfrageart", null, "STR", null)))
             {
                 _.SETm1a0(this, _.NnO(_env.CaseProblem, null), "Disabled", false);
-                if (_.IF(_.NOTEQ(_.NullableSTR(Status), "IncidentStatusClosed")))
+                if (_.IF(_.OPN("NOTEQ", Status, "IncidentStatusClosed", "Status", null, "STR", null)))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
                 }
@@ -937,13 +937,13 @@ namespace TranslatedProgram
 
             CheckOverView = "";
             CheckOverView = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.Overview", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.NOTEQ(_.NullableSTR(CheckOverView), "")))
+            if (_.IF(_.OPN("NOTEQ", CheckOverView, "", "CheckOverView", null, "STR", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.Overview", (Int16)0, (Int16)0, (Int16)0, "");
             }
             CheckSummaryHTML = "";
             CheckSummaryHTML = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.SummaryHTML.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.NOTEQ(_.NullableSTR(CheckSummaryHTML), "")))
+            if (_.IF(_.OPN("NOTEQ", CheckSummaryHTML, "", "CheckSummaryHTML", null, "STR", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, "");
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "CaseGeneral.SummaryHTML.RAWTEXT", (Int16)0, (Int16)0, (Int16)0, "");
@@ -967,7 +967,7 @@ namespace TranslatedProgram
             object rs_kwkwo = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(agentid), () => agentid, __value => agentid = __value), Local(nameof(responsibility), () => responsibility, __value => responsibility = __value), Local(nameof(kw), () => kw, __value => kw = __value), Local(nameof(kwo), () => kwo, __value => kwo = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_resp), () => rs_resp, __value => rs_resp = __value), Local(nameof(rs_kwkwo), () => rs_kwkwo, __value => rs_kwkwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Bitte zuerst das Ticket reservieren.");
             }
@@ -990,7 +990,7 @@ namespace TranslatedProgram
 
                 //Keyword einlesen
                 kw = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
-                if (_.IF(_.EQ(_.NullableNUM(responsibility), 112545)))
+                if (_.IF(_.OPN("EQ", responsibility, 112545, "responsibility", null, "NUM", null)))
                 {
                     //KeywordOrga Wert aus Vergleichstabelle einlesen
                     rs_kwkwo = _.CREATEOBJECT("ADODB.Recordset");
@@ -1001,7 +1001,7 @@ namespace TranslatedProgram
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
                         _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
-                    if (_.IF(_.NOT(_.EQ(_.NullableSTR(kwo), ""))))
+                    if (_.IF(_.NOT(_.OPN("EQ", kwo, "", "kwo", null, "STR", null))))
                     {
                         _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v15 => { kwo = v15; }));
                         _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v16 => { kwo = v16; }));
@@ -1030,11 +1030,11 @@ namespace TranslatedProgram
             //Bei Änderung des Supportlevels automatisch den Status auf "Weitergeleitet" setzen
             level = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.EscalationLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-            if (_.IF(_.EQ(_.NullableSTR(level), "EscalationLevelLevel2")))
+            if (_.IF(_.OPN("EQ", level, "EscalationLevelLevel2", "level", null, "STR", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
             }
-            if (_.IF(_.EQ(_.NullableSTR(level), "EscalationLevelLevel1")))
+            if (_.IF(_.OPN("EQ", level, "EscalationLevelLevel1", "level", null, "STR", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, "IncidentStatusRouted");
             }
@@ -1049,7 +1049,7 @@ namespace TranslatedProgram
             object Command1 = null; /* Undeclared in source */
             Hostname = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlProduct, null), "getvalue", "AssetGeneral.Hostname", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             wshshell = _.CREATEOBJECT("Wscript.Shell");
-            Command1 = _.ADD(_.ADD("c:\\program files\\internet explorer\\iexplore.exe http://srv01inv1/discovery/Reports/List.aspx?q=", Hostname), "&flgDevice=1");
+            Command1 = _.ADD(_.OPN("ADD", "c:\\program files\\internet explorer\\iexplore.exe http://srv01inv1/discovery/Reports/List.aspx?q=", Hostname, null, "Hostname", null, null), "&flgDevice=1");
             oExec = _.OBJ(_.CALLm1argp(this, _.NnO(wshshell, "wshshell"), "Exec", _.ARGS.Ref(Command1, v17 => { Command1 = v17; })));
 
         }
@@ -1069,7 +1069,7 @@ namespace TranslatedProgram
             object rs = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(name), () => name, __value => name = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(teamID), () => teamID, __value => teamID = __value), Local(nameof(teamDisplayname), () => teamDisplayname, __value => teamDisplayname = __value), Local(nameof(agent_displayname), () => agent_displayname, __value => agent_displayname = __value), Local(nameof(result), () => result, __value => result = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value), Local(nameof(rs), () => rs, __value => rs = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Please reserve the ticket first.");
 
@@ -1081,7 +1081,7 @@ namespace TranslatedProgram
                 name = _.VAL(_.INPUTBOX("Please type in a descriptive name for the template:", "templatename", "Maximum of 100 characters."));
 
                 //Bei Abbruch nichts unternehmen, sonst weiter im Script
-                if (_.IF(_.EQ(name, false)))
+                if (_.IF(_.OPN("EQ", name, false, "name", null, null, null)))
                 {
                 }
                 else
@@ -1107,7 +1107,7 @@ namespace TranslatedProgram
 
                     //Abfrage ob Speicherung als persönliches oder als Teamtemplate gewünscht wird
                     result = _.VAL(_.MSGBOX(_.CONCAT("Button YES => personal template for: ", agent_displayname, _.CHR((Int16)10), _.CHR((Int16)13), _.CHR((Int16)13), "or", _.CHR((Int16)10), _.CHR((Int16)13), _.CHR((Int16)13), "Button NO => team template for: ''", teamDisplayname, "''"), (Int16)4, "personal template or team template?"));
-                    if (_.IF(_.EQ(_.NullableNUM(result), (Int16)6)))
+                    if (_.IF(_.OPN("EQ", result, (Int16)6, "result", null, "NUM", null)))
                     {
                         //Persönliches Insert auf Datenbank starten
                         rs = _.OBJ(_.CALLm1v1(this, _.NnO(cn, "cn"), "execute", _.CONCAT("INSERT INTO templater (agentid, templatename,requesttype,descriptiontext,diagnosistext,solutiontext,keyword,keywordorga,escalationlevel,impact,functionalrange,productionalrelevance,emailcaller,incidentstatus,defaultnotification,editor,PCAssoziated,EmailBodyRawtext,EmailBodytext,EmailTo,EmailCC,EmailSubject) Values ('", _.CSTR(agent), "','", name, "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.RequestType", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.REPLACE(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "'", "''"), "','", _.REPLACE(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseDiagnosis.DiagnosisText", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "'", "''"), "','", _.REPLACE(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseSolution.SolutionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "'", "''"), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.KeywordOrga", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.EscalationLevel", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseClassificationAttribute.Impact", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.FunctionalRange", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseGeneral.DefaultNotification", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CSTR(agent), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.Convenience", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.Rawtext", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailTo", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailCC", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "','", _.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailSubject", (Int16)0, (Int16)0, (Int16)0, (Int16)0), "')")));
@@ -1215,7 +1215,7 @@ namespace TranslatedProgram
                 CallerCount = (Int16)0;
                 CallerCount = _.VAL(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "GetItemCount", (Int16)0, (Int16)130));
 
-                if (_.IF(_.GT(_.NullableNUM(CallerCount), (Int16)0)))
+                if (_.IF(_.OPN("GT", CallerCount, (Int16)0, "CallerCount", null, "NUM", null)))
                 {
                     CaseCallers = VBScriptConstants.Nothing;
                     CaseCallers = _.VAL(_.CALLm1v4(this, _.NnO(_env.hlObj, null), "GetItems", (Int16)0, _.SUBT((Int16)1), _.SUBT((Int16)1), (Int16)130));
@@ -1230,13 +1230,13 @@ namespace TranslatedProgram
                         }
                         Caller = enumerationContent3.Current;
                         CallerType = _.VAL(_.CALLm1v0(this, _.NnO(Caller, "Caller"), "GetType"));
-                        if (_.IF(_.EQ(_.NullableSTR(CallerType), "Employee")))
+                        if (_.IF(_.OPN("EQ", CallerType, "Employee", "CallerType", null, "STR", null)))
                         {
                             mailadr = "";
                             mailadr = _.VAL(_.CALLm1v5(this, _.NnO(Caller, "Caller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                            if (_.IF(_.NOTEQ(_.NullableSTR(mailadr), "")))
+                            if (_.IF(_.OPN("NOTEQ", mailadr, "", "mailadr", null, "STR", null)))
                             {
-                                strEmail = _.ADD(_.ADD(strEmail, mailadr), ";");
+                                strEmail = _.ADD(_.OPN("ADD", strEmail, mailadr, "strEmail", "mailadr", null, null), ";");
                             }
                         }
                     }
@@ -1251,21 +1251,21 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
+                    strEmail = _.OPN("ADD", _.OPN("ADD", tempmail, ";", "tempmail", null, null, null), strEmail, null, "strEmail", null, null);
                 }
 
-                if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
+                if (_.IF(_.OPN("EQ", strEmail, "", "strEmail", null, "STR", null)))
                 {
                     strEmail = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 }
-                if (_.IF(_.EQ(_.NullableSTR(strEmail), "-")))
+                if (_.IF(_.OPN("EQ", strEmail, "-", "strEmail", null, "STR", null)))
                 {
                     strEmail = "";
                 }
 
                 //Aktivieren der Felder je nach EmailCaller Wert
                 sendmail = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailCaller", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                if (_.IF(_.EQ(_.NullableSTR(sendmail), "EmailCallerYes")))
+                if (_.IF(_.OPN("EQ", sendmail, "EmailCallerYes", "sendmail", null, "STR", null)))
                 {
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Required", true);
                     _.SETm1a0(this, _.NnO(_env.TextBoxEmailSubject, null), "Required", true);
@@ -1281,7 +1281,7 @@ namespace TranslatedProgram
 
                 //Aktivieren/Deaktivieren der Felder je nach gesetzter Anfrageart
                 _.SETm1a0(this, _.NnO(_env.ComboProductionalRelevanz, null), "Disabled", false);
-                if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeIncident")))
+                if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeIncident", "Anfrageart", null, "STR", null)))
                 {
                     _.SETm1a0(this, _.NnO(_env.ComboImpact, null), "Disabled", true);
                     _.SETm1a0(this, _.NnO(_env.ComboFunctionalRange, null), "Disabled", true);
@@ -1296,11 +1296,11 @@ namespace TranslatedProgram
                     _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ProductionalRelevanz", (Int16)0, (Int16)0, (Int16)0, "ProductionalRelevanzSupportProcess");
                 }
 
-                if (_.IF(_.NOTEQ(_.NullableSTR(Anfrageart), "RequestTypeContact")))
+                if (_.IF(_.OPN("NOTEQ", Anfrageart, "RequestTypeContact", "Anfrageart", null, "STR", null)))
                 {
                     _.SETm1a0(this, _.NnO(_env.CaseProblem, null), "Disabled", false);
                     Status = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.NOTEQ(_.NullableSTR(Status), "IncidentStatusClosed")))
+                    if (_.IF(_.OPN("NOTEQ", Status, "IncidentStatusClosed", "Status", null, "STR", null)))
                     {
                         _.SETm1a0(this, _.NnO(_env.ComboBoxEmailCaller, null), "Disabled", false);
                     }
@@ -1389,14 +1389,14 @@ namespace TranslatedProgram
                 _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
                 //Nur wenn Agent = Editor überschreiben, sonst Abbruch
-                if (_.IF(_.NOTEQ(editor, _.CSTR(agent))))
+                if (_.IF(_.OPN("NOTEQ", editor, _.CSTR(agent), "editor", null, null, null)))
                 {
                     msg2 = _.VAL(_.MSGBOX(_.CONCAT("You can only overwrite self-created templates.", _.CHR((Int16)10), _.CHR((Int16)13), "template: ", templateid, " was created by: ", agent_displayname, ""), VBScriptConstants.vbOKOnly, "Overwrite is not allowed"));
                 }
                 else
                 {
                     name = _.VAL(_.INPUTBOX("Please type in a descriptive name: ", "overwrite template", templatename));
-                    if (_.IF(_.EQ(name, false)))
+                    if (_.IF(_.OPN("EQ", name, false, "name", null, null, null)))
                     {
                     }
                     else
@@ -1404,7 +1404,7 @@ namespace TranslatedProgram
 
                         //Abfrage ob Update erwünscht
                         result = _.VAL(_.MSGBOX(_.CONCAT("Möchten Sie das Template:  ''", templatename, "''  überschreiben?"), (Int16)4, "Template überschreiben?"));
-                        if (_.IF(_.EQ(_.NullableNUM(result), (Int16)6)))
+                        if (_.IF(_.OPN("EQ", result, (Int16)6, "result", null, "NUM", null)))
                         {
 
                             //Update auf Datenbank wird ausgeführt
@@ -1445,7 +1445,7 @@ namespace TranslatedProgram
             object rs2 = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(teamID), () => teamID, __value => teamID = __value), Local(nameof(teamDisplayname), () => teamDisplayname, __value => teamDisplayname = __value), Local(nameof(anzahl_agent_templates), () => anzahl_agent_templates, __value => anzahl_agent_templates = __value), Local(nameof(anzahl_team_templates), () => anzahl_team_templates, __value => anzahl_team_templates = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_team), () => rs_team, __value => rs_team = __value), Local(nameof(rs), () => rs, __value => rs = __value), Local(nameof(rs2), () => rs2, __value => rs2 = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Please reserve the ticket first.");
                 _.SETm1a0(this, _.NnO(_env.EditSurname, null), "RequestFocus", true);
@@ -1487,7 +1487,7 @@ namespace TranslatedProgram
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs, "rs"), "fields", "templatename"), null), "value"));
                     });
                     _.HANDLEERROR(errOn, () => {
-                        anzahl_agent_templates = _.ADD(anzahl_agent_templates, (Int16)1);
+                        anzahl_agent_templates = _.OPN("ADD", anzahl_agent_templates, (Int16)1, "anzahl_agent_templates", null, null, null);
                     });
                     _.HANDLEERROR(errOn, () => {
                         _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs, "rs"), "MoveNext");
@@ -1520,7 +1520,7 @@ namespace TranslatedProgram
                         _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.cb_template_load, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", "templatename"), null), "value"));
                     });
                     _.HANDLEERROR(errOn, () => {
-                        anzahl_team_templates = _.ADD(anzahl_team_templates, (Int16)1);
+                        anzahl_team_templates = _.OPN("ADD", anzahl_team_templates, (Int16)1, "anzahl_team_templates", null, null, null);
                     });
                     _.HANDLEERROR(errOn, () => {
                         _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs2, "rs2"), "MoveNext");
@@ -1596,7 +1596,7 @@ namespace TranslatedProgram
                 agent_displayname = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_team, "rs_team"), "fields", "Agent_Displayname"), null), "value"));
                 _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_team, "rs_team"), "close");
 
-                if (_.IF(_.NOTEQ(editor, _.CSTR(agent))))
+                if (_.IF(_.OPN("NOTEQ", editor, _.CSTR(agent), "editor", null, null, null)))
                 {
                     msg2 = _.VAL(_.MSGBOX(_.CONCAT("You are only allowed to delete self-created tickets.", _.CHR((Int16)10), _.CHR((Int16)13), "Template ID: ", templateid, " was created by:", agent_displayname, ""), VBScriptConstants.vbOKOnly, "Delete not allowed."));
                 }
@@ -1605,7 +1605,7 @@ namespace TranslatedProgram
 
                     //Abfrage ob Löschen erwünscht
                     result = _.VAL(_.MSGBOX("Do you really want to delete the template?", (Int16)4, "Delete template?"));
-                    if (_.IF(_.EQ(_.NullableNUM(result), (Int16)6)))
+                    if (_.IF(_.OPN("EQ", result, (Int16)6, "result", null, "NUM", null)))
                     {
 
                         //Zeile von agent_templates löschen
@@ -1686,7 +1686,7 @@ namespace TranslatedProgram
             {
                 _.CHECKABORT();
                 _.HANDLEERROR(errOn2, () => {
-                    anzahl_agent_templates = _.ADD(anzahl_agent_templates, (Int16)1);
+                    anzahl_agent_templates = _.OPN("ADD", anzahl_agent_templates, (Int16)1, "anzahl_agent_templates", null, null, null);
                 });
                 _.HANDLEERROR(errOn2, () => {
                     _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_anzahl, "rs_anzahl"), "MoveNext");
@@ -1696,7 +1696,7 @@ namespace TranslatedProgram
                 _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_anzahl, "rs_anzahl"), "close");
             });
 
-            if (_.IF(() => _.LTE(position, anzahl_agent_templates), errOn2))
+            if (_.IF(() => _.OPN("LTE", position, anzahl_agent_templates, "position", "anzahl_agent_templates", null, null), errOn2))
             {
                 //Select für Agententemplate ausführen
                 _.HANDLEERROR(errOn2, () => {
@@ -1757,7 +1757,7 @@ namespace TranslatedProgram
             {
 
                 //Prüfung, ob Trennlinie ausgewählt wurde.
-                if (_.IF(() => _.EQ(_.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "GetCurSel"), anzahl_agent_templates), errOn2))
+                if (_.IF(() => _.OPN("EQ", _.CALLm1v0(this, _.NnO(_env.cb_template_load, null), "GetCurSel"), anzahl_agent_templates, null, "anzahl_agent_templates", null, null), errOn2))
                 {
                     _.HANDLEERROR(errOn2, () => {
                         _.SETm1a0(this, _.NnO(_env.l_templateID, null), "Text", "");
@@ -1769,7 +1769,7 @@ namespace TranslatedProgram
                 {
                     //Select für Teamtemplate ausführen  - "Position -1" wegen Trennzeile zwischen Templatetypen
                     _.HANDLEERROR(errOn2, () => {
-                        position = _.SUBT(_.SUBT(position, anzahl_agent_templates), (Int16)1);
+                        position = _.SUBT(_.OPN("SUBT", position, anzahl_agent_templates, "position", "anzahl_agent_templates", null, null), (Int16)1);
                     });
                     _.HANDLEERROR(errOn2, () => {
                         rs_team = _.CREATEOBJECT("ADODB.Recordset");
@@ -1858,13 +1858,13 @@ namespace TranslatedProgram
             {
 
                 objType = _.VAL(_.CALLm1v0(this, _.NnO(_env.hlProduct, null), "GetType"));
-                if (_.IF(_.OR(_.OR(_.EQ(_.NullableSTR(objType), "DesktopComputer"), _.EQ(_.NullableSTR(objType), "ServerComputer")), _.EQ(_.NullableSTR(objType), "NotebookComputer"))))
+                if (_.IF(_.OR(_.OR(_.OPN("EQ", objType, "DesktopComputer", "objType", null, "STR", null), _.OPN("EQ", objType, "ServerComputer", "objType", null, "STR", null)), _.OPN("EQ", objType, "NotebookComputer", "objType", null, "STR", null))))
                 {
                     //Auslesen des gewählten Computers
                     //Reading the selected computer
                     host = _.VAL(_.CALLm1v0(this, _.NnO(_env.EditHostname, null), "Text"));
 
-                    if (_.IF(_.NOTEQ(_.NullableSTR(host), "")))
+                    if (_.IF(_.OPN("NOTEQ", host, "", "host", null, "STR", null)))
                     {
                         _.STARTERRORTRAPPINGANDCLEARANYERROR(errOn3);
                         //Kommandozeile für den Aufruf von On Command Remote Master
@@ -1873,7 +1873,7 @@ namespace TranslatedProgram
                         _.HANDLEERROR(errOn3, () => {
                             OsType = _.VAL(_.CALLm1v0(this, _.NnO(_.GETOBJECT("winmgmts:root\\cimv2:Win32_Processor='cpu0'"), null), "AddressWidth"));
                         });
-                        if (_.IF(() => _.EQ(_.NullableNUM(OsType), (Int16)32), errOn3))
+                        if (_.IF(() => _.OPN("EQ", OsType, (Int16)32, "OsType", null, "NUM", null), errOn3))
                         {
                             //x86
                             _.HANDLEERROR(errOn3, () => {
@@ -1897,7 +1897,7 @@ namespace TranslatedProgram
                         });
                         if (_.IF(() => _.EQ(_.CALLm1v0(this, _.NnO(_.ERR, null), "Number"), -2147024893), errOn3))
                         {
-                            if (_.IF(() => _.EQ(_.NullableNUM(LangID), (Int16)7), errOn3))
+                            if (_.IF(() => _.OPN("EQ", LangID, (Int16)7, "LangID", null, "NUM", null), errOn3))
                             {
                                 _.HANDLEERROR(errOn3, () => {
                                     _.MSGBOX(_.CONCAT("Auf Ihrem Computer ist das Remote Tool ", RemoteTool, " nicht installiert.", VBScriptConstants.vbLf, "Bitte wenden Sie sich an Ihren Administrator."), VBScriptConstants.vbExclamation, "helpLine - ClassicDesk");
@@ -1914,7 +1914,7 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    if (_.IF(() => _.EQ(_.NullableNUM(LangID), (Int16)7), errOn3))
+                    if (_.IF(() => _.OPN("EQ", LangID, (Int16)7, "LangID", null, "NUM", null), errOn3))
                     {
                         _.HANDLEERROR(errOn3, () => {
                             _.MSGBOX(_.CONCAT("Es wurde kein Computer als Inventar ausgewählt.", VBScriptConstants.vbLf, "Bitte wählen Sie einen Computer für den Vorgang aus."), VBScriptConstants.vbExclamation, "helpLine - ClassicDesk");
@@ -1962,7 +1962,7 @@ namespace TranslatedProgram
 
             CaseOwner = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "HLOBJECTINFO.OWNER", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             agent = "";
-            if (_.IF(_.EQ(_.NullableNUM(LangID), (Int16)7)))
+            if (_.IF(_.OPN("EQ", LangID, (Int16)7, "LangID", null, "NUM", null)))
             {
                 Problemtitle = _.CONCAT("<b>====== Problembeschreibung ======", " [von Agent : ", CaseOwner, "]</b>", VBScriptConstants.vbNewLine);
                 Diagnosistitle = _.CONCAT("<b>====== Kommunikation ======</b>", VBScriptConstants.vbNewLine);
@@ -1977,11 +1977,11 @@ namespace TranslatedProgram
             //VG-Beschreibung
             DescrText = "";
             DescrText = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)1, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(DescrText), "")))
+            if (_.IF(_.OPN("EQ", DescrText, "", "DescrText", null, "STR", null)))
             {
                 DescrText = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.NOTEQ(_.NullableSTR(DescrText), "")))
+            if (_.IF(_.OPN("NOTEQ", DescrText, "", "DescrText", null, "STR", null)))
             {
                 DescrText = _.REPLACE(DescrText, VBScriptConstants.vbCrLf, "<br>");
                 ProblemAll = _.CONCAT(Problemtitle, DescrText, VBScriptConstants.vbNewLine);
@@ -1990,22 +1990,22 @@ namespace TranslatedProgram
             //nur bei Status "Geschlossen" aus der aktuellen SU den Text holen
             actStatus = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.IncidentStatus", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             SolText = "";
-            if (_.IF(_.EQ(_.NullableSTR(actStatus), "IncidentStatusClosed")))
+            if (_.IF(_.OPN("EQ", actStatus, "IncidentStatusClosed", "actStatus", null, "STR", null)))
             {
                 SolText = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.EQ(_.NullableSTR(SolText), "")))
+            if (_.IF(_.OPN("EQ", SolText, "", "SolText", null, "STR", null)))
             {
                 SolText = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseSolution.SolutionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.NOTEQ(_.NullableSTR(SolText), "")))
+            if (_.IF(_.OPN("NOTEQ", SolText, "", "SolText", null, "STR", null)))
             {
                 SolText = _.REPLACE(SolText, VBScriptConstants.vbCrLf, "<br>");
                 SolutionAll = _.CONCAT(Solutiontitle, SolText);
             }
 
             SUIdx = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "SUINFO.INDEX", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.GT(_.NullableNUM(SUIdx), (Int16)0)))
+            if (_.IF(_.OPN("GT", SUIdx, (Int16)0, "SUIdx", null, "NUM", null)))
             {
                 //Pro SU prüfen, ob Tätigkeitsbeschreibung eingetragen ist
                 var loopEnd3 = _.NUM(SUIdx);
@@ -2023,14 +2023,14 @@ namespace TranslatedProgram
                         SUDiagnosisExtern = "<b> --- extern --- </b>";
                         SUDiagnosisExt = "";
                         SUDiagnosisExt = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("EmailSUAttribute.EmailBody.TEXTVALUE").Val((Int16)0).Val((Int16)0).Ref(i, v24 => { i = v24; }).Val((Int16)0)));
-                        if (_.IF(_.NOTEQ(_.NullableSTR(SUDiagnosis), "")))
+                        if (_.IF(_.OPN("NOTEQ", SUDiagnosis, "", "SUDiagnosis", null, "STR", null)))
                         {
                             SUActivity = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentSUAttribute.IncidentOperation").Ref(LangID, v25 => { LangID = v25; }).Val((Int16)0).Ref(i, v26 => { i = v26; }).Val((Int16)0)));
                             SURegTime = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("SUINFO.REGISTRATIONTIME").Val((Int16)0).Val((Int16)0).Ref(i, v27 => { i = v27; }).Val((Int16)0)));
                             agent = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("SUINFO.EDITOR").Val((Int16)0).Val((Int16)0).Ref(i, v28 => { i = v28; }).Val((Int16)0)));
                             DiagnosisAll = _.CONCAT(DiagnosisAll, SUDiagnosisIntern, VBScriptConstants.vbNewLine, "<b>", i, ". SU (", agent, ") -> ", SUActivity, " [", SURegTime, "]:", "</b>", VBScriptConstants.vbNewLine, SUDiagnosis, VBScriptConstants.vbNewLine, _.STRING((Int16)80, "-"), VBScriptConstants.vbNewLine);
                         }
-                        if (_.IF(_.NOTEQ(_.NullableSTR(SUDiagnosisExt), "")))
+                        if (_.IF(_.OPN("NOTEQ", SUDiagnosisExt, "", "SUDiagnosisExt", null, "STR", null)))
                         {
                             //SUDiagnosisExt = Replace(SUDiagnosisExt, vbCrLf, "<br>")
                             SUActivity = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentSUAttribute.IncidentOperation").Ref(LangID, v29 => { LangID = v29; }).Val((Int16)0).Ref(i, v30 => { i = v30; }).Val((Int16)0)));
@@ -2045,7 +2045,7 @@ namespace TranslatedProgram
                     i = loopStart3;
                 }
             }
-            if (_.IF(_.NOTEQ(_.NullableSTR(DiagnosisAll), "")))
+            if (_.IF(_.OPN("NOTEQ", DiagnosisAll, "", "DiagnosisAll", null, "STR", null)))
             {
                 DiagnosisAll = _.CONCAT(Diagnosistitle, DiagnosisAll);
             }
@@ -2082,7 +2082,7 @@ namespace TranslatedProgram
             CallerCount = (Int16)0;
             CallerCount = _.VAL(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "GetItemCount", (Int16)0, (Int16)130));
 
-            if (_.IF(_.GT(_.NullableNUM(CallerCount), (Int16)0)))
+            if (_.IF(_.OPN("GT", CallerCount, (Int16)0, "CallerCount", null, "NUM", null)))
             {
                 CaseCallers = VBScriptConstants.Nothing;
                 CaseCallers = _.VAL(_.CALLm1v4(this, _.NnO(_env.hlObj, null), "GetItems", (Int16)0, _.SUBT((Int16)1), _.SUBT((Int16)1), (Int16)130));
@@ -2097,13 +2097,13 @@ namespace TranslatedProgram
                     }
                     Caller = enumerationContent4.Current;
                     CallerType = _.VAL(_.CALLm1v0(this, _.NnO(Caller, "Caller"), "GetType"));
-                    if (_.IF(_.EQ(_.NullableSTR(CallerType), "Employee")))
+                    if (_.IF(_.OPN("EQ", CallerType, "Employee", "CallerType", null, "STR", null)))
                     {
                         mailadr = "";
                         mailadr = _.VAL(_.CALLm1v5(this, _.NnO(Caller, "Caller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                        if (_.IF(_.NOTEQ(_.NullableSTR(mailadr), "")))
+                        if (_.IF(_.OPN("NOTEQ", mailadr, "", "mailadr", null, "STR", null)))
                         {
-                            strEmail = _.ADD(_.ADD(strEmail, mailadr), ";");
+                            strEmail = _.ADD(_.OPN("ADD", strEmail, mailadr, "strEmail", "mailadr", null, null), ";");
                         }
                     }
                 }
@@ -2119,18 +2119,18 @@ namespace TranslatedProgram
             }
             else
             {
-                strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
+                strEmail = _.OPN("ADD", _.OPN("ADD", tempmail, ";", "tempmail", null, null, null), strEmail, null, "strEmail", null, null);
             }
 
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "")))
+            if (_.IF(_.OPN("EQ", strEmail, "", "strEmail", null, "STR", null)))
             {
                 strEmail = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
-            if (_.IF(_.EQ(_.NullableSTR(strEmail), "-")))
+            if (_.IF(_.OPN("EQ", strEmail, "-", "strEmail", null, "STR", null)))
             {
                 strEmail = "";
             }
-            if (_.IF(_.EQ(_.NullableSTR(sendmail), "EmailCallerYes")))
+            if (_.IF(_.OPN("EQ", sendmail, "EmailCallerYes", "sendmail", null, "STR", null)))
             {
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v34 => { strEmail = v34; }));
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailSubject").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strSubject, v35 => { strSubject = v35; }));
@@ -2176,7 +2176,7 @@ namespace TranslatedProgram
             //Dim i
             //i = 0
 
-            if (_.IF(_.NOTEQ(_.NullableSTR(name), "")))
+            if (_.IF(_.OPN("NOTEQ", name, "", "Name", null, "STR", null)))
             {
                 //------------------------------------------------------------------------------------------------
                 //Ermitteln der Email-Adressen auf Bases des eingegebenen Namens
@@ -2197,9 +2197,9 @@ namespace TranslatedProgram
                 {
                     _.CHECKABORT();
                     //In Variable schreiben
-                    i = _.ADD(i, (Int16)1);
+                    i = _.OPN("ADD", i, (Int16)1, "i", null, null, null);
                     _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.ComboBoxEmailSearchResult, null), "AddItem", _.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value"));
-                    if (_.IF(_.EQ(_.NullableNUM(i), (Int16)1)))
+                    if (_.IF(_.OPN("EQ", i, (Int16)1, "i", null, "NUM", null)))
                     {
                         _.SETm1a0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text", _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs2, "rs2"), "fields", (Int16)0), null), "value")));
                     }
@@ -2222,7 +2222,7 @@ namespace TranslatedProgram
             object emailstring = null; /* Undeclared in source */
             email = _.VAL(_.CALLm1v0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text"));
             Recipient = _.VAL(_.CALLm1v0(this, _.NnO(_env.TextBoxEmailTo, null), "Text"));
-            if (_.IF(_.EQ(_.NullableSTR(email), "")))
+            if (_.IF(_.OPN("EQ", email, "", "email", null, "STR", null)))
             {
                 _.MSGBOX("Bitte eine Email-Adresse auswählen!");
             }
@@ -2232,7 +2232,7 @@ namespace TranslatedProgram
                 pos = _.VAL(_.INSTR((Int16)1, email, ":", (Int16)1));
                 emailstring = _.SUBT(_.CLNG(fullemailstring), _.CLNG(pos));
                 email = _.VAL(_.RIGHT(email, _.CLNG(emailstring)));
-                if (_.IF(_.EQ(_.NullableSTR(Recipient), "")))
+                if (_.IF(_.OPN("EQ", Recipient, "", "Recipient", null, "STR", null)))
                 {
                     Recipient = _.VAL(email);
                 }
@@ -2240,11 +2240,11 @@ namespace TranslatedProgram
                 {
                     if (_.IF(_.EQ(_.NullableSTR(_.RIGHT(Recipient, (Int16)1)), ";")))
                     {
-                        Recipient = _.ADD(Recipient, email);
+                        Recipient = _.OPN("ADD", Recipient, email, "Recipient", "email", null, null);
                     }
                     else
                     {
-                        Recipient = _.ADD(_.ADD(Recipient, ";"), email);
+                        Recipient = _.OPN("ADD", _.OPN("ADD", Recipient, ";", "Recipient", null, null, null), email, null, "email", null, null);
                     }
                 }
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailTo, null), "Text", _.VAL(Recipient));
@@ -2261,7 +2261,7 @@ namespace TranslatedProgram
             object emailstring = null; /* Undeclared in source */
             email = _.VAL(_.CALLm1v0(this, _.NnO(_env.ComboBoxEmailSearchResult, null), "Text"));
             RecipientCC = _.VAL(_.CALLm1v0(this, _.NnO(_env.TextBoxEmailCC, null), "Text"));
-            if (_.IF(_.EQ(_.NullableSTR(email), "")))
+            if (_.IF(_.OPN("EQ", email, "", "email", null, "STR", null)))
             {
                 _.MSGBOX("Bitte eine Email-Adresse auswählen!");
             }
@@ -2271,7 +2271,7 @@ namespace TranslatedProgram
                 pos = _.VAL(_.INSTR((Int16)1, email, ":", (Int16)1));
                 emailstring = _.SUBT(_.CLNG(fullemailstring), _.CLNG(pos));
                 email = _.VAL(_.RIGHT(email, _.CLNG(emailstring)));
-                if (_.IF(_.EQ(_.NullableSTR(RecipientCC), "")))
+                if (_.IF(_.OPN("EQ", RecipientCC, "", "RecipientCC", null, "STR", null)))
                 {
                     RecipientCC = _.VAL(email);
                 }
@@ -2279,11 +2279,11 @@ namespace TranslatedProgram
                 {
                     if (_.IF(_.EQ(_.NullableSTR(_.RIGHT(RecipientCC, (Int16)1)), ";")))
                     {
-                        RecipientCC = _.ADD(RecipientCC, email);
+                        RecipientCC = _.OPN("ADD", RecipientCC, email, "RecipientCC", "email", null, null);
                     }
                     else
                     {
-                        RecipientCC = _.ADD(_.ADD(RecipientCC, ";"), email);
+                        RecipientCC = _.OPN("ADD", _.OPN("ADD", RecipientCC, ";", "RecipientCC", null, null, null), email, null, "email", null, null);
                     }
                 }
                 _.SETm1a0(this, _.NnO(_env.TextBoxEmailCC, null), "Text", _.VAL(RecipientCC));
@@ -2302,7 +2302,7 @@ namespace TranslatedProgram
             object rs_kwo = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(agentid), () => agentid, __value => agentid = __value), Local(nameof(internalname), () => internalname, __value => internalname = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_kwo), () => rs_kwo, __value => rs_kwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Bitte zuerst das Ticket reservieren.");
             }
@@ -2350,7 +2350,7 @@ namespace TranslatedProgram
             object rs_kwkwo = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(keywordid), () => keywordid, __value => keywordid = __value), Local(nameof(responsibility), () => responsibility, __value => responsibility = __value), Local(nameof(kw), () => kw, __value => kw = __value), Local(nameof(kwo), () => kwo, __value => kwo = __value), Local(nameof(cn1), () => cn1, __value => cn1 = __value), Local(nameof(rs_kw), () => rs_kw, __value => rs_kw = __value), Local(nameof(rs_resp), () => rs_resp, __value => rs_resp = __value), Local(nameof(rs_kwkwo), () => rs_kwkwo, __value => rs_kwkwo = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Bitte zuerst das Ticket reservieren.");
             }
@@ -2384,7 +2384,7 @@ namespace TranslatedProgram
 
                 //Keyword einlesen
                 kw = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "Keywords.Keyword", (Int16)0, (Int16)0, (Int16)0, (Int16)1));
-                if (_.IF(_.EQ(_.NullableNUM(responsibility), 112545)))
+                if (_.IF(_.OPN("EQ", responsibility, 112545, "responsibility", null, "NUM", null)))
                 {
                     //KeywordOrga Wert aus Vergleichstabelle einlesen
                     rs_kwkwo = _.CREATEOBJECT("ADODB.Recordset");
@@ -2395,7 +2395,7 @@ namespace TranslatedProgram
                         kwo = _.VAL(_.CALLm1v0(this, _.NnO(_.CALLm1v1(this, _.NnO(rs_kwkwo, "rs_kwkwo"), "fields", "keywordorga"), null), "value"));
                         _.CALLm1v0(_.STATEMENTCALL(this), _.NnO(rs_kwkwo, "rs_kwkwo"), "MoveNext");
                     }
-                    if (_.IF(_.NOT(_.EQ(_.NullableSTR(kwo), ""))))
+                    if (_.IF(_.NOT(_.OPN("EQ", kwo, "", "kwo", null, "STR", null))))
                     {
                         _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("Keywords.KeywordOrga").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(kwo, v41 => { kwo = v41; }));
                         _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.TreeKeywordOrga, null), "SelectTreeItem", _.ARGS.Ref(kwo, v42 => { kwo = v42; }));
@@ -2429,7 +2429,7 @@ namespace TranslatedProgram
             object strEmail = null; /* Undeclared in source */
             CallerCount = (Int16)0;
             CallerCount = _.VAL(_.CALLm1v2(this, _.NnO(_env.hlObj, null), "GetItemCount", (Int16)0, (Int16)130));
-            if (_.IF(_.GT(_.NullableNUM(CallerCount), (Int16)0)))
+            if (_.IF(_.OPN("GT", CallerCount, (Int16)0, "CallerCount", null, "NUM", null)))
             {
                 CaseCallers = VBScriptConstants.Nothing;
                 CaseCallers = _.VAL(_.CALLm1v4(this, _.NnO(_env.hlObj, null), "GetItems", (Int16)0, _.SUBT((Int16)1), _.SUBT((Int16)1), (Int16)130));
@@ -2444,13 +2444,13 @@ namespace TranslatedProgram
                     }
                     Caller = enumerationContent5.Current;
                     CallerType = _.VAL(_.CALLm1v0(this, _.NnO(Caller, "Caller"), "GetType"));
-                    if (_.IF(_.EQ(_.NullableSTR(CallerType), "Employee")))
+                    if (_.IF(_.OPN("EQ", CallerType, "Employee", "CallerType", null, "STR", null)))
                     {
                         mailadr = "";
                         mailadr = _.VAL(_.CALLm1v5(this, _.NnO(Caller, "Caller"), "GetValue", "PersonInformation.EmailAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                        if (_.IF(_.NOTEQ(_.NullableSTR(mailadr), "")))
+                        if (_.IF(_.OPN("NOTEQ", mailadr, "", "mailadr", null, "STR", null)))
                         {
-                            strEmail = _.ADD(_.ADD(strEmail, mailadr), ";");
+                            strEmail = _.ADD(_.OPN("ADD", strEmail, mailadr, "strEmail", "mailadr", null, null), ";");
                         }
                     }
                 }
@@ -2466,7 +2466,7 @@ namespace TranslatedProgram
             }
             else
             {
-                strEmail = _.ADD(_.ADD(tempmail, ";"), strEmail);
+                strEmail = _.OPN("ADD", _.OPN("ADD", tempmail, ";", "tempmail", null, null, null), strEmail, null, "strEmail", null, null);
             }
 
             _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", _.ARGS.Val("EmailSUAttribute.EmailTo").Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strEmail, v43 => { strEmail = v43; }));
@@ -2532,7 +2532,7 @@ namespace TranslatedProgram
                     _.CHECKABORT();
                     if (_.IF(_.EQ(_.NullableSTR(_.MID(MailTo, z, (Int16)1)), "@")))
                     {
-                        CounterEmpf = _.ADD(CounterEmpf, (Int16)1);
+                        CounterEmpf = _.OPN("ADD", CounterEmpf, (Int16)1, "CounterEmpf", null, null, null);
                     }
                 }
             }
@@ -2545,7 +2545,7 @@ namespace TranslatedProgram
                 surname = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.PersonSurname", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 letteraddress = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.ShortLetterAddress", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 language = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlCaller, null), "GetValue", "PersonGeneral.Language", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                if (_.IF(_.NOTEQ(_.NullableSTR(language), "LanguageGerman")))
+                if (_.IF(_.OPN("NOTEQ", language, "LanguageGerman", "language", null, "STR", null)))
                 {
                     LanguageDE = (Int16)(-1);
                 }
@@ -2561,15 +2561,15 @@ namespace TranslatedProgram
             editor = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "SUINFO.EDITOR", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             //----------------------------------------------------------------------------------------------------------
             //M.Rettig, 14.05.2012 - SU-Email als HTML-Vorschau
-            if (_.IF(_.EQ(_.NullableSTR(Status), "IncidentStatusClosed")))
+            if (_.IF(_.OPN("EQ", Status, "IncidentStatusClosed", "status", null, "STR", null)))
             {
 
                 OriginDescr = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 MailBody = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 //Deutsche Werte
-                if (_.IF(_.GT(_.NullableNUM(LanguageDE), (Int16)0)))
+                if (_.IF(_.OPN("GT", LanguageDE, (Int16)0, "LanguageDE", null, "NUM", null)))
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Herr/Frau";
                     }
@@ -2580,7 +2580,7 @@ namespace TranslatedProgram
                     HStatus = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentAttribute.IncidentStatus").Val((Int16)7).Val((Int16)0).Ref(LastSUIdx, v44 => { LastSUIdx = v44; }).Val((Int16)0)));
                     TEditor = "Bearbeiter";
                     TSubject = "Betreff:";
-                    if (_.IF(_.GT(_.NullableNUM(CounterEmpf), (Int16)1)))
+                    if (_.IF(_.OPN("GT", CounterEmpf, (Int16)1, "CounterEmpf", null, "NUM", null)))
                     {
                         Anrede = "Sehr geehrte ";
                         surname = "Damen und Herren";
@@ -2602,7 +2602,7 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Mrs./Ms./Mr.";
                     }
@@ -2613,7 +2613,7 @@ namespace TranslatedProgram
                     HStatus = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentAttribute.IncidentStatus").Val((Int16)9).Val((Int16)0).Ref(LastSUIdx, v45 => { LastSUIdx = v45; }).Val((Int16)0)));
                     TEditor = "Editor";
                     TSubject = "Subject:";
-                    if (_.IF(_.GT(_.NullableNUM(CounterEmpf), (Int16)1)))
+                    if (_.IF(_.OPN("GT", CounterEmpf, (Int16)1, "CounterEmpf", null, "NUM", null)))
                     {
                         Anrede = "Dear ";
                         surname = "Sir or Madam";
@@ -2670,9 +2670,9 @@ namespace TranslatedProgram
             else
             {
                 DiagnText = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "EmailSUAttribute.EmailBody.TEXTVALUE", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                if (_.IF(_.EQ(_.NullableNUM(LanguageDE), (Int16)1)))
+                if (_.IF(_.OPN("EQ", LanguageDE, (Int16)1, "LanguageDE", null, "NUM", null)))
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Herr/Frau";
                     }
@@ -2683,7 +2683,7 @@ namespace TranslatedProgram
                     HStatus = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentAttribute.IncidentStatus").Val((Int16)7).Val((Int16)0).Ref(LastSUIdx, v48 => { LastSUIdx = v48; }).Val((Int16)0)));
                     TEditor = "Bearbeiter";
                     TSubject = "Betreff:";
-                    if (_.IF(_.GT(_.NullableNUM(CounterEmpf), (Int16)1)))
+                    if (_.IF(_.OPN("GT", CounterEmpf, (Int16)1, "CounterEmpf", null, "NUM", null)))
                     {
                         Anrede = "Sehr geehrte ";
                         surname = "Damen und Herren";
@@ -2703,7 +2703,7 @@ namespace TranslatedProgram
                     Creationdate = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "HLOBJECTINFO.CREATIONTIME", (Int16)7, (Int16)0, (Int16)0, (Int16)0));
                     Datum = _.VAL(_.MID(Creationdate, (Int16)1, (Int16)10));
                     ResubmissionTime = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESUBMISSIONTIME", (Int16)7, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.NOTEQ(_.NullableSTR(ResubmissionTime), "")))
+                    if (_.IF(_.OPN("NOTEQ", ResubmissionTime, "", "ResubmissionTime", null, "STR", null)))
                     {
                         if (_.IF(_.GT(_.NullableNUM(_.DATEDIFF("d", _.NOW(), ResubmissionTime)), (Int16)0)))
                         {
@@ -2721,7 +2721,7 @@ namespace TranslatedProgram
                 }
                 else
                 {
-                    if (_.IF(_.EQ(_.NullableSTR(letteraddress), "")))
+                    if (_.IF(_.OPN("EQ", letteraddress, "", "letteraddress", null, "STR", null)))
                     {
                         letteraddress = "Mrs./Ms./Mr.";
                     }
@@ -2732,7 +2732,7 @@ namespace TranslatedProgram
                     HStatus = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlObj, null), "GetValue", _.ARGS.Val("IncidentAttribute.IncidentStatus").Val((Int16)9).Val((Int16)0).Ref(LastSUIdx, v49 => { LastSUIdx = v49; }).Val((Int16)0)));
                     TEditor = "Editor";
                     TSubject = "Subject:";
-                    if (_.IF(_.GT(_.NullableNUM(CounterEmpf), (Int16)1)))
+                    if (_.IF(_.OPN("GT", CounterEmpf, (Int16)1, "CounterEmpf", null, "NUM", null)))
                     {
                         Anrede = "Dear ";
                         surname = "Sir or Madam";
@@ -2753,7 +2753,7 @@ namespace TranslatedProgram
                     Creationdate = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "HLOBJECTINFO.CREATIONTIME", (Int16)9, (Int16)0, (Int16)0, (Int16)0));
                     Datum = _.VAL(_.MID(Creationdate, (Int16)1, (Int16)10));
                     ResubmissionTime = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESUBMISSIONTIME", (Int16)9, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.NOTEQ(_.NullableSTR(ResubmissionTime), "")))
+                    if (_.IF(_.OPN("NOTEQ", ResubmissionTime, "", "ResubmissionTime", null, "STR", null)))
                     {
                         if (_.IF(_.GT(_.NullableNUM(_.DATEDIFF("d", _.NOW(), ResubmissionTime)), (Int16)0)))
                         {
@@ -2791,7 +2791,7 @@ namespace TranslatedProgram
                 BodyText = _.REPLACE(BodyText, "[$Introduction$]", TIntroduction);
                 BodyText = _.REPLACE(BodyText, "[$CaseInformation_Titel$]", TDiagnosis);
                 BodyText = _.REPLACE(BodyText, "[$CaseInformation$]", DiagnText);
-                if (_.IF(_.NOTEQ(_.NullableSTR(ResubDatum), "")))
+                if (_.IF(_.OPN("NOTEQ", ResubDatum, "", "ResubDatum", null, "STR", null)))
                 {
                     BodyText = _.REPLACE(BodyText, "[$ResubmissionTime_Titel$]", TResubTime);
                     BodyText = _.REPLACE(BodyText, "[$ResubmissionTime$]", ResubDatum);
@@ -2826,7 +2826,7 @@ namespace TranslatedProgram
             object rs_kw = null; /* Undeclared in source */
             using var _scope = CreateProcedureScope(Local(nameof(isreserved), () => isreserved, __value => isreserved = __value), Local(nameof(agent), () => agent, __value => agent = __value), Local(nameof(personid), () => personid, __value => personid = __value), Local(nameof(keywordid), () => keywordid, __value => keywordid = __value), Local(nameof(cn1), () => cn1, __value => cn1 = __value), Local(nameof(rs_person), () => rs_person, __value => rs_person = __value), Local(nameof(cn), () => cn, __value => cn = __value), Local(nameof(rs_kw), () => rs_kw, __value => rs_kw = __value));
             isreserved = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "CASEINFO.RESERVEDBY", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-            if (_.IF(_.EQ(_.NullableSTR(isreserved), "")))
+            if (_.IF(_.OPN("EQ", isreserved, "", "isreserved", null, "STR", null)))
             {
                 _.MSGBOX("Bitte zuerst das Ticket reservieren.");
             }
@@ -2941,7 +2941,7 @@ namespace TranslatedProgram
             {
                 texttemp = _.VAL(_.CALLm1v0(this, _.NnO(_env.TextBoxActionItemsInput, null), "Text"));
                 textdata = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlObj, null), "GetValue", "IncidentAttribute.ActionItems", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                if (_.IF(_.NOT(_.EQ(_.NullableSTR(textdata), ""))))
+                if (_.IF(_.NOT(_.OPN("EQ", textdata, "", "textdata", null, "STR", null))))
                 {
                     textdata = _.CONCAT(textdata, _.CHR((Int16)10), texttemp);
                 }
@@ -2958,7 +2958,7 @@ namespace TranslatedProgram
             _.CHECKABORT();
             object delete = null;
             delete = _.VAL(_.MSGBOX("Delete all action items permanently?", (Int16)4, "Delete Action Items"));
-            if (_.IF(_.EQ(_.NullableNUM(delete), (Int16)6)))
+            if (_.IF(_.OPN("EQ", delete, (Int16)6, "delete", null, "NUM", null)))
             {
                 _.CALLm1v5(_.STATEMENTCALL(this), _.NnO(_env.hlObj, null), "SetValue", "IncidentAttribute.ActionItems", (Int16)0, (Int16)0, (Int16)0, "");
             }

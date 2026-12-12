@@ -351,13 +351,13 @@ namespace Skrypton.Tests.CSharpWriter.CodeTranslation.IntegrationTests
 " };
 
                 yield return new object[] { 4, "a = b.Name", @"
-            _env.a = _.VAL(_.CALLm1v0(this, _.NnO(_env.b, null), ""Name""));
+            _env.a = _.VAL(_.CALLm1v0(this, _.NnO(_env.b, ""b""), ""Name""));
 " };
                 yield return new object[] { 5, "a = b.Name()", @"
-            _env.a = _.VAL(_.CALLm1argp(this, _.NnO(_env.b, null), ""Name"", _.ARGS.ForceBrackets()));
+            _env.a = _.VAL(_.CALLm1argp(this, _.NnO(_env.b, ""b""), ""Name"", _.ARGS.ForceBrackets()));
 " };
                 yield return new object[] { 6, "a = b.Name(1)", @"
-            _env.a = _.VAL(_.CALLm1v1(this, _.NnO(_env.b, null), ""Name"", (Int16)1));
+            _env.a = _.VAL(_.CALLm1v1(this, _.NnO(_env.b, ""b""), ""Name"", (Int16)1));
 " };
             }
         }

@@ -92,7 +92,7 @@ namespace TranslatedProgram
                 finally { hlContext = hlContext_vref; hlObject = hlObject_vref; dict = dict_vref2; }
                 if (_.IF(_.EQ(_.CBOOL(defItem), true)))
                 {
-                    ItemCount = _.ADD(ItemCount, (Int16)1);
+                    ItemCount = _.OPN("ADD", ItemCount, (Int16)1, "ItemCount", null, null, null);
                     object dict_vref3 = dict;
                     try
                     {
@@ -105,7 +105,7 @@ namespace TranslatedProgram
                     }
                 }
             }
-            if (_.IF(_.GT(_.NullableNUM(ItemCount), (Int16)1)))
+            if (_.IF(_.OPN("GT", ItemCount, (Int16)1, "ItemCount", null, "NUM", null)))
             {
                 GetCommunicationDefault_retVal = false;
                 return GetCommunicationDefault_retVal;
@@ -186,7 +186,7 @@ namespace TranslatedProgram
 
             //Wenn noch keine OU ermittelt wurde, wird der Name der ersten OU eingetragen.
             //Andernfalls, wird jede weitere OU einfach angehangen.
-            if (_.IF(_.EQ(_.NullableSTR(strOrgUnits), "")))
+            if (_.IF(_.OPN("EQ", strOrgUnits, "", "strOrgUnits", null, "STR", null)))
             {
                 strOrgUnits = _.VAL(_.CALLm1v5(this, _.NnO(hlOrgUnit, "hlOrgUnit"), "GetValue", "OrganizationGeneral.Name", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
             }
@@ -199,15 +199,15 @@ namespace TranslatedProgram
             //fuer die naechste Abfrage gewaehlt werden kann.
             orgaType = "";
             orgaType = _.VAL(_.CALLm1v0(this, _.NnO(hlOrgUnit, "hlOrgUnit"), "GetType"));
-            if (_.IF(_.EQ(_.NullableSTR(orgaType), "Division")))
+            if (_.IF(_.OPN("EQ", orgaType, "Division", "orgaType", null, "STR", null)))
             {
                 NextOrgUnit = _.VAL(_.CALLm1v4(this, _.NnO(hlOrgUnit, "hlOrgUnit"), "GetItems", 65536, (Int16)0, (Int16)0, "CompanyView"));
             }
-            if (_.IF(_.EQ(_.NullableSTR(orgaType), "Site")))
+            if (_.IF(_.OPN("EQ", orgaType, "Site", "orgaType", null, "STR", null)))
             {
                 NextOrgUnit = _.VAL(_.CALLm1v4(this, _.NnO(hlOrgUnit, "hlOrgUnit"), "GetItems", 65536, (Int16)0, (Int16)0, "Site2Company"));
             }
-            if (_.IF(_.EQ(_.NullableSTR(orgaType), "Company")))
+            if (_.IF(_.OPN("EQ", orgaType, "Company", "orgaType", null, "STR", null)))
             {
                 NextOrgUnit = _.VAL(_.CALLm1v4(this, _.NnO(hlOrgUnit, "hlOrgUnit"), "GetItems", 65536, (Int16)0, (Int16)0, "Company2Company"));
             }
@@ -374,7 +374,7 @@ namespace TranslatedProgram
 
             productDefName = _.VAL(_.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "GetType", _.ARGS.ForceBrackets()));
 
-            if (_.IF(_.AND(_.NOTEQ(_.NullableSTR(productDefName), "Software"), _.NOTEQ(_.NullableSTR(productDefName), "SoftwareLicence"))))
+            if (_.IF(_.AND(_.OPN("NOTEQ", productDefName, "Software", "productDefName", null, "STR", null), _.OPN("NOTEQ", productDefName, "SoftwareLicence", "productDefName", null, "STR", null))))
             {
                 contentID = _.VAL(_.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "GenerateContentID", _.ARGS.ForceBrackets()));
                 agentID = _.VAL(_.CALLm1argp(this, _.NnO(hlContext, "hlContext"), "GetAgentID", _.ARGS.ForceBrackets()));
@@ -408,7 +408,7 @@ namespace TranslatedProgram
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnit").Val((Int16)0).Ref(contentID, v47 => { contentID = v47; }).Val((Int16)0).Ref(orgUnitName, v48 => { orgUnitName = v48; }));
                 _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnitID").Val((Int16)0).Ref(contentID, v49 => { contentID = v49; }).Val((Int16)0).Val(_.CALLm1argp(this, _.NnO(hlObjectA, "hlObjectA"), "GetID", _.ARGS.ForceBrackets())));
 
-                if (_.IF(_.EQ(created, true)))
+                if (_.IF(_.OPN("EQ", created, true, "created", null, null, null)))
                 {
                     _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryAction").Val((Int16)0).Ref(contentID, v50 => { contentID = v50; }).Val((Int16)0).Val("HistoryActionCreated"));
                 }
@@ -501,7 +501,7 @@ namespace TranslatedProgram
                 }
                 SoftwareLicense = enumerationContent2.Current;
                 objType = _.VAL(_.CALLm1argp(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetType", _.ARGS.ForceBrackets()));
-                if (_.IF(_.EQ(_.NullableSTR(objType), "LicenseFolder")))
+                if (_.IF(_.OPN("EQ", objType, "LicenseFolder", "objType", null, "STR", null)))
                 {
                     object hlContext_vref12 = hlContext;
                     try
@@ -514,7 +514,7 @@ namespace TranslatedProgram
                         return GetReferenceLicenseCount_retVal;
                     }
                 }
-                if (_.IF(_.AND(_.EQ(_.NullableSTR(objType), "SoftwareLicense"), _.EQ(_.CBOOL(chkFolderOnly), false))))
+                if (_.IF(_.AND(_.OPN("EQ", objType, "SoftwareLicense", "objType", null, "STR", null), _.EQ(_.CBOOL(chkFolderOnly), false))))
                 {
                     object hlContext_vref13 = hlContext;
                     try
@@ -701,7 +701,7 @@ namespace TranslatedProgram
             NextSWFolder = "";
             a = "";
             a = _.VAL(_.CALLm1v0(this, _.NnO(hlSWFolder, "hlSWFolder"), "GetType"));
-            if (_.IF(_.EQ(_.NullableSTR(a), "LicenseFolder")))
+            if (_.IF(_.OPN("EQ", a, "LicenseFolder", "a", null, "STR", null)))
             {
                 object assocName_vref2 = assocName;
                 try
@@ -759,10 +759,10 @@ namespace TranslatedProgram
                 }
                 SoftwareLicense = enumerationContent3.Current;
                 objType = _.VAL(_.CALLm1argp(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetType", _.ARGS.ForceBrackets()));
-                if (_.IF(_.EQ(_.NullableSTR(objType), "SoftwareLicense")))
+                if (_.IF(_.OPN("EQ", objType, "SoftwareLicense", "objType", null, "STR", null)))
                 {
                     lstLicStatus = _.VAL(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseDetail.LicenseStatus", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.EQ(_.NullableSTR(lstLicStatus), "LicenseStatusValid")))
+                    if (_.IF(_.OPN("EQ", lstLicStatus, "LicenseStatusValid", "lstLicStatus", null, "STR", null)))
                     {
                         object hlContext_vref21 = hlContext;
                         try
@@ -770,12 +770,12 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref21, v78 => { hlContext_vref21 = v78; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref21; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.OPN("ADD", _.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter, null, "SWRefLicCounter", null, null));
                     }
                 }
                 else
                 {
-                    if (_.IF(_.OR(_.EQ(_.NullableSTR(objType), "LicenseFolder"), _.EQ(_.NullableSTR(objType), "Software"))))
+                    if (_.IF(_.OR(_.OPN("EQ", objType, "LicenseFolder", "objType", null, "STR", null), _.OPN("EQ", objType, "Software", "objType", null, "STR", null))))
                     {
                         object hlContext_vref22 = hlContext;
                         try
@@ -783,14 +783,14 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref22, v79 => { hlContext_vref22 = v79; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref22; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.OPN("ADD", _.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter, null, "SWRefLicCounter", null, null));
                         object hlContext_vref23 = hlContext;
                         try
                         {
                             SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref23, v80 => { hlContext_vref23 = v80; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref23; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")), SWInstCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.OPN("ADD", _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")), SWInstCounter, null, "SWInstCounter", null, null));
                     }
                 }
             }
@@ -825,7 +825,7 @@ namespace TranslatedProgram
                 }
                 SoftwareLicense = enumerationContent4.Current;
                 objType = _.VAL(_.CALLm1argp(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetType", _.ARGS.ForceBrackets()));
-                if (_.IF(_.OR(_.EQ(_.NullableSTR(objType), "LicenseFolder"), _.EQ(_.NullableSTR(objType), "Software"))))
+                if (_.IF(_.OR(_.OPN("EQ", objType, "LicenseFolder", "objType", null, "STR", null), _.OPN("EQ", objType, "Software", "objType", null, "STR", null))))
                 {
                     object hlContext_vref24 = hlContext;
                     try
@@ -833,7 +833,7 @@ namespace TranslatedProgram
                         SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref24, v81 => { hlContext_vref24 = v81; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref24; }
-                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                    _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.OPN("ADD", _.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter, null, "SWRefLicCounter", null, null));
 
                     object hlContext_vref25 = hlContext;
                     try
@@ -841,15 +841,15 @@ namespace TranslatedProgram
                         SWInstCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref25, v82 => { hlContext_vref25 = v82; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.InstalledLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                     }
                     finally { hlContext = hlContext_vref25; }
-                    if (_.IF(_.GT(SWInstCounter, _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")))))
+                    if (_.IF(_.OPN("GT", SWInstCounter, _.CALLm0argp(this, pDict, _.ARGS.Val("SumInstLicCounter")), "SWInstCounter", null, null, null)))
                     {
                         _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumInstLicCounter", _.VAL(SWInstCounter));
                     }
                 }
-                if (_.IF(_.EQ(_.NullableSTR(objType), "SoftwareLicense")))
+                if (_.IF(_.OPN("EQ", objType, "SoftwareLicense", "objType", null, "STR", null)))
                 {
                     lstLicStatus = _.VAL(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseDetail.LicenseStatus", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
-                    if (_.IF(_.EQ(_.NullableSTR(lstLicStatus), "LicenseStatusValid")))
+                    if (_.IF(_.OPN("EQ", lstLicStatus, "LicenseStatusValid", "lstLicStatus", null, "STR", null)))
                     {
                         object hlContext_vref26 = hlContext;
                         try
@@ -857,7 +857,7 @@ namespace TranslatedProgram
                             SWRefLicCounter = _.VAL(_.CALLm1argp(this, _outer, "CheckIntegerValue", _.ARGS.Ref(hlContext_vref26, v83 => { hlContext_vref26 = v83; }).Val(_.CALLm1v5(this, _.NnO(SoftwareLicense, "SoftwareLicense"), "GetValue", "SoftwareLicenseCounter.ReferenceLicenseCount", (Int16)0, (Int16)0, (Int16)0, (Int16)0))));
                         }
                         finally { hlContext = hlContext_vref26; }
-                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.ADD(_.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter));
+                        _.SETm0a1(this, _.NnO(pDict, "pDict"), "SumRefLicCounter", _.OPN("ADD", _.CALLm0argp(this, pDict, _.ARGS.Val("SumRefLicCounter")), SWRefLicCounter, null, "SWRefLicCounter", null, null));
                     }
                 }
             }
@@ -870,7 +870,7 @@ namespace TranslatedProgram
         {
             _.CHECKABORT();
             object CheckIntegerValue_retVal = null;
-            if (_.IF(_.OR(_.EQ(_.NullableSTR(intval), ""), _.EQ(_.ISNUMERIC(intval), false))))
+            if (_.IF(_.OR(_.OPN("EQ", intval, "", "intval", null, "STR", null), _.EQ(_.ISNUMERIC(intval), false))))
             {
                 CheckIntegerValue_retVal = (Int16)0;
             }
@@ -898,7 +898,7 @@ namespace TranslatedProgram
             AscDefNameChange = "";
             ixAC = (Int16)0;
 
-            var loopEnd = _.NUM(_.SUBT(cAssociationChanges, (Int16)1));
+            var loopEnd = _.NUM(_.OPN("SUBT", cAssociationChanges, (Int16)1, "cAssociationChanges", null, null, null));
             var loopStart = _.NUM((Int16)0, loopEnd, (Int16)1);
             if (_.StrictLTE(loopStart, loopEnd))
             {
@@ -911,7 +911,7 @@ namespace TranslatedProgram
 
                     if (_.IF(_.CALLm1v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "IsToDelete")))
                     {
-                        if (_.IF(_.EQ(AscDefNameChange, AscDefName)))
+                        if (_.IF(_.OPN("EQ", AscDefNameChange, AscDefName, "AscDefNameChange", "AscDefName", null, null)))
                         {
                             if (_.IF(_.EQ(_.CALLm1v0(this, _.NnO(hlObjB, "hlObjB"), "GetID"), _.CALLm2v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "EndB", "GetID"))))
                             {
@@ -947,7 +947,7 @@ namespace TranslatedProgram
             AscDefNameChange = "";
             ixAC = (Int16)0;
 
-            var loopEnd2 = _.NUM(_.SUBT(cAssociationChanges, (Int16)1));
+            var loopEnd2 = _.NUM(_.OPN("SUBT", cAssociationChanges, (Int16)1, "cAssociationChanges", null, null, null));
             var loopStart2 = _.NUM((Int16)0, loopEnd2, (Int16)1);
             if (_.StrictLTE(loopStart2, loopEnd2))
             {
@@ -960,7 +960,7 @@ namespace TranslatedProgram
 
                     if (_.IF(_.CALLm1v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "IsToCreate")))
                     {
-                        if (_.IF(_.EQ(AscDefNameChange, AscDefName)))
+                        if (_.IF(_.OPN("EQ", AscDefNameChange, AscDefName, "AscDefNameChange", "AscDefName", null, null)))
                         {
                             if (_.IF(_.EQ(_.CALLm1v0(this, _.NnO(hlObjB, "hlObjB"), "GetID"), _.CALLm2v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "EndB", "GetID"))))
                             {
@@ -998,7 +998,7 @@ namespace TranslatedProgram
             AscDefNameChange = "";
             ixAC = (Int16)0;
 
-            var loopEnd3 = _.NUM(_.SUBT(cAssociationChanges, (Int16)1));
+            var loopEnd3 = _.NUM(_.OPN("SUBT", cAssociationChanges, (Int16)1, "cAssociationChanges", null, null, null));
             var loopStart3 = _.NUM((Int16)0, loopEnd3, (Int16)1);
             if (_.StrictLTE(loopStart3, loopEnd3))
             {
@@ -1014,7 +1014,7 @@ namespace TranslatedProgram
                     if (_.IF(_.CALLm1v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "IsToCreate")))
                     {
                         //ueberpruefen ob die gewuenschte Assoc auch angelegt werden soll.
-                        if (_.IF(_.EQ(AscDefNameChange, AscDefName)))
+                        if (_.IF(_.OPN("EQ", AscDefNameChange, AscDefName, "AscDefNameChange", "AscDefName", null, null)))
                         {
                             if (_.IF(_.EQ(_.CALLm1v0(this, _.NnO(hlObjB, "hlObjB"), "GetID"), _.CALLm2v0(this, _.NnO(oAssociationChange, "oAssociationChange"), "EndB", "GetID"))))
                             {

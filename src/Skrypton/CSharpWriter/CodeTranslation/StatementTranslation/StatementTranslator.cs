@@ -163,7 +163,13 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 TranslatedStatementContentDetailsWithContentType result = TranslateNonOperatorSegment(segments[1], scopeAccessInformation);
                 string fnName1 = GetSupportFunctionName(operatorSegmentWithIndex!.Segment!.Token);
                 string translateContentAND1;
-                if (fnName1 == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.AND))
+                string? operandName = NameOfAVariableOperand(segments[1], scopeAccessInformation);
+                if ((operandName != null) && ((fnName1 == "NOT") || (fnName1 == "SUBT")))
+                {
+                    // "Not p", "-p" of a variable: named in a Type mismatch, as VBScript in a procedure (issue #422 D5-B)
+                    translateContentAND1 = $"{_supportRefName.Name}.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.OPN1)}({fnName1.ToLiteral()}, {result.TranslatedContent}, {operandName.ToLiteral()})";
+                }
+                else if (fnName1 == nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.AND))
                 {
                     translateContentAND1 = BuildContentAND(1, result, null, null, null);
                 }
@@ -317,6 +323,25 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                 mustConvertRightValueToString = false;
             }
             TranslatedStatementContentDetailsWithContentType resultLeft = TranslateNonOperatorSegment(segmentLeft, scopeAccessInformation);
+            string? leftName = NameOfAVariableOperand(segmentLeft, scopeAccessInformation);
+            string? rightName = NameOfAVariableOperand(segmentRight, scopeAccessInformation);
+            string namedOperator = GetSupportFunctionName(operatorSegmentWithIndex.Segment.Token);
+            if (((leftName != null) || (rightName != null)) && (namedOperator != "IS") && (namedOperator != "CONCAT"))
+            {
+                // an operand that is a variable is named in a Type mismatch, as VBScript in a procedure ("Type mismatch: 'p'" - issue #422 D5-B): the
+                // operator with the names of its operands, it converts them itself (so that a conversion that fails is named too)
+                TranslatedStatementContentDetailsWithContentType namedRight = TranslateNonOperatorSegment(segmentRight, scopeAccessInformation);
+                string Conversion(bool number, bool date, bool text) => number ? "\"NUM\"" : (date ? "\"DATE\"" : (text ? "\"STR\"" : "null"));
+                return new TranslatedStatementContentDetails(TranslatedStatementContentDetailsKind.ReturnType,
+                    ApplyReturnTypeGuarantee(
+                        $"{_supportRefName.Name}.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.OPN)}({namedOperator.ToLiteral()}, {resultLeft.TranslatedContent}, {namedRight.TranslatedContent}, {(leftName?.ToLiteral() ?? "null")}, {(rightName?.ToLiteral() ?? "null")}, {Conversion(mustConvertLeftValueToNumber, mustConvertLeftValueToDate, mustConvertLeftValueToString)}, {Conversion(mustConvertRightValueToNumber, mustConvertRightValueToDate, mustConvertRightValueToString)})",
+                        ExpressionReturnTypeOptions.Value,
+                        returnRequirements,
+                        segments[0].AllTokens.First().LineIndex
+                    ),
+                    resultLeft.VariablesAccessed.Concat(namedRight.VariablesAccessed.ToArray()).ToArray()
+                );
+            }
             if (new[] { mustConvertLeftValueToNumber, mustConvertLeftValueToDate, mustConvertLeftValueToString }.Count(v => v) > 1)
             {
                 throw new InvalidOperationException("Something went wrong in the processing, no more than one of mustConvertLeftValueToNumber, mustConvertLeftValueToDate and mustConvertLeftValueToString may be set for a comparison");
@@ -1437,7 +1462,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
                     callContext = $"{_supportRefName.Name}.{nameof(IProvideVBScriptCompatFunctionalityToIndividualRequests.STATEMENTCALL)}({callContext})";
                 // A call of the target itself (f(1), no member) of an Empty target is a Type mismatch (UnknownFn(1) is error 13, as with VBScript), not
                 // "Object required" which NnO raises - the runtime CALL reports it (issue #257)
-                string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName);
+                string renderedTarget = callName.StartsWith("CALLm0", StringComparison.Ordinal) ? targetAccessorName : RenderNnO(targetAccessorName, NameOfAGlobalForAnError(target, targetAccessorName, scopeAccessInformation));
                 callExpressionContent.Append($@"{_supportRefName.Name}.{callName}({callContext}, {renderedTarget}"); // Pass "this" as the "context" argument
                 argumentsCountRendered = 2; // (this, target
 
@@ -1549,6 +1574,43 @@ namespace Skrypton.CSharpWriter.CodeTranslation.StatementTranslation
         }
 
         private static (string BuiltInFnName, ExpressionReturnTypeOptions? ExprType) FnInfo(string fnName, ExpressionReturnTypeOptions? exprType) => (fnName, exprType);
+
+        /// <summary>
+        /// The name that an error of a global variable names, as VBScript (issue #422 D5-B): in a procedure the variable ("Object required: 'g'"), at
+        /// the top level an undeclared name ("Object required: 'undefinedVar'"); a declared global at the top level is named by its value (null here)
+        /// </summary>
+        /// <summary>
+        /// The name of an operand that VBScript names in a Type mismatch (issue #422 D5-B): a variable (not in brackets, not a call) in a procedure
+        /// ("Type mismatch: 'p'"), or an undeclared name at the top level - a declared variable at the top level is named by its value (null)
+        /// </summary>
+        private string? NameOfAVariableOperand(IExpressionSegment segment, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (!(segment is CallExpressionSegment call) || (call.MemberAccessTokens.Count != 1) || (call.Arguments.Count != 0)
+                || (call.ZeroArgumentBracketsPresence == CallExpressionSegment.ArgumentBracketPresenceOptions.Present))
+                return null;
+            IToken token = call.MemberAccessTokens.First();
+            if (!(token is NameToken) || (token is DoNotRenameNameToken) || (token is TargetCurrentClassToken) || (token is BuiltInFunctionToken))
+                return null;
+            DeclaredReferenceDetails? details = scopeAccessInformation.TryToGetDeclaredReferenceDetails((NameToken)token, _nameRewriter);
+            if ((details != null) && (details.ReferenceType != ReferenceTypeOptions.Variable))
+                return null; // a Function, a Property, a Const, a class: not a variable
+            if (scopeAccessInformation.ScopeDefiningParent is AbstractFunctionBlock)
+                return token.Content;
+            return null; // the top level: VBScript names an undeclared name too, but the operators of the top level of a script without Option Explicit stay plain (the C# of every operator) - a known difference
+        }
+
+        internal string? NameOfAGlobalForAnError(IToken target, string targetAccessorName, ScopeAccessInformation scopeAccessInformation)
+        {
+            if (!(target is NameToken) || (target is DoNotRenameNameToken) || (target is TargetCurrentClassToken) || (target is BuiltInFunctionToken))
+                return null;
+            string first = targetAccessorName.Split('.')[0];
+            if (scopeAccessInformation.ExternalDependencies.Any(dependency => string.Equals(dependency.Content, target.Content, StringComparison.OrdinalIgnoreCase)))
+                return null; // an object of the host (WScript): an object, its errors name the member
+            bool inAProcedure = scopeAccessInformation.ScopeDefiningParent is AbstractFunctionBlock;
+            if ((first == _outerRefName.Name) || (first == _envRefName.Name))
+                return (inAProcedure || (first == _envRefName.Name)) ? target.Content : null;
+            return null; // a local variable: RenderNnO names it
+        }
 
         /// <summary>
         /// This generates the content that initialises a new IProvideCallArguments instance, based upon the specified argument values. This will throw

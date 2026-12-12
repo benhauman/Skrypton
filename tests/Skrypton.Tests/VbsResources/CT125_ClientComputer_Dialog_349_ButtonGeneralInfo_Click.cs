@@ -45,38 +45,38 @@ namespace TranslatedProgram
             }
 
             Suffix = " B";
-            if (_.IF(_.GTE(_.NullableNUM(Size), (Int16)1024)))
+            if (_.IF(_.OPN("GTE", Size, (Int16)1024, "Size", null, "NUM", null)))
             {
                 Suffix = " KB";
             }
-            if (_.IF(_.GTE(_.NullableNUM(Size), 1048576)))
+            if (_.IF(_.OPN("GTE", Size, 1048576, "Size", null, "NUM", null)))
             {
                 Suffix = " MB";
             }
-            if (_.IF(_.GTE(_.NullableNUM(Size), 1073741824)))
+            if (_.IF(_.OPN("GTE", Size, 1073741824, "Size", null, "NUM", null)))
             {
                 Suffix = " GB";
             }
-            if (_.IF(_.GTE(_.NullableNUM(Size), 1099511627776d)))
+            if (_.IF(_.OPN("GTE", Size, 1099511627776d, "Size", null, "NUM", null)))
             {
                 Suffix = " TB";
             }
 
             if (_.IF(_.EQ(_.NullableSTR(Suffix), " KB")))
             {
-                Size = _.ROUND(_.DIV(Size, (Int16)1024), 2);
+                Size = _.ROUND(_.OPN("DIV", Size, (Int16)1024, "Size", null, null, null), 2);
             }
             else if (_.IF(_.EQ(_.NullableSTR(Suffix), " MB")))
             {
-                Size = _.ROUND(_.DIV(Size, 1048576), 2);
+                Size = _.ROUND(_.OPN("DIV", Size, 1048576, "Size", null, null, null), 2);
             }
             else if (_.IF(_.EQ(_.NullableSTR(Suffix), " GB")))
             {
-                Size = _.ROUND(_.DIV(Size, 1073741824), 2);
+                Size = _.ROUND(_.OPN("DIV", Size, 1073741824, "Size", null, null, null), 2);
             }
             else if (_.IF(_.EQ(_.NullableSTR(Suffix), " TB")))
             {
-                Size = _.ROUND(_.DIV(Size, 1099511627776d), 2);
+                Size = _.ROUND(_.OPN("DIV", Size, 1099511627776d, "Size", null, null, null), 2);
             }
 
             ConvertSize_retVal = _.CONCAT(Size, Suffix);
@@ -372,7 +372,7 @@ namespace TranslatedProgram
 
             hostname = _.VAL(_.CALLm1v5(this, _.NnO(_env.hlobj, null), "GetValue", "ComputerDetail.Hostname", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
 
-            if (_.IF(_.EQ(_.NullableSTR(hostname), "")))
+            if (_.IF(_.OPN("EQ", hostname, "", "hostname", null, "STR", null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", "Der Computer hat keinen Hostnamen.");
                 _.RELEASEERRORTRAPPINGTOKEN(errOn);
@@ -476,7 +476,7 @@ namespace TranslatedProgram
                     _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(dict, "dict"), "Add", _.CALLm1v0(this, _.NnO(n, "n"), "Text"), _.CALLm1v0(this, _.NnO(curnode, "curnode"), "Text"));
                 });
                 _.HANDLEERROR(errOn, () => {
-                    i = _.ADD(i, (Int16)1);
+                    i = _.OPN("ADD", i, (Int16)1, "i", null, null, null);
                 });
                 if (enumerationContent == null)
                     break;

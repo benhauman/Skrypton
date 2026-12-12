@@ -51,7 +51,7 @@ namespace TranslatedProgram
             }
 
             extendCaseSuccess = _.VAL(_.CALLm1v1(this, _outer, "TryExtendCase", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "Subject")));
-            if (_.IF(_.EQ(extendCaseSuccess, false)))
+            if (_.IF(_.OPN("EQ", extendCaseSuccess, false, "extendCaseSuccess", null, null, null)))
             {
                 _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "Extend case failed. Start new process");
                 if (_.IF(_.CALLm1v1(this, _outer, "IsFMMail", _.CALLm1v0(this, _.NnO(mailRequest, "mailRequest"), "To"))))
@@ -251,13 +251,13 @@ namespace TranslatedProgram
             refNum = "";
 
             startPos = _.VAL(_.INSTR((Int16)1, mailSubject, "[#", (Int16)1));
-            if (_.IF(_.GT(_.NullableNUM(startPos), (Int16)0)))
+            if (_.IF(_.OPN("GT", startPos, (Int16)0, "startPos", null, "NUM", null)))
             {
-                startPos = _.ADD(startPos, (Int16)2); // skip "[#"
+                startPos = _.OPN("ADD", startPos, (Int16)2, "startPos", null, null, null); // skip "[#"
                 endPos = _.VAL(_.INSTR(startPos, mailSubject, "]", (Int16)1));
-                if (_.IF(_.GT(_.NullableNUM(endPos), (Int16)0)))
+                if (_.IF(_.OPN("GT", endPos, (Int16)0, "endPos", null, "NUM", null)))
                 {
-                    refNum = _.VAL(_.MID(mailSubject, startPos, _.SUBT(endPos, startPos)));
+                    refNum = _.VAL(_.MID(mailSubject, startPos, _.OPN("SUBT", endPos, startPos, "endPos", "startPos", null, null)));
                 }
             }
             ExtractRefNumber_retVal = _.VAL(refNum);
@@ -271,7 +271,7 @@ namespace TranslatedProgram
             object retVal = null;
             _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "IsFMMail called");
             retVal = false;
-            if (_.IF(_.EQ(_.NullableSTR(mailTo), "haustechnik@helplinedemo.de")))
+            if (_.IF(_.OPN("EQ", mailTo, "haustechnik@helplinedemo.de", "mailTo", null, "STR", null)))
             {
                 retVal = true;
             }
@@ -287,7 +287,7 @@ namespace TranslatedProgram
             object retVal = null;
             _.CALLm1v1(_.STATEMENTCALL(this), _outer, "LogText", "IsHRMail called");
             retVal = false;
-            if (_.IF(_.EQ(_.NullableSTR(mailTo), "personal@helplinedemo.de")))
+            if (_.IF(_.OPN("EQ", mailTo, "personal@helplinedemo.de", "mailTo", null, "STR", null)))
             {
                 retVal = true;
             }

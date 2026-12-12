@@ -70,10 +70,10 @@ namespace TranslatedProgram
             //Anfrager der letzten SU ermitteln.
             //Retrieve the requester from the last SU.
             _outer.hlCaller = VBScriptConstants.Nothing;
-            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, null), "GetCallerLastSU", _.ARGS.Ref(_outer.hlCase, v2 => { _outer.hlCase = v2; }).Ref(_outer.hlCaller, v3 => { _outer.hlCaller = v3; }).Ref(_env.hlContext, v4 => { _env.hlContext = v4; }));
-            if (_.IF(_.EQ(_.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "IsHLObject", _.ARGS.Ref(_outer.hlCaller, v5 => { _outer.hlCaller = v5; }).Ref(_env.hlContext, v6 => { _env.hlContext = v6; })), true)))
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, "hlITIL2"), "GetCallerLastSU", _.ARGS.Ref(_outer.hlCase, v2 => { _outer.hlCase = v2; }).Ref(_outer.hlCaller, v3 => { _outer.hlCaller = v3; }).Ref(_env.hlContext, v4 => { _env.hlContext = v4; }));
+            if (_.IF(_.EQ(_.CALLm1argp(this, _.NnO(_env.hlITIL2, "hlITIL2"), "IsHLObject", _.ARGS.Ref(_outer.hlCaller, v5 => { _outer.hlCaller = v5; }).Ref(_env.hlContext, v6 => { _env.hlContext = v6; })), true)))
             {
-                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, null), "SetCaseInformation", _.ARGS.Ref(_outer.hlCaller, v7 => { _outer.hlCaller = v7; }).Ref(_outer.hlCase, v8 => { _outer.hlCase = v8; }).Ref(_env.hlContext, v9 => { _env.hlContext = v9; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.hlITIL2, "hlITIL2"), "SetCaseInformation", _.ARGS.Ref(_outer.hlCaller, v7 => { _outer.hlCaller = v7; }).Ref(_outer.hlCase, v8 => { _outer.hlCase = v8; }).Ref(_env.hlContext, v9 => { _env.hlContext = v9; }));
             }
 
             //Multiples Attribut Bestellpositionen abfragen und ggf. CI's anlegen
@@ -157,7 +157,7 @@ namespace TranslatedProgram
                     //Preiseinheit abfragen
                     _outer.CIPriceUnit = _.VAL(_.CALLm1argp(this, _.NnO(_outer.hlCase, null), "GetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.PriceUnit").Val((Int16)0).Ref(_outer.PosID, v15 => { _outer.PosID = v15; }).Val((Int16)0).Val((Int16)0)));
                     //Bestellmengenaenderung abfragen
-                    _outer.ChangedOrderQuantity = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "CheckIntegerValue", _.ARGS.Val(_.CALLm1argp(this, _.NnO(_outer.hlCase, null), "GetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v16 => { _outer.PosID = v16; }).Val((Int16)0).Val((Int16)0))).Ref(_env.hlContext, v17 => { _env.hlContext = v17; })));
+                    _outer.ChangedOrderQuantity = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlITIL2, "hlITIL2"), "CheckIntegerValue", _.ARGS.Val(_.CALLm1argp(this, _.NnO(_outer.hlCase, null), "GetValue", _.ARGS.Val("OrderRequestAttribute.OrderedCIs_CA.ChangedOrderQuantity").Val((Int16)0).Ref(_outer.PosID, v16 => { _outer.PosID = v16; }).Val((Int16)0).Val((Int16)0))).Ref(_env.hlContext, v17 => { _env.hlContext = v17; })));
                     //hlContext. Trace 1, ChangedOrderQuantity
                     if (_.IF(_.GT(_.NullableNUM(_outer.ChangedOrderQuantity), (Int16)0)))
                     {
@@ -5596,7 +5596,7 @@ namespace TranslatedProgram
             _outer.Last1SUIdx = (Int16)0;
             _outer.LastSU = "";
             //Index letzte SU
-            _outer.Last1SUIdx = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlITIL2, null), "GetLastSUIdx", _.ARGS.Ref(_outer.hlCase, v878 => { _outer.hlCase = v878; }).Ref(_env.hlContext, v879 => { _env.hlContext = v879; })));
+            _outer.Last1SUIdx = _.VAL(_.CALLm1argp(this, _.NnO(_env.hlITIL2, "hlITIL2"), "GetLastSUIdx", _.ARGS.Ref(_outer.hlCase, v878 => { _outer.hlCase = v878; }).Ref(_env.hlContext, v879 => { _env.hlContext = v879; })));
             //Index vorletzte SU
             _outer.LastSU = _.SUBT(_outer.Last1SUIdx, (Int16)1);
             _outer.DescrText = _.VAL(_.CALLm1v5(this, _.NnO(_outer.hlCase, null), "GetValue", "CaseDescription.DescriptionText", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
