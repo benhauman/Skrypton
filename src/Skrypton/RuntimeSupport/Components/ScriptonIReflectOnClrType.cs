@@ -224,6 +224,10 @@ namespace Skrypton.RuntimeSupport.Components
                     {
                         //if (invokeAttr.HasFlag(BindingFlags.InvokeMethod)) // rescue named properties setter
                         {
+                            // a method of the component with another number of arguments (d.Add 1, d.Exists()) is error 450, as with VBScript - it was
+                            // "Parameter count mismatch" of .NET (issue #422 F33)
+                            if (mtd.GetParameters().Length != (args?.Length ?? 0))
+                                throw new Exceptions.CustomException(450, Exceptions.VBScriptErrorInfo.RuntimeErrorSource, Exceptions.VBScriptErrorInfo.StandardDescription(450) ?? "");
                             return mtd.Invoke(target ?? this, args);
                         }
                     }
