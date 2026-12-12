@@ -1151,7 +1151,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (arguments == null)
                 throw new ArgumentNullException(nameof(arguments));
 
-            string[] memberAccessorsArray = members.ToArray();
+            string[] memberAccessorsArray = members.Select(WithoutBrackets).ToArray();
             if (memberAccessorsArray.Any(m => string.IsNullOrWhiteSpace(m)))
                 throw new ArgumentException("Null/blank value in members set");
 
@@ -1269,6 +1269,12 @@ namespace Skrypton.RuntimeSupport.Implementations
         }
 
         /// <summary>
+        /// The name of a member without its square brackets: o.[v] is o.v, [s] is s, as VBScript (issue #422 F53)
+        /// </summary>
+        private static string WithoutBrackets(string member) =>
+            ((member.Length > 2) && (member[0] == '[') && (member[member.Length - 1] == ']')) ? member.Substring(1, member.Length - 2) : member;
+
+        /// <summary>
         /// A call statement ("d.Count", "d("a")", "o.V") calls the member as a method, as VBScript (COM: DISPATCH_METHOD only - issue #422 T5): a
         /// property of an object that is not of the script (a component, an object of the host, Err) is error 438, a variable of a class of the script
         /// error 5; a method, a Function, a Sub and a Property Get (a method of the translated class) run. A member that the target does not have is
@@ -1327,6 +1333,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         {
             if (target == null) throw new ArgumentNullException(nameof(target));
             if (argumentProvider == null) throw new ArgumentNullException(nameof(argumentProvider));
+            optionalMemberAccessor = (optionalMemberAccessor == null) ? null : WithoutBrackets(optionalMemberAccessor);
 
             object[] arguments = argumentProvider.GetInitialValues();
             if ((optionalMemberAccessor == null) && arguments.Length == 0)

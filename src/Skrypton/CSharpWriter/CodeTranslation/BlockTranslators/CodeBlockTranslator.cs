@@ -915,6 +915,10 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         {
             if (scopeAccessInformation.ScopeDefiningParent.Scope != ScopeLocationOptions.OutermostScope)
                 return false;
+            // a variable of the scope that runs code of the run time (an external dependency of the code: its Dim, a global variable) is not declared
+            // by a ReDim of the code - "Dim a(2)" in Execute creates the array in it (issue #422 F52)
+            if (scopeAccessInformation.ExternalDependencies.Any(dependency => string.Equals(dependency.Content, name.Content, StringComparison.OrdinalIgnoreCase)))
+                return false;
             return !scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
                 .OfType<DimStatement>()
                 .SelectMany(dim => dim.Variables)

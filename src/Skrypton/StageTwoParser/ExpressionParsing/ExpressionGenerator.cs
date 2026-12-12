@@ -763,10 +763,18 @@ Part2: 'Close'
 
             List<CallSetItemExpressionSegment> callSetItemExpressionSegmentBuffer = new List<CallSetItemExpressionSegment>();
             List<IExpressionSegment> expressionSegments = new List<IExpressionSegment>();
-            foreach (IExpressionSegment segment in segments)
+            IExpressionSegment[] segmentsArray = segments.ToArray();
+            for (int index = 0; index < segmentsArray.Length; index++)
             {
+                IExpressionSegment segment = segmentsArray[index];
                 if (segment == null)
                     throw new ArgumentException("Null reference encountered in segments set");
+
+                // "(o).P", "(o).F(5)": the brackets around a name before a member do not matter (they keep a ByRef argument ByVal only) - the name
+                // and the member are one call, as VBScript; it was "Expressions with multiple segments" (issue #422 F50)
+                if ((segment is BracketedExpressionSegment bracketed) && (bracketed.Segments.Count == 1) && (bracketed.Segments.First() is CallExpressionSegment bracketedName)
+                    && ((index + 1) < segmentsArray.Length) && (segmentsArray[index + 1] is CallSetItemExpressionSegment))
+                    segment = bracketedName;
 
                 CallSetItemExpressionSegment? callExpressionSegment = segment as CallSetItemExpressionSegment;
                 if (callExpressionSegment != null)

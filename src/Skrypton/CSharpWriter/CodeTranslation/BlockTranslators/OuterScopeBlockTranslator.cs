@@ -471,7 +471,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         private bool RedefinesAName(NameToken className)
         {
             string name = className.Content.TrimStart('[').TrimEnd(']'); // [Len] is Len
-            IToken? recognisedType = AtomToken.TryToGetAsRecognisedType(name.ToUpperX(), hasLeadingWhiteSpace: false, className.LineIndex);
+            IToken? recognisedType = ((name.Length == 0) || name.Any(char.IsWhiteSpace)) ? null : AtomToken.TryToGetAsRecognisedType(name.ToUpperX(), hasLeadingWhiteSpace: false, className.LineIndex); // "[x y]" is no built-in (issue #422 F40)
             return (recognisedType is BuiltInFunctionToken)
                 || (recognisedType is BuiltInValueToken)
                 || _externalDependencies.Any(dependency => string.Equals(dependency.Content, name, StringComparison.OrdinalIgnoreCase));

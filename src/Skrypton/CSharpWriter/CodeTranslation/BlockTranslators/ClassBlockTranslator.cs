@@ -281,9 +281,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
                 inheritanceChainIfAny += "IDisposable";
             }
 
-            string sourceClassNameArg = classBlock.Name.Content == className
+            string sourceClassName = classBlock.Name.Content;
+            if ((sourceClassName.Length >= 2) && sourceClassName.StartsWith("[", StringComparison.Ordinal) && sourceClassName.EndsWith("]", StringComparison.Ordinal))
+                sourceClassName = sourceClassName.Substring(1, sourceClassName.Length - 2); // Class [x y]: TypeName is "x y", as VBScript (issue #422 F40)
+            string sourceClassNameArg = sourceClassName == className
                 ? $"nameof({className})"
-                : classBlock.Name.Content.ToLiteral();
+                : sourceClassName.ToLiteral();
 
             // The class is sealed to make the IDisposable implementation easier (where appropriate) - the recommended way to implement IDisposable
             // is for there to be a "protected virtual void Dispose(bool disposing)" method, for use by the IDisposable's public Dispose() method,

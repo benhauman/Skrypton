@@ -36,7 +36,11 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
                     // a REDIM of the script declares the variable (ReDim f(2) : f(0) = 1 - issue #231); in a procedure it is the variable of the
                     // script if there is one, so it does not declare a local variable here
                     .Where(d => (d is DimStatement) || (blocksScopeLocation == ScopeLocationOptions.OutermostScope))
-                    .SelectMany(d => d.Variables.Select(v => new ScopedNameToken(
+                    // (not a variable of the scope that runs code of the run time - an external dependency: "Dim a(2)" of Execute is a ReDim of it,
+                    // issue #422 F52)
+                    .SelectMany(d => d.Variables
+                        .Where(v => (d is DimStatement) || !scopeInformation.ExternalDependencies.Any(dependency => string.Equals(dependency.Content, v.Name.Content, StringComparison.OrdinalIgnoreCase)))
+                        .Select(v => new ScopedNameToken(
                         v.Name.ContentUpperX(),
                         v.Name.LineIndex,
                         blocksScopeLocation

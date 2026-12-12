@@ -50,6 +50,14 @@ namespace Skrypton.CSharpWriter
         internal static string TranslateChunk(CultureInfo culture, string code, IReadOnlyCollection<string> externalDependencies, IReadOnlyCollection<ExternalMemberMethodInfo> externalMemberMethods, IReadOnlyCollection<string> suppressions, ICollection<string> declaredNames, string? meName, Func<IToken[], IToken[]>? codePart = null)
         {
             ILogInformation logger = CommentsLogger(renderCommentsAboutUndeclaredVariables: true, new DelegateWrappingWarningLogger(warning => System.Diagnostics.Trace.WriteLine(warning, "Skrypton")));
+            // the names of the Dim statements of the code are variables of the scope that runs it (declared before the run): the code uses them -
+            // "Dim a(2)" (a ReDim of a) creates the array in the variable of the scope, not in a variable of the code (issue #422 F52)
+            IToken[] rawTokens = GetRawTokens(culture, code);
+            var namesOfTheScope = new List<string>();
+            Skrypton.LegacyParser.CallingScopeDeclarations.Rewrite((codePart == null) ? rawTokens : codePart(rawTokens), namesOfTheScope, meName);
+            externalDependencies = externalDependencies
+                .Concat(namesOfTheScope.Where(name => !externalDependencies.Contains(name, StringComparer.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase))
+                .ToArray();
             return TranslateCore(culture, code, externalDependencies, externalMemberMethods, OuterScopeBlockTranslator.OutputTypeOptions.Executable,
                 CreateTranslatorOptions(OuterScopeBlockTranslator.OutputTypeOptions.Executable, suppressions, TranslationIssuesCollectorDefault.Instance, undeclaredVariablesAreErrors: false),
                 logger,
