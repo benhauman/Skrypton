@@ -1695,8 +1695,8 @@ namespace TranslatedProgram
                         // 2013-02-05 TB: objRenderSettings is used by RenderBookingInfoForm to populate some hidden stay information
                         // For fuzzy stays, both nights and startdate may differ from the original requirements.
                         // For FogBugz case 7594 I added the second line below which wasn't present.
-                        _.SETm1a0(this, _.NnO(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement"), null), "VisitDate", _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")));
-                        _.SETm1a0(this, _.NnO(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement"), null), "Nights", _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
+                        _.SETm1a0(this, _.NnO(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement"), "BookingRequirement"), "VisitDate", _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "StartDate")));
+                        _.SETm1a0(this, _.NnO(_.CALLm1v0(this, _.NnO(objRenderSettings, "objRenderSettings"), "BookingRequirement"), "BookingRequirement"), "Nights", _.VAL(_.CALLm1v0(this, _.NnO(objFuzzyStay, "objFuzzyStay"), "Nights")));
 
                         // 2014-03-12 DWR: We need to pass the Search Industry Classification into the form rendering code for VB Polling Products so that the
                         // Polling Exist can generate the deep link correctly. An Eviivo Configset can be set up with zero, meaning support either 1 OR 9. The

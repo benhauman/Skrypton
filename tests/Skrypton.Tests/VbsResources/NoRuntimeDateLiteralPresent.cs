@@ -15,7 +15,7 @@ namespace TranslatedProgram
         {
             var _env = env ?? throw new ArgumentNullException(nameof(env));
             var _outer = globalReferences ?? throw new ArgumentNullException(nameof(globalReferences));
-            if (_.IF(_.EQ(_.NullableDATE(_env.a), _.DateLiteralParser.Parse("29 5 2015"))))
+            if (_.IF(_.OPN("EQ", _env.a, _.DateLiteralParser.Parse("29 5 2015"), "a", null, "DATE", null)))
             {
             }
         }
