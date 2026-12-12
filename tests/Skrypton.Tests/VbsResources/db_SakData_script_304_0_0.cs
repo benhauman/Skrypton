@@ -125,7 +125,7 @@ namespace TranslatedProgram
             object text_vref = text;
             try
             {
-                _.CALLm1argp(this, _.NnO(hlContext, "hlContext"), "trace", _.ARGS.Val((Int16)1).Ref(text_vref, v5 => { text_vref = v5; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlContext, "hlContext"), "trace", _.ARGS.Val((Int16)1).Ref(text_vref, v5 => { text_vref = v5; }));
             }
             finally { text = text_vref; }
         }
@@ -143,7 +143,7 @@ namespace TranslatedProgram
             strAttrValue = "";
             strAttrValue = _.VAL(_.CALLm0argp(this, dict, _.ARGS.Val("DefValue")));
 
-            _.CALLm1argp(this, _.NnO(hlObject, "hlObject"), "SetValue", _.ARGS.Ref(AttrDef, v6 => { AttrDef = v6; }).Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strAttrValue, v7 => { strAttrValue = v7; }));
+            _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObject, "hlObject"), "SetValue", _.ARGS.Ref(AttrDef, v6 => { AttrDef = v6; }).Val((Int16)0).Val((Int16)0).Val((Int16)0).Ref(strAttrValue, v7 => { strAttrValue = v7; }));
         }
         //---------------------------------------------------------------
         public object IsHLObject(ref object hlContext, ref object hlObject)
@@ -158,7 +158,7 @@ namespace TranslatedProgram
             object hlContext_vref2 = hlContext;
             try
             {
-                _.CALLm1argp(this, _outer, "Trace", _.ARGS.Ref(hlContext_vref2, v8 => { hlContext_vref2 = v8; }).Val(_.CONCAT("Type ", _.VARTYPE(hlObject))));
+                _.CALLm1argp(_.STATEMENTCALL(this), _outer, "Trace", _.ARGS.Ref(hlContext_vref2, v8 => { hlContext_vref2 = v8; }).Val(_.CONCAT("Type ", _.VARTYPE(hlObject))));
             }
             finally { hlContext = hlContext_vref2; }
             IsHLObject_retVal = _.VAL(_.AND(_.EQ(_.ISOBJECT(hlObject), true), _.EQ(_.IS(hlObject, VBScriptConstants.Nothing), false)));
@@ -353,7 +353,7 @@ namespace TranslatedProgram
                     object hlContext_vref9 = hlContext, hlPerson_vref = hlPerson, dict_vref4 = dict;
                     try
                     {
-                        _.CALLm1argp(this, _outer, "SetPersonInformation", _.ARGS.Ref(hlContext_vref9, v35 => { hlContext_vref9 = v35; }).Ref(hlPerson_vref, v36 => { hlPerson_vref = v36; }).Ref(dict_vref4, v37 => { dict_vref4 = v37; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _outer, "SetPersonInformation", _.ARGS.Ref(hlContext_vref9, v35 => { hlContext_vref9 = v35; }).Ref(hlPerson_vref, v36 => { hlPerson_vref = v36; }).Ref(dict_vref4, v37 => { dict_vref4 = v37; }));
                     }
                     finally { hlContext = hlContext_vref9; hlPerson = hlPerson_vref; dict = dict_vref4; }
                 }
@@ -391,7 +391,7 @@ namespace TranslatedProgram
                     object hlContext_vref11 = hlContext;
                     try
                     {
-                        _.CALLm1argp(this, _outer, "Trace", _.ARGS.Ref(hlContext_vref11, v40 => { hlContext_vref11 = v40; }).Ref(strErrMsg, v41 => { strErrMsg = v41; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _outer, "Trace", _.ARGS.Ref(hlContext_vref11, v40 => { hlContext_vref11 = v40; }).Ref(strErrMsg, v41 => { strErrMsg = v41; }));
                     }
                     finally { hlContext = hlContext_vref11; }
                     //hlContext.abortcommand strErrMsg
@@ -402,19 +402,19 @@ namespace TranslatedProgram
                     personName = _.CONCAT(personName, ", ");
                     personName = _.CONCAT(personName, _.CALLm1v5(this, _.NnO(personOfAgent, "personOfAgent"), "GetValue", "PersonGeneral.GivenName", (Int16)0, (Int16)0, (Int16)0, (Int16)0));
                 }
-                _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangedBy").Val((Int16)0).Ref(contentID, v42 => { contentID = v42; }).Val((Int16)0).Ref(personName, v43 => { personName = v43; }));
-                _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangedByAgentID").Val((Int16)0).Ref(contentID, v44 => { contentID = v44; }).Val((Int16)0).Ref(agentID, v45 => { agentID = v45; }));
-                _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangeDate").Val((Int16)0).Ref(contentID, v46 => { contentID = v46; }).Val((Int16)0).Val(_.NOW()));
-                _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnit").Val((Int16)0).Ref(contentID, v47 => { contentID = v47; }).Val((Int16)0).Ref(orgUnitName, v48 => { orgUnitName = v48; }));
-                _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnitID").Val((Int16)0).Ref(contentID, v49 => { contentID = v49; }).Val((Int16)0).Val(_.CALLm1argp(this, _.NnO(hlObjectA, "hlObjectA"), "GetID", _.ARGS.ForceBrackets())));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangedBy").Val((Int16)0).Ref(contentID, v42 => { contentID = v42; }).Val((Int16)0).Ref(personName, v43 => { personName = v43; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangedByAgentID").Val((Int16)0).Ref(contentID, v44 => { contentID = v44; }).Val((Int16)0).Ref(agentID, v45 => { agentID = v45; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryChangeDate").Val((Int16)0).Ref(contentID, v46 => { contentID = v46; }).Val((Int16)0).Val(_.NOW()));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnit").Val((Int16)0).Ref(contentID, v47 => { contentID = v47; }).Val((Int16)0).Ref(orgUnitName, v48 => { orgUnitName = v48; }));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryOrgUnitID").Val((Int16)0).Ref(contentID, v49 => { contentID = v49; }).Val((Int16)0).Val(_.CALLm1argp(this, _.NnO(hlObjectA, "hlObjectA"), "GetID", _.ARGS.ForceBrackets())));
 
                 if (_.IF(_.EQ(created, true)))
                 {
-                    _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryAction").Val((Int16)0).Ref(contentID, v50 => { contentID = v50; }).Val((Int16)0).Val("HistoryActionCreated"));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryAction").Val((Int16)0).Ref(contentID, v50 => { contentID = v50; }).Val((Int16)0).Val("HistoryActionCreated"));
                 }
                 else
                 {
-                    _.CALLm1argp(this, _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryAction").Val((Int16)0).Ref(contentID, v51 => { contentID = v51; }).Val((Int16)0).Val("HistoryActionDeleted"));
+                    _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlObjectB, "hlObjectB"), "SetValue", _.ARGS.Val("AssocHistory.HistoryInformation_CA.HistoryAction").Val((Int16)0).Ref(contentID, v51 => { contentID = v51; }).Val((Int16)0).Val("HistoryActionDeleted"));
                 }
             }
         }
@@ -648,7 +648,7 @@ namespace TranslatedProgram
                     object hlContext_vref17 = hlContext, pDict_vref3 = pDict;
                     try
                     {
-                        _.CALLm1argp(this, _outer, "CalcAllLicCounter", _.ARGS.Ref(hlContext_vref17, v68 => { hlContext_vref17 = v68; }).Ref(pDict_vref3, v69 => { pDict_vref3 = v69; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _outer, "CalcAllLicCounter", _.ARGS.Ref(hlContext_vref17, v68 => { hlContext_vref17 = v68; }).Ref(pDict_vref3, v69 => { pDict_vref3 = v69; }));
                     }
                     finally { hlContext = hlContext_vref17; pDict = pDict_vref3; }
                 }
@@ -657,7 +657,7 @@ namespace TranslatedProgram
                     object hlContext_vref18 = hlContext, pDict_vref4 = pDict;
                     try
                     {
-                        _.CALLm1argp(this, _outer, "CalcFolderLicCounter", _.ARGS.Ref(hlContext_vref18, v70 => { hlContext_vref18 = v70; }).Ref(pDict_vref4, v71 => { pDict_vref4 = v71; }));
+                        _.CALLm1argp(_.STATEMENTCALL(this), _outer, "CalcFolderLicCounter", _.ARGS.Ref(hlContext_vref18, v70 => { hlContext_vref18 = v70; }).Ref(pDict_vref4, v71 => { pDict_vref4 = v71; }));
                     }
                     finally { hlContext = hlContext_vref18; pDict = pDict_vref4; }
                 }
@@ -666,13 +666,13 @@ namespace TranslatedProgram
             object pDict_vref5 = pDict;
             try
             {
-                _.CALLm1argp(this, _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.ReferenceLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref5, _.ARGS.Val("SumRefLicCounter")));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.ReferenceLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref5, _.ARGS.Val("SumRefLicCounter")));
             }
             finally { pDict = pDict_vref5; }
             object pDict_vref6 = pDict;
             try
             {
-                _.CALLm1argp(this, _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.InstalledLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref6, _.ARGS.Val("SumInstLicCounter")));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.InstalledLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref6, _.ARGS.Val("SumInstLicCounter")));
             }
             finally { pDict = pDict_vref6; }
 
@@ -692,7 +692,7 @@ namespace TranslatedProgram
             object pDict_vref7 = pDict;
             try
             {
-                _.CALLm1argp(this, _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.FreeLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref7, _.ARGS.Val("SumFreeLicCounter")));
+                _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(hlSWFolder, "hlSWFolder"), "SetValue", _.ARGS.Val("SoftwareLicenseCounter.FreeLicenseCount").Val((Int16)0).Val((Int16)0).Val((Int16)0).RefIfArray(pDict_vref7, _.ARGS.Val("SumFreeLicCounter")));
             }
             finally { pDict = pDict_vref7; }
 

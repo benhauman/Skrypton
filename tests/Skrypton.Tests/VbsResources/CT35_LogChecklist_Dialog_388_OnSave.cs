@@ -21,16 +21,16 @@ namespace TranslatedProgram
             _.SETm1a0(this, _.NnO(_env.objRegEx, null), "Global", true);
             _.SETm1a0(this, _.NnO(_env.objRegEx, null), "Pattern", "[^A-Z0-9][^\\:][^\\/][^\\.][^\\S][^\\?][^\\€][^\\@]");
 
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 1 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist1URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 2 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist2URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 3 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist3URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 4 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist4URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 5 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist5URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 6 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist6URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 7 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist7URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 8 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist8URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 9 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist9URL, null), "Text"));
-            _.CALLm1v2(this, _.NnO(_env.dict, null), "Add", "Checkliste 10 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist10URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 1 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist1URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 2 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist2URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 3 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist3URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 4 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist4URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 5 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist5URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 6 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist6URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 7 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist7URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 8 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist8URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 9 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist9URL, null), "Text"));
+            _.CALLm1v2(_.STATEMENTCALL(this), _.NnO(_env.dict, null), "Add", "Checkliste 10 URL", _.CALLm1v0(this, _.NnO(_env.TextBoxChecklist10URL, null), "Text"));
 
             var enumerationContent = _.ENUMERABLE(_env.dict).GetEnumerator();
             while (true)
@@ -49,8 +49,8 @@ namespace TranslatedProgram
                     {
                         _outer.errMsg = _.VAL(_.CALLm1v1(this, _.NnO(_env.model, null), "Translate", "#ERR_Checklists_InvalidChars"));
                         _outer.errMsg = _.REPLACE(_outer.errMsg, "{0}", _outer.element);
-                        _.CALLm1argp(this, _.NnO(_env.model, null), "MsgBox", _.ARGS.Ref(_outer.errMsg, v3 => { _outer.errMsg = v3; }));
-                        _.CALLm2v1(this, _.NnO(_env.model, null), "CurrentCommand", "Abort", "OnSave");
+                        _.CALLm1argp(_.STATEMENTCALL(this), _.NnO(_env.model, null), "MsgBox", _.ARGS.Ref(_outer.errMsg, v3 => { _outer.errMsg = v3; }));
+                        _.CALLm2v1(_.STATEMENTCALL(this), _.NnO(_env.model, null), "CurrentCommand", "Abort", "OnSave");
                     }
                 }
             }

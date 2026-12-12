@@ -1125,9 +1125,12 @@ namespace Skrypton.RuntimeSupport.Implementations
             // Note: The arguments are evaluated here before the CALL is attempted - so if the target or members are invalid then this is only
             // determined AFTER processing the arguments. This is correct behaviour (consistent with VBScript).
             object[] arguments = argumentProvider.GetInitialValues();
+            bool isStatement = context is StatementCallContext; // a call statement (issue #422 T5)
+            if (context is StatementCallContext statement)
+                context = statement.Context;
             try
             {
-                return CALLCore(context, target, members, arguments, argumentProvider, line);
+                return CALLCore(context, target, members, arguments, argumentProvider, line, isStatement);
             }
             finally
             {
@@ -1140,7 +1143,7 @@ namespace Skrypton.RuntimeSupport.Implementations
         /// <summary>
         /// Note: The arguments array elements may be mutated if the call target has "ref" method arguments.
         /// </summary>
-        private object? CALLCore(object? context, object? target, IEnumerable<string> members, object[] arguments, IProvideCallArguments argumentProvider, int callerLineNum)
+        private object? CALLCore(object? context, object? target, IEnumerable<string> members, object[] arguments, IProvideCallArguments argumentProvider, int callerLineNum, bool isStatement = false)
         {
             if (members == null)
                 throw new ArgumentNullException(nameof(members));
@@ -1228,6 +1231,19 @@ namespace Skrypton.RuntimeSupport.Implementations
             // 3. If it's not an IDispatch reference, then the arguments will be passed to a method or indexed property that will accept them,
             //    taking into account the IsDefault attribute
             bool allowPrivateAccess = AllowPrivateMemberAccess(context, target);
+            if (isStatement)
+            {
+                // a call statement calls the member as a method, as VBScript (issue #422 T5): the members before the last one are read
+                IEnumerable<string> before = memberAccessorsArray.Take(Math.Max(0, memberAccessorsArray.Length - 1));
+                object? statementTarget = (memberAccessorsArray.Length > 1) ? WalkMemberAccessors(target, before, allowPrivateAccess, onlyConsiderMethods: false) : target;
+                string? last = (memberAccessorsArray.Length == 0) ? null : memberAccessorsArray[memberAccessorsArray.Length - 1];
+                if (statementTarget == null)
+                    throw ObjectRequiredException.ForScriptTarget(ScriptTargetForObjectRequired(statementTarget), $"target of '{last}'");
+                if ((statementTarget != target) && (IsVBScriptNothing(statementTarget) || (!statementTarget.GetType().IsArray && IsVBScriptValueType(statementTarget))))
+                    throw ObjectRequiredException.ForScriptTarget(ScriptTargetForObjectRequired(statementTarget), $"target of '{last}'");
+                ThrowIfNotCalledByAStatement(statementTarget, last);
+                return InvokeGetter(statementTarget, last, arguments, allowPrivateAccess, onlyConsiderMethods: true);
+            }
             if (memberAccessorsArray.Length == 0 && arguments.Length != 0)
                 return InvokeGetter(target, null, arguments, allowPrivateAccess, onlyConsiderMethods: false);
 
@@ -1249,6 +1265,53 @@ namespace Skrypton.RuntimeSupport.Implementations
             if (target == null)
                 throw new ArgumentException("Unable to access member \"" + finalMemberAccessor + "\" on null reference");
             return InvokeGetter(target, finalMemberAccessor, arguments, allowPrivateAccess, onlyConsiderMethods: false);
+        }
+
+        /// <summary>
+        /// A call statement ("d.Count", "d("a")", "o.V") calls the member as a method, as VBScript (COM: DISPATCH_METHOD only - issue #422 T5): a
+        /// property of an object that is not of the script (a component, an object of the host, Err) is error 438, a variable of a class of the script
+        /// error 5; a method, a Function, a Sub and a Property Get (a method of the translated class) run. A member that the target does not have is
+        /// left to the call (438)
+        /// </summary>
+        private static void ThrowIfNotCalledByAStatement(object target, string? name)
+        {
+            if ((target is Delegate) || (target is Array) || IDispatchAccess.ImplementsIDispatch(target, out _))
+                return; // COM: the call with DISPATCH_METHOD
+            Type type = target.GetType();
+            bool ofTheScript = IsCodeOfTheScript(type); // not a component: it has a SourceClassName for TypeName too
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
+            if (name == null)
+            {
+                // the default member ("d("a")"): a class of the script has a Property Get / Function as its default (a method); an object its
+                // DefaultMember or the member with DISPID 0
+                if (ofTheScript)
+                    return;
+                name = type.GetCustomAttribute<DefaultMemberAttribute>(inherit: true)?.MemberName
+                    ?? type.GetMembers(flags).FirstOrDefault(member => member.GetCustomAttribute<DispIdAttribute>()?.Value == 0)?.Name;
+                if (name == null)
+                    return;
+            }
+            MemberInfo[] members = type.GetMember(name, flags); // the members of the type (IReflect of a component lists only those with a DISPID)
+            if (ofTheScript && (members.Length == 0))
+                members = type.GetMember("rewritten_" + name, flags); // a name of a C# keyword (issue #385)
+            if ((members.Length == 0) || members.Any(member => member is MethodInfo))
+                return;
+            if (ofTheScript)
+                throw new InvalidProcedureCallOrArgumentException($"a call statement of the variable '{name}' of a class of the script");
+            PropertyCallStatementErrorAttribute? error = type.GetCustomAttribute<PropertyCallStatementErrorAttribute>(inherit: true);
+            if (error != null)
+            {
+                // the error of the COM object of the component (ADODB 450, htmlfile 445, ..) - 0: it reads the property (Outlook, WinHttp)
+                if (error.Number == 0)
+                    return;
+                string description = (error.Description.Length > 0)
+                    ? string.Format(CultureInfo.InvariantCulture, error.Description, members[0].Name)
+                    : (Exceptions.VBScriptErrorInfo.StandardDescription(error.Number) ?? "");
+                throw new Exceptions.CustomException(error.Number, (error.Source.Length > 0) ? error.Source : Exceptions.VBScriptErrorInfo.RuntimeErrorSource, description);
+            }
+            ObjectDoesNotSupportPropertyOrMemberException property = new ObjectDoesNotSupportPropertyOrMemberException($"a call statement of the property '{name}'");
+            property.Data[Exceptions.VBScriptErrorInfo.MemberNameDataKey] = name; // "Object doesn't support this property or method: 'Count'"
+            throw property;
         }
 
         /// <summary>

@@ -23,6 +23,7 @@ namespace Skrypton.RuntimeSupport.Components
     [SourceClassName("Application")] // TypeName(CreateObject("Outlook.Application")) (as with Windows VBScript)
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
+    [PropertyCallStatementError(0)] // a property as a call statement ("ol.Name") reads it, as Outlook (verified with cscript - issue #422 T5)
     internal sealed class ScriptonOutlookApplication : ScriptonIReflectOnClrType
     {
         public const string ProgId = "Outlook.Application";

@@ -5,4 +5,4 @@
             _.RAISEERROR(VBScriptConstants.vbObjectError, "Source", "Test", "Bonus Argument");
             _.CLEARANYERROR();
             _.CLEARANYERROR();
-            _.CALLm1v1(this, _, "CLEARANYERROR", "Bonus Argument");
+            _.CALLm1v1(_.STATEMENTCALL(this), _, "CLEARANYERROR", "Bonus Argument");

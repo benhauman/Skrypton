@@ -2432,6 +2432,8 @@ namespace Skrypton.RuntimeSupport.Implementations
         // The code that is known when the script is translated is translated with the script (issue #256); code of the run time is not implemented
         // yet. Execute / ExecuteGlobal of a value that is not a string (Empty, Null, a number) is a Type mismatch, Execute "" does nothing; Eval(Empty)
         // is Empty (as Windows VBScript)
+        public object STATEMENTCALL(object? context) => new StatementCallContext(context);
+
         public void CALLSTATEMENT(object value)
         {
             // Nothing and the values that are not objects: Type mismatch (verified with cscript - issue #328)

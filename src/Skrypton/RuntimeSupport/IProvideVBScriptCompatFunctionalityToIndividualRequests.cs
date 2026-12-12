@@ -269,6 +269,11 @@ namespace Skrypton.RuntimeSupport
         /// a string, Null, an array) or Nothing is 13 Type mismatch
         /// </summary>
         void CALLSTATEMENT(object value);
+        /// <summary>
+        /// The context of a call statement with a member or arguments ("d.Count", "o.M 1", "d("a")") for CALL: the member is called as a method, as
+        /// VBScript does (COM: DISPATCH_METHOD) - a property of an object is error 438, a variable of a class of the script error 5 (issue #422 T5)
+        /// </summary>
+        object STATEMENTCALL(object? context);
         object EVAL(object value);
         object EXECUTE(object value);
         object EXECUTEGLOBAL(object value);
