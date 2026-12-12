@@ -263,15 +263,8 @@ internal static class KnownTextResolver
             "SELECT", "CASE",
             "FOR", "EACH", "NEXT", "TO",
             "DO", "WHILE", "UNTIL", "LOOP", "WEND",
-            "RANDOMIZE",
             "REM",
-            "GET",
-
-            // This is a keyword, not a function, since built-in functions all take by-val arguments
-            // while this would be an exception if it was identified as a function (relying upon all
-            // built-in functions only taking by-val arguments allows for some shortcuts in the
-            // translation process)
-            "ERASE"
+            "GET"
         }
 
     ).ToArray();
@@ -297,7 +290,10 @@ internal static class KnownTextResolver
     private static readonly KnownTextContent[] k_ContextDependentKeyword = StringContentCollectionCreate(
         new string[]
         {
-            "EXPLICIT", "PROPERTY", "DEFAULT", "STEP", "ERROR"
+            "EXPLICIT", "PROPERTY", "DEFAULT", "STEP", "ERROR",
+            // statements that may be names, as VBScript: "Dim Erase", "Sub Randomize" (issue #422 F39) - an Erase / Randomize statement is recognised
+            // by its handler at the start of a statement
+            "ERASE", "RANDOMIZE"
         }
 
     ).ToArray();
