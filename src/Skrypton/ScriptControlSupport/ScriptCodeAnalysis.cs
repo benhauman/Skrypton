@@ -178,7 +178,7 @@ namespace Skrypton.ScriptControlSupport
                 {
                     if (IsUsed(name.Content, procedure, new HashSet<IToken> { name }, allTokens) || (name.GetColumnIndex() < 0))
                         continue;
-                    yield return Hint(UnusedVariableCode, $"The variable '{name.Content}' is declared but never used", name, lines, RemoveDeclarationFix(dim, names, name, lines));
+                    yield return Hint(UnusedVariableCode, $"The variable '{name.Content}' is declared but never used", name, lines, RemoveDeclarationFix(statements, dim, names, name, lines));
                 }
             }
         }
@@ -213,32 +213,64 @@ namespace Skrypton.ScriptControlSupport
         /// The fix of an unused variable: the Dim statement without it - the whole statement if it is its only name, else the name with its dimensions and
         /// one separator
         /// </summary>
-        private static ScriptFix[] RemoveDeclarationFix(Statement dim, List<IToken> names, IToken name, string[] lines)
+        private static ScriptFix[] RemoveDeclarationFix(List<Statement> statements, Statement dim, List<IToken> names, IToken name, string[] lines)
         {
-            IToken first = dim.Tokens[0];
-            IToken last = dim.Tokens[dim.Tokens.Length - 1];
-            if ((first.LineIndex != last.LineIndex) || (first.GetColumnIndex() < 0) || (last.GetColumnIndex() < 0) || (last is StringToken) || (last is DateLiteralToken))
-                return Array.Empty<ScriptFix>();
-            int line = first.LineIndex;
-            int start;
-            int end;
-            if (names.Count == 1)
-            {
-                start = first.GetColumnIndex();
-                end = last.GetColumnIndex() + last.Content.Length;
-            }
-            else
-            {
-                int position = names.IndexOf(name);
-                start = (position == names.Count - 1) ? SeparatorBefore(dim, name) : name.GetColumnIndex();
-                end = (position == names.Count - 1) ? EndOfDeclaration(dim) : names[position + 1].GetColumnIndex();
-                if ((start < 0) || (end < 0))
-                    return Array.Empty<ScriptFix>();
-            }
-            if ((line < 1) || (line > lines.Length) || (end > lines[line - 1].Length) || (end <= start))
-                return Array.Empty<ScriptFix>();
             string title = (names.Count == 1) ? "Remove the declaration" : $"Remove '{name.Content}' from the declaration";
-            return new[] { new ScriptFix(title, isPreferred: true, new[] { new ScriptTextEdit(line, start, end - start, "") }) };
+            ScriptFix? fix = Fix(title, isPreferred: true, statements, lines, RemovalOfTheDeclaration(dim, names, name), new Dictionary<Statement, string>());
+            return (fix == null) ? Array.Empty<ScriptFix>() : new[] { fix };
+        }
+
+        /// <summary>
+        /// How a name goes from its Dim: the whole statement (Removal.Statement) if it is its only name, else an edit of the statement (Removal.Edit) - the
+        /// name with its dimensions and one separator; neither if the Dim is not on one line
+        /// </summary>
+        private static Removal RemovalOfTheDeclaration(Statement dim, List<IToken> names, IToken name)
+        {
+            if (!IsOnOneLine(dim))
+                return new Removal(null, null);
+            if (names.Count == 1)
+                return new Removal(dim, null);
+            int position = names.IndexOf(name);
+            int start = (position == names.Count - 1) ? SeparatorBefore(dim, name) : name.GetColumnIndex();
+            int end = (position == names.Count - 1) ? dim.Tokens[dim.Tokens.Length - 1].GetEndColumnIndex() : names[position + 1].GetColumnIndex();
+            return ((start < 0) || (end <= start)) ? new Removal(null, null) : new Removal(null, new LineEdit(dim.Tokens[0].LineIndex, start, end, ""));
+        }
+
+        private sealed class Removal
+        {
+            public Removal(Statement? statement, LineEdit? edit)
+            {
+                Statement = statement;
+                Edit = edit;
+            }
+
+            public Statement? Statement { get; }
+
+            public LineEdit? Edit { get; }
+
+            public bool IsPossible => (Statement != null) || (Edit != null);
+        }
+
+        /// <summary>
+        /// A replacement of the columns from Start to End (exclusive) of a line (1-based) with a text
+        /// </summary>
+        private sealed class LineEdit
+        {
+            public LineEdit(int line, int start, int end, string text)
+            {
+                Line = line;
+                Start = start;
+                End = end;
+                Text = text;
+            }
+
+            public int Line { get; }
+
+            public int Start { get; }
+
+            public int End { get; }
+
+            public string Text { get; }
         }
 
         private static int SeparatorBefore(Statement dim, IToken name)
@@ -252,10 +284,96 @@ namespace Skrypton.ScriptControlSupport
             return -1;
         }
 
-        private static int EndOfDeclaration(Statement dim)
+        /// <summary>
+        /// Whether the statement is on one line (not continued with "_") and its first and last token have their columns
+        /// </summary>
+        private static bool IsOnOneLine(Statement statement)
         {
-            IToken last = dim.Tokens[dim.Tokens.Length - 1];
-            return (last.GetColumnIndex() < 0) ? -1 : last.GetColumnIndex() + last.Content.Length; // the last name of the statement: up to its end
+            IToken first = statement.Tokens[0];
+            IToken last = statement.Tokens[statement.Tokens.Length - 1];
+            return (first.LineIndex == last.LineIndex) && (first.GetColumnIndex() >= 0) && (last.GetEndColumnIndex() >= 0);
+        }
+
+        /// <summary>
+        /// A fix that removes statements and replaces others (each on one line) and makes other edits: a removed statement goes with one ":" that
+        /// separates it from a statement on its line; null if a statement is not on one line or is in a single-line If, or the edits overlap
+        /// </summary>
+        private static ScriptFix? Fix(string title, bool isPreferred, List<Statement> statements, string[] lines, Removal declaration, Dictionary<Statement, string> replacements, params Statement[] removals)
+        {
+            if (!declaration.IsPossible)
+                return null;
+            HashSet<Statement> removed = new HashSet<Statement>(removals);
+            if (declaration.Statement != null)
+                removed.Add(declaration.Statement);
+            List<LineEdit> edits = new List<LineEdit>();
+            if (declaration.Edit != null)
+                edits.Add(declaration.Edit);
+            foreach (Statement statement in removed.Concat(replacements.Keys))
+            {
+                if (!IsOnOneLine(statement) || IsInASingleLineIf(statements, statement))
+                    return null;
+            }
+            foreach (KeyValuePair<Statement, string> replacement in replacements)
+            {
+                Statement statement = replacement.Key;
+                edits.Add(new LineEdit(statement.Tokens[0].LineIndex, statement.Tokens[0].GetColumnIndex(), statement.Tokens[statement.Tokens.Length - 1].GetEndColumnIndex(), replacement.Value));
+            }
+            // the removed statements, in runs of statements next to each other on a line: with the ":" before the run (after a statement on its
+            // line), else with the ":" after it (before a statement on its line), else up to the end of its last statement (its indentation and a
+            // comment after it stay)
+            for (int index = 0; index < statements.Count; index++)
+            {
+                if (!removed.Contains(statements[index]))
+                    continue;
+                int line = statements[index].Tokens[0].LineIndex;
+                int last = index;
+                while ((last + 1 < statements.Count) && removed.Contains(statements[last + 1]) && (statements[last + 1].Tokens[0].LineIndex == line))
+                    last++;
+                Statement? before = (index > 0) ? statements[index - 1] : null;
+                Statement? after = (last + 1 < statements.Count) ? statements[last + 1] : null;
+                int end = statements[last].Tokens[statements[last].Tokens.Length - 1].GetEndColumnIndex();
+                if ((before != null) && (before.Tokens[before.Tokens.Length - 1].LineIndex == line))
+                    edits.Add(new LineEdit(line, before.Tokens[before.Tokens.Length - 1].GetEndColumnIndex(), end, ""));
+                else if ((after != null) && (after.Tokens[0].LineIndex == line))
+                    edits.Add(new LineEdit(line, statements[index].Tokens[0].GetColumnIndex(), after.Tokens[0].GetColumnIndex(), ""));
+                else
+                    edits.Add(new LineEdit(line, statements[index].Tokens[0].GetColumnIndex(), end, ""));
+                index = last;
+            }
+            // the edits of a line that touch become one edit
+            List<ScriptTextEdit> textEdits = new List<ScriptTextEdit>();
+            foreach (IGrouping<int, LineEdit> line in edits.GroupBy(e => e.Line).OrderBy(g => g.Key))
+            {
+                if ((line.Key < 1) || (line.Key > lines.Length))
+                    return null;
+                int length = lines[line.Key - 1].Length;
+                List<LineEdit> merged = new List<LineEdit>();
+                foreach (LineEdit edit in line.OrderBy(e => e.Start))
+                {
+                    if ((edit.Start < 0) || (edit.End < edit.Start) || (edit.End > length))
+                        return null;
+                    LineEdit? previous = (merged.Count > 0) ? merged[merged.Count - 1] : null;
+                    if ((previous != null) && (edit.Start < previous.End))
+                        return null; // they overlap
+                    if ((previous != null) && (edit.Start == previous.End))
+                        merged[merged.Count - 1] = new LineEdit(line.Key, previous.Start, edit.End, previous.Text + edit.Text);
+                    else
+                        merged.Add(edit);
+                }
+                textEdits.AddRange(merged.Where(e => (e.End > e.Start) || (e.Text.Length > 0)).Select(e => new ScriptTextEdit(e.Line, e.Start, e.End - e.Start, e.Text)));
+            }
+            return (textEdits.Count == 0) ? null : new ScriptFix(title, isPreferred, textEdits);
+        }
+
+        /// <summary>
+        /// Whether the statement may be a part of a single-line If ("If c Then x = 1 : y = 2", "Else x = 1"): it is one, or an If, ElseIf or Else is
+        /// before it on its line
+        /// </summary>
+        private static bool IsInASingleLineIf(List<Statement> statements, Statement statement)
+        {
+            int line = statement.Tokens[0].LineIndex;
+            return statements.Take(statement.Index + 1).Reverse().TakeWhile(s => s.Tokens[s.Tokens.Length - 1].LineIndex == line)
+                .Any(s => s.IsWord(0, "IF") || s.IsWord(0, "ELSEIF") || s.IsWord(0, "ELSE"));
         }
 
         /// <summary>
@@ -609,11 +727,12 @@ namespace Skrypton.ScriptControlSupport
             foreach (Statement dim in statements.Where(s => (s.Procedure >= 0) && s.IsWord(0, "DIM")))
             {
                 Statement[] procedure = statements.Where(s => (s.Procedure == dim.Procedure) && (s != dim)).ToArray();
-                foreach (IToken name in DeclaredNames(dim))
+                List<IToken> names = DeclaredNames(dim);
+                foreach (IToken name in names)
                 {
                     if (name.GetColumnIndex() < 0)
                         continue;
-                    bool isAssigned = false;
+                    List<Assignment> assignments = new List<Assignment>();
                     bool isRead = false;
                     foreach (Statement statement in procedure)
                     {
@@ -625,15 +744,165 @@ namespace Skrypton.ScriptControlSupport
                             int start = ((index > 0) && statement.IsWord(index - 1, "SET")) ? index - 1 : index; // "Set x = o"
                             bool startsAStatement = (start == 0) || statement.IsWord(start - 1, "THEN") || statement.IsWord(start - 1, "ELSE"); // "If c Then x = 1"
                             bool isAssignment = startsAStatement && (index + 1 < statement.Tokens.Length) && IsEquals(statement.Tokens[index + 1]);
-                            isAssigned |= isAssignment;
+                            if (isAssignment)
+                                assignments.Add(new Assignment(statement, start, statement.Tokens.Skip(index + 2).ToArray()));
                             isRead |= !isAssignment;
                         }
                     }
-                    if (!isAssigned || isRead || IsUsed(name.Content, Array.Empty<Statement>(), new HashSet<IToken>(), allTokens))
+                    if ((assignments.Count == 0) || isRead || IsUsed(name.Content, Array.Empty<Statement>(), new HashSet<IToken>(), allTokens))
                         continue; // SKY201 when it is never used
-                    yield return Hint(AssignedButNeverReadCode, $"The variable '{name.Content}' is assigned but never read", name, lines, Array.Empty<ScriptFix>());
+                    yield return Hint(AssignedButNeverReadCode, $"The variable '{name.Content}' is assigned but never read", name, lines, RemoveTheAssignmentsFix(statements, dim, names, name, assignments, lines));
                 }
             }
+        }
+
+        /// <summary>
+        /// An assignment to a variable ("x = 1", "Set x = o"): its statement, the index of its first token there (Set or the name) and its value
+        /// </summary>
+        private sealed class Assignment
+        {
+            public Assignment(Statement statement, int start, IToken[] value)
+            {
+                Statement = statement;
+                Start = start;
+                Value = value;
+            }
+
+            public Statement Statement { get; }
+
+            public int Start { get; }
+
+            public IToken[] Value { get; }
+
+            public bool IsSet => Statement.IsWord(Start, "SET");
+        }
+
+        /// <summary>
+        /// The fixes of a variable that is never read (issue #455), which keep what the script does:
+        /// - "Remove 'x' and its assignments" (preferred) when no value of an assignment does anything (a literal, a built-in value - Empty, Nothing,
+        ///   vbCrLf -, literals joined with &amp;, an object variable of the procedure with Set);
+        /// - "Remove 'x', keep the call(s)" when the other values are calls (a Function of the script, a member of an object): "x = f(a)" becomes
+        ///   "f a" - the arguments are passed as before (ByRef);
+        /// none when an assignment is in a With block, a single-line If or more than one line (_), or its value is anything else (an operator may raise an
+        /// error, a variable without Set calls the default member of an object)
+        /// </summary>
+        private static ScriptFix[] RemoveTheAssignmentsFix(List<Statement> statements, Statement dim, List<IToken> names, IToken name, List<Assignment> assignments, string[] lines)
+        {
+            if (assignments.Any(a => (a.Start != 0) || (a.Value.Length == 0) || IsInAWithBlock(statements, a.Statement)))
+                return Array.Empty<ScriptFix>();
+            HashSet<string> variables = VariablesOfTheProcedure(statements, dim.Procedure);
+            HashSet<string> procedures = new HashSet<string>(
+                statements.Where(s => (s.Class < 0) && (ProcedureNameIndex(s) >= 0)).Select(s => s.Tokens[ProcedureNameIndex(s)].Content),
+                StringComparer.OrdinalIgnoreCase);
+            procedures.ExceptWith(variables);
+            List<Statement> removals = new List<Statement>();
+            Dictionary<Statement, string> calls = new Dictionary<Statement, string>();
+            foreach (Assignment assignment in assignments)
+            {
+                if (DoesNothing(assignment, variables))
+                {
+                    removals.Add(assignment.Statement);
+                    continue;
+                }
+                string? call = (assignment.Statement.Class < 0) || !(assignment.Value[0] is NameToken) || ((assignment.Value.Length > 1) && (assignment.Value[1] is MemberAccessorOrDecimalPointToken))
+                    ? CallStatement(assignment.Value, procedures, lines)
+                    : null; // in a class a name may be a member of the class instead of a Function of the script
+                if ((call == null) || calls.ContainsKey(assignment.Statement))
+                    return Array.Empty<ScriptFix>();
+                calls.Add(assignment.Statement, call);
+            }
+            Removal declaration = RemovalOfTheDeclaration(dim, names, name);
+            ScriptFix? fix = (calls.Count == 0)
+                ? Fix($"Remove '{name.Content}' and its assignments", isPreferred: true, statements, lines, declaration, calls, removals.ToArray())
+                : Fix($"Remove '{name.Content}', keep the " + ((calls.Count == 1) ? "call" : "calls"), isPreferred: false, statements, lines, declaration, calls, removals.ToArray());
+            return (fix == null) ? Array.Empty<ScriptFix>() : new[] { fix };
+        }
+
+        /// <summary>
+        /// Whether the value of the assignment does nothing: a literal, a negative number, a built-in value (Empty, Nothing, Null, True, vbCrLf), strings
+        /// and numbers joined with &amp; - or, with Set, a variable of the procedure (without Set the default member of an object would be called)
+        /// </summary>
+        private static bool DoesNothing(Assignment assignment, HashSet<string> variables)
+        {
+            IToken[] value = assignment.Value;
+            if ((Literal(value) != null) || ((value.Length == 1) && (value[0] is BuiltInValueToken)))
+                return true;
+            if (assignment.IsSet && (value.Length == 1) && (value[0] is NameToken) && variables.Contains(value[0].Content))
+                return true;
+            if ((value.Length < 3) || (value.Length % 2 == 0))
+                return false;
+            for (int index = 0; index < value.Length; index++)
+            {
+                bool isAnOperand = (index % 2 == 0) ? ((value[index] is StringToken) || (value[index] is NumericValueToken)) : ((value[index] is OperatorToken) && (value[index].Content == "&"));
+                if (!isAnOperand)
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// The call statement of a value that is a call - "f(a, b)" of a Function of the script or "o.M(a)", "o.P.M" of a member: "f a, b", "o.M a",
+        /// "o.P.M" (the arguments as they are written, so that they are passed as before); null for anything else ("a(1)" of an array, "f(1)(2)",
+        /// "f(1) + 1", a built-in function)
+        /// </summary>
+        private static string? CallStatement(IToken[] value, HashSet<string> procedures, string[] lines)
+        {
+            if (!(value[0] is NameToken) && !(value[0] is TargetCurrentClassToken))
+                return null;
+            int index = 1;
+            while ((index + 1 < value.Length) && (value[index] is MemberAccessorOrDecimalPointToken) && (value[index + 1] is AtomToken))
+                index += 2;
+            bool isAMember = index > 1;
+            if (!isAMember && !procedures.Contains(value[0].Content))
+                return null;
+            int open = index;
+            if ((open < value.Length) && (!(value[open] is OpenBrace) || (CloseBraceOf(value, open) != value.Length - 1)))
+                return null;
+            int line = value[0].LineIndex;
+            if ((line < 1) || (line > lines.Length) || (value[value.Length - 1].LineIndex != line) || value.Any(t => (t.LineIndex == line) && (t.GetColumnIndex() < 0) && !(t is AbstractEndOfStatementToken)))
+                return null;
+            string text = lines[line - 1];
+            int calleeEnd = value[open - 1].GetEndColumnIndex();
+            if ((value[0].GetColumnIndex() < 0) || (calleeEnd < 0) || (calleeEnd > text.Length))
+                return null;
+            string callee = text.Substring(value[0].GetColumnIndex(), calleeEnd - value[0].GetColumnIndex());
+            if (open == value.Length)
+                return callee;
+            int argumentsStart = value[open].GetEndColumnIndex();
+            int argumentsEnd = value[value.Length - 1].GetColumnIndex();
+            if ((argumentsStart < 0) || (argumentsEnd < argumentsStart) || (argumentsEnd > text.Length))
+                return null;
+            string arguments = text.Substring(argumentsStart, argumentsEnd - argumentsStart).Trim();
+            return (arguments.Length == 0) ? callee : callee + " " + arguments;
+        }
+
+        /// <summary>
+        /// The names of the variables of a procedure: the names of its Dim statements and its parameters
+        /// </summary>
+        private static HashSet<string> VariablesOfTheProcedure(List<Statement> statements, int procedure)
+        {
+            HashSet<string> variables = new HashSet<string>(statements.Where(s => (s.Procedure == procedure) && s.IsWord(0, "DIM")).SelectMany(DeclaredNames).Select(t => t.Content), StringComparer.OrdinalIgnoreCase);
+            Statement header = statements[procedure];
+            int nameIndex = ProcedureNameIndex(header);
+            if (nameIndex >= 0)
+                variables.UnionWith(header.Tokens.Skip(nameIndex + 1).OfType<NameToken>().Select(t => t.Content));
+            return variables;
+        }
+
+        /// <summary>
+        /// Whether the statement is in a With block of its procedure
+        /// </summary>
+        private static bool IsInAWithBlock(List<Statement> statements, Statement statement)
+        {
+            int depth = 0;
+            foreach (Statement before in statements.Take(statement.Index).Where(s => s.Procedure == statement.Procedure))
+            {
+                if (before.IsWord(0, "WITH"))
+                    depth++;
+                else if (IsEnd(before, "WITH"))
+                    depth--;
+            }
+            return depth > 0;
         }
 
         /// <summary>
