@@ -129,19 +129,7 @@ namespace Skrypton.Windows.Tests
             File.WriteAllText(path, script + "\r\n");
             try
             {
-                var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + path + "\"")
-                {
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                };
-                string expected;
-                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!)
-                {
-                    expected = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-                }
+                string expected = CscriptOutput(path);
                 CliRunner.Result result = CliRunner.Run(new[] { path });
                 Assert.AreEqual(WithoutScriptPath(expected), WithoutScriptPath(result.StandardError + result.StandardOutput), script);
             }
@@ -149,6 +137,24 @@ namespace Skrypton.Windows.Tests
             {
                 File.Delete(path);
             }
+        }
+
+        /// <summary>
+        /// What cscript writes for the script file: its errors, then its output
+        /// </summary>
+        private static string CscriptOutput(string path)
+        {
+            var cscript = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cscript.exe"), "//NoLogo \"" + path + "\"")
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            using System.Diagnostics.Process process = System.Diagnostics.Process.Start(cscript)!;
+            string output = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            return output;
         }
     }
 }

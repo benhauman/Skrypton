@@ -21,6 +21,25 @@ namespace Skrypton.LegacyParser.Tokens
         internal static int GetColumnIndex(this IToken token) => (token as ITokenColumn)?.ColumnIndex ?? -1;
 
         /// <summary>
+        /// The 0-based column after the token on its line - a string with its quotes, a date with its hashes (-1 if its column is unknown)
+        /// </summary>
+        internal static int GetEndColumnIndex(this IToken token)
+        {
+            int column = token.GetColumnIndex();
+            if (column < 0)
+                return -1;
+            switch (token)
+            {
+                case StringToken _:
+                    return column + token.Content.Replace("\"", "\"\"", StringComparison.Ordinal).Length + 2;
+                case DateLiteralToken _:
+                    return column + token.Content.Length + 2;
+                default:
+                    return column + token.Content.Length;
+            }
+        }
+
+        /// <summary>
         /// A token that a rewrite created for a token of the script keeps the column of that token
         /// </summary>
         internal static TToken WithColumnOf<TToken>(this TToken token, IToken source)

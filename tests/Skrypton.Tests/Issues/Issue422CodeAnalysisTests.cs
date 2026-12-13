@@ -311,6 +311,61 @@ namespace Skrypton.Tests.Issues
             }, Diagnostics(engine), string.Join(" | ", Diagnostics(engine)));
         }
 
+        private static string Apply(string body, ScriptFix fix)
+        {
+            string[] lines = body.Split(new[] { "\r\n" }, StringSplitOptions.None);
+            foreach (ScriptTextEdit edit in fix.Edits.OrderByDescending(e => e.Line).ThenByDescending(e => e.Column))
+                lines[edit.Line - 1] = lines[edit.Line - 1].Remove(edit.Column, edit.Length).Insert(edit.Column, edit.NewText);
+            return string.Join("\r\n", lines);
+        }
+
+        private Error NeverReadHint(string body, string name)
+        {
+            using IEagerScriptEngine engine = CreateEngine(body);
+            engine.CompileCode().Dispose();
+            return engine.Errors.Single(e => (e.Code == "SKY209") && e.Description.Contains("'" + name + "'", StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        /// Issue #455: the fix of a variable that is never read removes it with its assignments when no value does anything (preferred) - else, when the
+        /// other values are calls, it keeps the calls as call statements with the arguments as they are ("x = f(a)" is "f a": ByRef stays ByRef)
+        /// </summary>
+        [TestMethod]
+        [DataRow("Function G(hlContext)\r\n    Dim retval: retval = 0\r\nEnd Function", "retval", "Remove 'retval' and its assignments", true, "Function G(hlContext)\r\n    \r\nEnd Function")]
+        [DataRow("Sub S(p)\r\n    Dim a, b\r\n    a = 1 : b = p\r\n    a = \"x\" & 2 ' why\r\n    Set a = Nothing\r\n    p.M : a = vbCrLf\r\n    a = -1 : p.N\r\nEnd Sub", "a", "Remove 'a' and its assignments", true, "Sub S(p)\r\n    Dim b\r\n    b = p\r\n     ' why\r\n    \r\n    p.M\r\n    p.N\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim o\r\n    Set o = p\r\n    p.M\r\nEnd Sub", "o", "Remove 'o' and its assignments", true, "Sub S(p)\r\n    \r\n    \r\n    p.M\r\nEnd Sub")]
+        [DataRow("Sub S(obj)\r\n    Dim r: r = obj.Save()\r\nEnd Sub", "r", "Remove 'r', keep the call", false, "Sub S(obj)\r\n    obj.Save\r\nEnd Sub")]
+        [DataRow("Function F(ByRef a)\r\n    a = a + 1\r\nEnd Function\r\nSub S(a)\r\n    Dim r\r\n    r = F(a)\r\nEnd Sub", "r", "Remove 'r', keep the call", false, "Function F(ByRef a)\r\n    a = a + 1\r\nEnd Function\r\nSub S(a)\r\n    \r\n    F a\r\nEnd Sub")]
+        [DataRow("Sub S(o)\r\n    Dim r\r\n    r = 0 : r = o.M(1, (2)) : o.N\r\n    Set r = o.P.Q\r\nEnd Sub", "r", "Remove 'r', keep the calls", false, "Sub S(o)\r\n    \r\n    o.M 1, (2) : o.N\r\n    o.P.Q\r\nEnd Sub")]
+        public void TheFixOfAVariableThatIsNeverRead(string body, string name, string title, bool isPreferred, string expected)
+        {
+            ScriptFix fix = NeverReadHint(body, name).Fixes.Single();
+            Assert.AreEqual(title, fix.Title);
+            Assert.AreEqual(isPreferred, fix.IsPreferred);
+            Assert.AreEqual(expected, Apply(body, fix));
+        }
+
+        /// <summary>
+        /// Issue #455: no fix when an assignment is in a single-line If or a With block or on more than one line, or its value may do something that is
+        /// not a call statement (an operator, a variable without Set - its default member -, an element of an array, a built-in function, a name in a
+        /// class - a member of the class -, "f(1)(2)")
+        /// </summary>
+        [TestMethod]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    If p Then r = 1\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    If p Then p.M : r = 1\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    With p\r\n        r = 1\r\n    End With\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    r = _\r\n        1\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    r = p + 1\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    r = p\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r, a(2)\r\n    r = a(1)\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    r = Len(p)\r\nEnd Sub")]
+        [DataRow("Sub S(p)\r\n    Dim r\r\n    r = 1 : r = p.M(1)(2)\r\nEnd Sub")]
+        [DataRow("Function F(x)\r\nEnd Function\r\nClass C\r\n    Function F(x)\r\n    End Function\r\n    Sub S\r\n        Dim r\r\n        r = F(1)\r\n    End Sub\r\nEnd Class")]
+        public void NoFixOfAVariableThatIsNeverReadWhenItWouldChangeTheScript(string body)
+        {
+            Assert.IsEmpty(NeverReadHint(body, "r").Fixes);
+        }
+
         /// <summary>
         /// The hints are part of a verification only (FastFailOnFirstErrors, to execute a script, does not analyse it) and they come with the errors
         /// </summary>
