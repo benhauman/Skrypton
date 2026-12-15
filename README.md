@@ -127,6 +127,32 @@ A run can be limited: `run.ExecutionTimeLimit = TimeSpan.FromSeconds(5)` applies
 
 `handle.Key` / `handle.Reused` tell the version and whether `CompileCode` reused it; parallel callers of a new version wait for one compilation. Dispose the handle to retire a version: once its last engine is disposed too, it is released - with `WindowsRuntimeHost.CreateDefault()` (`IHostCodeLoadContextHostService`) on .NET its collectible `AssemblyLoadContext` is unloaded, on the .NET Framework only the reference goes (the assembly stays loaded).
 
+#### Script domains: where the versions live
+The configuration chooses the scenario; the code of the host stays the same, and the runtime host provides the domains (`WindowsRuntimeHost`, `IHostScriptDomainHostService`):
+
+| `ScriptDomainScenario` | For | The versions |
+| - | - | - |
+| `PrimaryDomain` (default) | code that rarely changes - the fastest | translated, compiled and run in the domain of the host |
+| `DomainPerVersion` | a few changes a day (old and new) | each version in a domain of its own: a new version gets a new domain, the old one takes no new versions and is unloaded once its engines are disposed and its handles released |
+| `SharedDomain` | many changes an hour (verification, simulation) | the versions share a domain until it has `maximumVersionsPerDomain`, then a new domain takes the next ones and the full one is unloaded as above |
+
+A script domain is an `AppDomain` on the .NET Framework and a collectible `AssemblyLoadContext` with its own copy of Skrypton on .NET, so unloading it frees its versions. Each engine runs there with a runtime host that its `WindowsRuntimeHostSetup` builds inside the domain. The same setup works in the primary domain, so a run can use the real components, managed replacements or simulated ones without changing the code:
+
+```csharp
+var setup = new WindowsRuntimeHostSetup { ConfiguratorType = typeof(MyComponents), ConfiguratorState = requestContext };
+setup.UnregisteredHostServices.Add(typeof(IHostMessageBoxHostService)); // a server has no desktop
+WindowsRuntimeHost host = WindowsRuntimeHost.Create(setup);           // MyComponents.Configure(host, requestContext) registers the services
+
+var config = new ScriptEngineConfiguration(false, null, false, [], [], mode: ScriptEngineMode.EagerScript,
+    domainScenario: ScriptDomainScenario.SharedDomain, maximumVersionsPerDomain: 50);
+IEagerScriptEngine engine = new EagerScriptEngine(host, logger, culture, config); // as above: declare, set code, compile, bind, call
+```
+
+`MyComponents` implements `IWindowsRuntimeHostConfigurator` (a public constructor without parameters). It is created inside the domain, for example to register an `IHostObjectFactoryHostService` for `CreateObject` or a MsgBox that records its prompts. In a script domain:
+- bound objects, arguments and results cross the boundary of the domain. On the .NET Framework a `MarshalByRefObject` is called in the domain of the host (late-bound members, `ByRef` arguments, `For Each`, its exceptions in `Err`), and other values must be serializable.
+- the configurator's state must be a `MarshalByRefObject` or serializable on the .NET Framework. On .NET it should be a BCL type, such as a delegate, because the configurator's assembly gets its own copy in the domain.
+- an aborted run is a `ScriptAbortedException` (`TimedOut`) in the host as well. The other errors of the script are an `IsolatedScriptException`, which `Error` and `Errors` describe.
+
 ## Running .vbs files from the command line
 Two command line tools run VBScript files like `cscript.exe` - the script is translated to C#, compiled and run, `WScript.Echo` writes to the console, `WScript.Arguments` are the script arguments and `WScript.Quit` sets the exit code:
 
