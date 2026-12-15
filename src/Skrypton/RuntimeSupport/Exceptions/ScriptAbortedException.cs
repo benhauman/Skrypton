@@ -13,7 +13,11 @@ namespace Skrypton.RuntimeSupport
         internal const string TimedOutMessage = "The script was aborted because execution exceeded the specified timeout period.";
         internal const string CancelledMessage = "The script was aborted because the host cancelled it.";
 
-        internal ScriptAbortedException(bool timedOut) : base(timedOut ? TimedOutMessage : CancelledMessage)
+        /// <summary>
+        /// An abort: the execution time limit was exceeded (timedOut) or the host cancelled the run - also the abort of a run in a script domain, raised
+        /// again in the domain of the host (issue #457)
+        /// </summary>
+        public ScriptAbortedException(bool timedOut) : base(timedOut ? TimedOutMessage : CancelledMessage)
         {
             TimedOut = timedOut;
             HResult = unchecked((int)0x80004005); // E_FAIL, as the Windows ScriptControl reports a timeout
