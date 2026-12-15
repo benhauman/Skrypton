@@ -183,7 +183,10 @@ namespace Skrypton.Windows.Tests
         /// </summary>
         private static WindowsRuntimeHost Host(string domainName, object? state = null, params Type[] unregistered)
         {
-            WindowsRuntimeHostSetup setup = new WindowsRuntimeHostSetup { DomainName = domainName, ConfiguratorType = typeof(TestConfigurator), ConfiguratorState = state };
+            WindowsRuntimeHostSetup setup = WindowsRuntimeHostSetup.CreateDefault();
+            setup.DomainName = domainName;
+            setup.ConfiguratorType = typeof(TestConfigurator);
+            setup.ConfiguratorState = state;
             foreach (Type service in unregistered)
                 setup.UnregisteredHostServices.Add(service);
             return WindowsRuntimeHost.Create(setup);

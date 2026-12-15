@@ -139,7 +139,9 @@ The configuration chooses the scenario; the code of the host stays the same, and
 A script domain is an `AppDomain` on the .NET Framework and a collectible `AssemblyLoadContext` with its own copy of Skrypton on .NET, so unloading it frees its versions. Each engine runs there with a runtime host that its `WindowsRuntimeHostSetup` builds inside the domain. The same setup works in the primary domain, so a run can use the real components, managed replacements or simulated ones without changing the code:
 
 ```csharp
-var setup = new WindowsRuntimeHostSetup { ConfiguratorType = typeof(MyComponents), ConfiguratorState = requestContext };
+var setup = WindowsRuntimeHostSetup.CreateDefault();
+setup.ConfiguratorType = typeof(MyComponents);
+setup.ConfiguratorState = requestContext;
 setup.UnregisteredHostServices.Add(typeof(IHostMessageBoxHostService)); // a server has no desktop
 WindowsRuntimeHost host = WindowsRuntimeHost.Create(setup);           // MyComponents.Configure(host, requestContext) registers the services
 

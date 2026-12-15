@@ -13,6 +13,15 @@ namespace Skrypton.Windows
     /// </summary>
     public sealed class WindowsRuntimeHostSetup
     {
+        private WindowsRuntimeHostSetup()
+        {
+        }
+
+        /// <summary>
+        /// A setup of the default Windows host (all host services, no configurator) - set its properties, then WindowsRuntimeHost.Create
+        /// </summary>
+        public static WindowsRuntimeHostSetup CreateDefault() => new WindowsRuntimeHostSetup();
+
         /// <summary>
         /// The host services (their interface types, eg. typeof(IHostMessageBoxHostService)) that the host does not have - the components that use them
         /// raise their errors
