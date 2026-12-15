@@ -236,6 +236,7 @@ namespace Skrypton.Windows.Tests
 
             // the handle creates further engines of the version - in its domain, each with the runtime host of the host that it gets
             using IEagerScriptEngine second = handle.CreateEngine(Host(domainName), new NoLogger());
+            Assert.IsInstanceOfType<EagerScriptEngine>(second, "the same engine in every scenario");
             Recorder secondRecorder = new Recorder();
             second.BindObject("recorder", secondRecorder);
             Assert.AreEqual(101, Convert.ToInt32(second.CallProcedure("Inc"), CultureInfo.InvariantCulture), "the global code ran first");

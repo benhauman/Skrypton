@@ -25,7 +25,7 @@ namespace Skrypton.Windows
             if (configuration == null) throw new ArgumentNullException(nameof(configuration));
             if ((host == null) || (host.Length != 3)) throw new ArgumentException("The values of WindowsRuntimeHostSetup.Describe are expected", nameof(host));
             ScriptEngineConfiguration inTheDomain = ScriptEngineConfiguration.FromValues(configuration, ScriptDomainScenario.PrimaryDomain);
-            return new EngineChannel(new EagerScriptEngine(WindowsRuntimeHost.FromDescription(host), new TraceRuntimeLogger(), culture, inTheDomain)).Invoke;
+            return new EngineDispatcher(new EagerScriptEngine(WindowsRuntimeHost.FromDescription(host), new TraceRuntimeLogger(), culture, inTheDomain)).Invoke;
         }
 #if NETFRAMEWORK
 
@@ -92,7 +92,7 @@ namespace Skrypton.Windows
         /// An engine inside the domain, called through its Invoke delegate. On the .NET Framework the delegate crosses the AppDomain boundary as a
         /// reference: the channel is a MarshalByRefObject that lives as long as the domain.
         /// </summary>
-        private sealed class EngineChannel
+        private sealed class EngineDispatcher
 #if NETFRAMEWORK
             : MarshalByRefObject
 #endif
@@ -103,7 +103,7 @@ namespace Skrypton.Windows
             private long _cancelledCall; // the call id that the host cancelled - also before the call started
             private readonly object _cancelLock = new object();
 
-            public EngineChannel(IEagerScriptEngine engine)
+            public EngineDispatcher(IEagerScriptEngine engine)
             {
                 _engine = engine;
             }
@@ -153,7 +153,7 @@ namespace Skrypton.Windows
                         return null;
                     case Operations.CompileCode:
                         CompiledCodeHandle handle = _engine.CompileCode();
-                        return new object?[] { handle.Key, handle.Reused, ProceduresToValues(handle.Procedures), (Func<string, object?[], object?[]>)new VersionChannel(handle).Invoke };
+                        return new object?[] { handle.Key, handle.Reused, ProceduresToValues(handle.Procedures), (Func<string, object?[], object?[]>)new VersionDispatcher(handle).Invoke };
                     case Operations.BindObject:
                         _engine.BindObject((string)arguments[0]!, arguments[1]!);
                         return null;
@@ -218,14 +218,14 @@ namespace Skrypton.Windows
         /// A compiled version inside the domain (the CompiledCodeHandle of CompileCode): it creates further engines of the version in the domain and
         /// releases the version
         /// </summary>
-        private sealed class VersionChannel
+        private sealed class VersionDispatcher
 #if NETFRAMEWORK
             : MarshalByRefObject
 #endif
         {
             private readonly CompiledCodeHandle _handle;
 
-            public VersionChannel(CompiledCodeHandle handle)
+            public VersionDispatcher(CompiledCodeHandle handle)
             {
                 _handle = handle;
             }
@@ -248,7 +248,7 @@ namespace Skrypton.Windows
                     switch (operation)
                     {
                         case Operations.CreateEngine:
-                            return new object?[] { null, (Func<string, object?[], object?[]>)new EngineChannel(_handle.CreateEngine(WindowsRuntimeHost.FromDescription((object?[])arguments[0]!), new TraceRuntimeLogger())).Invoke };
+                            return new object?[] { null, (Func<string, object?[], object?[]>)new EngineDispatcher(_handle.CreateEngine(WindowsRuntimeHost.FromDescription((object?[])arguments[0]!), new TraceRuntimeLogger())).Invoke };
                         case Operations.Release:
                             _handle.Dispose();
                             return new object?[] { null, null };

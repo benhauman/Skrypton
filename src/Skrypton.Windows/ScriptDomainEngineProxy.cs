@@ -13,16 +13,16 @@ using Reply = Skrypton.Windows.IsolatedScriptDomainEntry.Reply;
 namespace Skrypton.Windows
 {
     /// <summary>
-    /// The engine of the host for an engine in a ScriptDomain (issues #419, #457) - an EagerScriptEngine of ScriptDomainScenario.DomainPerVersion or
-    /// SharedDomain passes its work to it: it translates, compiles and runs the script inside the domain, with the copy of Skrypton of the domain -
-    /// nothing of it stays in the domain of the host once the domain is unloaded. The CompiledCodeHandle of CompileCode creates further engines of the
-    /// version in the same domain. Exceptions of the engine are raised with their message: InvalidOperationException, ArgumentException,
-    /// ObjectDisposedException and ScriptAbortedException (TimedOut) as they are, the others (the errors of the script) as IsolatedScriptException -
-    /// Error and Errors describe them. A cancellation token of the host cancels the run in the domain. On the .NET Framework the bound objects, the
-    /// arguments and the results cross the AppDomain boundary: MarshalByRefObject objects are called in the domain of the host, the other values must
-    /// be serializable.
+    /// The proxy of an EagerScriptEngine in a ScriptDomain (issues #419, #457) - not an engine: the EagerScriptEngine of the host (ScriptDomainScenario
+    /// DomainPerVersion or SharedDomain) passes its work to it, and it sends each call through the channel of the domain (a delegate with BCL values
+    /// only) to the engine there, which translates, compiles and runs the script with the copy of Skrypton of the domain - nothing of it stays in the
+    /// domain of the host once the domain is unloaded. Exceptions of the engine are raised with their message: InvalidOperationException,
+    /// ArgumentException, ObjectDisposedException and ScriptAbortedException (TimedOut) as they are, the others (the errors of the script) as
+    /// IsolatedScriptException - Error and Errors describe them. A cancellation token of the host cancels the run in the domain. On the .NET Framework
+    /// the bound objects, the arguments and the results cross the AppDomain boundary: MarshalByRefObject objects are called in the domain of the host,
+    /// the other values must be serializable.
     /// </summary>
-    internal sealed class IsolatedScriptEngine : IEagerScriptEngine
+    internal sealed class ScriptDomainEngineProxy : IScriptDomainEngineProxy
     {
         private static long _lastCall;
 
@@ -31,24 +31,24 @@ namespace Skrypton.Windows
         private Error _error = new IsolatedScriptError(null);
         private IReadOnlyList<Error> _errors = Array.Empty<Error>();
 
-        internal IsolatedScriptEngine(ScriptDomain domain, Func<string, object?[], object?[]> channel)
+        internal ScriptDomainEngineProxy(ScriptDomain domain, Func<string, object?[], object?[]> channel)
         {
             _domain = domain;
             _channel = channel;
         }
 
-        public void DeclareObject(string name, Type type, bool addMembers = false) => Call(Operations.DeclareObject, name, type, addMembers);
+        public void DeclareObject(string name, Type type, bool addMembers) => Call(Operations.DeclareObject, name, type, addMembers);
 
         public void SetCode(string code) => Call(Operations.SetCode, code);
 
         /// <summary>
-        /// Phase 3, in the domain - the handle creates further engines of the version in the domain (each with a runtime host that the
-        /// WindowsRuntimeHostSetup of the host passed to CreateEngine builds there)
+        /// Phase 3, in the domain - the proxy of the version creates the proxies of further engines of the version in the domain (each with a runtime
+        /// host that the WindowsRuntimeHostSetup of its host builds there)
         /// </summary>
-        public CompiledCodeHandle CompileCode()
+        public IScriptDomainVersionProxy CompileCode()
         {
             object?[] version = (object?[])Call(Operations.CompileCode)!;
-            return new CompiledCodeHandle(new IsolatedCodeVersion(_domain, (string)version[0]!, (bool)version[1]!, new IsolatedScriptProcedures((object?[])version[2]!), (Func<string, object?[], object?[]>)version[3]!));
+            return new ScriptDomainVersionProxy(_domain, (string)version[0]!, (bool)version[1]!, new IsolatedScriptProcedures((object?[])version[2]!), (Func<string, object?[], object?[]>)version[3]!);
         }
 
         public void BindObject(string name, object instance) => Call(Operations.BindObject, name, instance);
@@ -57,8 +57,6 @@ namespace Skrypton.Windows
 
         public bool ContainsProcedure(string name) => (bool)Call(Operations.ContainsProcedure, name)!;
 
-        public void RunGlobalCode() => RunGlobalCode(CancellationToken.None);
-
         public void RunGlobalCode(CancellationToken cancellationToken)
         {
             long call = Interlocked.Increment(ref _lastCall);
@@ -66,13 +64,11 @@ namespace Skrypton.Windows
             ThrowIfFailed(reply);
         }
 
-        public object? CallProcedure(string name, params object?[] args) => CallProcedure(name, CancellationToken.None, args);
-
         /// <summary>
         /// Call a Sub or Function of the script - a ByRef parameter that the procedure changes updates its element of args (also on the .NET
         /// Framework, where args is copied into the domain and back)
         /// </summary>
-        public object? CallProcedure(string name, CancellationToken cancellationToken, params object?[] args)
+        public object? CallProcedure(string name, object?[] args, CancellationToken cancellationToken)
         {
             object?[] arguments = args ?? Array.Empty<object?>();
             long call = Interlocked.Increment(ref _lastCall);
@@ -114,7 +110,7 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// Drop the channel (the domain is unloaded or the engine disposed): nothing of the domain is referenced any more
+        /// Drop the channel (the domain is unloaded or the proxy disposed): nothing of the domain is referenced any more
         /// </summary>
         internal void Detach()
         {
@@ -143,7 +139,7 @@ namespace Skrypton.Windows
             return reply[Reply.Result];
         }
 
-        private Func<string, object?[], object?[]> GetChannel() => ((_channel != null) && !_domain.IsUnloaded) ? _channel : throw new ObjectDisposedException(nameof(IsolatedScriptEngine));
+        private Func<string, object?[], object?[]> GetChannel() => ((_channel != null) && !_domain.IsUnloaded) ? _channel : throw new ObjectDisposedException(nameof(EagerScriptEngine));
 
         private object?[] Send(string operation, object?[] arguments)
         {
@@ -166,7 +162,7 @@ namespace Skrypton.Windows
                 case "System.InvalidOperationException":
                     throw new InvalidOperationException(message);
                 case "System.ObjectDisposedException":
-                    throw new ObjectDisposedException(nameof(IsolatedScriptEngine), message);
+                    throw new ObjectDisposedException(nameof(EagerScriptEngine), message);
                 case "System.ArgumentException":
                 case "System.ArgumentNullException":
                 case "System.ArgumentOutOfRangeException":
@@ -177,14 +173,15 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// A compiled version in the domain (the CompiledCodeHandle of CompileCode): further engines of it are created in the domain
+        /// The proxy of a compiled version in the domain (behind the CompiledCodeHandle of CompileCode): it creates the proxies of further engines of it
+        /// in the domain
         /// </summary>
-        private sealed class IsolatedCodeVersion : ICompiledCodeVersion
+        private sealed class ScriptDomainVersionProxy : IScriptDomainVersionProxy
         {
             private readonly ScriptDomain _domain;
             private Func<string, object?[], object?[]>? _channel;
 
-            public IsolatedCodeVersion(ScriptDomain domain, string key, bool reused, Procedures procedures, Func<string, object?[], object?[]> channel)
+            public ScriptDomainVersionProxy(ScriptDomain domain, string key, bool reused, Procedures procedures, Func<string, object?[], object?[]> channel)
             {
                 _domain = domain;
                 Key = key;
@@ -201,11 +198,11 @@ namespace Skrypton.Windows
             public Procedures Procedures { get; }
 
             /// <summary>
-            /// A new engine of the version in the domain - it runs with a runtime host that the WindowsRuntimeHostSetup of runtimeHost builds inside the
-            /// domain (WindowsRuntimeHost.Create; the default Windows host for another host) and logs to the trace listeners of the domain (runtimeHost
-            /// and runtimeLogger can not cross into it)
+            /// The proxy of a new engine of the version in the domain - the engine runs with a runtime host that the WindowsRuntimeHostSetup of
+            /// runtimeHost builds inside the domain (WindowsRuntimeHost.Create; the default Windows host for another host) and logs to the trace listeners
+            /// of the domain (runtimeHost can not cross into it)
             /// </summary>
-            public IEagerScriptEngine CreateEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger)
+            public IScriptDomainEngineProxy CreateEngineProxy(IRuntimeHost runtimeHost)
             {
                 Func<string, object?[], object?[]> channel = ((_channel != null) && !_domain.IsUnloaded) ? _channel : throw new ObjectDisposedException(nameof(CompiledCodeHandle));
                 object?[] reply = channel(Operations.CreateEngine, new object?[] { WindowsRuntimeHostSetup.Describe((runtimeHost as WindowsRuntimeHost)?.Setup) });

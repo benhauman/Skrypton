@@ -52,7 +52,8 @@ namespace Skrypton.Tests.Issues
         }
 
         /// <summary>
-        /// A domain service of the test: the engines run in the primary domain - it records what it was given
+        /// A domain service of the test: the "domain" is the primary domain - the proxies pass the calls to EagerScriptEngines there; it records what it
+        /// was given
         /// </summary>
         private sealed class InProcessDomains : IHostScriptDomainHostService
         {
@@ -67,13 +68,83 @@ namespace Skrypton.Tests.Issues
 
             public List<IEagerScriptEngine> Engines { get; } = new List<IEagerScriptEngine>();
 
-            public IEagerScriptEngine CreateEngine(string versionKey, CultureInfo culture, ScriptEngineConfiguration configuration, IRuntimeHost runtimeHost)
+            public IScriptDomainEngineProxy CreateEngineProxy(string versionKey, CultureInfo culture, ScriptEngineConfiguration configuration, IRuntimeHost runtimeHost)
             {
                 Assert.AreEqual(ScriptDomainScenario.SharedDomain, configuration.DomainScenario);
                 Keys.Add(versionKey);
                 IEagerScriptEngine engine = new EagerScriptEngine(runtimeHost, _test.RuntimeLogger, culture, ScriptEngineConfiguration.FromValues(configuration.ToValues(), ScriptDomainScenario.PrimaryDomain));
                 Engines.Add(engine);
-                return engine;
+                return new EngineProxy(this, engine);
+            }
+
+            internal IRuntimeLogger RuntimeLogger => _test.RuntimeLogger;
+        }
+
+        private sealed class EngineProxy : IScriptDomainEngineProxy
+        {
+            private readonly InProcessDomains _domains;
+            private readonly IEagerScriptEngine _engine;
+
+            public EngineProxy(InProcessDomains domains, IEagerScriptEngine engine)
+            {
+                _domains = domains;
+                _engine = engine;
+            }
+
+            public void DeclareObject(string name, Type type, bool addMembers) => _engine.DeclareObject(name, type, addMembers);
+
+            public void SetCode(string code) => _engine.SetCode(code);
+
+            public ScriptVerificationMode VerificationMode { get => _engine.VerificationMode; set => _engine.VerificationMode = value; }
+
+            public TimeSpan ExecutionTimeLimit { get => _engine.ExecutionTimeLimit; set => _engine.ExecutionTimeLimit = value; }
+
+            public IScriptDomainVersionProxy CompileCode() => new VersionProxy(_domains, _engine.CompileCode());
+
+            public void BindObject(string name, object instance) => _engine.BindObject(name, instance);
+
+            public Procedures Procedures => _engine.Procedures;
+
+            public bool ContainsProcedure(string name) => _engine.ContainsProcedure(name);
+
+            public void RunGlobalCode(CancellationToken cancellationToken) => _engine.RunGlobalCode(cancellationToken);
+
+            public object? CallProcedure(string name, object?[] args, CancellationToken cancellationToken) => _engine.CallProcedure(name, cancellationToken, args);
+
+            public Error Error => _engine.Error;
+
+            public IReadOnlyList<Error> Errors => _engine.Errors;
+
+            public void Dispose() => _engine.Dispose();
+        }
+
+        private sealed class VersionProxy : IScriptDomainVersionProxy
+        {
+            private readonly InProcessDomains _domains;
+            private readonly CompiledCodeHandle _handle;
+
+            public VersionProxy(InProcessDomains domains, CompiledCodeHandle handle)
+            {
+                _domains = domains;
+                _handle = handle;
+            }
+
+            public string Key => _handle.Key;
+
+            public bool Reused => _handle.Reused;
+
+            public Procedures Procedures => _handle.Procedures;
+
+            public IScriptDomainEngineProxy CreateEngineProxy(IRuntimeHost runtimeHost)
+            {
+                IEagerScriptEngine engine = _handle.CreateEngine(runtimeHost, _domains.RuntimeLogger);
+                _domains.Engines.Add(engine);
+                return new EngineProxy(_domains, engine);
+            }
+
+            public void Release()
+            {
+                _handle.Dispose();
             }
         }
 
@@ -125,6 +196,17 @@ namespace Skrypton.Tests.Issues
             Assert.AreEqual(unchecked((int)0x80004005), engine.Error.Number);
             engine.ExecutionTimeLimit = Timeout.InfiniteTimeSpan;
             Assert.AreEqual(Timeout.InfiniteTimeSpan, inner.ExecutionTimeLimit, "passed on after CompileCode too");
+            // the handle creates EagerScriptEngines with the proxies of new engines of the version in the "domain"
+            using (IEagerScriptEngine second = handle.CreateEngine(host, RuntimeLogger))
+            {
+                Assert.IsInstanceOfType<EagerScriptEngine>(second, "the same engine in every scenario");
+                Assert.HasCount(3, domains.Engines);
+                second.BindObject("counter", counter);
+                Assert.AreEqual(6, Convert.ToInt32(second.CallProcedure("Twice", 3), CultureInfo.InvariantCulture));
+                Assert.AreEqual(2, counter.Count, "the global code of the second engine ran in its engine of the domain");
+            }
+            Assert.ThrowsExactly<ObjectDisposedException>(() => domains.Engines[2].CallProcedure("Twice", 1), "the second engine disposed its engine of the domain");
+
             engine.Dispose();
             Assert.ThrowsExactly<ObjectDisposedException>(() => inner.CallProcedure("Twice", 1), "Dispose disposes the engine of the domain");
             Assert.ThrowsExactly<ObjectDisposedException>(() => engine.CallProcedure("Twice", 1));

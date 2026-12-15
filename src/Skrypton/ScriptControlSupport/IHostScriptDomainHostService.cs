@@ -12,10 +12,10 @@ namespace Skrypton.ScriptControlSupport
     public interface IHostScriptDomainHostService
     {
         /// <summary>
-        /// An engine in phase 1 inside the domain of the version (versionKey: the key of the code, the declared objects and the configuration) - in
-        /// the domain that has the version, else in the current domain of the scenario (renewed when it is full). The engine runs there with the
-        /// runtime host that the service builds from runtimeHost (the host services of the domain).
+        /// The proxy of an engine in phase 1 inside the domain of the version (versionKey: the key of the code, the declared objects and the
+        /// configuration) - in the domain that has the version, else in the current domain of the scenario (renewed when it is full). The engine runs
+        /// there with the runtime host that the service builds from runtimeHost (the host services of the domain).
         /// </summary>
-        IEagerScriptEngine CreateEngine(string versionKey, CultureInfo culture, ScriptEngineConfiguration configuration, IRuntimeHost runtimeHost);
+        IScriptDomainEngineProxy CreateEngineProxy(string versionKey, CultureInfo culture, ScriptEngineConfiguration configuration, IRuntimeHost runtimeHost);
     }
 }

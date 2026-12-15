@@ -9,14 +9,14 @@ namespace Skrypton.Windows
 {
     /// <summary>
     /// A script domain of ScriptDomainPool (issues #419, #457): on the .NET Framework an AppDomain, on .NET a collectible AssemblyLoadContext with its own
-    /// copy of Skrypton, Skrypton.Windows and Roslyn. Every engine of the domain, its compiled versions, the caches and the statics of Skrypton live in
+    /// copy of Skrypton, Skrypton.Windows and Roslyn. Every engine in the domain, its compiled versions, the caches and the statics of Skrypton live in
     /// the domain and go with Unload. A retired domain (full, or its version is replaced) is unloaded once its engines are disposed and its versions
     /// released.
     /// </summary>
     internal sealed class ScriptDomain
     {
         private readonly object _lock = new object();
-        private readonly List<IsolatedScriptEngine> _engines = new List<IsolatedScriptEngine>();
+        private readonly List<ScriptDomainEngineProxy> _proxies = new List<ScriptDomainEngineProxy>();
         private readonly HashSet<object> _versions = new HashSet<object>();
         private readonly HashSet<string> _versionKeys = new HashSet<string>(StringComparer.Ordinal);
         private bool _isRetired;
@@ -85,10 +85,10 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// An engine in phase 1 inside the domain - with the configuration (ScriptEngineConfiguration.ToValues) and the runtime host
+        /// The proxy of an engine in phase 1 inside the domain - with the configuration (ScriptEngineConfiguration.ToValues) and the runtime host
         /// (WindowsRuntimeHostSetup.Describe) of the host
         /// </summary>
-        internal IsolatedScriptEngine CreateEngine(CultureInfo culture, object?[] configuration, object?[] hostDescription)
+        internal ScriptDomainEngineProxy CreateEngineProxy(CultureInfo culture, object?[] configuration, object?[] hostDescription)
         {
             lock (_lock)
             {
@@ -111,28 +111,28 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// The engine of the host for a channel of the domain (CreateEngine and the CreateEngine of a version) - detached at Unload
+        /// The proxy of the engine of a channel of the domain (CreateEngineProxy and the CreateEngineProxy of a version) - detached at Unload
         /// </summary>
-        internal IsolatedScriptEngine Add(Func<string, object?[], object?[]> channel)
+        internal ScriptDomainEngineProxy Add(Func<string, object?[], object?[]> channel)
         {
             lock (_lock)
             {
-                IsolatedScriptEngine engine = new IsolatedScriptEngine(this, channel);
+                ScriptDomainEngineProxy proxy = new ScriptDomainEngineProxy(this, channel);
                 if (IsUnloaded)
                 {
-                    engine.Detach();
-                    return engine;
+                    proxy.Detach();
+                    return proxy;
                 }
-                _engines.Add(engine);
-                return engine;
+                _proxies.Add(proxy);
+                return proxy;
             }
         }
 
-        internal void Remove(IsolatedScriptEngine engine)
+        internal void Remove(ScriptDomainEngineProxy proxy)
         {
             lock (_lock)
             {
-                _ = _engines.Remove(engine);
+                _ = _proxies.Remove(proxy);
             }
             UnloadIfDone();
         }
@@ -158,7 +158,7 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// The domain takes no further versions: it is unloaded once its engines are disposed and its versions released (now, if there are none)
+        /// The domain takes no further versions: it is unloaded once the proxies of its engines are disposed and its versions released (now, if there are none)
         /// </summary>
         internal void Retire()
         {
@@ -173,7 +173,7 @@ namespace Skrypton.Windows
         {
             lock (_lock)
             {
-                if (!_isRetired || IsUnloaded || (_engines.Count > 0) || (_versions.Count > 0))
+                if (!_isRetired || IsUnloaded || (_proxies.Count > 0) || (_versions.Count > 0))
                     return;
             }
             Unload();
@@ -185,18 +185,18 @@ namespace Skrypton.Windows
         /// </summary>
         internal void Unload()
         {
-            IsolatedScriptEngine[] engines;
+            ScriptDomainEngineProxy[] proxies;
             lock (_lock)
             {
                 if (IsUnloaded)
                     return;
                 IsUnloaded = true;
-                engines = _engines.ToArray();
-                _engines.Clear();
+                proxies = _proxies.ToArray();
+                _proxies.Clear();
                 _versions.Clear();
             }
-            foreach (IsolatedScriptEngine engine in engines)
-                engine.Detach();
+            foreach (ScriptDomainEngineProxy proxy in proxies)
+                proxy.Detach();
 #if NETFRAMEWORK
             AppDomain domain = _domain!;
             _domain = null;
