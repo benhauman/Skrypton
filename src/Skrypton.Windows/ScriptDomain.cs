@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 #if !NETFRAMEWORK
 using System.Reflection;
 #endif
@@ -10,21 +9,25 @@ namespace Skrypton.Windows
     /// <summary>
     /// A script domain of ScriptDomainPool (issues #419, #457): on the .NET Framework an AppDomain, on .NET a collectible AssemblyLoadContext with its own
     /// copy of Skrypton, Skrypton.Windows and Roslyn. Every engine in the domain, its compiled versions, the caches and the statics of Skrypton live in
-    /// the domain and go with Unload. A retired domain (full, or its version is replaced) is unloaded once its engines are disposed and its versions
-    /// released.
+    /// the domain and go with Unload. The domain counts its open channels (of engines and versions); a retired domain (full, or its version is
+    /// replaced) is unloaded once they are all closed.
     /// </summary>
     internal sealed class ScriptDomain
     {
+        /// <summary>
+        /// The operation that closes a channel (IHostScriptDomainHostService)
+        /// </summary>
+        private const string CloseOperation = "Close";
+
         private readonly object _lock = new object();
-        private readonly List<ScriptDomainEngineProxy> _proxies = new List<ScriptDomainEngineProxy>();
-        private readonly HashSet<object> _versions = new HashSet<object>();
+        private readonly HashSet<TrackedChannel> _channels = new HashSet<TrackedChannel>();
         private readonly HashSet<string> _versionKeys = new HashSet<string>(StringComparer.Ordinal);
         private bool _isRetired;
 #if NETFRAMEWORK
         private AppDomain? _domain;
 #else
         private IsolatedLoadContext? _loadContext;
-        private Func<CultureInfo, object?[], object?[], Func<string, object?[], object?[]>>? _createEngineChannel;
+        private Func<object?[], object?[], Func<string, object?[], object?[]>>? _createEngineChannel;
 #endif
 
         internal ScriptDomain(string name, string applicationBase, string? configurationFile)
@@ -41,16 +44,16 @@ namespace Skrypton.Windows
             _ = configurationFile; // the binding redirects of the .NET Framework only
             _loadContext = new IsolatedLoadContext(Name, applicationBase);
             // the entry of the copy of Skrypton.Windows in the load context - its signature has BCL types only, so the delegate binds across the contexts
-            Assembly entryAssembly = _loadContext.LoadFromAssemblyName(typeof(IsolatedScriptDomainEntry).Assembly.GetName());
-            MethodInfo createEngineChannel = entryAssembly.GetType(typeof(IsolatedScriptDomainEntry).FullName!, throwOnError: true)!.GetMethod(nameof(IsolatedScriptDomainEntry.CreateEngineChannel))!;
-            _createEngineChannel = createEngineChannel.CreateDelegate<Func<CultureInfo, object?[], object?[], Func<string, object?[], object?[]>>>();
+            Assembly entryAssembly = _loadContext.LoadFromAssemblyName(typeof(WindowsScriptDomainEntry).Assembly.GetName());
+            MethodInfo createEngineChannel = entryAssembly.GetType(typeof(WindowsScriptDomainEntry).FullName!, throwOnError: true)!.GetMethod(nameof(WindowsScriptDomainEntry.CreateEngineChannel))!;
+            _createEngineChannel = createEngineChannel.CreateDelegate<Func<object?[], object?[], Func<string, object?[], object?[]>>>();
 #endif
         }
 
         public string Name { get; }
 
         /// <summary>
-        /// Whether the domain is unloaded - its engines can not be used any more
+        /// Whether the domain is unloaded - its channels can not be used any more
         /// </summary>
         public bool IsUnloaded { get; private set; }
 
@@ -85,80 +88,53 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// The proxy of an engine in phase 1 inside the domain - with the configuration (ScriptEngineConfiguration.ToValues) and the runtime host
-        /// (WindowsRuntimeHostSetup.Describe) of the host
+        /// The channel of a new engine in the domain (WindowsScriptDomainEntry.CreateEngineChannel there) - tracked: the channels in its replies too
         /// </summary>
-        internal ScriptDomainEngineProxy CreateEngineProxy(CultureInfo culture, object?[] configuration, object?[] hostDescription)
+        internal Func<string, object?[], object?[]> OpenChannel(object?[] engineStart, object?[] runtimeHostDescription)
         {
             lock (_lock)
             {
 #if NETFRAMEWORK
                 if (IsUnloaded)
                     throw new ObjectDisposedException(Name);
-                _domain!.SetData(IsolatedScriptDomainEntry.CultureKey, culture);
-                _domain.SetData(IsolatedScriptDomainEntry.ConfigurationKey, configuration);
-                _domain.SetData(IsolatedScriptDomainEntry.HostKey, hostDescription);
-                _domain.DoCallBack(IsolatedScriptDomainEntry.CreateEngineChannelInCurrentDomain);
-                Func<string, object?[], object?[]> channel = (Func<string, object?[], object?[]>)_domain.GetData(IsolatedScriptDomainEntry.ChannelKey);
-                _domain.SetData(IsolatedScriptDomainEntry.ChannelKey, null);
-                _domain.SetData(IsolatedScriptDomainEntry.HostKey, null);
+                _domain!.SetData(WindowsScriptDomainEntry.StartKey, engineStart);
+                _domain.SetData(WindowsScriptDomainEntry.HostKey, runtimeHostDescription);
+                _domain.DoCallBack(WindowsScriptDomainEntry.CreateEngineChannelInCurrentDomain);
+                Func<string, object?[], object?[]> channel = (Func<string, object?[], object?[]>)_domain.GetData(WindowsScriptDomainEntry.ChannelKey);
+                _domain.SetData(WindowsScriptDomainEntry.ChannelKey, null);
+                _domain.SetData(WindowsScriptDomainEntry.HostKey, null);
 #else
                 ObjectDisposedException.ThrowIf(IsUnloaded, this);
-                Func<string, object?[], object?[]> channel = _createEngineChannel!(culture, configuration, hostDescription);
+                Func<string, object?[], object?[]> channel = _createEngineChannel!(engineStart, runtimeHostDescription);
 #endif
-                return Add(channel);
+                return Track(channel);
             }
         }
 
-        /// <summary>
-        /// The proxy of the engine of a channel of the domain (CreateEngineProxy and the CreateEngineProxy of a version) - detached at Unload
-        /// </summary>
-        internal ScriptDomainEngineProxy Add(Func<string, object?[], object?[]> channel)
+        private Func<string, object?[], object?[]> Track(Func<string, object?[], object?[]> channel)
         {
             lock (_lock)
             {
-                ScriptDomainEngineProxy proxy = new ScriptDomainEngineProxy(this, channel);
+                TrackedChannel tracked = new TrackedChannel(this, channel);
                 if (IsUnloaded)
-                {
-                    proxy.Detach();
-                    return proxy;
-                }
-                _proxies.Add(proxy);
-                return proxy;
+                    tracked.Detach();
+                else
+                    _ = _channels.Add(tracked);
+                return tracked.Invoke;
             }
         }
 
-        internal void Remove(ScriptDomainEngineProxy proxy)
+        private void Closed(TrackedChannel channel)
         {
             lock (_lock)
             {
-                _ = _proxies.Remove(proxy);
+                _ = _channels.Remove(channel);
             }
             UnloadIfDone();
         }
 
         /// <summary>
-        /// A compiled version of the domain that the host holds (a CompiledCodeHandle) - the domain stays until it is released
-        /// </summary>
-        internal void AddVersion(object version)
-        {
-            lock (_lock)
-            {
-                _ = _versions.Add(version);
-            }
-        }
-
-        internal void RemoveVersion(object version)
-        {
-            lock (_lock)
-            {
-                _ = _versions.Remove(version);
-            }
-            UnloadIfDone();
-        }
-
-        /// <summary>
-        /// The domain takes no further versions: it is unloaded once the proxies of its engines are disposed and its versions released (now, if there are none)
+        /// The domain takes no further versions: it is unloaded once its channels are closed (now, if there are none)
         /// </summary>
         internal void Retire()
         {
@@ -173,30 +149,30 @@ namespace Skrypton.Windows
         {
             lock (_lock)
             {
-                if (!_isRetired || IsUnloaded || (_proxies.Count > 0) || (_versions.Count > 0))
+                if (!_isRetired || IsUnloaded || (_channels.Count > 0))
                     return;
             }
             Unload();
         }
 
         /// <summary>
-        /// Unload the domain: its engines, their compiled versions and the copy of Skrypton go (on .NET once nothing references them - the engines of
+        /// Unload the domain: its engines, their compiled versions and the copy of Skrypton go (on .NET once nothing references them - the channels of
         /// the host drop their references here)
         /// </summary>
-        internal void Unload()
+        private void Unload()
         {
-            ScriptDomainEngineProxy[] proxies;
+            TrackedChannel[] channels;
             lock (_lock)
             {
                 if (IsUnloaded)
                     return;
                 IsUnloaded = true;
-                proxies = _proxies.ToArray();
-                _proxies.Clear();
-                _versions.Clear();
+                channels = new TrackedChannel[_channels.Count];
+                _channels.CopyTo(channels);
+                _channels.Clear();
             }
-            foreach (ScriptDomainEngineProxy proxy in proxies)
-                proxy.Detach();
+            foreach (TrackedChannel channel in channels)
+                channel.Detach();
 #if NETFRAMEWORK
             AppDomain domain = _domain!;
             _domain = null;
@@ -207,6 +183,53 @@ namespace Skrypton.Windows
             _loadContext = null;
             loadContext.Unload();
 #endif
+        }
+
+        /// <summary>
+        /// A channel of the domain as the host sees it: it passes the calls on, tracks the channels in the replies (the result, or the elements of the
+        /// result) and is closed by the operation Close; once detached (closed, or the domain unloaded) it references nothing of the domain
+        /// </summary>
+        private sealed class TrackedChannel
+        {
+            private readonly ScriptDomain _domain;
+            private Func<string, object?[], object?[]>? _channel;
+
+            public TrackedChannel(ScriptDomain domain, Func<string, object?[], object?[]> channel)
+            {
+                _domain = domain;
+                _channel = channel;
+            }
+
+            public object?[] Invoke(string operation, object?[] arguments)
+            {
+                Func<string, object?[], object?[]> channel = _channel ?? throw new ObjectDisposedException(_domain.Name);
+                if (operation == CloseOperation)
+                {
+                    try
+                    {
+                        return channel(operation, arguments);
+                    }
+                    finally
+                    {
+                        Detach();
+                        _domain.Closed(this);
+                    }
+                }
+                object?[] reply = channel(operation, arguments);
+                if ((reply.Length > 1) && (reply[1] is Func<string, object?[], object?[]> result))
+                    reply[1] = _domain.Track(result);
+                else if ((reply.Length > 1) && (reply[1] is object?[] values))
+                {
+                    for (int index = 0; index < values.Length; index++)
+                    {
+                        if (values[index] is Func<string, object?[], object?[]> inResult)
+                            values[index] = _domain.Track(inResult);
+                    }
+                }
+                return reply;
+            }
+
+            public void Detach() => _channel = null;
         }
     }
 }

@@ -4,7 +4,7 @@ namespace Skrypton.ScriptControlSupport
 {
     /// <summary>
     /// The compiled version behind a CompiledCodeHandle (issues #419, #457): the version of the process-wide cache of EagerScriptEngine, or a version
-    /// in a script domain (IScriptDomainVersionProxy). CompiledCodeHandle makes it thread-safe and releases it
+    /// in a script domain (behind the proxy of its engine there). CompiledCodeHandle makes it thread-safe and releases it
     /// once.
     /// </summary>
     internal interface ICompiledCodeVersion

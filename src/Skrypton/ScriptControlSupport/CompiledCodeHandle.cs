@@ -26,12 +26,7 @@ namespace Skrypton.ScriptControlSupport
         /// A handle of a compiled version in a script domain (issue #457): its engines are EagerScriptEngines that pass their work to the proxies of
         /// engines in the domain
         /// </summary>
-        internal CompiledCodeHandle(IScriptDomainVersionProxy version, CultureInfo culture, ScriptEngineConfiguration configuration)
-            : this(new DomainVersion(version, culture, configuration))
-        {
-        }
-
-        private CompiledCodeHandle(ICompiledCodeVersion version)
+        internal CompiledCodeHandle(ICompiledCodeVersion version)
         {
             _version = version ?? throw new ArgumentNullException(nameof(version));
             Key = version.Key;
@@ -110,35 +105,6 @@ namespace Skrypton.ScriptControlSupport
             }
 
             public void Release() => EagerScriptCache.Release(_entry);
-        }
-
-        /// <summary>
-        /// A version in a script domain (issue #457) - each engine created from it is an EagerScriptEngine with the proxy of a new engine of the version
-        /// in the domain
-        /// </summary>
-        private sealed class DomainVersion : ICompiledCodeVersion
-        {
-            private readonly IScriptDomainVersionProxy _version;
-            private readonly CultureInfo _culture;
-            private readonly ScriptEngineConfiguration _configuration;
-
-            public DomainVersion(IScriptDomainVersionProxy version, CultureInfo culture, ScriptEngineConfiguration configuration)
-            {
-                _version = version;
-                _culture = culture;
-                _configuration = configuration;
-            }
-
-            public string Key => _version.Key;
-
-            public bool Reused => _version.Reused;
-
-            public Procedures Procedures => _version.Procedures;
-
-            public IEagerScriptEngine CreateEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger) =>
-                new EagerScriptEngine(runtimeHost, runtimeLogger, _culture, _configuration, _version.CreateEngineProxy(runtimeHost));
-
-            public void Release() => _version.Release();
         }
     }
 }

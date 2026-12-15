@@ -14,16 +14,22 @@ namespace Skrypton.Windows
     /// </summary>
     internal sealed class WindowsHostScriptDomainHostService : IHostScriptDomainHostService
     {
-        public IScriptDomainEngineProxy CreateEngineProxy(string versionKey, CultureInfo culture, ScriptEngineConfiguration configuration, IRuntimeHost runtimeHost)
+        public Func<string, object?[], object?[]> OpenChannel(string versionKey, ScriptEngineConfiguration configuration, object?[] engineStart, IRuntimeHost runtimeHost)
         {
             if (versionKey == null) throw new ArgumentNullException(nameof(versionKey));
-            if (culture == null) throw new ArgumentNullException(nameof(culture));
             if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+            if (engineStart == null) throw new ArgumentNullException(nameof(engineStart));
             if (configuration.DomainScenario == ScriptDomainScenario.PrimaryDomain)
                 throw new ArgumentException("The primary domain is not a script domain", nameof(configuration));
             WindowsRuntimeHostSetup? setup = (runtimeHost as WindowsRuntimeHost)?.Setup;
-            return ScriptDomainPool.For(configuration, setup).CreateEngineProxy(versionKey, culture, configuration.ToValues(), WindowsRuntimeHostSetup.Describe(setup));
+            return ScriptDomainPool.For(configuration, setup).OpenChannel(versionKey, engineStart, WindowsRuntimeHostSetup.Describe(setup));
         }
+
+        /// <summary>
+        /// The WindowsRuntimeHostSetup of the host (WindowsRuntimeHost.Create; the default Windows host for another host) - the domain builds the runtime
+        /// host of the engine from it with WindowsRuntimeHost.FromDescription
+        /// </summary>
+        public object?[] DescribeRuntimeHost(IRuntimeHost runtimeHost) => WindowsRuntimeHostSetup.Describe((runtimeHost as WindowsRuntimeHost)?.Setup);
     }
 
     /// <summary>
@@ -71,9 +77,9 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// The proxy of an engine in the current domain for the version - a new current domain if the version is new and the current one is full or unloaded
+        /// The channel of a new engine in the current domain for the version - a new current domain if the version is new and the current one is full or unloaded
         /// </summary>
-        internal ScriptDomainEngineProxy CreateEngineProxy(string versionKey, CultureInfo culture, object?[] configuration, object?[] hostDescription)
+        internal Func<string, object?[], object?[]> OpenChannel(string versionKey, object?[] engineStart, object?[] runtimeHostDescription)
         {
             lock (_lock)
             {
@@ -86,7 +92,7 @@ namespace Skrypton.Windows
                     _current = current;
                 }
                 current!.AddVersionKey(versionKey);
-                return current.CreateEngineProxy(culture, configuration, hostDescription);
+                return current.OpenChannel(engineStart, runtimeHostDescription);
             }
         }
     }

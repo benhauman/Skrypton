@@ -191,12 +191,12 @@ namespace Skrypton.ScriptControlSupport
         /// The configuration as plain values (bool, string, string[], int), so that it reaches the copy of Skrypton in a script domain (another
         /// AppDomain or AssemblyLoadContext) - FromValues makes it again. A derived configuration arrives as a ScriptEngineConfiguration.
         /// </summary>
-        public object?[] ToValues() => new object?[] { TempEnabled, TempDirectoryPath, EnabledLoadFromDisk, _translationSuppression, NoWarn, TreatWarningsAsErrors, UndeclaredVariablesAreErrors, (int)Mode, (int)DomainScenario, MaximumVersionsPerDomain };
+        internal object?[] ToValues() => new object?[] { TempEnabled, TempDirectoryPath, EnabledLoadFromDisk, _translationSuppression, NoWarn, TreatWarningsAsErrors, UndeclaredVariablesAreErrors, (int)Mode, (int)DomainScenario, MaximumVersionsPerDomain };
 
         /// <summary>
         /// The configuration of ToValues - with another scenario if one is given (the engine inside a domain runs in its primary domain)
         /// </summary>
-        public static ScriptEngineConfiguration FromValues(object?[] values, ScriptDomainScenario? domainScenario = null)
+        internal static ScriptEngineConfiguration FromValues(object?[] values, ScriptDomainScenario? domainScenario = null)
         {
             if ((values == null) || (values.Length != 10))
                 throw new ArgumentException("The values of ScriptEngineConfiguration.ToValues are expected", nameof(values));

@@ -1,14 +1,12 @@
 using System;
-#if NETFRAMEWORK
 using System.Runtime.Serialization;
-#endif
 
-namespace Skrypton.Windows
+namespace Skrypton.ScriptControlSupport
 {
     /// <summary>
-    /// An exception of an IEagerScriptEngine of an IsolatedScriptDomain raised inside its domain (issue #419) - the error of the script, of the compilation or of the run, with
-    /// the name of its type in the domain; IEagerScriptEngine.Error and Errors describe it. Serializable, so that it crosses AppDomains (on .NET the
-    /// legacy serialization is obsolete - SYSLIB0051 - and not offered).
+    /// An error of the script that an EagerScriptEngine raised inside a script domain (ScriptDomainScenario.DomainPerVersion and SharedDomain - issues
+    /// #419, #457): the error of the compilation or of the run, with the name of its type in the domain; IEagerScriptEngine.Error and Errors describe
+    /// it. Serializable, so that it crosses AppDomains.
     /// </summary>
     [Serializable]
     public sealed class IsolatedScriptException : Exception
@@ -37,7 +35,6 @@ namespace Skrypton.Windows
         {
             ExceptionTypeName = exceptionTypeName;
         }
-#if NETFRAMEWORK
 
         private IsolatedScriptException(SerializationInfo info, StreamingContext context)
             : base(info, context)
@@ -51,7 +48,6 @@ namespace Skrypton.Windows
             info.AddValue(nameof(ExceptionTypeName), ExceptionTypeName);
             base.GetObjectData(info, context);
         }
-#endif
 
         /// <summary>
         /// The full name of the type of the exception inside the domain (eg. Skrypton.ScriptControlSupport.CompilationFailedException) - empty if the
