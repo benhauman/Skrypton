@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Skrypton.RuntimeSupport.Components;
 using Skrypton.RuntimeSupport.Implementations;
 
@@ -46,8 +47,51 @@ namespace Skrypton.Windows
                 .Register<IHostScriptletTypeLibHostService>(new WindowsHostScriptletTypeLibHostService())
                 .Register<IHostWmiHostService>(new WindowsHostWmiHostService())
                 .Register<IHostDirectoryHostService>(new WindowsHostDirectoryHostService())
-                .Register<Skrypton.ScriptControlSupport.IHostCodeLoadContextHostService>(new WindowsHostCodeLoadContextHostService());
+                .Register<Skrypton.ScriptControlSupport.IHostCodeLoadContextHostService>(new WindowsHostCodeLoadContextHostService())
+                .Register<Skrypton.ScriptControlSupport.IHostScriptDomainHostService>(new WindowsHostScriptDomainHostService());
         }
+
+        /// <summary>
+        /// A host with the Windows host services as the setup says (issue #457): without its unregistered services, with the services that its
+        /// configurator registers. An EagerScriptEngine in a script domain (ScriptDomainScenario.DomainPerVersion, SharedDomain) runs with a host that
+        /// the same setup builds inside the domain.
+        /// </summary>
+        public static WindowsRuntimeHost Create(WindowsRuntimeHostSetup setup)
+        {
+            if (setup == null) throw new ArgumentNullException(nameof(setup));
+            WindowsRuntimeHost host = Build(setup.UnregisteredHostServices, setup.ConfiguratorType, setup.ConfiguratorState);
+            host.Setup = setup;
+            return host;
+        }
+
+        /// <summary>
+        /// The host of an engine inside a script domain: the values of WindowsRuntimeHostSetup.Describe, the types resolved in the domain
+        /// </summary>
+        internal static WindowsRuntimeHost FromDescription(object?[] description)
+        {
+            Type[] unregistered = ((string[])description[0]!).Select(name => Type.GetType(name, throwOnError: true)!).ToArray();
+            string? configuratorTypeName = (string?)description[1];
+            return Build(unregistered, (configuratorTypeName == null) ? null : Type.GetType(configuratorTypeName, throwOnError: true), description[2]);
+        }
+
+        private static WindowsRuntimeHost Build(IEnumerable<Type> unregistered, Type? configuratorType, object? state)
+        {
+            WindowsRuntimeHost host = CreateDefault();
+            foreach (Type service in unregistered)
+                host._services.Remove(service ?? throw new ArgumentException("An unregistered host service is null", nameof(unregistered)));
+            if (configuratorType != null)
+            {
+                if (!typeof(IWindowsRuntimeHostConfigurator).IsAssignableFrom(configuratorType) || (configuratorType.GetConstructor(Type.EmptyTypes) == null))
+                    throw new ArgumentException($"The configurator {configuratorType.FullName} must implement {nameof(IWindowsRuntimeHostConfigurator)} and have a public constructor without parameters", nameof(configuratorType));
+                ((IWindowsRuntimeHostConfigurator)Activator.CreateInstance(configuratorType)!).Configure(host, state);
+            }
+            return host;
+        }
+
+        /// <summary>
+        /// The setup of Create (null for another host) - the script domains build the hosts of their engines from it
+        /// </summary>
+        internal WindowsRuntimeHostSetup? Setup { get; private set; }
 
         /// <summary>
         /// Register (or replace) a host service

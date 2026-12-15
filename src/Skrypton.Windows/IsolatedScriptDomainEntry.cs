@@ -8,43 +8,39 @@ using Skrypton.ScriptControlSupport;
 namespace Skrypton.Windows
 {
     /// <summary>
-    /// The entry of an IsolatedScriptDomain (issue #419) - it runs inside the domain, with the copy of Skrypton of the domain. Not for hosts: the host
-    /// uses IsolatedScriptDomain.CreateEngine, which calls this entry (on .NET through the copy of Skrypton.Windows in the load context, on the .NET
-    /// Framework through AppDomain.DoCallBack).
+    /// The entry of a script domain (issues #419, #457) - it runs inside the domain, with the copy of Skrypton of the domain. Not for hosts: an
+    /// EagerScriptEngine of ScriptDomainScenario.DomainPerVersion or SharedDomain calls it through the script domain service of WindowsRuntimeHost (on
+    /// .NET through the copy of Skrypton.Windows in the load context, on the .NET Framework through AppDomain.DoCallBack).
     /// </summary>
     public static class IsolatedScriptDomainEntry
     {
         /// <summary>
-        /// Create an EagerScriptEngine inside the domain and return its channel - only BCL types cross the boundary (CultureInfo, values, delegates)
+        /// Create an EagerScriptEngine inside the domain and return its channel - only BCL types cross the boundary (CultureInfo, values, delegates):
+        /// the configuration of ScriptEngineConfiguration.ToValues (the engine runs in the primary domain of the script domain) and the runtime host
+        /// of WindowsRuntimeHostSetup.Describe
         /// </summary>
-        public static Func<string, object?[], object?[]> CreateEngineChannel(CultureInfo culture, object?[] options)
+        public static Func<string, object?[], object?[]> CreateEngineChannel(CultureInfo culture, object?[] configuration, object?[] host)
         {
             if (culture == null) throw new ArgumentNullException(nameof(culture));
-            if ((options == null) || (options.Length != 7)) throw new ArgumentException("The options of IsolatedScriptEngineOptions.ToValues are expected", nameof(options));
-            ScriptEngineConfiguration configuration = new ScriptEngineConfiguration(
-                (bool)options[0]!,
-                (string?)options[1],
-                (bool)options[2]!,
-                (string[])options[3]!,
-                (string[])options[4]!,
-                (bool)options[5]!,
-                (bool)options[6]!,
-                ScriptEngineMode.EagerScript);
-            return new EngineChannel(new EagerScriptEngine(WindowsRuntimeHost.CreateDefault(), new TraceRuntimeLogger(), culture, configuration)).Invoke;
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+            if ((host == null) || (host.Length != 3)) throw new ArgumentException("The values of WindowsRuntimeHostSetup.Describe are expected", nameof(host));
+            ScriptEngineConfiguration inTheDomain = ScriptEngineConfiguration.FromValues(configuration, ScriptDomainScenario.PrimaryDomain);
+            return new EngineChannel(new EagerScriptEngine(WindowsRuntimeHost.FromDescription(host), new TraceRuntimeLogger(), culture, inTheDomain)).Invoke;
         }
 #if NETFRAMEWORK
 
         internal const string CultureKey = "Skrypton.Isolated.Culture";
-        internal const string OptionsKey = "Skrypton.Isolated.Options";
+        internal const string ConfigurationKey = "Skrypton.Isolated.Configuration";
+        internal const string HostKey = "Skrypton.Isolated.Host";
         internal const string ChannelKey = "Skrypton.Isolated.Channel";
 
         /// <summary>
-        /// AppDomain.DoCallBack of IsolatedScriptDomain.CreateEngine: the arguments and the channel go through the data of the AppDomain
+        /// AppDomain.DoCallBack of ScriptDomain.CreateEngine: the arguments and the channel go through the data of the AppDomain
         /// </summary>
         internal static void CreateEngineChannelInCurrentDomain()
         {
             AppDomain domain = AppDomain.CurrentDomain;
-            domain.SetData(ChannelKey, CreateEngineChannel((CultureInfo)domain.GetData(CultureKey), (object?[])domain.GetData(OptionsKey)));
+            domain.SetData(ChannelKey, CreateEngineChannel((CultureInfo)domain.GetData(CultureKey), (object?[])domain.GetData(ConfigurationKey), (object?[])domain.GetData(HostKey)));
         }
 #endif
 
@@ -74,7 +70,8 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
-        /// The positions of the reply of an engine channel: the failure (null, or the type name and the message of the exception), the result, the
+        /// The positions of the reply of an engine channel: the failure (null, or the type name and the message of the exception and, for an
+        /// aborted run, whether it timed out), the result, the
         /// arguments (ByRef arguments of CallProcedure changed), the Error and the Errors of the engine (each: Number, Source, Description, HelpFile,
         /// HelpContext, Text, Line, Column, Severity, Code, Length, Stage, Fixes: each Title, IsPreferred, Edits - Line, Column, Length, NewText). The result of CompileCode: the key, Reused, the procedures and the channel of the version.
         /// </summary>
@@ -89,7 +86,7 @@ namespace Skrypton.Windows
 
         private static object?[] ProceduresToValues(Procedures procedures) => procedures.Select(p => new object?[] { p.Name, p.NumArgs, p.HasReturnValue }).ToArray();
 
-        private static object?[] Failure(Exception e) => new object?[] { e.GetType().FullName, e.Message };
+        private static object?[] Failure(Exception e) => new object?[] { e.GetType().FullName, e.Message, Skrypton.RuntimeSupport.ScriptAbortedException.Find(e)?.TimedOut };
 
         /// <summary>
         /// An engine inside the domain, called through its Invoke delegate. On the .NET Framework the delegate crosses the AppDomain boundary as a
@@ -241,7 +238,8 @@ namespace Skrypton.Windows
 #endif
 
             /// <summary>
-            /// The reply: the failure (as the engine channel) and the result - the channel of a new engine for CreateEngine
+            /// The reply: the failure (as the engine channel) and the result - the channel of a new engine for CreateEngine (its argument: the runtime
+            /// host of WindowsRuntimeHostSetup.Describe)
             /// </summary>
             public object?[] Invoke(string operation, object?[] arguments)
             {
@@ -250,7 +248,7 @@ namespace Skrypton.Windows
                     switch (operation)
                     {
                         case Operations.CreateEngine:
-                            return new object?[] { null, (Func<string, object?[], object?[]>)new EngineChannel(_handle.CreateEngine(WindowsRuntimeHost.CreateDefault(), new TraceRuntimeLogger())).Invoke };
+                            return new object?[] { null, (Func<string, object?[], object?[]>)new EngineChannel(_handle.CreateEngine(WindowsRuntimeHost.FromDescription((object?[])arguments[0]!), new TraceRuntimeLogger())).Invoke };
                         case Operations.Release:
                             _handle.Dispose();
                             return new object?[] { null, null };

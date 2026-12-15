@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
+using Skrypton.RuntimeSupport;
 using Skrypton.RuntimeSupport.Implementations;
 using Skrypton.ScriptControlSupport;
 using Operations = Skrypton.Windows.IsolatedScriptDomainEntry.Operations;
@@ -12,24 +13,25 @@ using Reply = Skrypton.Windows.IsolatedScriptDomainEntry.Reply;
 namespace Skrypton.Windows
 {
     /// <summary>
-    /// An IEagerScriptEngine that lives in an IsolatedScriptDomain (issue #419): it translates, compiles and runs the script inside the domain, with
-    /// the copy of Skrypton of the domain - nothing of it stays in the domain of the host once the domain is unloaded. The phases are those of
-    /// IEagerScriptEngine; the CompiledCodeHandle of CompileCode creates further engines of the version in the same domain. Exceptions of the engine
-    /// are raised with their message: InvalidOperationException, ArgumentException and ObjectDisposedException as they are, the others (the errors
-    /// of the script) as IsolatedScriptException - Error and Errors describe them. A cancellation token of the host cancels the run in the domain.
-    /// On the .NET Framework the bound objects, the arguments and the results cross the AppDomain boundary: MarshalByRefObject objects are called in
-    /// the domain of the host, the other values must be serializable.
+    /// The engine of the host for an engine in a ScriptDomain (issues #419, #457) - an EagerScriptEngine of ScriptDomainScenario.DomainPerVersion or
+    /// SharedDomain passes its work to it: it translates, compiles and runs the script inside the domain, with the copy of Skrypton of the domain -
+    /// nothing of it stays in the domain of the host once the domain is unloaded. The CompiledCodeHandle of CompileCode creates further engines of the
+    /// version in the same domain. Exceptions of the engine are raised with their message: InvalidOperationException, ArgumentException,
+    /// ObjectDisposedException and ScriptAbortedException (TimedOut) as they are, the others (the errors of the script) as IsolatedScriptException -
+    /// Error and Errors describe them. A cancellation token of the host cancels the run in the domain. On the .NET Framework the bound objects, the
+    /// arguments and the results cross the AppDomain boundary: MarshalByRefObject objects are called in the domain of the host, the other values must
+    /// be serializable.
     /// </summary>
     internal sealed class IsolatedScriptEngine : IEagerScriptEngine
     {
         private static long _lastCall;
 
-        private readonly IsolatedScriptDomain _domain;
+        private readonly ScriptDomain _domain;
         private Func<string, object?[], object?[]>? _channel;
         private Error _error = new IsolatedScriptError(null);
         private IReadOnlyList<Error> _errors = Array.Empty<Error>();
 
-        internal IsolatedScriptEngine(IsolatedScriptDomain domain, Func<string, object?[], object?[]> channel)
+        internal IsolatedScriptEngine(ScriptDomain domain, Func<string, object?[], object?[]> channel)
         {
             _domain = domain;
             _channel = channel;
@@ -40,8 +42,8 @@ namespace Skrypton.Windows
         public void SetCode(string code) => Call(Operations.SetCode, code);
 
         /// <summary>
-        /// Phase 3, in the domain - the handle creates further engines of the version in the domain (CreateEngine uses the runtime host of the domain,
-        /// not the one passed to it)
+        /// Phase 3, in the domain - the handle creates further engines of the version in the domain (each with a runtime host that the
+        /// WindowsRuntimeHostSetup of the host passed to CreateEngine builds there)
         /// </summary>
         public CompiledCodeHandle CompileCode()
         {
@@ -157,6 +159,8 @@ namespace Skrypton.Windows
                 return;
             string typeName = (string?)failure[0] ?? "";
             string message = (string?)failure[1] ?? "";
+            if ((failure.Length > 2) && (failure[2] is bool timedOut))
+                throw new ScriptAbortedException(timedOut); // the time limit or the cancellation of the host (issue #457)
             switch (typeName)
             {
                 case "System.InvalidOperationException":
@@ -177,16 +181,17 @@ namespace Skrypton.Windows
         /// </summary>
         private sealed class IsolatedCodeVersion : ICompiledCodeVersion
         {
-            private readonly IsolatedScriptDomain _domain;
+            private readonly ScriptDomain _domain;
             private Func<string, object?[], object?[]>? _channel;
 
-            public IsolatedCodeVersion(IsolatedScriptDomain domain, string key, bool reused, Procedures procedures, Func<string, object?[], object?[]> channel)
+            public IsolatedCodeVersion(ScriptDomain domain, string key, bool reused, Procedures procedures, Func<string, object?[], object?[]> channel)
             {
                 _domain = domain;
                 Key = key;
                 Reused = reused;
                 Procedures = procedures;
                 _channel = channel;
+                domain.AddVersion(this); // the domain stays until the version is released
             }
 
             public string Key { get; }
@@ -196,13 +201,14 @@ namespace Skrypton.Windows
             public Procedures Procedures { get; }
 
             /// <summary>
-            /// A new engine of the version in the domain - it runs with the runtime host of the domain (runtimeHost and runtimeLogger of the host can
-            /// not cross into it)
+            /// A new engine of the version in the domain - it runs with a runtime host that the WindowsRuntimeHostSetup of runtimeHost builds inside the
+            /// domain (WindowsRuntimeHost.Create; the default Windows host for another host) and logs to the trace listeners of the domain (runtimeHost
+            /// and runtimeLogger can not cross into it)
             /// </summary>
             public IEagerScriptEngine CreateEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger)
             {
                 Func<string, object?[], object?[]> channel = ((_channel != null) && !_domain.IsUnloaded) ? _channel : throw new ObjectDisposedException(nameof(CompiledCodeHandle));
-                object?[] reply = channel(Operations.CreateEngine, Array.Empty<object?>());
+                object?[] reply = channel(Operations.CreateEngine, new object?[] { WindowsRuntimeHostSetup.Describe((runtimeHost as WindowsRuntimeHost)?.Setup) });
                 ThrowIfFailed(reply);
                 return _domain.Add((Func<string, object?[], object?[]>)reply[Reply.Result]!);
             }
@@ -211,8 +217,15 @@ namespace Skrypton.Windows
             {
                 Func<string, object?[], object?[]>? channel = _channel;
                 _channel = null;
-                if ((channel != null) && !_domain.IsUnloaded)
-                    ThrowIfFailed(channel(Operations.Release, Array.Empty<object?>()));
+                try
+                {
+                    if ((channel != null) && !_domain.IsUnloaded)
+                        ThrowIfFailed(channel(Operations.Release, Array.Empty<object?>()));
+                }
+                finally
+                {
+                    _domain.RemoveVersion(this);
+                }
             }
         }
 

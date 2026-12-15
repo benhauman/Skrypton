@@ -8,9 +8,10 @@ using System.Runtime.Loader;
 namespace Skrypton.Windows
 {
     /// <summary>
-    /// The collectible AssemblyLoadContext of an IsolatedScriptDomain (issue #419): its own copy of Skrypton, Skrypton.Windows and Roslyn (from the
-    /// application base of the setup), so that their statics and caches go with the context; every other assembly (the runtime, the types of the
-    /// host objects) comes from the load context of the creating domain, so the host types keep their identity.
+    /// The collectible AssemblyLoadContext of a ScriptDomain (issues #419, #457): its own copy of Skrypton, Skrypton.Windows and Roslyn (from the
+    /// application base of the setup), so that their statics and caches go with the context, and of every assembly that uses Skrypton (a configurator
+    /// of WindowsRuntimeHostSetup, simulated components: they implement the host services of the copy); every other assembly (the runtime, the types of
+    /// the host objects) comes from the load context of the creating domain, so the host types keep their identity.
     /// </summary>
     internal sealed class IsolatedLoadContext : AssemblyLoadContext
     {
@@ -37,15 +38,24 @@ namespace Skrypton.Windows
             string path = Path.Combine(_applicationBase, assemblyName.Name + ".dll");
             if (IsolatedAssemblyNames.Contains(assemblyName.Name, StringComparer.OrdinalIgnoreCase) && File.Exists(path))
                 return LoadFromAssemblyPath(path);
+            Assembly assembly;
             try
             {
-                return _creatingContext.LoadFromAssemblyName(assemblyName);
+                assembly = _creatingContext.LoadFromAssemblyName(assemblyName);
             }
             catch (FileNotFoundException)
             {
                 return null; // the default resolution (eg. the satellite assemblies of a culture that has none)
             }
+            return UsesSkrypton(assembly) ? LoadFromAssemblyPath(assembly.Location) : assembly;
         }
+
+        /// <summary>
+        /// Whether the assembly (of a file) references Skrypton or Skrypton.Windows - it gets its own copy here, bound to the copy of Skrypton
+        /// </summary>
+        private static bool UsesSkrypton(Assembly assembly) =>
+            !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location)
+            && assembly.GetReferencedAssemblies().Any(reference => IsolatedAssemblyNames.Take(2).Contains(reference.Name, StringComparer.OrdinalIgnoreCase));
     }
 }
 #endif
