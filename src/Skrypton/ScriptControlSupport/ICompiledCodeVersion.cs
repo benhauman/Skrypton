@@ -3,11 +3,11 @@ using Skrypton.RuntimeSupport.Implementations;
 namespace Skrypton.ScriptControlSupport
 {
     /// <summary>
-    /// The compiled version behind a CompiledCodeHandle (issue #419): the version of the process-wide cache of EagerScriptEngine, or a version that
-    /// lives elsewhere - eg. in the isolated domain of Skrypton.Windows' IsolatedScriptEngine. CompiledCodeHandle makes it thread-safe and releases it
+    /// The compiled version behind a CompiledCodeHandle (issues #419, #457): the version of the process-wide cache of EagerScriptEngine, or a version
+    /// in a script domain (behind the proxy of its engine there). CompiledCodeHandle makes it thread-safe and releases it
     /// once.
     /// </summary>
-    public interface ICompiledCodeVersion
+    internal interface ICompiledCodeVersion
     {
         /// <summary>
         /// The cache key of the version (see CompiledCodeHandle.Key)

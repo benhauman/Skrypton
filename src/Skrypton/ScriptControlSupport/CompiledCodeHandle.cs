@@ -8,8 +8,9 @@ namespace Skrypton.ScriptControlSupport
     /// <summary>
     /// A compiled version of an IEagerScriptEngine script (issue #190), returned by CompileCode. It creates engines of the version without passing
     /// the code again and is thread-safe. Dispose it to retire the version: once the last engine created from it is disposed too, the version is
-    /// released (on .NET its code load context is unloaded, on the .NET Framework only the reference goes). The version is that of EagerScriptEngine
-    /// (the process-wide cache) or any other ICompiledCodeVersion (eg. the version of an IsolatedScriptEngine in its domain - issue #419).
+    /// released (on .NET its code load context is unloaded, on the .NET Framework only the reference goes). The version is in the process-wide cache
+    /// of EagerScriptEngine or, in ScriptDomainScenario.DomainPerVersion and SharedDomain, in a script domain (issue #457) - CreateEngine gives an
+    /// EagerScriptEngine either way.
     /// </summary>
     public sealed class CompiledCodeHandle : IDisposable
     {
@@ -22,9 +23,10 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// A handle of a compiled version of another engine than EagerScriptEngine (issue #419)
+        /// A handle of a compiled version in a script domain (issue #457): its engines are EagerScriptEngines that pass their work to the proxies of
+        /// engines in the domain
         /// </summary>
-        public CompiledCodeHandle(ICompiledCodeVersion version)
+        internal CompiledCodeHandle(ICompiledCodeVersion version)
         {
             _version = version ?? throw new ArgumentNullException(nameof(version));
             Key = version.Key;

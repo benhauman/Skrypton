@@ -152,14 +152,94 @@ namespace Skrypton.ScriptControlSupport
     /// </summary>
     public class ScriptEngineConfiguration : ScriptControlConfiguration
     {
-        public ScriptEngineConfiguration(bool tempEnabled, string? tempDirectoryPath, bool enabledLoadFromDisk, string[] translationSuppression, string[] noWarn, bool treatWarningsAsErrors = true, bool undeclaredVariablesAreErrors = true, ScriptEngineMode mode = ScriptEngineMode.ScriptControl)
+        /// <summary>
+        /// The MaximumVersionsPerDomain of a configuration that does not set it
+        /// </summary>
+        public const int DefaultMaximumVersionsPerDomain = 50;
+
+        public ScriptEngineConfiguration(bool tempEnabled, string? tempDirectoryPath, bool enabledLoadFromDisk, string[] translationSuppression, string[] noWarn, bool treatWarningsAsErrors = true, bool undeclaredVariablesAreErrors = true, ScriptEngineMode mode = ScriptEngineMode.ScriptControl, ScriptDomainScenario domainScenario = ScriptDomainScenario.PrimaryDomain, int maximumVersionsPerDomain = DefaultMaximumVersionsPerDomain)
             : base(tempEnabled, tempDirectoryPath, enabledLoadFromDisk, translationSuppression, noWarn, treatWarningsAsErrors, undeclaredVariablesAreErrors)
         {
             if (!Enum.IsDefined(typeof(ScriptEngineMode), mode))
                 throw new ArgumentOutOfRangeException(nameof(mode));
+            if ((domainScenario == ScriptDomainScenario.Unknown) || !Enum.IsDefined(typeof(ScriptDomainScenario), domainScenario))
+                throw new ArgumentOutOfRangeException(nameof(domainScenario));
+            if (maximumVersionsPerDomain < 1)
+                throw new ArgumentOutOfRangeException(nameof(maximumVersionsPerDomain), "A domain holds at least one version");
+            if ((domainScenario != ScriptDomainScenario.PrimaryDomain) && (mode != ScriptEngineMode.EagerScript))
+                throw new ArgumentException($"Only an {nameof(ScriptEngineMode.EagerScript)} engine runs in a script domain", nameof(domainScenario));
             Mode = mode;
+            DomainScenario = domainScenario;
+            MaximumVersionsPerDomain = maximumVersionsPerDomain;
         }
 
         public ScriptEngineMode Mode { get; }
+
+        /// <summary>
+        /// Where an EagerScriptEngine translates, compiles and runs its versions (issue #457) - the runtime host provides the domains
+        /// (IHostScriptDomainHostService); the code of the host is the same in every scenario
+        /// </summary>
+        public ScriptDomainScenario DomainScenario { get; }
+
+        /// <summary>
+        /// SharedDomain: the versions that a domain takes before it is renewed (default: DefaultMaximumVersionsPerDomain) - the other scenarios do not
+        /// use it
+        /// </summary>
+        public int MaximumVersionsPerDomain { get; }
+
+        /// <summary>
+        /// The configuration as plain values (bool, string, string[], int), so that it reaches the copy of Skrypton in a script domain (another
+        /// AppDomain or AssemblyLoadContext) - FromValues makes it again. A derived configuration arrives as a ScriptEngineConfiguration.
+        /// </summary>
+        internal object?[] ToValues() => new object?[] { TempEnabled, TempDirectoryPath, EnabledLoadFromDisk, _translationSuppression, NoWarn, TreatWarningsAsErrors, UndeclaredVariablesAreErrors, (int)Mode, (int)DomainScenario, MaximumVersionsPerDomain };
+
+        /// <summary>
+        /// The configuration of ToValues - with another scenario if one is given (the engine inside a domain runs in its primary domain)
+        /// </summary>
+        internal static ScriptEngineConfiguration FromValues(object?[] values, ScriptDomainScenario? domainScenario = null)
+        {
+            if ((values == null) || (values.Length != 10))
+                throw new ArgumentException("The values of ScriptEngineConfiguration.ToValues are expected", nameof(values));
+            return new ScriptEngineConfiguration(
+                (bool)values[0]!,
+                (string?)values[1],
+                (bool)values[2]!,
+                (string[])values[3]!,
+                (string[])values[4]!,
+                (bool)values[5]!,
+                (bool)values[6]!,
+                (ScriptEngineMode)(int)values[7]!,
+                domainScenario ?? (ScriptDomainScenario)(int)values[8]!,
+                (int)values[9]!);
+        }
+    }
+
+    /// <summary>
+    /// Where an EagerScriptEngine translates, compiles and runs its versions (issue #457) - the host chooses it in the ScriptEngineConfiguration
+    /// </summary>
+    public enum ScriptDomainScenario
+    {
+        /// <summary>
+        /// Not set (not a valid scenario)
+        /// </summary>
+        Unknown = 0,
+
+        /// <summary>
+        /// The fastest: in the domain of the host. On the .NET Framework the assembly of every version stays loaded - for code that rarely changes
+        /// </summary>
+        PrimaryDomain = 1,
+
+        /// <summary>
+        /// Old and new: each version in a domain of its own - a new version gets a new domain, the domain of the previous one takes no new engines
+        /// and is unloaded once its engines are disposed and its handles released. For a few changes a day
+        /// </summary>
+        DomainPerVersion = 2,
+
+        /// <summary>
+        /// Verification: the versions share a domain until it has MaximumVersionsPerDomain, then a new domain takes the next ones and the full one is
+        /// unloaded once its engines are disposed and its handles released. For many changes an hour, and for runs against simulated components (the
+        /// runtime host of the domain - WindowsRuntimeHostSetup)
+        /// </summary>
+        SharedDomain = 3,
     }
 }
