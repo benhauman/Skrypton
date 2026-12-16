@@ -117,6 +117,24 @@ namespace Skrypton.Windows.Tests
             }
         }
 
+        private sealed class RecordingLogger : IRuntimeLogger
+        {
+            public List<Exception> Logged { get; } = new List<Exception>();
+
+            public void LogException(Exception exception) => Logged.Add(exception);
+        }
+
+        private sealed class FailingLogger : IRuntimeLogger
+        {
+            public int Calls { get; private set; }
+
+            public void LogException(Exception exception)
+            {
+                Calls++;
+                throw new InvalidOperationException("the logger of the host fails");
+            }
+        }
+
         private const string Script =
             "Sub Run(kind)\r\n" +
             "    Select Case kind\r\n" +
@@ -127,6 +145,11 @@ namespace Skrypton.Windows.Tests
             "        Case \"get\": Dim v : v = host.Failing\r\n" +
             "        Case \"set\": host.Failing = \"x\"\r\n" +
             "        Case \"caught\": host.ThrowAfterACaughtOne\r\n" +
+            "        Case \"trapped\"\r\n" +
+            "            On Error Resume Next\r\n" +
+            "            host.ThrowSerializable\r\n" +
+            "            host.ThrowNotSerializable\r\n" +
+            "            On Error GoTo 0\r\n" +
             "        Case \"second\"\r\n" +
             "            On Error Resume Next\r\n" +
             "            host.ThrowCom\r\n" +
@@ -135,12 +158,12 @@ namespace Skrypton.Windows.Tests
             "    End Select\r\n" +
             "End Sub\r\n";
 
-        private static IEagerScriptEngine Engine(ScriptDomainScenario scenario)
+        private static IEagerScriptEngine Engine(ScriptDomainScenario scenario, IRuntimeLogger? logger = null)
         {
             WindowsRuntimeHostSetup setup = WindowsRuntimeHostSetup.CreateDefault();
             setup.DomainName = "Skrypton test 459 " + Guid.NewGuid().ToString("N");
             WindowsRuntimeHost host = WindowsRuntimeHost.Create(setup);
-            return new EagerScriptEngine(host, new NoLogger(), CultureInfo.InvariantCulture, new ScriptEngineConfiguration(false, null, false, Array.Empty<string>(), Array.Empty<string>(), undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript, domainScenario: scenario));
+            return new EagerScriptEngine(host, logger ?? new NoLogger(), CultureInfo.InvariantCulture, new ScriptEngineConfiguration(false, null, false, Array.Empty<string>(), Array.Empty<string>(), undeclaredVariablesAreErrors: false, mode: ScriptEngineMode.EagerScript, domainScenario: scenario));
         }
 
         private static IEnumerable<Exception> Chain(Exception? exception)
@@ -201,6 +224,53 @@ namespace Skrypton.Windows.Tests
             Assert.AreNotEqual("", engineException.OriginalTypeName);
             Assert.IsNotNull(engineException.InnerException, "the chain of the domain");
             Assert.AreEqual(unchecked((int)0x80040201), Chain(failure).OfType<COMException>().Single().HResult);
+        }
+
+        /// <summary>
+        /// The run of Run(kind) with logger: the exceptions that the host object threw
+        /// </summary>
+        private static Exception[] RunTrapped(ScriptDomainScenario scenario, IRuntimeLogger logger)
+        {
+            using IEagerScriptEngine engine = Engine(scenario, logger);
+            engine.DeclareObject("host", typeof(ThrowingHost));
+            engine.SetCode(Script);
+            using CompiledCodeHandle handle = engine.CompileCode();
+            ThrowingHost host = new ThrowingHost();
+            engine.BindObject("host", host);
+            _ = engine.CallProcedure("Run", "trapped");
+            return host.GetThrown();
+        }
+
+        /// <summary>
+        /// S1: what the engine logs (a trapped error) reaches the runtime logger of the host engine, synchronously, with the original instance of the
+        /// exception of the host object in its chain
+        /// </summary>
+        [TestMethod]
+        [DataRow(ScriptDomainScenario.PrimaryDomain)]
+        [DataRow(ScriptDomainScenario.DomainPerVersion)]
+        [DataRow(ScriptDomainScenario.SharedDomain)]
+        public void TheLoggerOfTheHostGetsTheTrappedErrors(ScriptDomainScenario scenario)
+        {
+            RecordingLogger logger = new RecordingLogger();
+            Exception[] thrown = RunTrapped(scenario, logger);
+            Assert.HasCount(2, thrown);
+            Assert.HasCount(2, logger.Logged);
+            for (int index = 0; index < thrown.Length; index++)
+                Assert.IsTrue(Chain(logger.Logged[index]).Any(link => ReferenceEquals(link, thrown[index])), "the original instance is in the chain of log " + index);
+        }
+
+        /// <summary>
+        /// S1: a logger of the host that fails does not change the run in a script domain
+        /// </summary>
+        [TestMethod]
+        [DataRow(ScriptDomainScenario.DomainPerVersion)]
+        [DataRow(ScriptDomainScenario.SharedDomain)]
+        public void AFailingLoggerOfTheHostDoesNotChangeTheRun(ScriptDomainScenario scenario)
+        {
+            FailingLogger logger = new FailingLogger();
+            Exception[] thrown = RunTrapped(scenario, logger);
+            Assert.HasCount(2, thrown);
+            Assert.AreEqual(2, logger.Calls);
         }
     }
 }

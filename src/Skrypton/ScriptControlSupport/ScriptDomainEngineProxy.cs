@@ -25,13 +25,15 @@ namespace Skrypton.ScriptControlSupport
         private static long _lastCall;
 
         private readonly IHostScriptDomainHostService _domainService;
+        private readonly IRuntimeLogger _runtimeLogger;
         private Func<string, object?[], object?[]>? _channel;
         private Error _error = new DomainError(null);
         private IReadOnlyList<Error> _errors = Array.Empty<Error>();
 
-        internal ScriptDomainEngineProxy(IHostScriptDomainHostService domainService, Func<string, object?[], object?[]> channel)
+        internal ScriptDomainEngineProxy(IHostScriptDomainHostService domainService, IRuntimeLogger runtimeLogger, Func<string, object?[], object?[]> channel)
         {
             _domainService = domainService;
+            _runtimeLogger = runtimeLogger;
             _channel = channel;
         }
 
@@ -57,13 +59,14 @@ namespace Skrypton.ScriptControlSupport
 
         /// <summary>
         /// Run the global code in the domain - a run (IHostScriptDomainHostService.EnterRun), so that the exceptions of the host objects reach the host
-        /// as their original instances
+        /// as their original instances, and what the engine there logs goes to the runtime logger of the host (ScriptDomainLog)
         /// </summary>
         public void RunGlobalCode(CancellationToken cancellationToken)
         {
             long call = Interlocked.Increment(ref _lastCall);
             Exception? failure;
             using (_domainService.EnterRun())
+            using (ScriptDomainLog.Enter(_runtimeLogger, _domainService))
             {
                 object?[] reply = Cancellable(call, () => Send(ScriptDomainProtocol.RunGlobalCode, new object?[] { call }), cancellationToken);
                 failure = ReadFailure(_domainService, reply);
@@ -82,6 +85,7 @@ namespace Skrypton.ScriptControlSupport
             object?[] reply;
             Exception? failure;
             using (_domainService.EnterRun())
+            using (ScriptDomainLog.Enter(_runtimeLogger, _domainService))
             {
                 reply = Cancellable(call, () => Send(ScriptDomainProtocol.CallProcedure, new object?[] { name, args, call }), cancellationToken);
                 failure = ReadFailure(_domainService, reply);
@@ -187,8 +191,8 @@ namespace Skrypton.ScriptControlSupport
 
             /// <summary>
             /// A new engine of the version - in the domain it runs with a runtime host that the domain builds from the description of runtimeHost
-            /// (IHostScriptDomainHostService.DescribeRuntimeHost); runtimeLogger can not cross into the domain (the engine there logs to its trace
-            /// listeners). The engine of the host checks its calls with the declared objects and the procedures of the version (issue #459).
+            /// (IHostScriptDomainHostService.DescribeRuntimeHost); what the engine there logs goes to runtimeLogger (ScriptDomainLog). The engine of the
+            /// host checks its calls with the declared objects and the procedures of the version (issue #459).
             /// </summary>
             public IEagerScriptEngine CreateEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger)
             {
@@ -197,7 +201,7 @@ namespace Skrypton.ScriptControlSupport
                 Exception? failure = ReadFailure(_domainService, reply);
                 if (failure != null)
                     throw failure;
-                ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(_domainService, (Func<string, object?[], object?[]>)reply[Reply.Result]!);
+                ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(_domainService, runtimeLogger, (Func<string, object?[], object?[]>)reply[Reply.Result]!);
                 return new EagerScriptEngine(runtimeHost, runtimeLogger, _culture, _configuration, engine, _declaredObjects, Procedures);
             }
 

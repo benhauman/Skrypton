@@ -192,7 +192,7 @@ namespace Skrypton.ScriptControlSupport
             _domainEngine = null;
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             string key = GetKey(CreateSource(declaredObjects));
-            ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(domainService, domainService.OpenChannel(key, _configuration, ScriptDomainProtocol.EngineStart(_culture, _configuration), _runtimeHost));
+            ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(domainService, _runtimeLogger, domainService.OpenChannel(key, _configuration, ScriptDomainProtocol.EngineStart(_culture, _configuration), _runtimeHost));
             _domainEngine = engine;
             engine.SetVerificationMode(_verificationMode);
             engine.SetExecutionTimeLimit(_executionTimeLimit);

@@ -23,15 +23,15 @@ namespace Skrypton.ScriptControlSupport
         /// </summary>
         public static Func<string, object?[], object?[]> CreateEngineChannel(object?[] engineStart, object?[] runtimeHostDescription, Func<object?[], IRuntimeHost> createRuntimeHost, Func<IRuntimeHost?, Exception, object> writeFailure)
         {
-            if ((engineStart == null) || (engineStart.Length != 2)) throw new ArgumentException("The start values of an EagerScriptEngine are expected", nameof(engineStart));
+            if ((engineStart == null) || (engineStart.Length != 3)) throw new ArgumentException("The start values of an EagerScriptEngine are expected", nameof(engineStart));
             if (runtimeHostDescription == null) throw new ArgumentNullException(nameof(runtimeHostDescription));
             if (createRuntimeHost == null) throw new ArgumentNullException(nameof(createRuntimeHost));
             if (writeFailure == null) throw new ArgumentNullException(nameof(writeFailure));
             CultureInfo culture = CultureInfo.GetCultureInfo((string)engineStart[0]!);
             ScriptEngineConfiguration configuration = ScriptEngineConfiguration.InsideScriptDomain((object?[])engineStart[1]!);
-            DomainServices services = new DomainServices(createRuntimeHost, writeFailure);
+            DomainServices services = new DomainServices(createRuntimeHost, writeFailure, (Action<object?[]>)engineStart[2]!);
             IRuntimeHost runtimeHost = createRuntimeHost(runtimeHostDescription);
-            return new EngineDispatcher(new EagerScriptEngine(runtimeHost, new TraceRuntimeLogger(), culture, configuration), runtimeHost, services).Invoke;
+            return new EngineDispatcher(new EagerScriptEngine(runtimeHost, new DomainLogger(runtimeHost, services), culture, configuration), runtimeHost, services).Invoke;
         }
 
         /// <summary>
@@ -40,11 +40,13 @@ namespace Skrypton.ScriptControlSupport
         private sealed class DomainServices
         {
             private readonly Func<IRuntimeHost?, Exception, object> _writeFailure;
+            private readonly Action<object?[]> _log;
 
-            public DomainServices(Func<object?[], IRuntimeHost> createRuntimeHost, Func<IRuntimeHost?, Exception, object> writeFailure)
+            public DomainServices(Func<object?[], IRuntimeHost> createRuntimeHost, Func<IRuntimeHost?, Exception, object> writeFailure, Action<object?[]> log)
             {
                 CreateRuntimeHost = createRuntimeHost;
                 _writeFailure = writeFailure;
+                _log = log;
             }
 
             public Func<object?[], IRuntimeHost> CreateRuntimeHost { get; }
@@ -55,16 +57,40 @@ namespace Skrypton.ScriptControlSupport
             /// </summary>
             public object?[] Failure(IRuntimeHost? runtimeHost, Exception exception)
             {
-                object? chain;
+                return new object?[] { exception.GetType().FullName, exception.Message, ScriptAbortedException.Find(exception)?.TimedOut, Write(runtimeHost, exception) };
+            }
+
+            /// <summary>
+            /// Log an exception of an engine of the domain to the runtime logger of its engine in the host (ScriptDomainLog), synchronously: the type name
+            /// and the message of the exception and its chain - a log that does not reach the host goes to the trace listeners of the domain, it never
+            /// changes the run
+            /// </summary>
+            public void Log(IRuntimeHost runtimeHost, Exception exception)
+            {
                 try
                 {
-                    chain = _writeFailure(runtimeHost, exception);
+                    _log(new object?[] { exception.GetType().FullName, exception.Message, Write(runtimeHost, exception) });
                 }
-                catch (Exception e) when (!(e is OutOfMemoryException)) // a failure that can not be written is still the failure of the reply
+                catch (Exception e) when (!(e is OutOfMemoryException))
                 {
-                    chain = null;
+                    System.Diagnostics.Trace.WriteLine(exception, "Skrypton");
+                    System.Diagnostics.Trace.WriteLine(e, "Skrypton");
                 }
-                return new object?[] { exception.GetType().FullName, exception.Message, ScriptAbortedException.Find(exception)?.TimedOut, chain };
+            }
+
+            /// <summary>
+            /// The chain of an exception as the domain service writes it, null when the writing fails (the failure or the log stays)
+            /// </summary>
+            private object? Write(IRuntimeHost? runtimeHost, Exception exception)
+            {
+                try
+                {
+                    return _writeFailure(runtimeHost, exception);
+                }
+                catch (Exception e) when (!(e is OutOfMemoryException))
+                {
+                    return null;
+                }
             }
         }
 
@@ -208,7 +234,7 @@ namespace Skrypton.ScriptControlSupport
                     {
                         case ScriptDomainProtocol.CreateEngine:
                             IRuntimeHost runtimeHost = _services.CreateRuntimeHost((object?[])arguments[0]!);
-                            IEagerScriptEngine engine = _handle.CreateEngine(runtimeHost, new TraceRuntimeLogger());
+                            IEagerScriptEngine engine = _handle.CreateEngine(runtimeHost, new DomainLogger(runtimeHost, _services));
                             return new object?[] { null, (Func<string, object?[], object?[]>)new EngineDispatcher(engine, runtimeHost, _services).Invoke };
                         case ScriptDomainProtocol.Close:
                             _handle.Dispose();
@@ -225,11 +251,20 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// The runtime logger of the engines of the domain: the trace listeners of the domain
+        /// The runtime logger of an engine of the domain: the runtime logger of its engine in the host (issue #459 S1)
         /// </summary>
-        private sealed class TraceRuntimeLogger : IRuntimeLogger
+        private sealed class DomainLogger : IRuntimeLogger
         {
-            public void LogException(Exception exception) => System.Diagnostics.Trace.WriteLine(exception, "Skrypton");
+            private readonly IRuntimeHost _runtimeHost;
+            private readonly DomainServices _services;
+
+            public DomainLogger(IRuntimeHost runtimeHost, DomainServices services)
+            {
+                _runtimeHost = runtimeHost;
+                _services = services;
+            }
+
+            public void LogException(Exception exception) => _services.Log(_runtimeHost, exception);
         }
     }
 
@@ -272,9 +307,9 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// The start values of an engine in a domain: the name of the culture and the configuration
+        /// The start values of an engine in a domain: the name of the culture, the configuration and the channel of its log (ScriptDomainLog)
         /// </summary>
-        internal static object?[] EngineStart(CultureInfo culture, ScriptEngineConfiguration configuration) => new object?[] { culture.Name, configuration.ToValues() };
+        internal static object?[] EngineStart(CultureInfo culture, ScriptEngineConfiguration configuration) => new object?[] { culture.Name, configuration.ToValues(), ScriptDomainLog.Receiver };
 
         internal static object?[] ToValues(Procedures procedures) => procedures.Select(p => new object?[] { p.Name, p.NumArgs, p.HasReturnValue }).ToArray();
 
