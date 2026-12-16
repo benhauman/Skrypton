@@ -15,7 +15,7 @@ namespace Skrypton.ScriptControlSupport
     /// (ScriptDomainScenario.DomainPerVersion or SharedDomain) passes its work to it, and it sends each call through the channel of the domain (a
     /// delegate with BCL values only, ScriptDomainProtocol) to the engine there, which translates, compiles and runs the script with the copy of
     /// Skrypton of the domain. Exceptions of the engine are raised with their message: InvalidOperationException, ArgumentException,
-    /// ObjectDisposedException and ScriptAbortedException (TimedOut) as they are, the others (the errors of the script) as IsolatedScriptException -
+    /// ObjectDisposedException and ScriptAbortedException (TimedOut) as they are, the others (the errors of the script) as ScriptEngineException -
     /// Error and Errors describe them. A cancellation token of the host cancels the run in the domain. On the .NET Framework the bound objects, the
     /// arguments and the results cross the AppDomain boundary: MarshalByRefObject objects are called in the domain of the host, the other values must
     /// be serializable.
@@ -143,7 +143,7 @@ namespace Skrypton.ScriptControlSupport
                 case "System.ArgumentOutOfRangeException":
                     throw new ArgumentException(message);
                 default:
-                    throw new IsolatedScriptException(typeName, message);
+                    throw new ScriptEngineException(typeName, message);
             }
         }
 

@@ -108,8 +108,8 @@ namespace Skrypton.Tests.Issues
             {
                 failing.VerificationMode = ScriptVerificationMode.CollectAllIssues;
                 failing.SetCode("Sub S\r\n    Dim a\r\nEnd Sub\r\nx = 1 : 42\r\n' " + Guid.NewGuid().ToString("N"));
-                IsolatedScriptException error = Assert.ThrowsExactly<IsolatedScriptException>(() => failing.CompileCode());
-                StringAssert.StartsWith(error.ExceptionTypeName, "Skrypton.");
+                ScriptEngineException error = Assert.ThrowsExactly<ScriptEngineException>(() => failing.CompileCode());
+                StringAssert.StartsWith(error.OriginalTypeName, "Skrypton.");
                 Assert.AreEqual(4, failing.Error.Line, "the error of the engine of the domain");
                 CollectionAssert.AreEqual(new[] { "2:SKY201", "4:1024" }, failing.Errors.Select(e => e.Line + ":" + e.Code).ToArray(), "CollectAllIssues reached the engine of the domain");
                 Assert.ThrowsExactly<InvalidOperationException>(() => failing.RunGlobalCode(), "still in phase 2");

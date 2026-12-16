@@ -360,8 +360,8 @@ namespace Skrypton.Windows.Tests
             using IEagerScriptEngine engine = Engine(ScriptDomainScenario.SharedDomain, Host(domainName));
             engine.VerificationMode = ScriptVerificationMode.CollectAllIssues;
             engine.SetCode("Dim A\r\nDim A\r\nDim x\r\nx = 1 : 42\r\n");
-            IsolatedScriptException exception = Assert.ThrowsExactly<IsolatedScriptException>(() => engine.CompileCode());
-            StringAssert.StartsWith(exception.ExceptionTypeName, "Skrypton.");
+            ScriptEngineException exception = Assert.ThrowsExactly<ScriptEngineException>(() => engine.CompileCode());
+            StringAssert.StartsWith(exception.OriginalTypeName, "Skrypton.");
             CollectionAssert.AreEqual(new[] { "2:1041", "4:1024" }, engine.Errors.Select(e => e.Line + ":" + e.Number).ToArray(), string.Join(" | ", engine.Errors.Select(e => e.Line + ":" + e.Number + " " + e.Description)));
             Assert.AreEqual(4, engine.Error.Line, "Error is the error found first (the parser meets the statement 42 before the translation)");
             Assert.AreEqual("Microsoft VBScript compilation error", engine.Error.Source);
@@ -374,7 +374,7 @@ namespace Skrypton.Windows.Tests
 
             using IEagerScriptEngine split = Engine(ScriptDomainScenario.SharedDomain, Host(domainName));
             split.SetCode("Dim oMailRequest\r\nSet oMa ilRequest = Nothing\r\n");
-            Assert.ThrowsExactly<IsolatedScriptException>(() => split.CompileCode());
+            Assert.ThrowsExactly<ScriptEngineException>(() => split.CompileCode());
             ScriptFix fix = split.Error.Fixes.Single();
             Assert.AreEqual("Remove the space: oMailRequest", fix.Title);
             Assert.IsTrue(fix.IsPreferred);
@@ -523,20 +523,20 @@ namespace Skrypton.Windows.Tests
         public void TheExceptionHasTheStandardConstructors()
         {
             InvalidOperationException inner = new InvalidOperationException("inner");
-            Assert.AreSame(inner, new IsolatedScriptException("outer", inner).InnerException);
-            Assert.AreEqual("message", new IsolatedScriptException("message").Message);
-            Assert.AreEqual("", new IsolatedScriptException().ExceptionTypeName);
+            Assert.AreSame(inner, new ScriptEngineException("outer", inner).InnerException);
+            Assert.AreEqual("message", new ScriptEngineException("message").Message);
+            Assert.AreEqual("", new ScriptEngineException().OriginalTypeName);
 #if NETFRAMEWORK
             // serializable, so that it crosses AppDomains with the name of the type in the domain
             using IEagerScriptEngine engine = Engine(ScriptDomainScenario.DomainPerVersion, Host(NewDomainName()));
             engine.SetCode("Dim x\r\nx = 1 : 42\r\n");
-            IsolatedScriptException raised = Assert.ThrowsExactly<IsolatedScriptException>(() => engine.CompileCode());
+            ScriptEngineException raised = Assert.ThrowsExactly<ScriptEngineException>(() => engine.CompileCode());
             System.Runtime.Serialization.Formatters.Binary.BinaryFormatter formatter = new System.Runtime.Serialization.Formatters.Binary.BinaryFormatter();
             using System.IO.MemoryStream stream = new System.IO.MemoryStream();
             formatter.Serialize(stream, raised);
             stream.Position = 0;
-            IsolatedScriptException copy = (IsolatedScriptException)formatter.Deserialize(stream);
-            Assert.AreEqual(raised.ExceptionTypeName, copy.ExceptionTypeName);
+            ScriptEngineException copy = (ScriptEngineException)formatter.Deserialize(stream);
+            Assert.AreEqual(raised.OriginalTypeName, copy.OriginalTypeName);
             Assert.AreEqual(raised.Message, copy.Message);
 #endif
         }
