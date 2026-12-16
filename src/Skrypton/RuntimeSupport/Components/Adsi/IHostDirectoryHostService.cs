@@ -100,6 +100,7 @@ namespace Skrypton.RuntimeSupport.Components
     /// <summary>
     /// An error of the directory with the HRESULT, the description and the source of ADSI
     /// </summary>
+    [Serializable]
     public sealed class HostDirectoryException : Exception
     {
         public HostDirectoryException()
@@ -119,6 +120,23 @@ namespace Skrypton.RuntimeSupport.Components
             HResult = hresult;
             Description = description ?? "";
             ErrorSource = source ?? "";
+        }
+
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): Description and ErrorSource are kept
+        /// </summary>
+        private HostDirectoryException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) : base(info, context)
+        {
+            Description = info.GetString(nameof(Description)) ?? "";
+            ErrorSource = info.GetString(nameof(ErrorSource)) ?? "";
+        }
+
+        public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(Description), Description);
+            info.AddValue(nameof(ErrorSource), ErrorSource);
+            base.GetObjectData(info, context);
         }
 
         public string Description { get; } = "";

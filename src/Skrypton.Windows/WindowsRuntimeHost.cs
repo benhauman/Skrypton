@@ -112,6 +112,30 @@ namespace Skrypton.Windows
         }
 
         /// <summary>
+        /// The values that the deputy (DeputyException) of an exception of type TException keeps when the exception can not cross from a script domain
+        /// to the host (issue #459) - for a type that the host can not make serializable yet: making it serializable is the solution, the collector is
+        /// a stopgap. Register it in the configurator of the WindowsRuntimeHostSetup, which runs in each script domain. Collectors run base class first;
+        /// a value of a more derived type replaces the one of the same name. Refused: a serializable type (it crosses as a copy, the collector would
+        /// never run), a second collector of the type, and on .NET any (exceptions cross as the instances themselves there); an EagerScriptEngine in
+        /// ScriptDomainScenario.PrimaryDomain refuses a host with collectors.
+        /// </summary>
+        public WindowsRuntimeHost RegisterExceptionDataCollector<TException>(Func<TException, IExceptionDataCollector, IExceptionDataCollector> collect) where TException : Exception
+        {
+            if (collect == null) throw new ArgumentNullException(nameof(collect));
+            if (!ScriptDomainExceptions.HasDeputies)
+                throw new InvalidOperationException("On .NET an exception crosses a script domain as the instance itself (the types of the host are shared with the domain): no deputy, no collector");
+            if (ScriptDomainExceptions.IsSerializable(typeof(TException)))
+                throw new ArgumentException($"{typeof(TException).FullName} is serializable: it crosses a script domain as a copy, a collector would never run - fix its serialization instead", nameof(collect));
+            if (!(TryGetRuntimeHostService<Skrypton.ScriptControlSupport.IHostExceptionDataHostService>() is WindowsHostExceptionDataHostService collectors))
+            {
+                collectors = new WindowsHostExceptionDataHostService();
+                _ = Register<Skrypton.ScriptControlSupport.IHostExceptionDataHostService>(collectors);
+            }
+            collectors.Add(typeof(TException), (exception, collector) => collect((TException)exception, collector));
+            return this;
+        }
+
+        /// <summary>
         /// Remove a host service (the built-in components then use their default or raise an error)
         /// </summary>
         public WindowsRuntimeHost Unregister<TService>() where TService : class

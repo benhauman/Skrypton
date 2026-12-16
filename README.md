@@ -153,7 +153,12 @@ IEagerScriptEngine engine = new EagerScriptEngine(host, logger, culture, config)
 `MyComponents` implements `IWindowsRuntimeHostConfigurator` (a public constructor without parameters). It is created inside the domain, for example to register an `IHostObjectFactoryHostService` for `CreateObject` or a MsgBox that records its prompts. In a script domain:
 - bound objects, arguments and results cross the boundary of the domain. On the .NET Framework a `MarshalByRefObject` is called in the domain of the host (late-bound members, `ByRef` arguments, `For Each`, its exceptions in `Err`), and other values must be serializable.
 - the configurator's state must be a `MarshalByRefObject` or serializable on the .NET Framework. On .NET it should be a BCL type, such as a delegate, because the configurator's assembly gets its own copy in the domain.
-- an aborted run is a `ScriptAbortedException` (`TimedOut`) in the host as well. The other errors of the script are an `IsolatedScriptException`, which `Error` and `Errors` describe.
+- an aborted run is a `ScriptAbortedException` (`TimedOut`) in the host as well. The other errors of the script are a `ScriptEngineException`, which `Error` and `Errors` describe (also after `Dispose`). `OriginalTypeName` names the exception in the domain, and its `InnerException` chain is the chain of the domain:
+  - an exception that a host object threw is the original instance, also when its type is not serializable;
+  - a serializable exception is a copy;
+  - any other exception is a `DeputyException` (`OriginalTypeName`, message, stack, `HResult`, `Data`, `Values`, `InnerExceptions`).
+- the engine in the domain logs, for example a trapped error, synchronously to the `IRuntimeLogger` of the engine in the host. The exception crosses as in a failure. A logger that fails does not change the run.
+- making an exception type serializable is the fix for an exception that becomes a deputy. Until then, `WindowsRuntimeHost.RegisterExceptionDataCollector<TException>` in the configurator adds its values to the deputy's `Values`. The collectors run base class first, and a value of the derived type replaces a value of the same name. A collector is refused for a serializable type, for a type that already has one, on .NET (exceptions cross as themselves there) and by an engine in `PrimaryDomain`.
 
 ## Running .vbs files from the command line
 Two command line tools run VBScript files like `cscript.exe` - the script is translated to C#, compiled and run, `WScript.Echo` writes to the console, `WScript.Arguments` are the script arguments and `WScript.Quit` sets the exit code:

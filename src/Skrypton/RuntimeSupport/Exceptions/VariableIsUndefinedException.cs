@@ -37,6 +37,21 @@ namespace Skrypton.RuntimeSupport.Exceptions
 
         public int ScriptLine { get; }
 
-        private VariableIsUndefinedException(SerializationInfo info, StreamingContext context) : base(info, context) { }
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): Details and ScriptLine are kept
+        /// </summary>
+        private VariableIsUndefinedException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            Details = info.GetString(nameof(Details)) ?? "";
+            ScriptLine = info.GetInt32(nameof(ScriptLine));
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(Details), Details);
+            info.AddValue(nameof(ScriptLine), ScriptLine);
+            base.GetObjectData(info, context);
+        }
     }
 }

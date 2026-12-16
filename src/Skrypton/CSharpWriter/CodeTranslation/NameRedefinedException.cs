@@ -5,6 +5,7 @@ using System.Runtime.Serialization;
 
 namespace Skrypton.CSharpWriter.CodeTranslation
 {
+    [Serializable]
     public sealed class NameRedefinedException : Exception
     {
 #pragma warning disable IDE0051 // CA1032 wants the standard exception constructors - they are private so that they are not used
@@ -17,7 +18,20 @@ namespace Skrypton.CSharpWriter.CodeTranslation
             Name = name ?? throw new ArgumentNullException(nameof(name));
         }
 
-        private NameRedefinedException(SerializationInfo info, StreamingContext context) : base(info, context) { Name = new NameToken("", 0); }
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): Name is kept
+        /// </summary>
+        private NameRedefinedException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            Name = (NameToken?)info.GetValue(nameof(Name), typeof(NameToken)) ?? new NameToken("", 0);
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(Name), Name);
+            base.GetObjectData(info, context);
+        }
 
         /// <summary>
         /// This will never be null

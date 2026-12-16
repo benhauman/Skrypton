@@ -266,8 +266,16 @@ namespace Skrypton.RuntimeSupport.Components
     /// <summary>
     /// An error of WMI: its HRESULT (WBEM_E_*) and its description ("Not found ", as WMI ends them with a space)
     /// </summary>
+    [Serializable]
     public sealed class HostWmiException : Exception
     {
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): the HRESULT is kept by Exception
+        /// </summary>
+        private HostWmiException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) : base(info, context)
+        {
+        }
+
         public HostWmiException(int number, string description) : base(description)
         {
             HResult = number;

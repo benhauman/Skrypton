@@ -189,14 +189,20 @@ namespace Skrypton.ScriptControlSupport
 
         /// <summary>
         /// The configuration as plain values (bool, string, string[], int), so that it reaches the copy of Skrypton in a script domain (another
-        /// AppDomain or AssemblyLoadContext) - FromValues makes it again. A derived configuration arrives as a ScriptEngineConfiguration.
+        /// AppDomain or AssemblyLoadContext) - InsideScriptDomain makes it again. A derived configuration arrives as a ScriptEngineConfiguration.
         /// </summary>
         internal object?[] ToValues() => new object?[] { TempEnabled, TempDirectoryPath, EnabledLoadFromDisk, _translationSuppression, NoWarn, TreatWarningsAsErrors, UndeclaredVariablesAreErrors, (int)Mode, (int)DomainScenario, MaximumVersionsPerDomain };
 
         /// <summary>
-        /// The configuration of ToValues - with another scenario if one is given (the engine inside a domain runs in its primary domain)
+        /// The configuration of an engine inside a script domain (InsideScriptDomain): it runs in the primary domain of the script domain, where the
+        /// exceptions of a failure cross to the host (issue #459)
         /// </summary>
-        internal static ScriptEngineConfiguration FromValues(object?[] values, ScriptDomainScenario? domainScenario = null)
+        internal bool IsInsideScriptDomain { get; private set; }
+
+        /// <summary>
+        /// The configuration of ToValues for the engine inside a script domain: it runs in the primary domain there (issues #457, #459)
+        /// </summary>
+        internal static ScriptEngineConfiguration InsideScriptDomain(object?[] values)
         {
             if ((values == null) || (values.Length != 10))
                 throw new ArgumentException("The values of ScriptEngineConfiguration.ToValues are expected", nameof(values));
@@ -209,11 +215,13 @@ namespace Skrypton.ScriptControlSupport
                 (bool)values[5]!,
                 (bool)values[6]!,
                 (ScriptEngineMode)(int)values[7]!,
-                domainScenario ?? (ScriptDomainScenario)(int)values[8]!,
-                (int)values[9]!);
+                ScriptDomainScenario.PrimaryDomain,
+                (int)values[9]!)
+            {
+                IsInsideScriptDomain = true,
+            };
         }
     }
-
     /// <summary>
     /// Where an EagerScriptEngine translates, compiles and runs its versions (issue #457) - the host chooses it in the ScriptEngineConfiguration
     /// </summary>
