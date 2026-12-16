@@ -41,7 +41,8 @@ namespace Skrypton.Tests.Issues
 
         /// <summary>
         /// A domain service of the test: the "domain" is the primary domain - it starts the engines with ScriptDomainEntry, as a service does in its
-        /// domain, describes a runtime host by its number and counts the open channels (closed by "Close", the channels in the replies too)
+        /// domain, describes a runtime host by its number, writes a failure as the exception itself, counts the open channels (closed by "Close", the
+        /// channels in the replies too)
         /// </summary>
         private sealed class InProcessDomains : IHostScriptDomainHostService
         {
@@ -55,13 +56,24 @@ namespace Skrypton.Tests.Issues
             {
                 Assert.AreEqual(ScriptDomainScenario.SharedDomain, configuration.DomainScenario);
                 Keys.Add(versionKey);
-                return Track(ScriptDomainEntry.CreateEngineChannel(engineStart, DescribeRuntimeHost(runtimeHost), description => _hosts[(int)description[0]!]));
+                return Track(ScriptDomainEntry.CreateEngineChannel(engineStart, DescribeRuntimeHost(runtimeHost), description => _hosts[(int)description[0]!], (_, exception) => exception));
             }
 
             public object?[] DescribeRuntimeHost(IRuntimeHost runtimeHost)
             {
                 _hosts.Add(runtimeHost);
                 return new object?[] { _hosts.Count - 1 };
+            }
+
+            public IDisposable EnterRun() => new NoRun(); // nothing to keep in the primary domain
+
+            public Exception ReadFailure(object failure) => (Exception)failure;
+
+            private sealed class NoRun : IDisposable
+            {
+                public void Dispose()
+                {
+                }
             }
 
             private Func<string, object?[], object?[]> Track(Func<string, object?[], object?[]> channel)

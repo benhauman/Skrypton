@@ -432,6 +432,7 @@ namespace Skrypton.RuntimeSupport.Implementations
             );
         }
 
+        [Serializable]
 #pragma warning disable CA1034 // Nested types should not be visible
         public sealed class IDispatchAccessException : Exception
 #pragma warning restore CA1034 // Nested types should not be visible
@@ -457,9 +458,24 @@ namespace Skrypton.RuntimeSupport.Implementations
                 ErrorType = errorType;
             }
 
+            /// <summary>
+            /// A copy (eg. from a script domain - issue #459): the member, the DISPID and the error type are kept; the target (a COM object) is not
+            /// </summary>
             private IDispatchAccessException(SerializationInfo info, StreamingContext context) : base(info, context)
             {
                 Target = new object();
+                MemberNameIfSpecified = info.GetString(nameof(MemberNameIfSpecified));
+                DispIdIfKnown = (int?)info.GetValue(nameof(DispIdIfKnown), typeof(int?));
+                ErrorType = (CommonErrors)info.GetInt32(nameof(ErrorType));
+            }
+
+            public override void GetObjectData(SerializationInfo info, StreamingContext context)
+            {
+                if (info == null) throw new ArgumentNullException(nameof(info));
+                info.AddValue(nameof(MemberNameIfSpecified), MemberNameIfSpecified);
+                info.AddValue(nameof(DispIdIfKnown), DispIdIfKnown, typeof(int?));
+                info.AddValue(nameof(ErrorType), (int)ErrorType);
+                base.GetObjectData(info, context);
             }
 
             /// <summary>

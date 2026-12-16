@@ -1,6 +1,7 @@
 ﻿using Skrypton.LegacyParser.Tokens;
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 using System.Text;
 
 namespace Skrypton.LegacyParser
@@ -17,9 +18,25 @@ namespace Skrypton.LegacyParser
     }
 
     // see SyntaxError
+    [Serializable]
     public sealed class SourceProcessingException : Exception // see SyntaxError
     {
         public int LineNumber { get; private set; }
+
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): LineNumber is kept
+        /// </summary>
+        private SourceProcessingException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            LineNumber = info.GetInt32(nameof(LineNumber));
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(LineNumber), LineNumber);
+            base.GetObjectData(info, context);
+        }
         [Obsolete("do not use it")] public SourceProcessingException() { }
 
         public SourceProcessingException(SourceProcessingError error)

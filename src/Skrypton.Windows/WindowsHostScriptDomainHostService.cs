@@ -30,6 +30,32 @@ namespace Skrypton.Windows
         /// host of the engine from it with WindowsRuntimeHost.FromDescription
         /// </summary>
         public object?[] DescribeRuntimeHost(IRuntimeHost runtimeHost) => WindowsRuntimeHostSetup.Describe((runtimeHost as WindowsRuntimeHost)?.Setup);
+
+        /// <summary>
+        /// .NET Framework: the exceptions that the host objects throw during the run are kept for ReadFailure (issue #459). .NET: nothing to keep,
+        /// they cross as the instances themselves.
+        /// </summary>
+        public IDisposable EnterRun()
+        {
+#if NETFRAMEWORK
+            return ScriptDomainExceptions.HostRun.Enter();
+#else
+            return NoRun.Instance;
+#endif
+        }
+
+        public Exception ReadFailure(object failure) => ScriptDomainExceptions.Read(failure ?? throw new ArgumentNullException(nameof(failure)));
+#if !NETFRAMEWORK
+
+        private sealed class NoRun : IDisposable
+        {
+            internal static readonly NoRun Instance = new NoRun();
+
+            public void Dispose()
+            {
+            }
+        }
+#endif
     }
 
     /// <summary>

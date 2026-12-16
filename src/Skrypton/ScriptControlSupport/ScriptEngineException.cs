@@ -12,12 +12,12 @@ namespace Skrypton.ScriptControlSupport
     public sealed class ScriptEngineException : Exception
     {
         public ScriptEngineException()
-            : this("", "")
+            : this("", "", null)
         {
         }
 
         public ScriptEngineException(string message)
-            : this("", message)
+            : this("", message, null)
         {
         }
 
@@ -28,10 +28,11 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// The exception of the domain: the full name of its type there and its message
+        /// The exception of a script domain: the full name of its type there, its message and the chain that came from the domain (the original
+        /// exception as a copy, or its deputy - issue #459)
         /// </summary>
-        internal ScriptEngineException(string originalTypeName, string message)
-            : base(message)
+        internal ScriptEngineException(string originalTypeName, string message, Exception? innerException)
+            : base(message, innerException)
         {
             OriginalTypeName = originalTypeName;
         }

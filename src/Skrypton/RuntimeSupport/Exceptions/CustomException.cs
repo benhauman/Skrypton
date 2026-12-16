@@ -56,7 +56,26 @@ namespace Skrypton.RuntimeSupport.Exceptions
         /// </summary>
         public override int ErrorNumber { get { return _errorNumber; } }
 
-        private CustomException(SerializationInfo info, StreamingContext context) : base(info, context) { }
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): the number, the source and the description of Err.Raise are kept
+        /// </summary>
+        private CustomException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            _errorNumber = info.GetInt32(nameof(ErrorNumber));
+            ErrSource = info.GetString(nameof(ErrSource)) ?? "";
+            ErrDescription = info.GetString(nameof(ErrDescription)) ?? "";
+            IsAsGiven = info.GetBoolean(nameof(IsAsGiven));
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(ErrorNumber), _errorNumber);
+            info.AddValue(nameof(ErrSource), ErrSource);
+            info.AddValue(nameof(ErrDescription), ErrDescription);
+            info.AddValue(nameof(IsAsGiven), IsAsGiven);
+            base.GetObjectData(info, context);
+        }
 
         private static string GetMessage(string source, string description)
         {

@@ -51,7 +51,22 @@ namespace Skrypton.RuntimeSupport
         /// </summary>
         public string HostDescription => (HostTarget == null) ? BasicDescription : BasicDescription + ": '" + HostTarget + "'";
 
-        protected SpecificVBScriptException(SerializationInfo info, StreamingContext context) : base(info, context) { }
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): the basic description and HostTarget are kept
+        /// </summary>
+        protected SpecificVBScriptException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            _basicDescription = info.GetString(nameof(BasicDescription));
+            HostTarget = info.GetString(nameof(HostTarget));
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(BasicDescription), _basicDescription);
+            info.AddValue(nameof(HostTarget), HostTarget);
+            base.GetObjectData(info, context);
+        }
 
         public abstract int ErrorNumber { get; }
 

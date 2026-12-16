@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Serialization;
 
 namespace Skrypton.RuntimeSupport
 {
@@ -6,6 +7,7 @@ namespace Skrypton.RuntimeSupport
     /// Aborts a running script: its execution time limit is exceeded or the host cancelled it (issue #202). It is not a script error: On Error Resume
     /// Next does not trap it, it ends the run and the host gets it (Error describes it: number 0x80004005 as with the Windows ScriptControl)
     /// </summary>
+    [Serializable]
 #pragma warning disable CA1032 // an abort always has its reason
     public sealed class ScriptAbortedException : Exception
 #pragma warning restore CA1032
@@ -27,6 +29,21 @@ namespace Skrypton.RuntimeSupport
         /// True if the execution time limit was exceeded, false if the host cancelled the run
         /// </summary>
         public bool TimedOut { get; }
+
+        /// <summary>
+        /// A copy (eg. from a script domain - issue #459): TimedOut is kept
+        /// </summary>
+        private ScriptAbortedException(SerializationInfo info, StreamingContext context) : base(info, context)
+        {
+            TimedOut = info.GetBoolean(nameof(TimedOut));
+        }
+
+        public override void GetObjectData(SerializationInfo info, StreamingContext context)
+        {
+            if (info == null) throw new ArgumentNullException(nameof(info));
+            info.AddValue(nameof(TimedOut), TimedOut);
+            base.GetObjectData(info, context);
+        }
 
         /// <summary>
         /// The ScriptAbortedException in the exception or its inner exceptions (reflection wraps it), or null

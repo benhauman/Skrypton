@@ -42,7 +42,8 @@ namespace Skrypton.ScriptControlSupport
         private DefaultRuntimeFunctionalityProvider? _compatLayer;
         private TimeSpan _executionTimeLimit = Timeout.InfiniteTimeSpan;
         private readonly IHostScriptDomainHostService? _domainService; // a scenario with script domains (issue #457)
-        private ScriptDomainEngineProxy? _domainEngine; // the proxy of the engine of the version inside its domain - from CompileCode on
+        private ScriptDomainEngineProxy? _domainEngine; // the proxy of the engine of the version inside its domain - from CompileCode on, kept after Dispose for Error and Errors
+        private Procedures? _domainProcedures; // the procedures of the version in the domain
 
         public EagerScriptEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger, CultureInfo culture, ScriptEngineConfiguration configuration)
         {
@@ -57,20 +58,22 @@ namespace Skrypton.ScriptControlSupport
                 _domainService = runtimeHost.TryGetRuntimeHostService<IHostScriptDomainHostService>()
                     ?? throw new ArgumentException($"The runtime host provides no script domains ({nameof(IHostScriptDomainHostService)}) for {nameof(ScriptDomainScenario)}.{configuration.DomainScenario}", nameof(runtimeHost));
             }
+            RefuseExceptionDataCollectorsInThePrimaryDomain(runtimeHost, configuration);
             _phase = Phase.Declare;
         }
 
         /// <summary>
         /// The proxy of the engine inside the domain of the version, once CompileCode succeeded there - the engine there does the work of this engine
-        /// from then on
+        /// from then on (this engine checks each call first, as in the primary domain - issue #459)
         /// </summary>
-        private ScriptDomainEngineProxy? CompiledDomainEngine => (_phase == Phase.Sealed) ? _domainEngine : null;
+        private ScriptDomainEngineProxy? CompiledDomainEngine => ((_phase == Phase.Sealed) || (_phase == Phase.Running) || (_phase == Phase.Faulted)) ? _domainEngine : null;
 
         /// <summary>
         /// An engine of a compiled version (CompiledCodeHandle.CreateEngine) - it starts in phase 4 and holds a reference of the version
         /// </summary>
         internal EagerScriptEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger, CultureInfo culture, ScriptEngineConfiguration configuration, EagerScriptCache.Entry entry, IReadOnlyDictionary<string, Type> declaredObjects)
         {
+            RefuseExceptionDataCollectorsInThePrimaryDomain(runtimeHost, configuration);
             _runtimeHost = runtimeHost;
             _runtimeLogger = runtimeLogger;
             _culture = culture;
@@ -82,16 +85,29 @@ namespace Skrypton.ScriptControlSupport
 
         /// <summary>
         /// An engine of a compiled version in a script domain (CompiledCodeHandle.CreateEngine - issue #457) - it starts in phase 4 and passes its work
-        /// to the proxy of an engine of the version in the domain
+        /// to the proxy of an engine of the version in the domain, after it checked the call with the declared objects and the procedures of the
+        /// version (issue #459)
         /// </summary>
-        internal EagerScriptEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger, CultureInfo culture, ScriptEngineConfiguration configuration, ScriptDomainEngineProxy domainEngine)
+        internal EagerScriptEngine(IRuntimeHost runtimeHost, IRuntimeLogger runtimeLogger, CultureInfo culture, ScriptEngineConfiguration configuration, ScriptDomainEngineProxy domainEngine, IReadOnlyDictionary<string, Type> declaredObjects, Procedures procedures)
         {
             _runtimeHost = runtimeHost;
             _runtimeLogger = runtimeLogger;
             _culture = culture;
             _configuration = configuration;
             _domainEngine = domainEngine;
+            _declaredObjects = declaredObjects;
+            _domainProcedures = procedures;
             _phase = Phase.Sealed;
+        }
+
+        /// <summary>
+        /// The exception data collectors of a runtime host run only where an exception crosses a script domain (issue #459): an engine in the primary
+        /// domain refuses a host that has them - but not the engine inside a script domain, whose host has them for the host of the domain
+        /// </summary>
+        private static void RefuseExceptionDataCollectorsInThePrimaryDomain(IRuntimeHost runtimeHost, ScriptEngineConfiguration configuration)
+        {
+            if ((configuration.DomainScenario == ScriptDomainScenario.PrimaryDomain) && !configuration.IsInsideScriptDomain && (runtimeHost.TryGetRuntimeHostService<IHostExceptionDataHostService>() != null))
+                throw new InvalidOperationException($"The runtime host has exception data collectors, which run only across script domains - not in {nameof(ScriptDomainScenario)}.{nameof(ScriptDomainScenario.PrimaryDomain)}: register them only for a configuration with script domains");
         }
 
         public void DeclareObject(string name, Type type, bool addMembers = false)
@@ -176,15 +192,16 @@ namespace Skrypton.ScriptControlSupport
             _domainEngine = null;
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             string key = GetKey(CreateSource(declaredObjects));
-            ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(domainService.OpenChannel(key, _configuration, ScriptDomainProtocol.EngineStart(_culture, _configuration), _runtimeHost));
+            ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(domainService, domainService.OpenChannel(key, _configuration, ScriptDomainProtocol.EngineStart(_culture, _configuration), _runtimeHost));
             _domainEngine = engine;
             engine.SetVerificationMode(_verificationMode);
             engine.SetExecutionTimeLimit(_executionTimeLimit);
             foreach ((string name, Type type, bool addMembers) in _declarations)
                 engine.DeclareObject(name, type, addMembers);
             engine.SetCode(_code!);
-            ICompiledCodeVersion version = engine.CompileCode(domainService, _culture, _configuration);
+            ICompiledCodeVersion version = engine.CompileCode(_culture, _configuration, declaredObjects);
             _declaredObjects = declaredObjects;
+            _domainProcedures = version.Procedures;
             _phase = Phase.Sealed;
             return new CompiledCodeHandle(version);
         }
@@ -193,11 +210,6 @@ namespace Skrypton.ScriptControlSupport
         {
             if (string.IsNullOrEmpty(name)) throw new ArgumentException("Value cannot be null or empty.", nameof(name));
             if (instance == null) throw new ArgumentNullException(nameof(instance));
-            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
-            {
-                domainEngine.BindObject(name, instance);
-                return;
-            }
             Expect(Phase.Sealed, nameof(BindObject));
             if (!_declaredObjects.TryGetValue(name, out Type? declaredType))
                 throw new ArgumentException($"The object '{name}' was not declared", nameof(name));
@@ -205,6 +217,7 @@ namespace Skrypton.ScriptControlSupport
                 throw new ArgumentException($"The object '{name}' must be a {declaredType.FullName}, not a {instance.GetType().FullName}", nameof(instance));
             if (_boundObjects.ContainsKey(name))
                 throw new InvalidOperationException($"The object '{name}' is already bound");
+            CompiledDomainEngine?.BindObject(name, instance);
             _boundObjects.Add(name, instance);
         }
 
@@ -212,20 +225,16 @@ namespace Skrypton.ScriptControlSupport
         {
             get
             {
-                if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
-                    return domainEngine.Procedures;
                 ExpectCompiled(nameof(Procedures));
-                return _entry!.Script.Value.Procedures;
+                return _domainProcedures ?? _entry!.Script.Value.Procedures;
             }
         }
 
         public bool ContainsProcedure(string name)
         {
             if (name == null) throw new ArgumentNullException(nameof(name));
-            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
-                return domainEngine.ContainsProcedure(name);
             ExpectCompiled(nameof(ContainsProcedure));
-            return _entry!.Script.Value.Procedures.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return Procedures.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
         public ScriptVerificationMode VerificationMode
@@ -260,11 +269,6 @@ namespace Skrypton.ScriptControlSupport
 
         public void RunGlobalCode(CancellationToken cancellationToken)
         {
-            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
-            {
-                domainEngine.RunGlobalCode(cancellationToken);
-                return;
-            }
             Expect(Phase.Sealed, nameof(RunGlobalCode));
             ClearErrors();
             StartRun(cancellationToken);
@@ -276,8 +280,6 @@ namespace Skrypton.ScriptControlSupport
         {
             if (string.IsNullOrEmpty(name)) throw new ArgumentException("Value cannot be null or empty.", nameof(name));
             object?[] arguments = args ?? Array.Empty<object?>();
-            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
-                return domainEngine.CallProcedure(name, arguments, cancellationToken);
             if ((_phase != Phase.Sealed) && (_phase != Phase.Running))
                 throw OutOfOrder(nameof(CallProcedure));
             if (!ContainsProcedure(name))
@@ -285,6 +287,8 @@ namespace Skrypton.ScriptControlSupport
             ClearErrors();
             if (_phase == Phase.Sealed)
                 StartRun(cancellationToken); // the global code runs once, before the first procedure
+            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
+                return domainEngine.CallProcedure(name, arguments, cancellationToken);
             CompiledScript script = _entry!.Script.Value;
             try
             {
@@ -297,7 +301,10 @@ namespace Skrypton.ScriptControlSupport
             }
         }
 
-        public Error Error => ((_domainEngine != null) && (_phase != Phase.Disposed)) ? _domainEngine.Error : _error;
+        /// <summary>
+        /// The error of the most recent operation - in a script domain the one of the engine there, also after Dispose (issue #459)
+        /// </summary>
+        public Error Error => (_domainEngine != null) ? _domainEngine.Error : _error;
 
         private readonly List<Error> _furtherErrors = new List<Error>();
 
@@ -307,7 +314,7 @@ namespace Skrypton.ScriptControlSupport
         {
             get
             {
-                if ((_domainEngine != null) && (_phase != Phase.Disposed))
+                if (_domainEngine != null)
                     return _domainEngine.Errors;
                 Error[] errors = (_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors).ToArray();
                 // no hint on a line with an error: its statements are unclear ("f 1, 2 3" - not a call with two arguments)
@@ -383,9 +390,7 @@ namespace Skrypton.ScriptControlSupport
             if (_phase == Phase.Disposed)
                 return;
             _phase = Phase.Disposed;
-            ScriptDomainEngineProxy? domainEngine = _domainEngine;
-            _domainEngine = null;
-            domainEngine?.Dispose(); // the domain can be unloaded once its engines are gone
+            _domainEngine?.Dispose(); // the domain can be unloaded once its engines are gone - the proxy keeps Error and Errors (issue #459)
             // the run owns the compat layer; without a run (the global code failed) it is disposed here
             if (_run != null)
                 _run.Dispose();
@@ -405,6 +410,20 @@ namespace Skrypton.ScriptControlSupport
             string[] unbound = _declaredObjects.Keys.Where(name => !_boundObjects.ContainsKey(name)).ToArray();
             if (unbound.Length > 0)
                 throw new InvalidOperationException($"Every declared object must be bound before the script runs, not bound: {string.Join(", ", unbound)}");
+            if (CompiledDomainEngine is ScriptDomainEngineProxy domainEngine)
+            {
+                try
+                {
+                    domainEngine.RunGlobalCode(cancellationToken);
+                    _phase = Phase.Running;
+                }
+                catch
+                {
+                    _phase = Phase.Faulted;
+                    throw;
+                }
+                return;
+            }
             CompiledScript script = _entry!.Script.Value;
             try
             {

@@ -15,7 +15,7 @@ namespace Skrypton.Windows
         /// WindowsRuntimeHostSetup.Describe
         /// </summary>
         public static Func<string, object?[], object?[]> CreateEngineChannel(object?[] engineStart, object?[] runtimeHostDescription) =>
-            ScriptDomainEntry.CreateEngineChannel(engineStart, runtimeHostDescription, WindowsRuntimeHost.FromDescription);
+            ScriptDomainEntry.CreateEngineChannel(engineStart, runtimeHostDescription, WindowsRuntimeHost.FromDescription, ScriptDomainExceptions.Write);
 #if NETFRAMEWORK
 
         internal const string StartKey = "Skrypton.ScriptDomain.Start";
