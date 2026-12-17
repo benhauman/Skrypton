@@ -260,9 +260,10 @@ namespace Skrypton.Windows.Tests
         }
 
         /// <summary>
-        /// S1: a logger of the host that fails does not change the run in a script domain
+        /// S1: a logger of the host that fails does not change the run - in every scenario
         /// </summary>
         [TestMethod]
+        [DataRow(ScriptDomainScenario.PrimaryDomain)]
         [DataRow(ScriptDomainScenario.DomainPerVersion)]
         [DataRow(ScriptDomainScenario.SharedDomain)]
         public void AFailingLoggerOfTheHostDoesNotChangeTheRun(ScriptDomainScenario scenario)

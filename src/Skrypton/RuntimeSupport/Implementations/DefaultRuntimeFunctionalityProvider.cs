@@ -2987,11 +2987,27 @@ namespace Skrypton.RuntimeSupport.Implementations
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(aborted).Throw();
             SetErrorCore(e);
         }
+        /// <summary>
+        /// Log an error to the runtime logger of the engine - a logger that fails never changes the run, in every ScriptDomainScenario (issue #459 S1):
+        /// its exception goes to the trace listeners
+        /// </summary>
+        private void Log(Exception e)
+        {
+            try
+            {
+                _runtimeLogger.LogException(e);
+            }
+            catch (Exception loggerFailure) when (!(loggerFailure is OutOfMemoryException))
+            {
+                System.Diagnostics.Trace.WriteLine(loggerFailure, "Skrypton");
+            }
+        }
+
         private void SetErrorCore(Exception e)
         {
             if (e == null)
                 throw new ArgumentNullException(nameof(e));
-            _runtimeLogger.LogException(e);
+            Log(e);
             _trappedErrorIfAny = e;
             _errAssignedSource = ""; // a new error replaces assigned Err values (issue #252)
             _errAssignedDescription = "";
