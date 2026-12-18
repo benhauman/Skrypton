@@ -150,6 +150,28 @@ namespace Skrypton.Tests.RuntimeSupport.Implementations
             Assert.IsTrue(files.Any(f => f.Name == "b.txt"));
         }
 
+        /// <summary>
+        /// Files and SubFolders list by name, case-insensitive, as on NTFS - also on Linux, where a listing has the order of the directory entries
+        /// (the demo FileSystem-Inventory failed there now and then)
+        /// </summary>
+        [TestMethod]
+        public void Folder_ListsFilesAndSubFoldersByName()
+        {
+            var root = EnsureRootPath();
+            string[] names = Enumerable.Range(0, 40).Select(i => (i % 2 == 0 ? "Item-" : "item-") + i.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            foreach (string name in names.Reverse())
+            {
+                File.WriteAllText(Path.Combine(root.RootPath, name + ".txt"), name);
+                Directory.CreateDirectory(Path.Combine(root.RootPath, name));
+            }
+
+            var fso = (IFileSystem)TestBuiltInComponents.Create("Scripting.FileSystemObject"); // the built-in, on the process file system (no host service registered)
+            var folder = fso.GetFolder(root.RootPath);
+
+            CollectionAssert.AreEqual(names.Select(name => name + ".txt").ToArray(), folder.Files.Select(f => f.Name).ToArray());
+            CollectionAssert.AreEqual(names, folder.SubFolders.Select(f => f.Name).ToArray());
+        }
+
         [TestMethod]
         public void Folder_ShouldReturnCorrectSubFolders()
         {

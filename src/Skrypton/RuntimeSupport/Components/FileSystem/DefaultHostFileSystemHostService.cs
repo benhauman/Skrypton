@@ -84,11 +84,18 @@ namespace Skrypton.RuntimeSupport.Components
         public void CopyFile(string src, string dst, bool overwrite) =>
             File.Copy(src, dst, overwrite);
 
-        public IEnumerable<HostFileSystemFileInfo> GetFiles(string directory) => new DirectoryInfo(directory).EnumerateFiles().Select(ToFileInfo).ToArray(); // the data of the listing: no call per file (Files.Count of a folder of many files - CI time)
+        /// <summary>
+        /// The files of a directory, by name as on NTFS (the order of Folder.Files on Windows) - on Linux a listing has the order of the directory
+        /// entries
+        /// </summary>
+        public IEnumerable<HostFileSystemFileInfo> GetFiles(string directory) => new DirectoryInfo(directory).EnumerateFiles().OrderBy(info => info.Name, StringComparer.OrdinalIgnoreCase).Select(ToFileInfo).ToArray(); // the data of the listing: no call per file (Files.Count of a folder of many files - CI time)
 
+        /// <summary>
+        /// The subdirectories of a directory, by name as GetFiles
+        /// </summary>
         public IEnumerable<HostFileSystemDirectoryInfo> GetDirectories(string directory)
         {
-            return new DirectoryInfo(directory).EnumerateDirectories().Select(info => ToDirectoryInfo(info.FullName, info)).ToArray(); // the data of the listing
+            return new DirectoryInfo(directory).EnumerateDirectories().OrderBy(info => info.Name, StringComparer.OrdinalIgnoreCase).Select(info => ToDirectoryInfo(info.FullName, info)).ToArray(); // the data of the listing
         }
 
         public bool DriveExists(string path)
