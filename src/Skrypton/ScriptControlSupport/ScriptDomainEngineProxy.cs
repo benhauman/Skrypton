@@ -55,6 +55,11 @@ namespace Skrypton.ScriptControlSupport
             return new DomainVersion(_domainService, culture, configuration, declaredObjects, (string)version[0]!, (bool)version[1]!, new DomainProcedures((object?[])version[2]!), (Func<string, object?[], object?[]>)version[3]!);
         }
 
+        /// <summary>
+        /// A verification session in the domain (issue #464), behind the channel of the session there
+        /// </summary>
+        public IScriptVerificationSession StartVerificationSession() => new DomainVerificationSession(_domainService, (Func<string, object?[], object?[]>)Call(ScriptDomainProtocol.StartVerificationSession)!);
+
         public void BindObject(string name, object instance) => Call(ScriptDomainProtocol.BindObject, name, instance);
 
         /// <summary>
@@ -214,6 +219,42 @@ namespace Skrypton.ScriptControlSupport
                 Exception? failure = ReadFailure(_domainService, channel(ScriptDomainProtocol.Close, Array.Empty<object?>()));
                 if (failure != null)
                     throw failure;
+            }
+        }
+
+        /// <summary>
+        /// A verification session in the domain (issue #464): Verify sends the parts through the channel of the session and copies the result to the
+        /// host; Dispose closes the channel (the session there is disposed)
+        /// </summary>
+        private sealed class DomainVerificationSession : IScriptVerificationSession
+        {
+            private readonly IHostScriptDomainHostService _domainService;
+            private Func<string, object?[], object?[]>? _channel;
+
+            public DomainVerificationSession(IHostScriptDomainHostService domainService, Func<string, object?[], object?[]> channel)
+            {
+                _domainService = domainService;
+                _channel = channel;
+            }
+
+            public ScriptVerification Verify(IReadOnlyList<ScriptPart> parts)
+            {
+                if (parts == null) throw new ArgumentNullException(nameof(parts));
+                if (parts.Any(p => p == null)) throw new ArgumentException("A part is null", nameof(parts));
+                Func<string, object?[], object?[]> channel = _channel ?? throw new ObjectDisposedException(nameof(IScriptVerificationSession));
+                object?[] reply = channel(ScriptDomainProtocol.Verify, new object?[] { parts.Select(p => new object?[] { p.Name, p.Code }).ToArray() });
+                Exception? failure = ReadFailure(_domainService, reply);
+                if (failure != null)
+                    throw failure;
+                return ScriptVerification.FromValues((object?[])reply[Reply.Result]!);
+            }
+
+            public void Dispose()
+            {
+                Func<string, object?[], object?[]>? channel = _channel;
+                _channel = null;
+                if (channel != null)
+                    _ = channel(ScriptDomainProtocol.Close, Array.Empty<object?>());
             }
         }
 

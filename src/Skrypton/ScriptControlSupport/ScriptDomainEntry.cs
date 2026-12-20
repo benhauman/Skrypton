@@ -156,6 +156,8 @@ namespace Skrypton.ScriptControlSupport
                     case ScriptDomainProtocol.CompileCode:
                         CompiledCodeHandle handle = _engine.CompileCode();
                         return new object?[] { handle.Key, handle.Reused, ScriptDomainProtocol.ToValues(handle.Procedures), (Func<string, object?[], object?[]>)new VersionDispatcher(handle, _services).Invoke };
+                    case ScriptDomainProtocol.StartVerificationSession:
+                        return (Func<string, object?[], object?[]>)new SessionDispatcher(_engine.StartVerificationSession(), _services).Invoke;
                     case ScriptDomainProtocol.BindObject:
                         _engine.BindObject((string)arguments[0]!, arguments[1]!);
                         return null;
@@ -251,6 +253,50 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
+        /// A verification session inside the domain (issue #464), called through its channel: Verify with the parts (name and code each), Close disposes
+        /// the session. The reply: the failure (as the engine channel) and the result - the values of the ScriptVerification for Verify.
+        /// </summary>
+        private sealed class SessionDispatcher : MarshalByRefObject
+        {
+            private readonly IScriptVerificationSession _session;
+            private readonly DomainServices _services;
+            private readonly object _lock = new object();
+
+            public SessionDispatcher(IScriptVerificationSession session, DomainServices services)
+            {
+                _session = session;
+                _services = services;
+            }
+
+            public override object? InitializeLifetimeService() => null;
+
+            public object?[] Invoke(string operation, object?[] arguments)
+            {
+                try
+                {
+                    lock (_lock)
+                    {
+                        switch (operation)
+                        {
+                            case ScriptDomainProtocol.Verify:
+                                ScriptPart[] parts = ((object?[])arguments[0]!).Cast<object?[]>().Select(p => new ScriptPart((string)p[0]!, (string)p[1]!)).ToArray();
+                                return new object?[] { null, _session.Verify(parts).ToValues() };
+                            case ScriptDomainProtocol.Close:
+                                _session.Dispose();
+                                return new object?[] { null, null };
+                            default:
+                                throw new ArgumentException("Unknown operation: " + operation, nameof(operation));
+                        }
+                    }
+                }
+                catch (Exception e) when (!(e is OutOfMemoryException))
+                {
+                    return new object?[] { _services.Failure(null, e), null };
+                }
+            }
+        }
+
+        /// <summary>
         /// The runtime logger of an engine of the domain: the runtime logger of its engine in the host (issue #459 S1)
         /// </summary>
         private sealed class DomainLogger : IRuntimeLogger
@@ -288,6 +334,8 @@ namespace Skrypton.ScriptControlSupport
         internal const string SetVerificationMode = nameof(SetVerificationMode);
         internal const string SetExecutionTimeLimit = nameof(SetExecutionTimeLimit);
         internal const string CreateEngine = nameof(CreateEngine);
+        internal const string StartVerificationSession = nameof(StartVerificationSession);
+        internal const string Verify = nameof(Verify);
 
         /// <summary>
         /// The last operation of every channel (an engine is disposed, a version released) - the name that IHostScriptDomainHostService documents

@@ -175,10 +175,71 @@ namespace Skrypton.ScriptControlSupport
             }
         }
 
+        /// <summary>
+        /// The C# compilation of a program: a library, warning level 4, warnings as errors unless the configuration says otherwise (issue #48), the
+        /// warnings of nowarn suppressed, debug code
+        /// </summary>
+        internal static CSharpCompilation CreateCompilation(ScriptControlConfiguration config, string assemblyName, IEnumerable<SyntaxTree> syntaxTrees, string[] nowarn)
+        {
+            Dictionary<string, ReportDiagnostic> specificDiagnosticOptions = new Dictionary<string, ReportDiagnostic>();
+            foreach (string nowarnItem in nowarn)
+            {
+                if (!specificDiagnosticOptions.ContainsKey(nowarnItem))
+                    specificDiagnosticOptions.Add(nowarnItem, ReportDiagnostic.Suppress);
+            }
+            CSharpCompilationOptions options = new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                warningLevel: 4,
+                generalDiagnosticOption: config.TreatWarningsAsErrors ? ReportDiagnostic.Error : ReportDiagnostic.Default, // warnings stay warnings unless opted in (see issue #48)
+                specificDiagnosticOptions: specificDiagnosticOptions,
+                optimizationLevel: OptimizationLevel.Debug, // Keep debug info
+                allowUnsafe: false
+            );
+            return CSharpCompilation.Create(assemblyName, syntaxTrees, GetCompilationReferences(), options);
+        }
+
+        /// <summary>
+        /// The exception of a C# program that does not compile: the first error of the C# compiler, with its line (mapped to the line of the script -
+        /// issue #422 T5); all of the diagnostics go to the trace listeners - csLineOf gives the line of a diagnostic in the C# program when the program
+        /// is checked as more than one syntax tree (issue #464 O4)
+        /// </summary>
+        internal static CompilationFailedException CompilationFailed(IReadOnlyList<Diagnostic> diagnostics, Func<Diagnostic, int>? csLineOf = null)
+        {
+            StringBuilder errorsBuffer = new StringBuilder();
+
+            foreach (Diagnostic diagnostic in diagnostics)
+            {
+                if (diagnostic.Severity == DiagnosticSeverity.Error)
+                {
+                    errorsBuffer.AppendLine($"c# {diagnostic.Severity} suppressed: {diagnostic.IsSuppressed} IsWarningAsError:{diagnostic.IsWarningAsError} :" + diagnostic.ToString());
+                }
+                else
+                {
+                    errorsBuffer.AppendLine($"c# {diagnostic.Severity} suppressed: {diagnostic.IsSuppressed} IsWarningAsError:{diagnostic.IsWarningAsError}::" + diagnostic.ToString());
+                }
+            }
+
+            foreach (Diagnostic diagnostic in diagnostics)
+                System.Diagnostics.Trace.WriteLine("cs " + diagnostic, "Skrypton"); // also in the exception, not on the console of the host
+
+            System.Diagnostics.Trace.WriteLine(errorsBuffer.ToString(), "Skrypton");
+
+            // In unit tests, you can fail like this:
+            // the first error of the C# compiler, with its line (mapped to the line of the script - issue #422 T5); all of them are traced above
+            Diagnostic[] errors = diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+            Diagnostic? firstError = errors.FirstOrDefault();
+            int csLine = (firstError == null) ? 0 : (csLineOf != null) ? csLineOf(firstError) : firstError.Location.IsInSource ? firstError.Location.GetLineSpan().StartLinePosition.Line + 1 : 0;
+            string message = (firstError == null)
+                ? "Compilation failed." + Environment.NewLine + errorsBuffer.ToString()
+                : $"Compilation failed - {firstError.Id}: {firstError.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}" + ((errors.Length > 1) ? $" (and {errors.Length - 1} more errors of the C# compiler)" : "");
+            return CompilationFailedException.AtLine(message, csLine);
+            // Or if using NUnit/xUnit:
+            // Assert.Fail("Compilation failed.");
+        }
+
         internal static CodeLoadContext? CompileCSharpProgram(ScriptControlConfiguration config, string programName, int codeNumber, string csCode, string[] nowarn, IHostCodeLoadContextHostService? codeLoadContextService = null)
         {
             SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(csCode);
-            MetadataReference[] references = GetCompilationReferences();
 
             /*
             string dotnetRoot = Path.GetDirectoryName(typeof(object).Assembly.Location);// path to dotnet runtime: eg 'C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.3'
@@ -207,16 +268,6 @@ namespace Skrypton.ScriptControlSupport
             references = references.Concat(referencesX).Distinct().ToArray();
             */
 
-            Dictionary<string, ReportDiagnostic> specificDiagnosticOptions = new Dictionary<string, ReportDiagnostic>();
-            //specificDiagnosticOptions["CS0219"] = ReportDiagnostic.Suppress; // error CS0219: The variable 'ForWriting' is assigned but its value is never used
-
-            foreach (string nowarnItem in nowarn)
-            {
-                if (!specificDiagnosticOptions.ContainsKey(nowarnItem))// TryAdd, ReportDiagnostic.Suppress))
-                {
-                    specificDiagnosticOptions.Add(nowarnItem, ReportDiagnostic.Suppress);
-                }
-            }
             string codeName = $"InMemDynAsmKey{codeNumber}";
             string tempFolderName = $"programName{codeNumber}";
             string fileNameCsc = $"{codeName}.cs";
@@ -229,23 +280,7 @@ namespace Skrypton.ScriptControlSupport
                 config.TempFileWriteAllText(tempFolderName, fileNameCsc, csCode);
             }
 
-            // Compilation options (warnings as errors, warning level 4)
-            CSharpCompilationOptions options = new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary, // 'DynamicallyLinkedLibrary' or '
-                warningLevel: 4,
-                generalDiagnosticOption: config.TreatWarningsAsErrors ? ReportDiagnostic.Error : ReportDiagnostic.Default, // warnings stay warnings unless opted in (see issue #48)
-                specificDiagnosticOptions: specificDiagnosticOptions,
-                optimizationLevel: OptimizationLevel.Debug, // Keep debug info
-                allowUnsafe: false
-            );
-
-
-            CSharpCompilation compilation = CSharpCompilation.Create(
-                assemblyName: $"InMemDynAsmKey{codeNumber}",
-                syntaxTrees: new[] { syntaxTree },
-                references: references,
-                options: options
-            );
+            CSharpCompilation compilation = CreateCompilation(config, $"InMemDynAsmKey{codeNumber}", new[] { syntaxTree }, nowarn);
 
             using MemoryStream peStream = new MemoryStream();
             using MemoryStream pdbStream = new MemoryStream();
@@ -268,38 +303,7 @@ namespace Skrypton.ScriptControlSupport
             }
             // Equivalent to results.Errors
             if (!emitResult.Success)
-            {
-                StringBuilder errorsBuffer = new StringBuilder();
-
-                foreach (Diagnostic diagnostic in emitResult.Diagnostics)
-                {
-                    if (diagnostic.Severity == DiagnosticSeverity.Error)
-                    {
-                        errorsBuffer.AppendLine($"c# {diagnostic.Severity} suppressed: {diagnostic.IsSuppressed} IsWarningAsError:{diagnostic.IsWarningAsError} :" + diagnostic.ToString());
-                    }
-                    else
-                    {
-                        errorsBuffer.AppendLine($"c# {diagnostic.Severity} suppressed: {diagnostic.IsSuppressed} IsWarningAsError:{diagnostic.IsWarningAsError}::" + diagnostic.ToString());
-                    }
-                }
-
-                foreach (Diagnostic diagnostic in emitResult.Diagnostics)
-                    System.Diagnostics.Trace.WriteLine("cs " + diagnostic, "Skrypton"); // also in the exception, not on the console of the host
-
-                System.Diagnostics.Trace.WriteLine(errorsBuffer.ToString(), "Skrypton");
-
-                // In unit tests, you can fail like this:
-                // the first error of the C# compiler, with its line (mapped to the line of the script - issue #422 T5); all of them are traced above
-                Diagnostic[] errors = emitResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
-                Diagnostic? firstError = errors.FirstOrDefault();
-                int csLine = (firstError != null) && firstError.Location.IsInSource ? firstError.Location.GetLineSpan().StartLinePosition.Line + 1 : 0;
-                string message = (firstError == null)
-                    ? "Compilation failed." + Environment.NewLine + errorsBuffer.ToString()
-                    : $"Compilation failed - {firstError.Id}: {firstError.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}" + ((errors.Length > 1) ? $" (and {errors.Length - 1} more errors of the C# compiler)" : "");
-                throw CompilationFailedException.AtLine(message, csLine);
-                // Or if using NUnit/xUnit:
-                // Assert.Fail("Compilation failed.");
-            }
+                throw CompilationFailed(emitResult.Diagnostics);
             peStream.Seek(0, SeekOrigin.Begin);
             pdbStream.Seek(0, SeekOrigin.Begin);
 
