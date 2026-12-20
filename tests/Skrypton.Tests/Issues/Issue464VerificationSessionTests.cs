@@ -64,6 +64,32 @@ namespace Skrypton.Tests.Issues
         }
 
         [TestMethod]
+        [DataRow("DC_DATA__hlsysscript_cncIN.generated.vbs")]
+        [DataRow("CT127_Dialog_1305.vbs")]
+        public void ThePositionsOfAPartAreKeptWhenThePartsAroundItChange(string file)
+        {
+            // O3: a part that does not change keeps its tokens; they are the tokens of its lines in the program also when a part before it gets
+            // more lines (its line in the program changes) or a part after it changes
+            string script = TextResourceHelper.LoadResourceText<CncIn>("Skrypton.Tests.VbsResources." + file);
+            int scriptLines = script.Replace("\r\n", "\n").Split('\n').Length;
+            using IScriptVerificationSession session = StartSession();
+            foreach ((int before, int after) in new[] { (0, 0), (0, 1), (2, 1), (2, 3), (5, 3) })
+            {
+                string first = "' before\r\n" + string.Concat(Enumerable.Repeat("g0 = \"a: b\" ' c\r\n", before)) + "g0 = 1";
+                string last = "SUB ZZ()\r\n  Dim a\r\n  a = " + after + " : a = a + #2026-12-20#\r\nEND SUB";
+                int firstLines = before + 2;
+                ScriptVerification verification = session.Verify(new[] { new ScriptPart("First", first), new ScriptPart("Script", script), new ScriptPart("Last", last) });
+                string[] expected = ErrorsOfCompileCode(first + "\r\n" + script + "\r\n" + last)
+                    .Select(e => $"{e.Line}|{((e.Code == "500") ? -1 : e.Column)}|{e.Code}|{e.Description}")
+                    .ToArray();
+                string[] actual = verification.Errors
+                    .Select(e => $"{e.Line + ((e.Part == "Script") ? firstLines : (e.Part == "Last") ? firstLines + scriptLines : 0)}|{((e.Code == "500") ? -1 : e.Column)}|{e.Code}|{e.Description}")
+                    .ToArray();
+                CollectionAssert.AreEqual(expected, actual, $"{before} lines before, {after} after: " + string.Join(" | ", actual.Zip(expected, (a, x) => a + " / " + x).Where(p => p.Split('/')[0].Trim() != p.Split('/')[1].Trim()).Take(3)));
+            }
+        }
+
+        [TestMethod]
         public void AnErrorIsAtItsLineInItsPart()
         {
             using IScriptVerificationSession session = StartSession();
