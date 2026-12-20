@@ -178,7 +178,13 @@ namespace Skrypton.CSharpWriter
                 var byLine = undefined.OrderBy(v => v.LineIndex).ToArray();
                 string details = string.Format(CultureInfo.InvariantCulture, "Option Explicit: {0} - declare {1} with Dim (or remove Option Explicit):", (undefined.Count == 1) ? "1 variable is not declared" : undefined.Count.ToString(CultureInfo.InvariantCulture) + " variables are not declared", (undefined.Count == 1) ? "it" : "them")
                     + string.Concat(byLine.Select(v => string.Format(CultureInfo.InvariantCulture, "{0}  line {1}: '{2}' in {3}", Environment.NewLine, v.LineIndex, v.VariableName, v.UsedIn)));
-                throw new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(undefined[0].VariableName, undefined[0].LineIndex, details);
+                Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException first = new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(undefined[0].VariableName, undefined[0].LineIndex, details);
+                // all issues are collected (CollectAllIssues): each use is an error of its own, all from this one translation - before, the script was
+                // translated again for each of them (issue #464)
+                if (!Skrypton.LegacyParser.RecoverableCompilationErrors.TryRecord(first))
+                    throw first;
+                foreach (var variable in undefined.Skip(1))
+                    _ = Skrypton.LegacyParser.RecoverableCompilationErrors.TryRecord(new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(variable.VariableName, variable.LineIndex, details));
             }
             return outerBuilder.RenderTranslatedProgramCode();
         }
