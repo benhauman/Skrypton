@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Skrypton.ScriptControlSupport;
@@ -35,6 +36,23 @@ namespace Skrypton.Tests.Issues
         {
             Error[] errors = ErrorsOf("Option Explicit\r\nx = 1\r\nIf z Then\r\nEnd If");
             CollectionAssert.AreEqual(new[] { "2 Variable is undefined: 'x'", "3 Variable is undefined: 'z'" }, errors.Select(e => e.Line + " " + e.Description).ToArray(), "no \"Expected statement\" at the End If");
+        }
+
+        [TestMethod]
+        public void ANameThatIsNotDeclaredEitherIsNoFix()
+        {
+            // F35 of the host: "Use b" for a, when b is not declared either, only moves the error
+            Error[] errors = ErrorsOf("Option Explicit\r\na = b + c\r\nIf z Then\r\n    a = 1\r\nEnd If");
+            Assert.IsTrue(errors.Length >= 4, "a, b, c, z");
+            foreach (Error error in errors)
+                CollectionAssert.AreEqual(new[] { "Declare " + error.Description.Split('\'')[1] + " with Dim" }, error.Fixes.Select(f => f.Title).ToArray(), error.Description);
+        }
+
+        [TestMethod]
+        public void ADeclaredNameCloseToAnUndefinedOneIsAFix()
+        {
+            Error[] errors = ErrorsOf("Option Explicit\r\nDim total\r\ntotl = 1 + b");
+            CollectionAssert.AreEqual(new[] { "Use total", "Declare totl with Dim" }, errors.Single(e => e.Description.Contains("'totl'", StringComparison.Ordinal)).Fixes.Select(f => f.Title).ToArray());
         }
     }
 }

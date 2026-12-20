@@ -22,6 +22,11 @@ namespace Skrypton.ScriptControlSupport
         /// </summary>
         internal const string SplitNameDataKey = "Skrypton.SplitName";
 
+        /// <summary>
+        /// The Data key of the names that are not declared (Option Explicit): string[] - they are no fix of each other (issue #464 F35)
+        /// </summary>
+        internal const string UndefinedNamesDataKey = "Skrypton.UndefinedNames";
+
         private static readonly Regex StringLiteral = new Regex("\"(?:[^\"]|\"\")*\"", RegexOptions.CultureInvariant);
         private static readonly Regex Identifier = new Regex(@"(?<![\w\[])[A-Za-z][A-Za-z0-9_]*", RegexOptions.CultureInvariant);
 
@@ -38,7 +43,7 @@ namespace Skrypton.ScriptControlSupport
             if ((error.Data[Skrypton.LegacyParser.CodeBlocks.Handlers.StatementHandler.EmptyArgumentDataKey] is int[] comma) && (comma.Length == 2) && (comma[0] >= 0) && (comma[1] <= lines[line - 1].Length) && (comma[0] < comma[1]))
                 fixes.Add(new ScriptFix("Remove the empty last argument", isPreferred: false, new[] { new ScriptTextEdit(line, comma[0], comma[1] - comma[0], "") })); // issue #422 T4
             if ((error is Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException undefined) && (undefined.HostTarget != null))
-                AddUndefinedVariableFixes(fixes, lines, line, column, undefined.HostTarget);
+                AddUndefinedVariableFixes(fixes, lines, line, column, undefined.HostTarget, (error.Data[UndefinedNamesDataKey] as string[]) ?? Array.Empty<string>());
             return fixes;
         }
 
@@ -51,7 +56,7 @@ namespace Skrypton.ScriptControlSupport
             fixes.Add(new ScriptFix("Remove the space: " + joined, isPreferred: true, new[] { new ScriptTextEdit(line, start, end - start, joined) }));
         }
 
-        private static void AddUndefinedVariableFixes(List<ScriptFix> fixes, string[] lines, int line, int column, string name)
+        private static void AddUndefinedVariableFixes(List<ScriptFix> fixes, string[] lines, int line, int column, string name, string[] undefinedNames)
         {
             string text = lines[line - 1];
             // the error is at the statement (as cscript): the name is the first one on the line from there
@@ -63,6 +68,7 @@ namespace Skrypton.ScriptControlSupport
             int maximumDistance = Math.Max(1, name.Length / 4);
             var candidates = NamesOfTheScript(lines)
                 .Where(candidate => !string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase))
+                .Where(candidate => !undefinedNames.Contains(candidate, StringComparer.OrdinalIgnoreCase)) // a name that is not declared either is no fix (issue #464 F35)
                 .Select(candidate => new { Name = candidate, Distance = Distance(candidate.ToUpperInvariant(), name.ToUpperInvariant()) })
                 .Where(candidate => candidate.Distance <= maximumDistance)
                 .OrderBy(candidate => candidate.Distance)
