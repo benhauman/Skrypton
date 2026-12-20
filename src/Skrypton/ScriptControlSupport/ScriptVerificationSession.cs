@@ -162,6 +162,7 @@ namespace Skrypton.ScriptControlSupport
             _parts.Clear();
             _last = null;
             _lastSignature = null;
+            _csharp.Clear(); // the C# compilation is most of the memory of a session (F47)
         }
 
         /// <summary>
