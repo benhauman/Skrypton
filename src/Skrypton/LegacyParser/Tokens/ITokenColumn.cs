@@ -55,14 +55,14 @@ namespace Skrypton.LegacyParser.Tokens
         /// tokens of a line are searched from the end of the previous one, so that "x = x" gives each "x" its own column; a token that is not found
         /// (content that the tokenizer rewrote) keeps -1 and does not move the search on.
         /// </summary>
-        internal static void Assign(string scriptContent, IEnumerable<IToken> tokens)
+        internal static void Assign(string scriptContent, IEnumerable<IToken> tokens, int firstLineIndex = 1)
         {
             string[] lines = scriptContent.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
             int currentLine = 0;
             int searchFrom = 0;
             foreach (IToken token in tokens)
             {
-                if (!(token is ITokenColumn column) || (token.LineIndex < 1) || (token.LineIndex > lines.Length))
+                if (!(token is ITokenColumn column) || (token.LineIndex < firstLineIndex) || (token.LineIndex - firstLineIndex >= lines.Length))
                     continue;
                 if (token is AbstractEndOfStatementToken)
                 {
@@ -70,7 +70,7 @@ namespace Skrypton.LegacyParser.Tokens
                     // the content before it started)
                     if (currentLine > 0)
                     {
-                        string current = lines[currentLine - 1];
+                        string current = lines[currentLine - firstLineIndex];
                         column.ColumnIndex = EndOfStatementColumn(current, searchFrom);
                         if ((column.ColumnIndex >= 0) && (column.ColumnIndex < current.Length) && (current[column.ColumnIndex] == ':'))
                             searchFrom = column.ColumnIndex + 1;
@@ -82,7 +82,7 @@ namespace Skrypton.LegacyParser.Tokens
                     currentLine = token.LineIndex;
                     searchFrom = 0;
                 }
-                string line = lines[currentLine - 1];
+                string line = lines[currentLine - firstLineIndex];
                 (string text, int length) = Searched(token, line, searchFrom);
                 int index = (text.Length == 0) ? -1 : line.IndexOf(text, Math.Min(searchFrom, line.Length), StringComparison.OrdinalIgnoreCase);
                 if (index < 0)

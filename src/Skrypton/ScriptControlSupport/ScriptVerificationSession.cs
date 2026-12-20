@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Skrypton.CSharpWriter;
+using Skrypton.LegacyParser.Tokens;
 
 namespace Skrypton.ScriptControlSupport
 {
@@ -54,6 +55,7 @@ namespace Skrypton.ScriptControlSupport
             int line = 1;
             decimal weight = 0;
             Dictionary<string, PartFacts> used = new Dictionary<string, PartFacts>(StringComparer.Ordinal);
+            List<(PartFacts Facts, int FirstLine)> placed = new List<(PartFacts Facts, int FirstLine)>();
             foreach (ScriptPart part in parts)
             {
                 if (!used.TryGetValue(part.Code, out PartFacts? facts) && !_parts.TryGetValue(part.Code, out facts))
@@ -65,6 +67,7 @@ namespace Skrypton.ScriptControlSupport
                 program.Append(facts.ProgramText);
                 errors.AddRange(facts.ParseErrors.Take(ScriptCompileErrors.MaximumCompileErrors - errors.Count).Select(e => ScriptPartError.InPart(part.Name, e, 0, facts.Lines)));
                 layout.Add((part, line, facts.Lines));
+                placed.Add((facts, line));
                 line += facts.Lines;
             }
             _parts.Clear();
@@ -72,6 +75,9 @@ namespace Skrypton.ScriptControlSupport
                 _parts.Add(facts.Key, facts.Value);
 
             string code = program.ToString();
+            IToken[]? tokens = TokensOf(placed);
+            if (tokens != null)
+                DefaultTranslator.KnowRawTokens(code, tokens); // the parts that did not change are not broken into tokens again (O3)
             string[] programLines = code.Split('\n');
             int room = ScriptCompileErrors.MaximumCompileErrors - errors.Count; // the errors of the parts and of the program: at most as many as CompileCode reports
             foreach (Error error in VerifyProgram(code))
@@ -95,6 +101,22 @@ namespace Skrypton.ScriptControlSupport
             _lastSignature = signature;
             _last = result;
             return result;
+        }
+
+        /// <summary>
+        /// The tokens of the program, from the tokens of its parts at their lines - null if a part can not give them
+        /// </summary>
+        private IToken[]? TokensOf(List<(PartFacts Facts, int FirstLine)> placed)
+        {
+            List<IToken> tokens = new List<IToken>();
+            for (int index = 0; index < placed.Count; index++)
+            {
+                IToken[]? ofThePart = placed[index].Facts.TokensAt(placed[index].FirstLine, index == placed.Count - 1, _culture);
+                if (ofThePart == null)
+                    return null;
+                tokens.AddRange(ofThePart);
+            }
+            return tokens.ToArray();
         }
 
         private static readonly Regex UndefinedVariable = new Regex("^Variable is undefined: '(?<name>[^']+)'$", RegexOptions.CultureInvariant);
@@ -212,6 +234,35 @@ namespace Skrypton.ScriptControlSupport
             public IReadOnlyList<Error> ParseErrors { get; }
 
             public string ProgramText { get; }
+
+            private (int FirstLine, bool Last, IToken[]? Tokens)? _tokens;
+
+            /// <summary>
+            /// The tokens of the part in the program: its text in the program at its first line, with the line break after it unless it is the
+            /// last part - null if they are not the tokens of these lines of the program (a line that goes on in the next part, an error)
+            /// </summary>
+            public IToken[]? TokensAt(int firstLine, bool last, CultureInfo culture)
+            {
+                if ((_tokens != null) && (_tokens.Value.FirstLine == firstLine) && (_tokens.Value.Last == last))
+                    return _tokens.Value.Tokens;
+                IToken[]? tokens = null;
+                if (last || !ProgramText.TrimEnd().EndsWith("_", StringComparison.Ordinal))
+                {
+                    using IDisposable collection = Skrypton.LegacyParser.RecoverableCompilationErrors.Collect(out List<Exception> recorded);
+                    try
+                    {
+                        tokens = DefaultTranslator.GetRawTokens(culture, last ? ProgramText : ProgramText + "\r\n", firstLine);
+                    }
+                    catch (Exception e) when (!(e is OutOfMemoryException))
+                    {
+                        tokens = null;
+                    }
+                    if (recorded.Count > 0)
+                        tokens = null;
+                }
+                _tokens = (firstLine, last, tokens);
+                return tokens;
+            }
 
             /// <summary>
             /// The errors of the blocks of a part (the parser, with its further errors) - none if it parses

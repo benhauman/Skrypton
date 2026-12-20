@@ -280,10 +280,31 @@ namespace Skrypton.CSharpWriter
             }
         }
 
-        internal static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)
+        /// <summary>
+        /// The tokens of programs that are known already, by the instance of the text of the program (a verification session puts its program
+        /// together from the tokens of its parts - issue #464 O3)
+        /// </summary>
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, IToken[]> KnownRawTokens = new System.Runtime.CompilerServices.ConditionalWeakTable<string, IToken[]>();
+
+        /// <summary>
+        /// The tokens of a program are the given ones while the program (this instance of its text) is in use: GetRawTokens of it returns them
+        /// </summary>
+        internal static void KnowRawTokens(string scriptContent, IToken[] rawTokens)
         {
+            KnownRawTokens.Remove(scriptContent);
+            KnownRawTokens.Add(scriptContent, rawTokens);
+        }
+
+        /// <summary>
+        /// The tokens of a script; firstLineIndex is the line index of its first line (a part of a program - issue #464 O3)
+        /// </summary>
+        internal static IToken[] GetRawTokens(CultureInfo culture, string scriptContent, int firstLineIndex = 1)
+        {
+            if ((firstLineIndex == 1) && KnownRawTokens.TryGetValue(scriptContent, out IToken[]? known))
+                return (IToken[])known.Clone(); // (a caller may change its array)
+
             // Break down content into String, Comment and UnprocessedContent tokens
-            List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent);
+            List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent, firstLineIndex);
 
             // Break down further into String, Comment, Atom and AbstractEndOfStatement tokens
             List<IToken> atomTokens = new List<IToken>();
@@ -300,7 +321,7 @@ namespace Skrypton.CSharpWriter
             }
 
             // the column of each token on its line, for the position of an error (issue #422 T2)
-            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens);
+            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens, firstLineIndex);
             return NumberRebuilder.Rebuild(OperatorCombiner.Combine(atomTokens)).ToArray();
         }
 

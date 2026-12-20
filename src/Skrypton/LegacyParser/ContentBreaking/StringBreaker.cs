@@ -38,8 +38,9 @@ namespace Skrypton.LegacyParser.ContentBreaking
         /// <summary>
         /// Break down scriptContent into a combination of StringToken, CommentToken, UnprocessedContentToken and EndOfStatementNewLine instances (the
         /// end of statement tokens will not have been comprehensively handled).  This will never return null nor a set containing any null references.
+        /// The first line of scriptContent has the line index firstLineIndex (a part of a program - issue #464).
         /// </summary>
-        internal static List<IToken> SegmentString(CultureInfo culture, string scriptContent)
+        internal static List<IToken> SegmentString(CultureInfo culture, string scriptContent, int firstLineIndex = 1)
         {
             if (scriptContent == null)
                 throw new ArgumentNullException(nameof(scriptContent));
@@ -52,8 +53,8 @@ namespace Skrypton.LegacyParser.ContentBreaking
             int index = 0;
             StringBuilder tokenContent = new StringBuilder(); // a builder: appending a character to a string was quadratic in the length of the code between strings and comments (issue #464)
             List<IToken> tokens = new List<IToken>();
-            int lineIndex = 1;
-            int lineIndexForStartOfContent = 1;
+            int lineIndex = firstLineIndex;
+            int lineIndexForStartOfContent = firstLineIndex;
             while (index < scriptContent.Length)
             {
                 string chr = scriptContent.Substring(index, 1);
