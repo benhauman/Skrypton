@@ -345,6 +345,8 @@ namespace Skrypton.ScriptControlSupport
         {
             string[] lines = (_code ?? "").Replace("\r\n", "\n").Split('\n');
             int fatalLine = AddFurtherErrors(first, _code ?? "");
+            if (first is CompilationFailedException)
+                return; // an error of the C# compiler: the whole script translated, without the line it translates again (issue #464)
             while ((fatalLine > 0) && (fatalLine <= lines.Length) && (_furtherErrors.Count + 1 < MaximumCompileErrors))
             {
                 lines[fatalLine - 1] = "";
@@ -378,7 +380,7 @@ namespace Skrypton.ScriptControlSupport
                 entry.SetFrom(error, null, null, code);
                 if (!Skrypton.LegacyParser.RecoverableCompilationErrors.IsRecoverable(error))
                     fatalLine = entry.Line;
-                bool known = new[] { _error }.Concat(_furtherErrors).Any(e => (e.Line == entry.Line) && (e.Column == entry.Column) && (e.Number == entry.Number));
+                bool known = new[] { _error }.Concat(_furtherErrors).Any(e => (e.Line == entry.Line) && (e.Column == entry.Column) && (e.Number == entry.Number) && (e.Description == entry.Description)); // two undefined variables of one statement are two errors (issue #464)
                 if (!known && (_furtherErrors.Count + 1 < MaximumCompileErrors))
                     _furtherErrors.Add(entry);
             }

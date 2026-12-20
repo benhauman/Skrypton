@@ -262,7 +262,7 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
             if (parent == null)
                 throw new ArgumentNullException(nameof(parent));
 
-            if ((parent != scopeInformation.ScopeDefiningParent) && !scopeInformation.ScopeDefiningParent.GetAllNestedBlocks().Contains(parent))
+            if ((parent != scopeInformation.ScopeDefiningParent) && !scopeInformation.ScopeDefiningParent.IsNestedBlock(parent))
             {
                 // The parent must either be the current ScopeDefiningParent or be one of the descendant blocks, otherwise the structure will be invalid
                 throw new ArgumentException("The parent must either be the current ScopeDefiningParent or be one of the descendant blocks");

@@ -28,7 +28,6 @@ namespace Skrypton.LegacyParser.ContentBreaking
             bool? last_chr0IsWhitespace = null;
             for (var index = 0; index < content.Length; index++)
             {
-                string debug_remaining_text = content.Substring(index);
                 string chr = content.Substring(index, 1);
                 bool chr0IsWhitespace = char.IsWhiteSpace(chr, 0);
                 if (char.IsWhiteSpace(chr, 0) && (chr != "\n"))
