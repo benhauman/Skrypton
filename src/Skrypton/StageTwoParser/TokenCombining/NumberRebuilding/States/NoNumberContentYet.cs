@@ -42,10 +42,9 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding.States
             // case and we need to switch to the GotSomeDecimalNumberContent state.
             if (token.Is<MemberAccessorOrDecimalPointToken>())
             {
-                var nextTokens = tokens.Skip(1).ToArray();
-                if (nextTokens.Length != 0)
+                if (tokens.Count > 1)
                 {
-                    var nextToken = nextTokens.First();
+                    var nextToken = tokens.ElementAt(1); // the rest is not copied (issue #464)
                     if (nextToken == null)
                         throw new ArgumentException("Null reference encountered in tokens set");
                     if (nextToken.Is<NumericValueToken>())
