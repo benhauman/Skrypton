@@ -92,7 +92,7 @@ namespace Skrypton.Tests.Issues
         [TestMethod]
         public void ABlockThatIsNotClosedGivesErrorsInItsPartOnly()
         {
-            // F31: before, an If without its End If gave errors in the handlers after it (at their SUB and END SUB lines)
+            // F31: before, an If without its End If gave errors in the handlers after it (at their SUB and END SUB lines); D21-B: one error, at the If
             using IScriptVerificationSession session = StartSession();
             ScriptVerification verification = session.Verify(HostProgram(
                 ("O1_OnSave", "SUB O1_OnSave()\r\n  g = 2\r\nEND SUB"),
@@ -101,8 +101,20 @@ namespace Skrypton.Tests.Issues
                 ("O4_OnSave", "SUB O4_OnSave()\r\n  x = 5\r\nEND SUB")));
             ScriptPartError[] errors = verification.Errors.Where(e => e.Severity == ScriptDiagnosticSeverity.Error).ToArray();
             CollectionAssert.AreEqual(new[] { "O2_OnSave", "O4_OnSave" }, errors.Select(e => e.Part).Distinct().ToArray(), string.Join(" | ", errors.Select(e => e.Part + " " + e.Line + " " + e.Description)));
-            Assert.IsTrue(errors.Any(e => (e.Part == "O2_OnSave") && (e.Line == 2) && (e.Description == "Expected 'End'")), "at the If that is not closed: " + string.Join(" | ", errors.Select(e => e.Part + " " + e.Line + " " + e.Description)));
+            CollectionAssert.AreEqual(new[] { "2:1014 Expected 'End'" }, errors.Where(e => e.Part == "O2_OnSave").Select(e => e.Line + ":" + e.Code + " " + e.Description).ToArray(), "once, at the If that is not closed (D21-B): " + string.Join(" | ", errors.Select(e => e.Part + " " + e.Line + " " + e.Description)));
             Assert.AreEqual("Variable is undefined: 'x'", errors.Single(e => e.Part == "O4_OnSave").Description, "the other parts are verified");
+        }
+
+        [TestMethod]
+        public void ALineThatDoesNotParseHidesNoOtherErrorOfItsPart()
+        {
+            // F45: only the line of the error is empty in the program, as CompileCode does it - the rest of the part is verified
+            using IScriptVerificationSession session = StartSession();
+            ScriptVerification verification = session.Verify(HostProgram(("H1", "SUB H1()\r\n  g = \"a\"b\"\r\n  y = 1\r\nEND SUB")));
+            CollectionAssert.AreEqual(
+                new[] { "H1 2 1033", "H1 3 500" },
+                verification.Errors.Where(e => e.Severity == ScriptDiagnosticSeverity.Error).Select(e => $"{e.Part} {e.Line} {e.Code}").ToArray(),
+                string.Join(" | ", verification.Errors.Select(e => $"{e.Part} {e.Line} {e.Code} {e.Description}")));
         }
 
         [TestMethod]

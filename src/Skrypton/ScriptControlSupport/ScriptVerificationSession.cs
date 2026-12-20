@@ -47,7 +47,7 @@ namespace Skrypton.ScriptControlSupport
             if ((signature == _lastSignature) && (_last != null))
                 return new ScriptVerification(_last.Errors, _last.Weight, _last.Weight); // nothing changed: nothing is verified again
 
-            // the program: the parts in their order, a part that does not parse as empty lines
+            // the program: the parts in their order, the lines of a part that does not parse on its own as empty lines (F31: its errors stay in it)
             List<ScriptPartError> errors = new List<ScriptPartError>();
             List<(ScriptPart Part, int FirstLine, int Lines)> layout = new List<(ScriptPart Part, int FirstLine, int Lines)>();
             StringBuilder program = new StringBuilder();
@@ -62,13 +62,8 @@ namespace Skrypton.ScriptControlSupport
                 weight += facts.Weight;
                 if (line > 1)
                     program.Append("\r\n");
-                if (facts.ParseErrors.Count == 0)
-                    program.Append(facts.Text);
-                else
-                {
-                    program.Append(string.Join("\r\n", new string[facts.Lines]));
-                    errors.AddRange(facts.ParseErrors.Select(e => ScriptPartError.InPart(part.Name, e, 0, facts.Lines)));
-                }
+                program.Append(facts.ProgramText);
+                errors.AddRange(facts.ParseErrors.Take(ScriptCompileErrors.MaximumCompileErrors - errors.Count).Select(e => ScriptPartError.InPart(part.Name, e, 0, facts.Lines)));
                 layout.Add((part, line, facts.Lines));
                 line += facts.Lines;
             }
@@ -78,8 +73,15 @@ namespace Skrypton.ScriptControlSupport
 
             string code = program.ToString();
             string[] programLines = code.Split('\n');
+            int room = ScriptCompileErrors.MaximumCompileErrors - errors.Count; // the errors of the parts and of the program: at most as many as CompileCode reports
             foreach (Error error in VerifyProgram(code))
             {
+                if (error.Stage != ScriptDiagnosticStage.Analysis)
+                {
+                    if (room <= 0)
+                        continue;
+                    room--;
+                }
                 (ScriptPart Part, int FirstLine, int Lines) at = layout.FirstOrDefault(l => (error.Line >= l.FirstLine) && (error.Line < l.FirstLine + l.Lines));
                 (int Column, int Length)? name = AtTheUndefinedName(error, programLines);
                 errors.Add((at.Part == null) ? ScriptPartError.InPart(null, error, 0, 0, name) : ScriptPartError.InPart(at.Part.Name, error, at.FirstLine - 1, at.Lines, name));
@@ -141,7 +143,9 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
-        /// What depends only on the text of a part: its lines, its weight and the errors of its blocks when it is parsed on its own
+        /// What depends only on the text of a part: its lines, its weight, the errors of its blocks when it is parsed on its own and its text in the
+        /// program - the lines of these errors empty, so that the rest of the part is verified as by CompileCode and a block that the part does not
+        /// close does not reach into the next part (F31)
         /// </summary>
         private sealed class PartFacts
         {
@@ -151,7 +155,52 @@ namespace Skrypton.ScriptControlSupport
                 Text = string.Join("\r\n", lines);
                 Lines = lines.Length;
                 Weight = ScriptWeight.Measure(code, culture).Weight;
-                ParseErrors = ParseOnItsOwn(Text, culture);
+                ParseErrors = AtTheCause(Text, culture, MaximumParses);
+                ProgramText = (ParseErrors.Count == 0) ? Text : WithoutTheLinesOf(ParseErrors, lines, culture);
+            }
+
+            private const int MaximumParses = 5;
+
+            private static readonly string[] LineBreak = { "\r\n" };
+
+            private static readonly string[] BlockNotClosed = { "1014", "1018", "1019", "1020" }; // Expected 'End' / 'Wend' / 'Loop' / 'Next'
+
+            /// <summary>
+            /// The errors of a part parsed on its own, a block that the part does not close once, at the line that opens it (D21-B): the block
+            /// opened last is the cause - without its line the errors that it caused (the procedure around it, the End Sub that does not match)
+            /// are gone, the errors that are left are errors of their own
+            /// </summary>
+            private static IReadOnlyList<Error> AtTheCause(string code, CultureInfo culture, int parses)
+            {
+                IReadOnlyList<Error> errors = ParseOnItsOwn(code, culture);
+                string[] lines = code.Split(LineBreak, StringSplitOptions.None);
+                Error? cause = errors.Where(e => BlockNotClosed.Contains(e.Code) && (e.Line >= 1) && (e.Line <= lines.Length)).OrderByDescending(e => e.Line).FirstOrDefault();
+                if ((cause == null) || (parses <= 1))
+                    return errors;
+                lines[cause.Line - 1] = "";
+                return new[] { cause }.Concat(AtTheCause(string.Join("\r\n", lines), culture, parses - 1)).OrderBy(e => e.Line).ToArray();
+            }
+
+            /// <summary>
+            /// The text of a part with the lines of its errors empty - parsed again, until it parses; all of its lines empty when it does not, or
+            /// when an error has no line in the part
+            /// </summary>
+            private static string WithoutTheLinesOf(IReadOnlyList<Error> parseErrors, string[] lines, CultureInfo culture)
+            {
+                string[] text = (string[])lines.Clone();
+                IReadOnlyList<Error> errors = parseErrors;
+                for (int parse = 0; parse < MaximumParses; parse++)
+                {
+                    if (errors.Any(e => (e.Line < 1) || (e.Line > text.Length)))
+                        break;
+                    foreach (Error error in errors)
+                        text[error.Line - 1] = "";
+                    string changed = string.Join("\r\n", text);
+                    errors = ParseOnItsOwn(changed, culture);
+                    if (errors.Count == 0)
+                        return changed;
+                }
+                return string.Join("\r\n", new string[lines.Length]);
             }
 
             public string Text { get; }
@@ -161,6 +210,8 @@ namespace Skrypton.ScriptControlSupport
             public decimal Weight { get; }
 
             public IReadOnlyList<Error> ParseErrors { get; }
+
+            public string ProgramText { get; }
 
             /// <summary>
             /// The errors of the blocks of a part (the parser, with its further errors) - none if it parses
