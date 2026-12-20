@@ -87,12 +87,26 @@ namespace Skrypton.ScriptControlSupport
             }
         }
 
-        private void CheckWhole(ScriptControlConfiguration config, SyntaxTree whole)
+        /// <summary>
+        /// Forget the trees, the compilation and the diagnostics (the memory of a session that ends - issue #464 F47)
+        /// </summary>
+        internal void Clear()
+        {
+            lock (_sync)
+                Forget();
+        }
+
+        private void Forget()
         {
             _pieces.Clear();
             _compilation = null;
             _declarations = null;
             _programDiagnostics = Array.Empty<Diagnostic>();
+        }
+
+        private void CheckWhole(ScriptControlConfiguration config, SyntaxTree whole)
+        {
+            Forget();
             Diagnostic[] diagnostics = RoslynScriptControl.CreateCompilation(config, ProgramName, new[] { whole }, config.NoWarn).GetDiagnostics().ToArray();
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
                 throw RoslynScriptControl.CompilationFailed(diagnostics);

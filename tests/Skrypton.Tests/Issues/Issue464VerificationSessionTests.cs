@@ -175,6 +175,43 @@ namespace Skrypton.Tests.Issues
         }
 
         [TestMethod]
+        [DoNotParallelize]
+        public void ADisposedSessionKeepsNoCompilation()
+        {
+            // F47: a script domain keeps the dispatcher of a closed session (its lease does not end) - the session must not keep its C# compilation
+            // (about 8 MB per session here before; the bound leaves room for the caches that are shared)
+            string global = string.Concat(Enumerable.Range(0, 2000).Select(i => $"Dim v{i}\r\nv{i} = \"{i}\" & Len(\"abc\")\r\n"));
+            ScriptPart[] parts = new[] { new ScriptPart("GLOBAL", global) }
+                .Concat(Enumerable.Range(0, 20).Select(h => new ScriptPart("H" + h, $"SUB H{h}()\r\n  v{h} = {h}\r\nEND SUB")))
+                .ToArray();
+            for (int warmUp = 0; warmUp < 3; warmUp++)
+            {
+                using IScriptVerificationSession warm = StartSession();
+                _ = warm.Verify(parts); // the caches that sessions share (references, JIT) are not the memory of a session
+            }
+            long Live()
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                return GC.GetTotalMemory(true);
+            }
+
+            long before = Live();
+            List<IScriptVerificationSession> closed = new List<IScriptVerificationSession>();
+            for (int s = 0; s < 3; s++)
+            {
+                IScriptVerificationSession session = StartSession();
+                _ = session.Verify(parts);
+                session.Dispose();
+                closed.Add(session);
+            }
+            long kept = Live() - before;
+            GC.KeepAlive(closed);
+            Assert.IsLessThan(8L * 1024L * 1024L, kept, $"{kept / 1024} KB kept by 3 disposed sessions");
+        }
+
+        [TestMethod]
         public void PartsAreChecked()
         {
             using IScriptVerificationSession session = StartSession();
