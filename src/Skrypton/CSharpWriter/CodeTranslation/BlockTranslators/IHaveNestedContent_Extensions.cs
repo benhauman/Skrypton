@@ -2,6 +2,7 @@
 using Skrypton.LegacyParser.CodeBlocks.Basic;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
 {
@@ -12,22 +13,14 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         /// of an if or a while block, any executable blocks in conditions. If a full recursive scan of executable blocks is required then this method may be
         /// used.
         /// </summary>
-        public static IEnumerable<ICodeBlock> GetAllNestedBlocks(this IHaveNestedContent nestedContentBlock)
+        public static IReadOnlyList<ICodeBlock> GetAllNestedBlocks(this IHaveNestedContent nestedContentBlock)
         {
             if (nestedContentBlock == null)
                 throw new ArgumentNullException(nameof(nestedContentBlock));
 
-            foreach (var codeBlock in nestedContentBlock.AllExecutableBlocks)
-            {
-                yield return codeBlock;
-
-                var doubleNestedContentBlock = codeBlock as IHaveNestedContent;
-                if (doubleNestedContentBlock != null)
-                {
-                    foreach (var doubleNestedExecutableBlock in doubleNestedContentBlock.GetAllNestedBlocks())
-                        yield return doubleNestedExecutableBlock;
-                }
-            }
+            // the translation asks for the blocks of a scope for each of its statements: they are collected once (a parsed block does not change) - the
+            // walk for each statement was quadratic in the size of the scope (issue #464)
+            return AllNestedBlocks.GetValue(nestedContentBlock, block => Collect(block, inScope: false));
         }
 
         /// <summary>
@@ -35,20 +28,43 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
         /// them are not) - the declarations of a scope are the ones in these blocks (issue #130: a Dim in a Sub is not a redefinition of a global
         /// Dim further down)
         /// </summary>
-        public static IEnumerable<ICodeBlock> GetAllNestedBlocksInScope(this IHaveNestedContent nestedContentBlock)
+        public static IReadOnlyList<ICodeBlock> GetAllNestedBlocksInScope(this IHaveNestedContent nestedContentBlock)
         {
             if (nestedContentBlock == null)
                 throw new ArgumentNullException(nameof(nestedContentBlock));
 
-            foreach (var codeBlock in nestedContentBlock.AllExecutableBlocks)
-            {
-                yield return codeBlock;
+            return AllNestedBlocksInScope.GetValue(nestedContentBlock, block => Collect(block, inScope: true));
+        }
 
-                if ((codeBlock is IHaveNestedContent doubleNestedContentBlock) && !(codeBlock is IDefineScope))
-                {
-                    foreach (var doubleNestedExecutableBlock in doubleNestedContentBlock.GetAllNestedBlocksInScope())
-                        yield return doubleNestedExecutableBlock;
-                }
+        /// <summary>
+        /// Whether the block is one of GetAllNestedBlocks of the nested content block (issue #464: a set, not a walk of the scope for each statement)
+        /// </summary>
+        public static bool IsNestedBlock(this IHaveNestedContent nestedContentBlock, ICodeBlock codeBlock)
+        {
+            if (nestedContentBlock == null)
+                throw new ArgumentNullException(nameof(nestedContentBlock));
+
+            return AllNestedBlockSet.GetValue(nestedContentBlock, block => new HashSet<ICodeBlock>(block.GetAllNestedBlocks())).Contains(codeBlock);
+        }
+
+        private static readonly ConditionalWeakTable<IHaveNestedContent, IReadOnlyList<ICodeBlock>> AllNestedBlocks = new ConditionalWeakTable<IHaveNestedContent, IReadOnlyList<ICodeBlock>>();
+        private static readonly ConditionalWeakTable<IHaveNestedContent, IReadOnlyList<ICodeBlock>> AllNestedBlocksInScope = new ConditionalWeakTable<IHaveNestedContent, IReadOnlyList<ICodeBlock>>();
+        private static readonly ConditionalWeakTable<IHaveNestedContent, HashSet<ICodeBlock>> AllNestedBlockSet = new ConditionalWeakTable<IHaveNestedContent, HashSet<ICodeBlock>>();
+
+        private static System.Collections.ObjectModel.ReadOnlyCollection<ICodeBlock> Collect(IHaveNestedContent nestedContentBlock, bool inScope)
+        {
+            List<ICodeBlock> blocks = new List<ICodeBlock>();
+            Collect(nestedContentBlock, inScope, blocks);
+            return blocks.AsReadOnly();
+        }
+
+        private static void Collect(IHaveNestedContent nestedContentBlock, bool inScope, List<ICodeBlock> blocks)
+        {
+            foreach (ICodeBlock codeBlock in nestedContentBlock.AllExecutableBlocks)
+            {
+                blocks.Add(codeBlock);
+                if ((codeBlock is IHaveNestedContent doubleNestedContentBlock) && !(inScope && (codeBlock is IDefineScope)))
+                    Collect(doubleNestedContentBlock, inScope, blocks);
             }
         }
 

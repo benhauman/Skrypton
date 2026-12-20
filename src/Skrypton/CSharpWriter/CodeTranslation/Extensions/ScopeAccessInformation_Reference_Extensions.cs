@@ -1,12 +1,114 @@
 ﻿using Skrypton.LegacyParser.CodeBlocks.Basic;
 using Skrypton.LegacyParser.Tokens.Basic;
+using Skrypton.CSharpWriter.Lists;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
 {
     internal static class ScopeAccessInformationReferenceExtensions
     {
+        private static readonly ScopeLocationOptions[] PossibleScopes =
+        [
+            ScopeLocationOptions.WithinFunctionOrPropertyOrWith,
+            ScopeLocationOptions.WithinClass,
+            ScopeLocationOptions.OutermostScope
+        ];
+
+        /// <summary>
+        /// The classes, functions, properties, constants and variables of a scope by their C# name: the first of each name in this order, for each scope
+        /// location - the lookup of each reference went through all of them (quadratic in the size of a script, issue #464). The names are taken in the
+        /// order of before and only as far as a lookup needs them: the name rewriter keeps the casing of the first name of a kind that it is asked for.
+        /// The lists of a scope do not change (a new scope has new lists), so the index is kept with the list of the variables and built again when another
+        /// list or rewriter comes.
+        /// </summary>
+        private sealed class ScopedNames
+        {
+            private static readonly ConditionalWeakTable<NonNullImmutableList<ScopedNameToken>, Holder> Indexes = new ConditionalWeakTable<NonNullImmutableList<ScopedNameToken>, Holder>();
+
+            private readonly ScopeAccessInformation _scope;
+            private readonly VBScriptNameRewriter _nameRewriter;
+            private readonly Dictionary<ScopeLocationOptions, Location> _locations = new Dictionary<ScopeLocationOptions, Location>();
+
+            private ScopedNames(ScopeAccessInformation scope, VBScriptNameRewriter nameRewriter)
+            {
+                _scope = scope;
+                _nameRewriter = nameRewriter;
+                Add(scope.Classes, ReferenceTypeOptions.Class);
+                Add(scope.Functions, ReferenceTypeOptions.Function);
+                Add(scope.Properties, ReferenceTypeOptions.Property);
+                Add(scope.Constants, ReferenceTypeOptions.Constant);
+                Add(scope.Variables, ReferenceTypeOptions.Variable);
+            }
+
+            internal static ScopedNames Of(ScopeAccessInformation scope, VBScriptNameRewriter nameRewriter)
+            {
+                Holder holder = Indexes.GetValue(scope.Variables, _ => new Holder());
+                lock (holder)
+                {
+                    ScopedNames? names = holder.Names;
+                    if ((names == null) || !names.IsFor(scope, nameRewriter))
+                        holder.Names = names = new ScopedNames(scope, nameRewriter);
+                    return names;
+                }
+            }
+
+            internal bool TryGet(ScopeLocationOptions location, string name, out ReferenceTypeOptions referenceType)
+            {
+                referenceType = default;
+                if (!_locations.TryGetValue(location, out Location? names))
+                    return false;
+                lock (names)
+                {
+                    if (names.Seen.TryGetValue(name, out referenceType))
+                        return true;
+                    while (names.Next < names.Tokens.Count)
+                    {
+                        (ScopedNameToken token, ReferenceTypeOptions type) = names.Tokens[names.Next++];
+                        string key = _nameRewriter.GetMemberAccessTokenName(token);
+                        if (!names.Seen.ContainsKey(key))
+                            names.Seen.Add(key, type); // the first one, as before
+                        if (key == name)
+                        {
+                            referenceType = names.Seen[key];
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            }
+
+            private bool IsFor(ScopeAccessInformation scope, VBScriptNameRewriter nameRewriter) =>
+                (nameRewriter == _nameRewriter) && (scope.Classes == _scope.Classes) && (scope.Functions == _scope.Functions) && (scope.Properties == _scope.Properties)
+                && (scope.Constants == _scope.Constants) && (scope.Variables == _scope.Variables);
+
+            private void Add(NonNullImmutableList<ScopedNameToken> tokens, ReferenceTypeOptions referenceType)
+            {
+                foreach (ScopedNameToken token in tokens)
+                {
+                    if (!_locations.TryGetValue(token.ScopeLocation, out Location? names))
+                        _locations.Add(token.ScopeLocation, names = new Location());
+                    names.Tokens.Add((token, referenceType));
+                }
+            }
+
+            private sealed class Location
+            {
+                internal List<(ScopedNameToken Token, ReferenceTypeOptions Type)> Tokens { get; } = new List<(ScopedNameToken Token, ReferenceTypeOptions Type)>();
+
+                internal Dictionary<string, ReferenceTypeOptions> Seen { get; } = new Dictionary<string, ReferenceTypeOptions>(StringComparer.Ordinal);
+
+                internal int Next { get; set; }
+            }
+
+            private sealed class Holder
+            {
+                internal ScopedNames? Names { get; set; }
+            }
+        }
+
         public static bool IsDeclaredReference(this ScopeAccessInformation scopeInformation, NameToken target, VBScriptNameRewriter nameRewriter)
         {
             if (scopeInformation == null)
@@ -128,28 +230,12 @@ namespace Skrypton.CSharpWriter.CodeTranslation.Extensions
                 }
             }
 
-            Tuple<ScopedNameToken, ReferenceTypeOptions>[] scopedNameTokens =
-                scopeInformation.Classes.Select(t => Tuple.Create(t, ReferenceTypeOptions.Class))
-                .Concat(scopeInformation.Functions.Select(t => Tuple.Create(t, ReferenceTypeOptions.Function)))
-                .Concat(scopeInformation.Properties.Select(t => Tuple.Create(t, ReferenceTypeOptions.Property)))
-                .Concat(scopeInformation.Constants.Select(t => Tuple.Create(t, ReferenceTypeOptions.Constant)))
-                .Concat(scopeInformation.Variables.Select(t => Tuple.Create(t, ReferenceTypeOptions.Variable)))
-                .ToArray();
-
             // There could be references matching the requested name in multiple scopes, start from the closest and work outwards
-            ScopeLocationOptions[] possibleScopes =
-            [
-                ScopeLocationOptions.WithinFunctionOrPropertyOrWith,
-                ScopeLocationOptions.WithinClass,
-                ScopeLocationOptions.OutermostScope
-            ];
-            foreach (var scope in possibleScopes)
+            ScopedNames names = ScopedNames.Of(scopeInformation, nameRewriter);
+            foreach (var scope in PossibleScopes)
             {
-                var firstMatch = scopedNameTokens
-                    .Where(t => t.Item1.ScopeLocation == scope)
-                    .FirstOrDefault(t => nameRewriter.GetMemberAccessTokenName(t.Item1) == rewrittenTargetName);
-                if (firstMatch != null)
-                    return new DeclaredReferenceDetails(firstMatch.Item2, firstMatch.Item1.ScopeLocation);
+                if (names.TryGet(scope, rewrittenTargetName, out ReferenceTypeOptions referenceType))
+                    return new DeclaredReferenceDetails(referenceType, scope);
             }
 
             // last: external references. local variables have precedence over external. Test:XDimLocalName1
