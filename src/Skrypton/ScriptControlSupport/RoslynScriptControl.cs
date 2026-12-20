@@ -179,7 +179,7 @@ namespace Skrypton.ScriptControlSupport
         /// The C# compilation of a program: a library, warning level 4, warnings as errors unless the configuration says otherwise (issue #48), the
         /// warnings of nowarn suppressed, debug code
         /// </summary>
-        private static CSharpCompilation CreateCompilation(ScriptControlConfiguration config, string assemblyName, SyntaxTree syntaxTree, string[] nowarn)
+        internal static CSharpCompilation CreateCompilation(ScriptControlConfiguration config, string assemblyName, IEnumerable<SyntaxTree> syntaxTrees, string[] nowarn)
         {
             Dictionary<string, ReportDiagnostic> specificDiagnosticOptions = new Dictionary<string, ReportDiagnostic>();
             foreach (string nowarnItem in nowarn)
@@ -195,26 +195,15 @@ namespace Skrypton.ScriptControlSupport
                 optimizationLevel: OptimizationLevel.Debug, // Keep debug info
                 allowUnsafe: false
             );
-            return CSharpCompilation.Create(assemblyName, new[] { syntaxTree }, GetCompilationReferences(), options);
-        }
-
-        /// <summary>
-        /// The diagnostics of a C# program without an assembly (issue #464 D12-A: a verification never emits or loads) - the errors are raised as by
-        /// CompileCSharpProgram
-        /// </summary>
-        internal static void VerifyCSharpProgram(ScriptControlConfiguration config, string csCode, string[] nowarn)
-        {
-            CSharpCompilation compilation = CreateCompilation(config, "Verification", CSharpSyntaxTree.ParseText(csCode), nowarn);
-            Diagnostic[] diagnostics = compilation.GetDiagnostics().ToArray();
-            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
-                throw CompilationFailed(diagnostics);
+            return CSharpCompilation.Create(assemblyName, syntaxTrees, GetCompilationReferences(), options);
         }
 
         /// <summary>
         /// The exception of a C# program that does not compile: the first error of the C# compiler, with its line (mapped to the line of the script -
-        /// issue #422 T5); all of the diagnostics go to the trace listeners
+        /// issue #422 T5); all of the diagnostics go to the trace listeners - csLineOf gives the line of a diagnostic in the C# program when the program
+        /// is checked as more than one syntax tree (issue #464 O4)
         /// </summary>
-        private static CompilationFailedException CompilationFailed(IReadOnlyList<Diagnostic> diagnostics)
+        internal static CompilationFailedException CompilationFailed(IReadOnlyList<Diagnostic> diagnostics, Func<Diagnostic, int>? csLineOf = null)
         {
             StringBuilder errorsBuffer = new StringBuilder();
 
@@ -239,7 +228,7 @@ namespace Skrypton.ScriptControlSupport
             // the first error of the C# compiler, with its line (mapped to the line of the script - issue #422 T5); all of them are traced above
             Diagnostic[] errors = diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
             Diagnostic? firstError = errors.FirstOrDefault();
-            int csLine = (firstError != null) && firstError.Location.IsInSource ? firstError.Location.GetLineSpan().StartLinePosition.Line + 1 : 0;
+            int csLine = (firstError == null) ? 0 : (csLineOf != null) ? csLineOf(firstError) : firstError.Location.IsInSource ? firstError.Location.GetLineSpan().StartLinePosition.Line + 1 : 0;
             string message = (firstError == null)
                 ? "Compilation failed." + Environment.NewLine + errorsBuffer.ToString()
                 : $"Compilation failed - {firstError.Id}: {firstError.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}" + ((errors.Length > 1) ? $" (and {errors.Length - 1} more errors of the C# compiler)" : "");
@@ -291,7 +280,7 @@ namespace Skrypton.ScriptControlSupport
                 config.TempFileWriteAllText(tempFolderName, fileNameCsc, csCode);
             }
 
-            CSharpCompilation compilation = CreateCompilation(config, $"InMemDynAsmKey{codeNumber}", syntaxTree, nowarn);
+            CSharpCompilation compilation = CreateCompilation(config, $"InMemDynAsmKey{codeNumber}", new[] { syntaxTree }, nowarn);
 
             using MemoryStream peStream = new MemoryStream();
             using MemoryStream pdbStream = new MemoryStream();

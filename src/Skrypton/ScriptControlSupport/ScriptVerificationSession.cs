@@ -22,6 +22,7 @@ namespace Skrypton.ScriptControlSupport
         private readonly (string Name, Type Type, bool AddMembers)[] _declarations;
         private readonly Dictionary<string, Type> _declaredObjects;
         private readonly Dictionary<string, PartFacts> _parts = new Dictionary<string, PartFacts>(StringComparer.Ordinal); // by the text of a part
+        private readonly IncrementalCSharpCheck _csharp = new IncrementalCSharpCheck();
         private string? _lastSignature;
         private ScriptVerification? _last;
         private bool _disposed;
@@ -121,7 +122,7 @@ namespace Skrypton.ScriptControlSupport
             CompiledScriptSource source = EagerScriptEngine.CreateSource(code, _culture, _configuration, _declarations, _declaredObjects);
             try
             {
-                CompiledScript.Verify(source);
+                CompiledScript.Verify(source, _csharp);
             }
             catch (Exception e) when (!(e is OutOfMemoryException))
             {

@@ -106,6 +106,24 @@ namespace Skrypton.Tests.Issues
         }
 
         [TestMethod]
+        public void AnErrorOfTheCSharpCompilerStaysInItsPartWhileAnotherPartChanges()
+        {
+            // O4: a procedure that is not changed keeps the diagnostics of its C# syntax tree; its errors move with its part
+            using IScriptVerificationSession session = StartSession();
+            const string H2 = "SUB H2()\r\n  Exit Sub\r\n  g = 1\r\nEND SUB"; // a statement after Exit Sub: CS0162, an error with TreatWarningsAsErrors
+            for (int i = 0; i < 3; i++)
+            {
+                string h1 = "SUB H1()\r\n" + string.Concat(Enumerable.Repeat("  g = " + i + "\r\n", i + 1)) + "END SUB";
+                ScriptVerification verification = session.Verify(HostProgram(("H1", h1), ("H2", H2)));
+                ScriptPartError error = verification.Errors.Single(e => e.Severity == ScriptDiagnosticSeverity.Error);
+                Assert.AreEqual("H2", error.Part, error.Description);
+                Assert.AreEqual(3, error.Line, error.Description);
+                Assert.StartsWith("Compilation failed - CS0162: ", error.Description);
+            }
+            Assert.IsFalse(session.Verify(HostProgram(("H1", "SUB H1()\r\nEND SUB"), ("H2", H2.Replace("Exit Sub", "g = 2")))).Errors.Any(e => e.Severity == ScriptDiagnosticSeverity.Error), "fixed");
+        }
+
+        [TestMethod]
         public void TheSamePartsAreNotVerifiedAgain()
         {
             using IScriptVerificationSession session = StartSession();
