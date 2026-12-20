@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 
 namespace Skrypton.LegacyParser.ContentBreaking
 {
@@ -37,8 +38,9 @@ namespace Skrypton.LegacyParser.ContentBreaking
         /// <summary>
         /// Break down scriptContent into a combination of StringToken, CommentToken, UnprocessedContentToken and EndOfStatementNewLine instances (the
         /// end of statement tokens will not have been comprehensively handled).  This will never return null nor a set containing any null references.
+        /// The first line of scriptContent has the line index firstLineIndex (a part of a program - issue #464).
         /// </summary>
-        internal static List<IToken> SegmentString(CultureInfo culture, string scriptContent)
+        internal static List<IToken> SegmentString(CultureInfo culture, string scriptContent, int firstLineIndex = 1)
         {
             if (scriptContent == null)
                 throw new ArgumentNullException(nameof(scriptContent));
@@ -49,10 +51,10 @@ namespace Skrypton.LegacyParser.ContentBreaking
             scriptContent = scriptContent.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
 
             int index = 0;
-            string tokenContent = "";
+            StringBuilder tokenContent = new StringBuilder(); // a builder: appending a character to a string was quadratic in the length of the code between strings and comments (issue #464)
             List<IToken> tokens = new List<IToken>();
-            int lineIndex = 1;
-            int lineIndexForStartOfContent = 1;
+            int lineIndex = firstLineIndex;
+            int lineIndexForStartOfContent = firstLineIndex;
             while (index < scriptContent.Length)
             {
                 string chr = scriptContent.Substring(index, 1);
@@ -88,13 +90,13 @@ namespace Skrypton.LegacyParser.ContentBreaking
                     // Store any previous token content
                     bool isInlineComment;
 #pragma warning disable CA1820 // Test for empty strings using string length
-                    if (tokenContent != "")
+                    if (tokenContent.Length != 0)
                     {
                         // If there has been any one the same line as this comment, then this is an inline comment
-                        string contentAfterLastLineReturn = tokenContent.Split('\n').Last();
+                        string contentAfterLastLineReturn = tokenContent.ToString().Split('\n').Last();
                         isInlineComment = (contentAfterLastLineReturn.Trim() != "");
-                        tokens.Add(new UnprocessedContentToken(tokenContent, lineIndexForStartOfContent));
-                        tokenContent = "";
+                        tokens.Add(new UnprocessedContentToken(tokenContent.ToString(), lineIndexForStartOfContent));
+                        tokenContent.Clear();
                     }
                     else
                     {
@@ -163,10 +165,10 @@ namespace Skrypton.LegacyParser.ContentBreaking
                 {
                     // Store any previous token content
 #pragma warning disable CA1820 // Test for empty strings using string length
-                    if (tokenContent != "")
+                    if (tokenContent.Length != 0)
                     {
-                        tokens.Add(new UnprocessedContentToken(tokenContent, lineIndexForStartOfContent));
-                        tokenContent = "";
+                        tokens.Add(new UnprocessedContentToken(tokenContent.ToString(), lineIndexForStartOfContent));
+                        tokenContent.Clear();
                     }
 #pragma warning restore CA1820 // Test for empty strings using string length
 
@@ -190,7 +192,7 @@ namespace Skrypton.LegacyParser.ContentBreaking
 
                         if (chr != "\"")
                         {
-                            tokenContent += chr;
+                            tokenContent.Append(chr);
                         }
                         else
                         {
@@ -209,14 +211,14 @@ namespace Skrypton.LegacyParser.ContentBreaking
                             {
                                 // Escaped quote: push past and add singe chr to content
                                 indexString++;
-                                tokenContent += "\"";
+                                tokenContent.Append('"');
                             }
                             else
                             {
                                 // Non-escaped quote: string end
                                 // a string literal is a String, also "&H10" (it was taken as the number 16 - issue #241)
-                                tokens.Add(new StringToken(tokenContent, lineIndexForStartOfContent));
-                                tokenContent = "";
+                                tokens.Add(new StringToken(tokenContent.ToString(), lineIndexForStartOfContent));
+                                tokenContent.Clear();
                                 lineIndexForStartOfContent = lineIndex;
                                 index = indexString;
                                 break;
@@ -235,14 +237,14 @@ namespace Skrypton.LegacyParser.ContentBreaking
                 {
                     // Store any previous token content
 #pragma warning disable CA1820 // Test for empty strings using string length
-                    if (tokenContent != "")
+                    if (tokenContent.Length != 0)
                     {
-                        tokens.Add(new UnprocessedContentToken(tokenContent, lineIndexForStartOfContent));
+                        tokens.Add(new UnprocessedContentToken(tokenContent.ToString(), lineIndexForStartOfContent));
                     }
 #pragma warning restore CA1820 // Test for empty strings using string length
 
                     lineIndexForStartOfContent = lineIndex;
-                    tokenContent = "[";
+                    tokenContent.Clear().Append('[');
                     int indexString = index + 1;
                     while (true)
                     {
@@ -252,11 +254,11 @@ namespace Skrypton.LegacyParser.ContentBreaking
                             throw new InvalidOperationException("Encountered line return in escaped-content variable name");
                         }
 
-                        tokenContent += chr;
+                        tokenContent.Append(chr);
                         if (chr == "]")
                         {
-                            tokens.Add(AtomToken.GetNewToken(tokenContent.ToUpperX(), hasLeadingWhiteSpace: false, lineIndexForStartOfContent));
-                            tokenContent = "";
+                            tokens.Add(AtomToken.GetNewToken(tokenContent.ToString().ToUpperX(), hasLeadingWhiteSpace: false, lineIndexForStartOfContent));
+                            tokenContent.Clear();
                             lineIndexForStartOfContent = lineIndex;
                             index = indexString;
                             break;
@@ -286,14 +288,14 @@ namespace Skrypton.LegacyParser.ContentBreaking
                 {
                     // Store any previous token content
 #pragma warning disable CA1820 // Test for empty strings using string length
-                    if (tokenContent != "")
+                    if (tokenContent.Length != 0)
                     {
-                        tokens.Add(new UnprocessedContentToken(tokenContent, lineIndexForStartOfContent));
+                        tokens.Add(new UnprocessedContentToken(tokenContent.ToString(), lineIndexForStartOfContent));
                     }
 #pragma warning restore CA1820 // Test for empty strings using string length
 
                     lineIndexForStartOfContent = lineIndex;
-                    tokenContent = "";
+                    tokenContent.Clear();
                     int indexString = index + 1;
                     while (true)
                     {
@@ -311,21 +313,21 @@ namespace Skrypton.LegacyParser.ContentBreaking
                             // to checked at runtime (see the notes around the instantiation of the limitedDateParser).
                             try
                             {
-                                limitedDateParser.Parse(tokenContent, culture);
+                                limitedDateParser.Parse(tokenContent.ToString(), culture);
                             }
                             catch (Exception e)
                             {
-                                throw CompilationErrorLine.WithLine(new ArgumentException("Invalid date literal content encountered on line " + lineIndex + ": #" + tokenContent + "#", e), lineIndex);
+                                throw CompilationErrorLine.WithLine(new ArgumentException("Invalid date literal content encountered on line " + lineIndex + ": #" + tokenContent.ToString() + "#", e), lineIndex);
                             }
-                            tokens.Add(new DateLiteralToken(tokenContent, lineIndexForStartOfContent, culture));
-                            tokenContent = "";
+                            tokens.Add(new DateLiteralToken(tokenContent.ToString(), lineIndexForStartOfContent, culture));
+                            tokenContent.Clear();
                             lineIndexForStartOfContent = lineIndex;
                             index = indexString;
                             break;
                         }
                         else
                         {
-                            tokenContent += chr;
+                            tokenContent.Append(chr);
                         }
 
                         indexString++;
@@ -335,7 +337,7 @@ namespace Skrypton.LegacyParser.ContentBreaking
                 // Mustn't be neither comment, string, date nor VBScript-escaped-variable-name..
                 else
                 {
-                    tokenContent += chr;
+                    tokenContent.Append(chr);
                 }
 
                 // Move to next character (if any)..
@@ -346,9 +348,9 @@ namespace Skrypton.LegacyParser.ContentBreaking
 
             // Don't let any unhandled content get away!
 #pragma warning disable CA1820 // Test for empty strings using string length
-            if (tokenContent != "")
+            if (tokenContent.Length != 0)
             {
-                tokens.Add(new UnprocessedContentToken(tokenContent, lineIndexForStartOfContent));
+                tokens.Add(new UnprocessedContentToken(tokenContent.ToString(), lineIndexForStartOfContent));
             }
 #pragma warning restore CA1820 // Test for empty strings using string length
 

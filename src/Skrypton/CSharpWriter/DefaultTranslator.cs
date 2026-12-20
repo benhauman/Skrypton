@@ -178,7 +178,20 @@ namespace Skrypton.CSharpWriter
                 var byLine = undefined.OrderBy(v => v.LineIndex).ToArray();
                 string details = string.Format(CultureInfo.InvariantCulture, "Option Explicit: {0} - declare {1} with Dim (or remove Option Explicit):", (undefined.Count == 1) ? "1 variable is not declared" : undefined.Count.ToString(CultureInfo.InvariantCulture) + " variables are not declared", (undefined.Count == 1) ? "it" : "them")
                     + string.Concat(byLine.Select(v => string.Format(CultureInfo.InvariantCulture, "{0}  line {1}: '{2}' in {3}", Environment.NewLine, v.LineIndex, v.VariableName, v.UsedIn)));
-                throw new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(undefined[0].VariableName, undefined[0].LineIndex, details);
+                // the names that are not declared are no fix ("Use b" for an undefined a, when b is not declared either - issue #464 F35)
+                string[] undefinedNames = undefined.Select(v => v.VariableName).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException first = new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(undefined[0].VariableName, undefined[0].LineIndex, details);
+                first.Data[Skrypton.ScriptControlSupport.ScriptFixes.UndefinedNamesDataKey] = undefinedNames;
+                // all issues are collected (CollectAllIssues): each use is an error of its own, all from this one translation - before, the script was
+                // translated again for each of them (issue #464)
+                if (!Skrypton.LegacyParser.RecoverableCompilationErrors.TryRecord(first))
+                    throw first;
+                foreach (var variable in undefined.Skip(1))
+                {
+                    Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException further = new Skrypton.RuntimeSupport.Exceptions.VariableIsUndefinedException(variable.VariableName, variable.LineIndex, details);
+                    further.Data[Skrypton.ScriptControlSupport.ScriptFixes.UndefinedNamesDataKey] = undefinedNames;
+                    _ = Skrypton.LegacyParser.RecoverableCompilationErrors.TryRecord(further);
+                }
             }
             return outerBuilder.RenderTranslatedProgramCode();
         }
@@ -267,10 +280,31 @@ namespace Skrypton.CSharpWriter
             }
         }
 
-        internal static IToken[] GetRawTokens(CultureInfo culture, string scriptContent)
+        /// <summary>
+        /// The tokens of programs that are known already, by the instance of the text of the program (a verification session puts its program
+        /// together from the tokens of its parts - issue #464 O3)
+        /// </summary>
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, IToken[]> KnownRawTokens = new System.Runtime.CompilerServices.ConditionalWeakTable<string, IToken[]>();
+
+        /// <summary>
+        /// The tokens of a program are the given ones while the program (this instance of its text) is in use: GetRawTokens of it returns them
+        /// </summary>
+        internal static void KnowRawTokens(string scriptContent, IToken[] rawTokens)
         {
+            KnownRawTokens.Remove(scriptContent);
+            KnownRawTokens.Add(scriptContent, rawTokens);
+        }
+
+        /// <summary>
+        /// The tokens of a script; firstLineIndex is the line index of its first line (a part of a program - issue #464 O3)
+        /// </summary>
+        internal static IToken[] GetRawTokens(CultureInfo culture, string scriptContent, int firstLineIndex = 1)
+        {
+            if ((firstLineIndex == 1) && KnownRawTokens.TryGetValue(scriptContent, out IToken[]? known))
+                return (IToken[])known.Clone(); // (a caller may change its array)
+
             // Break down content into String, Comment and UnprocessedContent tokens
-            List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent);
+            List<IToken> tokens = StringBreaker.SegmentString(culture, scriptContent, firstLineIndex);
 
             // Break down further into String, Comment, Atom and AbstractEndOfStatement tokens
             List<IToken> atomTokens = new List<IToken>();
@@ -287,7 +321,7 @@ namespace Skrypton.CSharpWriter
             }
 
             // the column of each token on its line, for the position of an error (issue #422 T2)
-            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens);
+            Skrypton.LegacyParser.Tokens.TokenColumns.Assign(scriptContent, atomTokens, firstLineIndex);
             return NumberRebuilder.Rebuild(OperatorCombiner.Combine(atomTokens)).ToArray();
         }
 

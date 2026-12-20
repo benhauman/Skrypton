@@ -31,7 +31,7 @@ namespace Skrypton.ScriptControlSupport
         private readonly IRuntimeLogger _runtimeLogger;
         private readonly CultureInfo _culture;
         private readonly ScriptEngineConfiguration _configuration;
-        private readonly ScriptControlError _error = new ScriptControlError();
+        private readonly ScriptCompileErrors _compileErrors = new ScriptCompileErrors(); // the error, the further errors and the hints
         private readonly List<(string Name, Type Type, bool AddMembers)> _declarations = new List<(string Name, Type Type, bool AddMembers)>();
         private readonly Dictionary<string, object> _boundObjects = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         private IReadOnlyDictionary<string, Type> _declaredObjects = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
@@ -135,7 +135,7 @@ namespace Skrypton.ScriptControlSupport
             if (_domainService != null)
                 return CompileCodeInADomain(_domainService);
             if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
-                _hints.AddRange(ScriptCodeAnalysis.Analyze(_culture, _code ?? "", _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase))); // the hints of the code analysis (issue #422 T6), the members of the host objects (T7)
+                _compileErrors.AddHints(ScriptCodeAnalysis.Analyze(_culture, _code ?? "", _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase))); // the hints of the code analysis (issue #422 T6), the members of the host objects (T7)
             Dictionary<string, Type> declaredObjects = _declarations.ToDictionary(d => d.Name, d => d.Type, StringComparer.OrdinalIgnoreCase);
             CompiledScriptSource source = CreateSource(declaredObjects);
             string key = GetKey(source);
@@ -149,9 +149,9 @@ namespace Skrypton.ScriptControlSupport
             }
             catch (Exception e)
             {
-                _error.SetFrom(e, null, null, _code);
+                _compileErrors.Error.SetFrom(e, null, null, _code);
                 if (VerificationMode == ScriptVerificationMode.CollectAllIssues)
-                    CollectFurtherCompileErrors(source, e); // FastFailOnFirstErrors stops at the first error (issue #422)
+                    _compileErrors.CollectFurtherErrors(e, _code ?? "", code => CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _, collectsErrors: true)); // FastFailOnFirstErrors stops at the first error (issue #422)
                 throw;
             }
             // one reference for the engine (released by Dispose) and one for the handle
@@ -163,12 +163,37 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
+        /// The key under which a verification session opens its channel (IHostScriptDomainHostService.OpenChannel): one for all sessions, so that the
+        /// sessions of a domain take one of its versions at most (issue #464)
+        /// </summary>
+        private static readonly string VerificationSessionKey = CompiledScriptCache.Hash("Skrypton.VerificationSession.v1");
+
+        public IScriptVerificationSession StartVerificationSession()
+        {
+            if ((_phase != Phase.Declare) && (_phase != Phase.Code))
+                throw OutOfOrder(nameof(StartVerificationSession));
+            if (_domainService == null)
+                return new ScriptVerificationSession(_culture, _configuration, _declarations);
+            // in the verification domain of the scenario: an engine there with the declarations starts the session, the channel of the session keeps
+            // the domain (the engine is not needed any more)
+            using ScriptDomainEngineProxy engine = new ScriptDomainEngineProxy(_domainService, _runtimeLogger, _domainService.OpenChannel(VerificationSessionKey, _configuration, ScriptDomainProtocol.EngineStart(_culture, _configuration), _runtimeHost));
+            foreach ((string name, Type type, bool addMembers) in _declarations)
+                engine.DeclareObject(name, type, addMembers);
+            return engine.StartVerificationSession();
+        }
+
+        /// <summary>
         /// The source of the version: the code, the culture, the configuration, the names of the declared objects and their members (AddMembers)
         /// </summary>
-        private CompiledScriptSource CreateSource(Dictionary<string, Type> declaredObjects)
+        private CompiledScriptSource CreateSource(Dictionary<string, Type> declaredObjects) => CreateSource(_code!, _culture, _configuration, _declarations, declaredObjects);
+
+        /// <summary>
+        /// The source of a code with the declared objects (also of a verification session - issue #464)
+        /// </summary>
+        internal static CompiledScriptSource CreateSource(string code, CultureInfo culture, ScriptEngineConfiguration configuration, IEnumerable<(string Name, Type Type, bool AddMembers)> declarations, IReadOnlyDictionary<string, Type> declaredObjects)
         {
             Dictionary<string, string[]> members = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-            foreach ((string name, Type type, bool addMembers) in _declarations)
+            foreach ((string name, Type type, bool addMembers) in declarations)
             {
                 // as IScriptControl.AddObject with AddMembers, but from the declared type (there is no instance)
                 string[] methods = addMembers
@@ -177,7 +202,7 @@ namespace Skrypton.ScriptControlSupport
                 if (methods.Length > 0)
                     members.Add(name, methods);
             }
-            return new CompiledScriptSource(_code!, _culture, _configuration, declaredObjects.Keys.ToArray(), members);
+            return new CompiledScriptSource(code, culture, configuration, declaredObjects.Keys.ToArray(), members);
         }
 
         /// <summary>
@@ -296,7 +321,7 @@ namespace Skrypton.ScriptControlSupport
             }
             catch (Exception e)
             {
-                _error.SetFrom(e, script.ProgramAssembly, script.SourceLineMap, script.ScriptContent, script.CsCode);
+                _compileErrors.Error.SetFrom(e, script.ProgramAssembly, script.SourceLineMap, script.ScriptContent, script.CsCode);
                 throw;
             }
         }
@@ -304,86 +329,11 @@ namespace Skrypton.ScriptControlSupport
         /// <summary>
         /// The error of the most recent operation - in a script domain the one of the engine there, also after Dispose (issue #459)
         /// </summary>
-        public Error Error => (_domainEngine != null) ? _domainEngine.Error : _error;
+        public Error Error => (_domainEngine != null) ? _domainEngine.Error : _compileErrors.Error;
 
-        private readonly List<Error> _furtherErrors = new List<Error>();
+        public IReadOnlyList<Error> Errors => (_domainEngine != null) ? _domainEngine.Errors : _compileErrors.All;
 
-        private readonly List<Error> _hints = new List<Error>();
-
-        public IReadOnlyList<Error> Errors
-        {
-            get
-            {
-                if (_domainEngine != null)
-                    return _domainEngine.Errors;
-                Error[] errors = (_error.Number == 0) ? Array.Empty<Error>() : new Error[] { _error }.Concat(_furtherErrors).ToArray();
-                // no hint on a line with an error: its statements are unclear ("f 1, 2 3" - not a call with two arguments)
-                HashSet<int> linesWithErrors = new HashSet<int>(errors.Select(e => e.Line));
-                return errors.Concat(_hints.Where(h => !linesWithErrors.Contains(h.Line))).OrderBy(e => e.Line).ThenBy(e => e.Column).ToList();
-            }
-        }
-
-        private void ClearErrors()
-        {
-            _error.Clear();
-            _furtherErrors.Clear();
-            _hints.Clear();
-        }
-
-        /// <summary>
-        /// The most errors of the script that CompileCode reports (issue #409)
-        /// </summary>
-        internal const int MaximumCompileErrors = 20;
-
-        /// <summary>
-        /// The errors after the first one (Error): the translation records the errors that it can go on after (issue #422 T3c) - they come with the
-        /// first one; after a fatal error the script is translated again without the line of that error (an empty line - the lines keep their
-        /// numbers) until it translates or MaximumCompileErrors are found. The errors come in the order the parser meets them; a fatal error on a line
-        /// that has an error already, or without a line, ends the search. Only the translation runs (no compilation, no assembly).
-        /// </summary>
-        private void CollectFurtherCompileErrors(CompiledScriptSource source, Exception first)
-        {
-            string[] lines = (_code ?? "").Replace("\r\n", "\n").Split('\n');
-            int fatalLine = AddFurtherErrors(first, _code ?? "");
-            while ((fatalLine > 0) && (fatalLine <= lines.Length) && (_furtherErrors.Count + 1 < MaximumCompileErrors))
-            {
-                lines[fatalLine - 1] = "";
-                string code = string.Join("\r\n", lines);
-                try
-                {
-                    _ = CompiledScript.Translate(source.WithScriptContent(code), new ScriptControlClass.ScriptTranslationIssuesCollector(), out _, out _, collectsErrors: true);
-                    return; // the rest translates
-                }
-                catch (Exception e) when (!(e is OutOfMemoryException)) // the translation raises the error of the script as various exceptions
-                {
-                    int known = _furtherErrors.Count;
-                    int nextFatalLine = AddFurtherErrors(e, code);
-                    if ((_furtherErrors.Count == known) || (nextFatalLine == fatalLine))
-                        return;
-                    fatalLine = nextFatalLine;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Add the errors of a translation (the raised one and the ones recorded with it) that are not known yet - the line of its fatal error (one
-        /// that the translation could not go on after), 0 if there is none
-        /// </summary>
-        private int AddFurtherErrors(Exception raised, string code)
-        {
-            int fatalLine = 0;
-            foreach (Exception error in Skrypton.LegacyParser.RecoverableCompilationErrors.AllOf(raised))
-            {
-                ScriptControlError entry = new ScriptControlError();
-                entry.SetFrom(error, null, null, code);
-                if (!Skrypton.LegacyParser.RecoverableCompilationErrors.IsRecoverable(error))
-                    fatalLine = entry.Line;
-                bool known = new[] { _error }.Concat(_furtherErrors).Any(e => (e.Line == entry.Line) && (e.Column == entry.Column) && (e.Number == entry.Number));
-                if (!known && (_furtherErrors.Count + 1 < MaximumCompileErrors))
-                    _furtherErrors.Add(entry);
-            }
-            return fatalLine;
-        }
+        private void ClearErrors() => _compileErrors.Clear();
 
         public void Dispose()
         {
@@ -434,7 +384,7 @@ namespace Skrypton.ScriptControlSupport
             catch (Exception e)
             {
                 _phase = Phase.Faulted;
-                _error.SetFrom(e, script.ProgramAssembly, script.SourceLineMap, script.ScriptContent, script.CsCode);
+                _compileErrors.Error.SetFrom(e, script.ProgramAssembly, script.SourceLineMap, script.ScriptContent, script.CsCode);
                 throw;
             }
         }

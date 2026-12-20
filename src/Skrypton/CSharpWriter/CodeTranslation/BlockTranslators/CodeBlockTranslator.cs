@@ -252,22 +252,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             // We don't check for DIM statements here since the TryToTranslateDim functions deals with clashes of variable names in DIMs and CONSTS, so here we can pretend
             // that DIMs don't exist.
             // ^ TODO: No, no, no (doesn't catch the ReDim-then-Const case)
-            var dimVariableNamesInCurrentScope = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .TakeWhile(b => b != block)
-                .OfType<BaseDimStatement>()
-                .SelectMany(dim => dim.Variables)
-                .Select(v => v.Name)
-                .ToArray();
-            var constNamesInCurrentScope = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .TakeWhile(b => b != block)
-                .OfType<ConstStatement>()
-                .SelectMany(c => c.Values)
-                .Select(v => v.Name)
-                .ToArray();
-            var previouslyDeclaredVariableNamesInCurrentScope = dimVariableNamesInCurrentScope.Concat(constNamesInCurrentScope).ToArray();
-            var firstVariableAlreadyDeclaredInTheCurrentScopeIfAny = previouslyDeclaredVariableNamesInCurrentScope.FirstOrDefault(
-                previouslyDeclaredVariable => constStatement.Values.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
-            );
+            // the declarations of the scope are indexed once, not looked at again for each declaration (issue #464)
+            var firstVariableAlreadyDeclaredInTheCurrentScopeIfAny = ScopeDeclarationIndex.Of(scopeAccessInformation.ScopeDefiningParent, _nameRewriter)
+                .FirstDeclarationBefore(block, constStatement.Values.Select(v => v.Name));
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
             {
                 // the error is at the declaration which redefines the name (issue #268)
@@ -362,20 +349,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
             //    End If
             //
             // This is because it is a normal use case for a REDIM to target an already-declared variable reference.
-            var dimVariableNamesInCurrentScope = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .TakeWhile(b => b != block)
-                .OfType<BaseDimStatement>()
-                .SelectMany(dim => dim.Variables)
-                .Select(v => v.Name);
-            var constNamesInCurrentScope = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .TakeWhile(b => b != block)
-                .OfType<ConstStatement>()
-                .SelectMany(c => c.Values)
-                .Select(v => v.Name);
-            var previouslyDeclaredVariableNamesInCurrentScope = dimVariableNamesInCurrentScope.Concat(constNamesInCurrentScope);
-            var firstVariableAlreadyDeclaredInTheCurrentScopeIfAny = previouslyDeclaredVariableNamesInCurrentScope.FirstOrDefault(
-                previouslyDeclaredVariable => explicitVariableDeclarationBlock.Variables.Any(v => _nameRewriter.AreNamesEquivalent(v.Name, previouslyDeclaredVariable))
-            );
+            // the declarations of the scope are indexed once, not looked at again for each declaration (issue #464)
+            ScopeDeclarationIndex declarations = ScopeDeclarationIndex.Of(scopeAccessInformation.ScopeDefiningParent, _nameRewriter);
+            var firstVariableAlreadyDeclaredInTheCurrentScopeIfAny = declarations.FirstDeclarationBefore(block, explicitVariableDeclarationBlock.Variables.Select(v => v.Name));
             if (firstVariableAlreadyDeclaredInTheCurrentScopeIfAny != null)
             {
                 // the error is at the declaration which redefines the name (issue #268)
@@ -388,14 +364,9 @@ namespace Skrypton.CSharpWriter.CodeTranslation.BlockTranslators
 
             // A variable with the name of a Sub, Function or Class of the scope is a redefinition too (Class Node ... Dim node - issue #288). The error
             // is at the later of the two declarations: the variable, or the Sub, Function or Class declared after it (Dim A ... Sub A - issue #416)
-            NameToken[] procedureAndClassNames = scopeAccessInformation.ScopeDefiningParent.GetAllNestedBlocksInScope()
-                .Select(b => (b as AbstractFunctionBlock)?.Name ?? (b as ClassBlock)?.Name)
-                .Where(name => name != null)
-                .Select(name => name!)
-                .ToArray();
             foreach (NameToken variableName in explicitVariableDeclarationBlock.Variables.Select(v => v.Name))
             {
-                NameToken? procedureOrClassName = procedureAndClassNames.FirstOrDefault(name => string.Equals(variableName.Content, name.Content, StringComparison.OrdinalIgnoreCase)); // not the name rewriter: it records the casing of what it compares
+                NameToken? procedureOrClassName = declarations.ProcedureOrClassNamed(variableName.Content); // not the name rewriter: it records the casing of what it compares
                 if (procedureOrClassName != null)
                 {
                     NameToken redefinition = (procedureOrClassName.LineIndex > variableName.LineIndex) ? procedureOrClassName : variableName;

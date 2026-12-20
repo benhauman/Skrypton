@@ -40,6 +40,13 @@ namespace Skrypton.ScriptControlSupport
         CompiledCodeHandle CompileCode();
 
         /// <summary>
+        /// A verification session (issue #464 D13-A) with the declared objects, the culture and the configuration of this engine - in phase 1 or 2,
+        /// the engine is not changed by it. With a scenario with script domains the session lives in the verification domain of the scenario. One
+        /// session per editor session of a program: IScriptVerificationSession.Verify takes the parts of the program on each check.
+        /// </summary>
+        IScriptVerificationSession StartVerificationSession();
+
+        /// <summary>
         /// How CompileCode reports the errors of the script (issue #422) - FastFailOnFirstErrors (the default, to execute the script): it stops at the
         /// first error; CollectAllIssues (a script editor): it goes through the whole script and Errors lists all the issues (with their fixes). Set it in
         /// phase 1 or 2.

@@ -109,6 +109,24 @@ namespace Skrypton.ScriptControlSupport
         }
 
         /// <summary>
+        /// Translate the script and check its C# program without an assembly (issue #464 D12-A: a verification session never emits or loads) - an
+        /// error of the script is raised as by Compile (with collectsErrors: the further errors of the translation attached, the line of an error of the
+        /// C# compiler mapped to the line of the script); check keeps the syntax trees of the session (issue #464 O4)
+        /// </summary>
+        internal static void Verify(CompiledScriptSource source, IncrementalCSharpCheck check)
+        {
+            string csCode = Translate(source, new ScriptControlClass.ScriptTranslationIssuesCollector(), out IReadOnlyDictionary<int, int> sourceLineMap, out _, collectsErrors: true);
+            try
+            {
+                check.Check(source.Configuration, csCode);
+            }
+            catch (CompilationFailedException e) when (Skrypton.LegacyParser.CompilationErrorLine.Record(e, ScriptLineOf(e.CSharpLine, sourceLineMap)))
+            {
+                throw; // (the filter records the line of the script and is false)
+            }
+        }
+
+        /// <summary>
         /// The line of the script of a line of the C# program: the statement that it belongs to started on the closest mapped line at or before it
         /// (issue #422 T5: an error of the C# compiler is reported at the line of the script, not at line 0) - 0 if it is not known
         /// </summary>
