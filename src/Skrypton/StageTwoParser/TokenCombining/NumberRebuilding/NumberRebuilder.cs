@@ -39,7 +39,7 @@ namespace Skrypton.StageTwoParser.TokenCombining.NumberRebuilding
                 throw new ArgumentException("Null reference encountered in tokens set");
             for (var index = 0; index < tokenArray.Length; index++)
             {
-                var result = processor.Process(tokenArray.Skip(index).ToArray(), numberContent);
+                var result = processor.Process(new ArraySegment<IToken>(tokenArray, index, tokenArray.Length - index), numberContent); // a view of the rest, not a copy: a copy per token was quadratic (issue #464)
                 if (result.ProcessedTokens.Any())
                     rebuiltTokens.AddRange(result.ProcessedTokens);
                 processor = result.NextProcessor;

@@ -1,4 +1,4 @@
-﻿
+﻿using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Skrypton.LegacyParser.Tokens;
 using Skrypton.LegacyParser.Tokens.Basic;
@@ -236,6 +236,33 @@ namespace Skrypton.Tests.StageTwoParser
                 ),
                 new TokenSetComparer()
             );
+        }
+
+        /// <summary>
+        /// Issue #464: the time of a rebuild is linear in the tokens - it copied the rest of the tokens for each token, which took 1.7 s for a script
+        /// of 30 k tokens (and about a minute for these 200 k); now it takes some milliseconds
+        /// </summary>
+        [TestMethod]
+        public void ManyTokensAreRebuiltInLinearTime()
+        {
+            List<IToken> tokens = new List<IToken>();
+            for (int i = 0; i < 25000; i++)
+            {
+                // a.b = -1 + .5
+                tokens.Add(new NameToken("a", lineIndex1));
+                tokens.Add(new MemberAccessorOrDecimalPointToken(".", hasLeadingWhiteSpace: false, lineIndex1));
+                tokens.Add(new NameToken("b", lineIndex1));
+                tokens.Add(new ComparisonOperatorToken(OperatorKind.Equal, "=", lineIndex1));
+                tokens.Add(new OperatorToken("-", lineIndex1));
+                tokens.Add(new NumericValueToken("1", lineIndex1));
+                tokens.Add(new OperatorToken("+", lineIndex1));
+                tokens.Add(new MemberAccessorOrDecimalPointToken(".", hasLeadingWhiteSpace: true, lineIndex1));
+            }
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            IReadOnlyCollection<IToken> rebuilt = NumberRebuilder.Rebuild(tokens);
+            stopwatch.Stop();
+            Assert.HasCount(tokens.Count - 25000, rebuilt, "-1 is one token");
+            Assert.IsLessThan(5000, stopwatch.ElapsedMilliseconds, "linear time");
         }
     }
 }

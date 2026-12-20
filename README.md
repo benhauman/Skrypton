@@ -125,6 +125,8 @@ object result = run.CallProcedure("OnSave", 1, 2);  //    procedures keep the mo
 
 A run can be limited: `run.ExecutionTimeLimit = TimeSpan.FromSeconds(5)` applies to each `RunGlobalCode` / `CallProcedure` (not part of the compiled version), and `RunGlobalCode(token)` / `CallProcedure("OnSave", token, 1, 2)` take a `CancellationToken`. The translated code checks both at the start of every loop iteration and procedure; an exceeded limit or a cancelled token raises a `ScriptAbortedException` (`TimedOut` tells which) that `On Error Resume Next` does not trap, and `Error` describes it (number `0x80004005`, the line). The engine's procedures can be called again and the version stays usable.
 
+`ScriptWeight.Measure(code)` tells how much work a script is for Skrypton: `Tokens` (without comments and ends of statements), `Statements`, `Lines`, `Characters` and `Weight` = Tokens / 100,000. The weight is the same on every machine and adds up over the parts of a program. The time of a verification is about proportional to it, so a machine's speed can be given in seconds per weight unit (issue #464).
+
 `handle.Key` / `handle.Reused` tell the version and whether `CompileCode` reused it; parallel callers of a new version wait for one compilation. Dispose the handle to retire a version: once its last engine is disposed too, it is released - with `WindowsRuntimeHost.CreateDefault()` (`IHostCodeLoadContextHostService`) on .NET its collectible `AssemblyLoadContext` is unloaded, on the .NET Framework only the reference goes (the assembly stays loaded).
 
 #### Script domains: where the versions live
